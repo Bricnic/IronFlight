@@ -852,6 +852,7 @@ export class DungeonPhysics {
       } else if (h.kind === "iron-fence") {
         solid(SPOOKY_FENCE.postW, SPOOKY_FENCE.postH, SPOOKY_FENCE.postD, -SPOOKY_FENCE.postX, 0);
         solid(SPOOKY_FENCE.postW, SPOOKY_FENCE.postH, SPOOKY_FENCE.postD, SPOOKY_FENCE.postX, 0);
+        solid(SPOOKY_FENCE.postX * 2, SPOOKY_FENCE.railH, SPOOKY_FENCE.railD, 0, 0);
       } else if (h.kind === "spooky-bunting") {
         solid(SPOOKY_BUNTING.postW, SPOOKY_BUNTING.postH, SPOOKY_BUNTING.postD, -SPOOKY_BUNTING.postX, 0);
         solid(SPOOKY_BUNTING.postW, SPOOKY_BUNTING.postH, SPOOKY_BUNTING.postD, SPOOKY_BUNTING.postX, 0);

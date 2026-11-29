@@ -118,7 +118,7 @@ it("spawns solid colliders that never deal damage", () => {
     const mechanisms = sim.dungeon.mechanisms.filter((m) => isSpookyDream(m.h.kind));
     expect(mechanisms).toHaveLength(5);
     for (const m of mechanisms) {
-      const want = m.h.kind === "iron-fence" || m.h.kind === "spooky-bunting" ? 2 : 1;
+      const want = m.h.kind === "iron-fence" ? 3 : m.h.kind === "spooky-bunting" ? 2 : 1;
       expect(m.colliders.length, m.h.kind).toBe(want);
     }
     for (let i = 0; i < 120; i++) sim.step({ throttle: 0 });
@@ -128,6 +128,18 @@ it("spawns solid colliders that never deal damage", () => {
     expect(sim.dungeon.mechanisms.every((m) => m.contacts === 0)).toBe(true);
   } finally {
     sim.dispose();
+  }
+});
+
+it("blocks the car at the middle of the iron fence run", () => {
+  const fence = fixture([{ id: "fence", kind: "iron-fence", x: 0, z: 30 }]);
+  try {
+    for (let i = 0; i < 600; i++) fence.step({ throttle: 1 });
+    expect(fence.body.translation().z).toBeLessThan(30);
+    expect(fence.status).toBe("driving");
+    expect(fence.damageEvents.filter((e) => e.source === "iron-fence")).toHaveLength(0);
+  } finally {
+    fence.dispose();
   }
 });
 

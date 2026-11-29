@@ -144,7 +144,7 @@ export const WINTER_SLED = { w: 3, h: 1.5, d: 5 } as const;
 export const SPOOKY_JACK = { w: 3, h: 5, d: 3 } as const;
 export const SPOOKY_TREE = { w: 3, h: 14, d: 3 } as const;
 export const SPOOKY_GARGOYLE = { w: 3.5, h: 5.5, d: 3.5 } as const;
-export const SPOOKY_FENCE = { postW: 1, postH: 5, postD: 1, postX: 12 } as const;
+export const SPOOKY_FENCE = { postW: 1, postH: 5, postD: 1, postX: 12, railH: 4, railD: 1 } as const;
 export const SPOOKY_BUNTING = { postW: 1, postH: 9, postD: 1, postX: 12 } as const;
 /** Toybox-dream tabletop toys, shared by the collider builder and the artist. Solid but never lethal. */
 export const TOY_DUCK = { w: 4, h: 5, d: 5 } as const;
