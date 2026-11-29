@@ -22,6 +22,10 @@ test("paint shop sprays, fills, saves, and the garage offers the finish", async 
   await page.locator("#paint-name").fill("E2E Flames");
   await page.locator("#paint-save").click();
   await expect(page.locator("#paint-status")).toContainText("Saved");
+  await expect(page.locator("#paint-confirm")).toBeVisible();
+  await expect(page.locator("#paint-confirm h2")).toHaveText("Use Monster Truck?");
+  await page.locator("#paint-confirm-cancel").click();
+  await expect(page.locator("#paint-confirm")).toBeHidden();
   const stored = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("iron-flight-customizations-v1")!),
   );
@@ -33,6 +37,11 @@ test("paint shop sprays, fills, saves, and the garage offers the finish", async 
   // Garage offers default + the saved finish; picking applies it.
   await page.locator("#paint-back").click();
   await expect(page.locator("#vehicle-select")).toBeVisible();
+  // Garage focuses the vehicle returning from the paint shop.
+  const focused = await page.evaluate(
+    () => document.activeElement?.closest("[data-vehicle]")?.getAttribute("data-vehicle"),
+  );
+  expect(focused).toBe("monster-truck");
   const row = page.locator('[data-vehicle="monster-truck"] .finish-row');
   await expect(row).toContainText("E2E Flames");
   await row.getByRole("button", { name: "Default finish" }).click();
@@ -74,6 +83,91 @@ test("the active finish paints the in-game truck", async ({ page }) => {
   const paint = await page.evaluate(() => window.__game!.truckPaint());
   expect(paint.dabs).toBe(2);
   expect(paint.fills).toBeGreaterThan(0);
+});
+
+test("save offers to use the vehicle now", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.__game);
+  await page.getByRole("button", { name: "Select vehicle" }).click();
+  await page.locator('[data-vehicle="monster-truck"] [data-paint-shop]').click();
+  await page.locator("#paint-name").fill("Driver");
+  await page.locator("#paint-save").click();
+  await page.locator("#paint-confirm-ok").click();
+  await expect(page.locator("#level-select")).toBeVisible();
+  const picked = await page.evaluate(() => localStorage.getItem("vehicle"));
+  expect(picked).toBe("monster-truck");
+});
+
+test("dropper picks the color under the cursor", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.__game);
+  await page.getByRole("button", { name: "Select vehicle" }).click();
+  await page.locator('[data-vehicle="monster-truck"] [data-paint-shop]').click();
+  const box = (await page.locator("#paint-canvas").boundingBox())!;
+  const dot = { x: box.x + box.width * 0.5, y: box.y + box.height * 0.5 };
+  await page.mouse.move(dot.x, dot.y);
+  await page.mouse.down();
+  await page.mouse.move(dot.x + 2, dot.y + 2, { steps: 2 });
+  await page.mouse.up();
+  await page.locator("#paint-color").fill("#0000ff");
+  await page.locator('[data-tool="dropper"]').click();
+  await page.mouse.click(dot.x, dot.y);
+  await expect(page.locator("#paint-color")).toHaveValue("#ff2d2d");
+});
+
+test("color wheel picks hues by angle", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.__game);
+  await page.getByRole("button", { name: "Select vehicle" }).click();
+  await page.locator('[data-vehicle="monster-truck"] [data-paint-shop]').click();
+  const box = (await page.locator("#paint-wheel").boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const read = () =>
+    page.evaluate(() => (document.getElementById("paint-color") as HTMLInputElement).value);
+  await page.mouse.click(cx + 64, cy);
+  const east = await read();
+  expect(east.slice(1, 3)).toBe("ff");
+  expect(parseInt(east.slice(3, 5), 16)).toBeLessThanOrEqual(16);
+  expect(parseInt(east.slice(5, 7), 16)).toBeLessThanOrEqual(16);
+  await page.mouse.click(cx - 64, cy);
+  const west = await read();
+  expect(parseInt(west.slice(1, 3), 16)).toBeLessThanOrEqual(16);
+  expect(parseInt(west.slice(3, 5), 16)).toBeGreaterThanOrEqual(240);
+  expect(parseInt(west.slice(5, 7), 16)).toBeGreaterThanOrEqual(240);
+});
+
+test("leaving with unsaved paint warns first", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.__game);
+  await page.getByRole("button", { name: "Select vehicle" }).click();
+  await page.locator('[data-vehicle="monster-truck"] [data-paint-shop]').click();
+  const box = (await page.locator("#paint-canvas").boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.5, { steps: 4 });
+  await page.mouse.up();
+  await page.locator("#paint-back").click();
+  await expect(page.locator("#paint-confirm")).toBeVisible();
+  await expect(page.locator("#paint-confirm h2")).toHaveText("Unsaved paint");
+  await page.locator("#paint-confirm-cancel").click();
+  await expect(page.locator("#paint-shop")).toBeVisible();
+  await page.locator("#paint-back").click();
+  await page.locator("#paint-confirm-ok").click();
+  await expect(page.locator("#vehicle-select")).toBeVisible();
+});
+
+test("c and l shortcuts stay inside the paint shop", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.__game);
+  await page.getByRole("button", { name: "Select vehicle" }).click();
+  await page.locator('[data-vehicle="monster-truck"] [data-paint-shop]').click();
+  await expect(page.locator("#paint-shop")).toBeVisible();
+  await page.keyboard.press("c");
+  await page.keyboard.press("l");
+  await expect(page.locator("#paint-shop")).toBeVisible();
+  await expect(page.locator("#vehicle-select")).toBeHidden();
+  await expect(page.locator("#level-select")).toBeHidden();
 });
 
 test("undo and reset restore the factory finish", async ({ page }) => {

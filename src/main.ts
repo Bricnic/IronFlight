@@ -98,6 +98,7 @@ async function boot() {
   let screens: ReturnType<typeof createLevelSelect>;
   let vehicleScreens: ReturnType<typeof createVehicleSelect>;
   let paintScreens: ReturnType<typeof createPaintShop>;
+  let lastPaintVehicle: string | null = null;
   let editorScreens: ReturnType<typeof createLevelEditor>;
   let settingsScreens: ReturnType<typeof createSettings>;
   let pauseScreens: ReturnType<typeof createPauseMenu>;
@@ -351,9 +352,22 @@ async function boot() {
     settingsScreens?.hide();
     paintScreens?.hide();
     vehicleScreens.show();
+    if (lastPaintVehicle) {
+      const card = document.querySelector(
+        `#vehicle-select [data-vehicle="${lastPaintVehicle}"]`,
+      );
+      lastPaintVehicle = null;
+      if (card instanceof HTMLElement) {
+        card.scrollIntoView({ block: "center" });
+        card
+          .querySelector<HTMLButtonElement>(".vehicle-pick")
+          ?.focus({ preventScroll: true });
+      }
+    }
     panel.hidden = true;
   }
   function showPaintShop(vehicleId: string) {
+    lastPaintVehicle = vehicleId;
     surface = "menu";
     closePause();
     clearConfetti();
@@ -436,7 +450,10 @@ async function boot() {
     undefined,
     (id) => showPaintShop(id),
   );
-  paintScreens = createPaintShop(app, showVehicleSelect);
+  paintScreens = createPaintShop(app, showVehicleSelect, (id) => {
+    localStorage.setItem("vehicle", id);
+    showLevelSelect();
+  });
   $("vehicle-select-button").onclick = showVehicleSelect;
   editorScreens = createLevelEditor(app, showLevelSelect, (id) =>
     startOfficial(id),
@@ -1033,12 +1050,13 @@ async function boot() {
       if (!e.repeat) toggleGhosts();
       return;
     }
-    if (k === "l") {
+    // The paint shop owns c/l: leaving by shortcut would drop unsaved paint.
+    if (k === "l" && !paintScreens?.isVisible()) {
       e.preventDefault();
       if (!e.repeat) showLevelSelect();
       return;
     }
-    if (k === "c") {
+    if (k === "c" && !paintScreens?.isVisible()) {
       e.preventDefault();
       if (!e.repeat) showVehicleSelect();
       return;

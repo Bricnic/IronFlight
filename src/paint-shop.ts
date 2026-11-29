@@ -16,14 +16,18 @@ import {
   type PaintFill,
 } from "./customizations";
 
-type Tool = "spray" | "bucket" | "orbit";
+type Tool = "spray" | "bucket" | "dropper" | "orbit";
 const SWATCHES = [
   0xff2d2d, 0xff7a1a, 0xffc93b, 0x37d67a,
   0x2f9dff, 0x7a4dff, 0xff6fe0, 0xf5f2ea,
   0x22262b, 0x8a939c, 0x5a3a1e, 0x0fb5a6,
 ];
 
-export function createPaintShop(host: HTMLElement, onBack: () => void) {
+export function createPaintShop(
+  host: HTMLElement,
+  onBack: () => void,
+  onUseNow: (vehicleId: string) => void,
+) {
   const screen = document.createElement("main");
   screen.id = "paint-shop";
   screen.hidden = true;
@@ -33,9 +37,11 @@ export function createPaintShop(host: HTMLElement, onBack: () => void) {
 <div class="settings-grid" role="radiogroup" aria-label="Tool">
 <button class="vehicle-pick" role="radio" data-tool="spray" aria-label="Spray can"><div class="track-card-body"><div class="track-card-heading"><h2>Spray</h2></div><p>Drag on the car to spray markings.</p></div></button>
 <button class="vehicle-pick" role="radio" data-tool="bucket" aria-label="Paint bucket"><div class="track-card-body"><div class="track-card-heading"><h2>Bucket</h2></div><p>Click a region to recolor it.</p></div></button>
+<button class="vehicle-pick" role="radio" data-tool="dropper" aria-label="Eye dropper"><div class="track-card-body"><div class="track-card-heading"><h2>Dropper</h2></div><p>Click the car to pick its color.</p></div></button>
 <button class="vehicle-pick" role="radio" data-tool="orbit" aria-label="Orbit camera"><div class="track-card-body"><div class="track-card-heading"><h2>Orbit</h2></div><p>Drag to turn the car.</p></div></button>
 </div>
 <div class="paint-row" role="group" aria-label="Paint color"><div id="paint-swatches"></div><input id="paint-color" type="color" value="#ff2d2d" aria-label="Custom paint color"></div>
+<div class="paint-row paint-wheel-row"><canvas id="paint-wheel" width="140" height="140" aria-label="Color wheel"></canvas></div>
 <label class="paint-slider">Spray size <input id="paint-size" type="range" min="0.06" max="0.3" step="0.01" value="0.14"><span id="paint-size-value"></span></label>
 <label class="paint-slider">Bucket tolerance <input id="paint-tolerance" type="range" min="0" max="100" step="1" value="8"><span id="paint-tolerance-value"></span></label>
 <div class="paint-row"><button id="paint-undo" class="header-action">Undo</button><button id="paint-reset" class="header-action">Reset to factory</button></div>
@@ -187,6 +193,20 @@ export function createPaintShop(host: HTMLElement, onBack: () => void) {
     status(`Filled ${hit.part}.`);
   }
 
+  function dropperAt(event: PointerEvent) {
+    const hit = pick(event);
+    if (!hit) return;
+    setColor(hit.color);
+    status(`Picked #${hit.color.toString(16).padStart(6, "0")}.`);
+  }
+
+  function setColor(hex: number) {
+    color = hex;
+    ($("paint-color") as HTMLInputElement).value =
+      `#${hex.toString(16).padStart(6, "0")}`;
+    paintSwatches();
+  }
+
   canvas.addEventListener("pointerdown", (event) => {
     downAt = { x: event.clientX, y: event.clientY };
     if (tool === "spray" && event.button === 0) {
@@ -201,9 +221,12 @@ export function createPaintShop(host: HTMLElement, onBack: () => void) {
     if (stroking) sprayAt(event);
   });
   const endStroke = (event: PointerEvent) => {
-    if (tool === "bucket" && downAt && event.button === 0) {
+    if ((tool === "bucket" || tool === "dropper") && downAt && event.button === 0) {
       const moved = Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y);
-      if (moved < 6) fillAt(event);
+      if (moved < 6) {
+        if (tool === "bucket") fillAt(event);
+        else dropperAt(event);
+      }
     }
     stroking = false;
     lastDab = null;
@@ -244,17 +267,118 @@ export function createPaintShop(host: HTMLElement, onBack: () => void) {
     swatch.dataset.color = String(hex);
     swatch.setAttribute("aria-label", `Paint #${hex.toString(16).padStart(6, "0")}`);
     swatch.style.background = `#${hex.toString(16).padStart(6, "0")}`;
-    swatch.onclick = () => {
-      color = hex;
-      ($("paint-color") as HTMLInputElement).value = swatch.style.background;
-      paintSwatches();
-    };
+    swatch.onclick = () => setColor(hex);
     swatchWrap.append(swatch);
   }
   ($("paint-color") as HTMLInputElement).oninput = (event) => {
     color = parseInt((event.target as HTMLInputElement).value.slice(1), 16);
     paintSwatches();
   };
+
+  const wheel = $("paint-wheel") as HTMLCanvasElement;
+  const wheelCtx = wheel.getContext("2d")!;
+  const WHEEL_C = 70;
+  const WHEEL_R = 66;
+  const hsvToRgb = (h: number, s: number, v: number): [number, number, number] => {
+    const i = Math.floor(h * 6);
+    const f = h * 6 - i;
+    const p = v * (1 - s);
+    const q = v * (1 - f * s);
+    const t = v * (1 - (1 - f) * s);
+    const sectors: Record<number, [number, number, number]> = {
+      0: [v, t, p],
+      1: [q, v, p],
+      2: [p, v, t],
+      3: [p, q, v],
+      4: [t, p, v],
+      5: [v, p, q],
+    };
+    return sectors[((i % 6) + 6) % 6].map((c) => Math.round(c * 255)) as [number, number, number];
+  };
+  let wheelSel: { x: number; y: number } | null = null;
+  function drawWheel() {
+    const img = wheelCtx.createImageData(wheel.width, wheel.height);
+    for (let y = 0; y < wheel.height; y++) {
+      for (let x = 0; x < wheel.width; x++) {
+        const dx = x + 0.5 - WHEEL_C;
+        const dy = y + 0.5 - WHEEL_C;
+        const r = Math.hypot(dx, dy);
+        if (r > WHEEL_R) continue;
+        const h = ((Math.atan2(dy, dx) / (Math.PI * 2)) % 1 + 1) % 1;
+        const [rr, gg, bb] = hsvToRgb(h, r / WHEEL_R, 1);
+        const o = (y * wheel.width + x) * 4;
+        img.data[o] = rr;
+        img.data[o + 1] = gg;
+        img.data[o + 2] = bb;
+        img.data[o + 3] = 255;
+      }
+    }
+    wheelCtx.putImageData(img, 0, 0);
+    if (wheelSel) {
+      wheelCtx.beginPath();
+      wheelCtx.arc(wheelSel.x, wheelSel.y, 6, 0, Math.PI * 2);
+      wheelCtx.lineWidth = 2;
+      wheelCtx.strokeStyle = "#fff";
+      wheelCtx.stroke();
+    }
+  }
+  function wheelPick(event: PointerEvent) {
+    const rect = wheel.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * wheel.width;
+    const y = ((event.clientY - rect.top) / rect.height) * wheel.height;
+    const dx = x - WHEEL_C;
+    const dy = y - WHEEL_C;
+    const r = Math.hypot(dx, dy);
+    if (r > WHEEL_R) return;
+    const h = ((Math.atan2(dy, dx) / (Math.PI * 2)) % 1 + 1) % 1;
+    const [rr, gg, bb] = hsvToRgb(h, Math.min(1, r / WHEEL_R), 1);
+    wheelSel = { x, y };
+    drawWheel();
+    setColor((rr << 16) | (gg << 8) | bb);
+  }
+  wheel.addEventListener("pointerdown", (event) => {
+    wheel.setPointerCapture(event.pointerId);
+    wheelPick(event);
+  });
+  wheel.addEventListener("pointermove", (event) => {
+    if (event.buttons & 1) wheelPick(event);
+  });
+  drawWheel();
+
+  function confirmDialog(opts: {
+    title: string;
+    body: string;
+    ok: string;
+    cancel: string;
+  }): Promise<boolean> {
+    return new Promise((resolve) => {
+      const overlay = document.createElement("div");
+      overlay.id = "paint-confirm";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.innerHTML = `<div class="paint-confirm-card"><h2></h2><p></p><div class="paint-row"><button id="paint-confirm-ok" class="header-action"></button><button id="paint-confirm-cancel" class="header-action"></button></div></div>`;
+      overlay.querySelector("h2")!.textContent = opts.title;
+      overlay.querySelector("p")!.textContent = opts.body;
+      const ok = overlay.querySelector<HTMLButtonElement>("#paint-confirm-ok")!;
+      const cancel = overlay.querySelector<HTMLButtonElement>("#paint-confirm-cancel")!;
+      ok.textContent = opts.ok;
+      cancel.textContent = opts.cancel;
+      const done = (value: boolean) => {
+        overlay.remove();
+        resolve(value);
+      };
+      ok.onclick = () => done(true);
+      cancel.onclick = () => done(false);
+      overlay.addEventListener("pointerdown", (event) => {
+        if (event.target === overlay) done(false);
+      });
+      screen.append(overlay);
+      ok.focus();
+    });
+  }
+  const opsSnapshot = () => JSON.stringify({ fills, dabs });
+  let cleanSnapshot = opsSnapshot();
+  const isDirty = () => opsSnapshot() !== cleanSnapshot;
   const sizeInput = $("paint-size") as HTMLInputElement;
   const paintSize = () => {
     spraySize = Number(sizeInput.value);
@@ -281,7 +405,7 @@ export function createPaintShop(host: HTMLElement, onBack: () => void) {
     rebuildPreview();
     status("Factory finish restored.");
   };
-  $("paint-save").onclick = () => {
+  $("paint-save").onclick = async () => {
     const nameInput = $("paint-name") as HTMLInputElement;
     const saved = saveCustomization(vehicleId, nameInput.value || `Custom ${listCustomizations(vehicleId).length + 1}`, fills, dabs);
     if (!saved) {
@@ -291,7 +415,15 @@ export function createPaintShop(host: HTMLElement, onBack: () => void) {
     setActiveFinish(vehicleId, saved.id);
     nameInput.value = "";
     paintFinishes();
+    cleanSnapshot = opsSnapshot();
     status(`Saved “${saved.name}”.`);
+    const useNow = await confirmDialog({
+      title: `Use ${getVehicle(vehicleId).name}?`,
+      body: `Drive it now with “${saved.name}”.`,
+      ok: "Use now",
+      cancel: "Stay here",
+    });
+    if (useNow) onUseNow(vehicleId);
   };
 
   function paintFinishes() {
@@ -366,7 +498,19 @@ export function createPaintShop(host: HTMLElement, onBack: () => void) {
     raf = requestAnimationFrame(loop);
   };
 
-  $("paint-back").onclick = onBack;
+  $("paint-back").onclick = async () => {
+    if (
+      isDirty() &&
+      !(await confirmDialog({
+        title: "Unsaved paint",
+        body: "Leave without saving?",
+        ok: "Discard",
+        cancel: "Keep painting",
+      }))
+    )
+      return;
+    onBack();
+  };
   return {
     show(id: string) {
       vehicleId = id;
@@ -379,6 +523,7 @@ export function createPaintShop(host: HTMLElement, onBack: () => void) {
         normal: [...d.normal] as [number, number, number],
       }));
       undoStack = [];
+      cleanSnapshot = opsSnapshot();
       paintTool("spray");
       paintSwatches();
       paintSize();
@@ -398,6 +543,9 @@ export function createPaintShop(host: HTMLElement, onBack: () => void) {
       disposeVehicle();
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
+    },
+    isVisible() {
+      return !screen.hidden;
     },
   };
 }
