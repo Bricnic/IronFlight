@@ -1,0 +1,562 @@
+{
+  "name": "Laser Grid Lockdown",
+  "mode": "race",
+  "spawn": {
+    "x": 0,
+    "y": 2,
+    "z": -20,
+    "yaw": 0
+  },
+  "checkpoints": [
+    {
+      "x": 0,
+      "z": 30
+    },
+    {
+      "x": 0,
+      "z": 90
+    },
+    {
+      "x": 0,
+      "z": 150
+    },
+    {
+      "x": 0,
+      "z": 210
+    },
+    {
+      "x": 0,
+      "z": 270
+    },
+    {
+      "x": 0,
+      "z": 330
+    },
+    {
+      "x": 0,
+      "z": 375
+    }
+  ],
+  "solids": [
+    {
+      "id": "g1",
+      "kind": "ground",
+      "x": 0,
+      "y": -0.6,
+      "z": 175,
+      "w": 190,
+      "h": 1.2,
+      "d": 450,
+      "color": 4869472,
+      "texture": "asphalt_02"
+    },
+    {
+      "id": "r-main-0",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -22.11,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-1",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -6.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-2",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 9.42,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-3",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 25.2,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-4",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 40.97,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-5",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 56.74,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-6",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 72.5,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.72,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-7",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 88.27,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-8",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 104.04,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-9",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 119.81,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-10",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 135.57,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-11",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 151.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-12",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 167.12,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-13",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 182.89,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-14",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 198.66,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-15",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 214.43,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-16",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 230.2,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-17",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 245.97,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-18",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 261.74,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-19",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 277.5,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.72,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-20",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 293.27,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-21",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 309.03,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-22",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 324.81,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-23",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 340.58,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-24",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 356.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-25",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 372.12,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14207231,
+      "texture": "neon_asphalt_01",
+      "lightLumens": 120,
+      "lightColor": 10117088
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "gold-star-1",
+      "kind": "gold-star",
+      "x": -4,
+      "z": 150,
+      "y": 2
+    },
+    {
+      "id": "grid-a",
+      "kind": "laser-grid",
+      "x": 0,
+      "z": 90,
+      "delay": 1
+    },
+    {
+      "id": "grid-b",
+      "kind": "laser-grid",
+      "x": 0,
+      "z": 210,
+      "delay": 1
+    },
+    {
+      "id": "grid-c",
+      "kind": "laser-grid",
+      "x": 0,
+      "z": 330,
+      "delay": 4
+    },
+    {
+      "id": "sky-bridge-5",
+      "kind": "sky-bridge",
+      "x": 0,
+      "z": 45
+    },
+    {
+      "id": "sky-bridge-6",
+      "kind": "sky-bridge",
+      "x": 0,
+      "z": 130
+    },
+    {
+      "id": "sky-bridge-7",
+      "kind": "sky-bridge",
+      "x": 0,
+      "z": 250
+    },
+    {
+      "id": "sky-bridge-8",
+      "kind": "sky-bridge",
+      "x": 0,
+      "z": 290
+    },
+    {
+      "id": "neon-pylon-9",
+      "kind": "neon-pylon",
+      "x": -20,
+      "z": 60
+    },
+    {
+      "id": "neon-pylon-10",
+      "kind": "neon-pylon",
+      "x": 20,
+      "z": 120
+    },
+    {
+      "id": "neon-pylon-11",
+      "kind": "neon-pylon",
+      "x": -20,
+      "z": 180
+    },
+    {
+      "id": "neon-pylon-12",
+      "kind": "neon-pylon",
+      "x": 20,
+      "z": 240
+    },
+    {
+      "id": "neon-pylon-13",
+      "kind": "neon-pylon",
+      "x": -20,
+      "z": 300
+    },
+    {
+      "id": "neon-pylon-14",
+      "kind": "neon-pylon",
+      "x": 20,
+      "z": 360
+    },
+    {
+      "id": "holo-billboard-15",
+      "kind": "holo-billboard",
+      "x": 24,
+      "z": 100,
+      "yaw": -0.3
+    },
+    {
+      "id": "holo-billboard-16",
+      "kind": "holo-billboard",
+      "x": -24,
+      "z": 230,
+      "yaw": -0.3
+    },
+    {
+      "id": "holo-billboard-17",
+      "kind": "holo-billboard",
+      "x": 24,
+      "z": 350,
+      "yaw": -0.3
+    },
+    {
+      "id": "traffic-signal-18",
+      "kind": "traffic-signal",
+      "x": -18,
+      "z": 160
+    },
+    {
+      "id": "traffic-signal-19",
+      "kind": "traffic-signal",
+      "x": 18,
+      "z": 300
+    },
+    {
+      "id": "rooftop-vent-20",
+      "kind": "rooftop-vent",
+      "x": -22,
+      "z": 30
+    },
+    {
+      "id": "synth-sun-21",
+      "kind": "synth-sun",
+      "x": 30,
+      "z": 395,
+      "yaw": 3.1416
+    }
+  ],
+  "medals": {
+    "gold": 62,
+    "silver": 87,
+    "bronze": 118
+  },
+  "limit": 156,
+  "backgroundTemplate": "neon-city",
+  "forceNight": true
+}

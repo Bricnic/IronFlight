@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isGauntletMachine, isMedievalDecor, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isGauntletMachine, isMedievalDecor, isMystic, isNeonDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -133,6 +133,14 @@ import {
   MED_BANNER,
   MED_HUT,
   CATAPULT,
+  NEON_PYLON,
+  NEON_BILLBOARD,
+  NEON_VENT,
+  NEON_BRIDGE,
+  NEON_SIGNAL,
+  NEON_SUN,
+  LASER_GRID,
+  laserGridLit,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -1042,6 +1050,25 @@ export class DungeonPhysics {
     } else if (h.kind === "storm-cloud") {
       // Radial strike zone only: no static collider, like the snap traps.
       m.storm = { next: h.delay ?? (h.phase % STORM.period), last: -Infinity };
+    } else if (h.kind === "laser-grid") {
+      solid(LASER_GRID.postW, LASER_GRID.postH, LASER_GRID.postD, -LASER_GRID.postX, 0);
+      solid(LASER_GRID.postW, LASER_GRID.postH, LASER_GRID.postD, LASER_GRID.postX, 0);
+    } else if (isNeonDecor(h.kind)) {
+      // Bumpable scenery only: neon kinds have no strike entry, so after() never fires.
+      if (h.kind === "neon-pylon") {
+        solid(NEON_PYLON.w, NEON_PYLON.h, NEON_PYLON.d, 0, 0);
+      } else if (h.kind === "holo-billboard") {
+        solid(NEON_BILLBOARD.w, NEON_BILLBOARD.h, NEON_BILLBOARD.d, 0, 0);
+      } else if (h.kind === "rooftop-vent") {
+        solid(NEON_VENT.w, NEON_VENT.h, NEON_VENT.d, 0, 0);
+      } else if (h.kind === "sky-bridge") {
+        solid(NEON_BRIDGE.postW, NEON_BRIDGE.postH, NEON_BRIDGE.postD, -NEON_BRIDGE.postX, 0);
+        solid(NEON_BRIDGE.postW, NEON_BRIDGE.postH, NEON_BRIDGE.postD, NEON_BRIDGE.postX, 0);
+      } else if (h.kind === "traffic-signal") {
+        solid(NEON_SIGNAL.w, NEON_SIGNAL.h, NEON_SIGNAL.d, 0, 0);
+      } else if (h.kind === "synth-sun") {
+        solid(NEON_SUN.w, NEON_SUN.h, NEON_SUN.d, 0, 0);
+      }
     } else if (isMedievalDecor(h.kind)) {
       // Bumpable scenery only: medieval kinds have no strike entry, so after() never fires.
       if (h.kind === "castle-wall") {
@@ -1446,6 +1473,28 @@ export class DungeonPhysics {
       }
     }
     m.cannon.balls = live;
+  }
+  /** Security laser grid: the lit beam plane is instantly lethal. */
+  private laserGridHit(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving") return;
+    const shifted = s.time + (m.h.delay ?? m.h.phase);
+    if (!laserGridLit(shifted)) return;
+    const yaw = m.h.yaw ?? 0;
+    const dx = p.x - m.h.x, dz = p.z - m.h.z;
+    const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+    const lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    if (Math.abs(lx) > LASER_GRID.postX - LASER_GRID.postW / 2) return;
+    if (Math.abs(lz) > LASER_GRID.halfDepth) return;
+    const dy = p.y - (m.h.y ?? 0);
+    if (dy < -1 || dy > LASER_GRID.height) return;
+    m.contacts++;
+    s.damage("chassis-front", 10000);
+    s.damageEvents.push({
+      source: "laser-grid",
+      part: "chassis-front",
+      time: s.time,
+    });
   }
   /** Siege catapult: lobs a heavy stone in a high arc, lethal on contact. */
   private fireCatapult(m: Mechanism) {
@@ -2603,6 +2652,10 @@ export class DungeonPhysics {
       }
       if (h.kind === "catapult") {
         this.catapultStoneHit(m);
+        continue;
+      }
+      if (h.kind === "laser-grid") {
+        this.laserGridHit(m, p);
         continue;
       }
       if (h.kind === "pelican") {

@@ -17,7 +17,7 @@ import {
   type DungeonHazard,
 } from "./dungeon-hazards";
 import { dungeonHazards } from "./dungeon-hazards";
-import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isCloudHazard, isDinosaur, isGauntletMachine, isMedievalDecor, isMedievalHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
+import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isCloudHazard, isDinosaur, isGauntletMachine, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
 import { buildDinosaur, dinosaurAimPitch, poseDinosaur } from "./dinosaur-view";
 import { buildAnchor, buildPelican, buildShip, layAnchorChain, posePelican } from "./shipyard-view";
 import { buildSpider, poseSpider } from "./hollow-view";
@@ -41,7 +41,8 @@ import { TRAIN_WHEEL_R, buildWestDecor, buildWestHazard, poseWestDecor } from ".
 import { buildBayDecor, buildBayHazard, poseBayDecor, poseBayHazard } from "./bay-view";
 import { buildCloudDecor, buildCloudHazard, poseCloudDecor } from "./cloud-view";
 import { buildMedievalDecor, buildMedievalHazard, poseMedievalDecor } from "./medieval-view";
-import { CATAPULT, STORM, TRAIN } from "./dungeon-hazards";
+import { buildNeonDecor, buildNeonHazard, poseNeonDecor } from "./neon-view";
+import { CATAPULT, STORM, TRAIN, laserGridLit } from "./dungeon-hazards";
 import { buildChristmasDecor } from "./christmas-view";
 import { buildCandyLethal, poseCandyLethal } from "./candy-lethal-view";
 import { buildChristmasLethal, poseChristmasLethal } from "./christmas-lethal-view";
@@ -128,6 +129,7 @@ const labelMessages: Record<string, [string, string]> = {
   "kraken-tentacle": ["KRAKEN", "SLAMS SHUT / NEVER SWERVE WIDE"],
   "storm-cloud": ["STORM CELL", "LIGHTNING EVERY 6S / KEEP MOVING"],
   catapult: ["SIEGE ENGINE", "LOBS STONES / MIND THE SHADOW"],
+  "laser-grid": ["LASER GRID", "BEAMS CYCLE / CROSS WHEN DARK"],
   spider: ["WEB SPINNER", "STICKY SILK / RUNS YOU DOWN"],
   "cave-caterpillar": ["CAVE CATERPILLAR", "GIANT CRAWLER / TOUCH IS VENOM"],
   "cave-moth": ["DUST MOTH", "GREEN SPRINKLES / DODGE THE DUST"],
@@ -1088,6 +1090,11 @@ export function buildDungeonModel(h: DungeonHazard): Model {
   } else if (isMedievalHazard(h.kind)) {
     model.pivots = buildMedievalHazard(root, h.kind);
     root.add(buildDungeonLabel(h, 9));
+  } else if (isNeonDecor(h.kind)) {
+    model.pivots = buildNeonDecor(root, h.kind);
+  } else if (isNeonHazard(h.kind)) {
+    model.pivots = buildNeonHazard(root, h.kind);
+    root.add(buildDungeonLabel(h, 12));
   } else if (isChristmasDecor(h.kind)) {
     model.pivots = buildChristmasDecor(root, h.kind);
   } else if (isChristmasLethal(h.kind)) {
@@ -1395,6 +1402,14 @@ export class DungeonView extends T.Group {
         }
         continue;
       }
+      if (m.h.kind === "laser-grid") {
+        const beams = m.pivots[0];
+        if (beams) {
+          const shifted = s.time + (m.h.delay ?? m.h.phase);
+          beams.visible = laserGridLit(shifted);
+        }
+        continue;
+      }
       if (m.h.kind === "catapult") {
         const mech = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id);
         const arm = m.pivots[0];
@@ -1668,6 +1683,8 @@ export class DungeonView extends T.Group {
         poseCloudDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isMedievalDecor(m.h.kind)) {
         poseMedievalDecor(m.h.kind, m.pivots, s.time + m.h.phase);
+      } else if (isNeonDecor(m.h.kind)) {
+        poseNeonDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (m.h.kind === "candle") {
         m.pivots.forEach((f, i) => {
           const base = (f.userData.base as number | undefined) ?? 1;

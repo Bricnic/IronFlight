@@ -1,0 +1,28 @@
+{
+  "name": "neon-city",
+  "sky": { "top": 657419, "horizon": 5908590 },
+  "fog": { "color": 1315601, "near": 160, "far": 650 },
+  "sun": { "color": 9876735, "intensity": 1.4 },
+  "hemi": { "sky": 3955340, "ground": 1182214, "intensity": 1.0 },
+  "env": 0.5,
+  "shapes": [
+    {
+      "kind": "mesa",
+      "texture": "concrete_layers_02",
+      "count": 12,
+      "radius": 380,
+      "y": -6,
+      "size": [50, 110],
+      "seed": 801
+    }
+  ],
+  "clouds": {
+    "count": 8,
+    "y": [140, 220],
+    "radius": [300, 520],
+    "color": 2232883,
+    "opacity": 0.6,
+    "drift": 1,
+    "seed": 803
+  }
+}

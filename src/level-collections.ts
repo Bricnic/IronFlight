@@ -264,6 +264,21 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
     ],
     dream: "custom:medieval-kingdom-dream",
   },
+  {
+    id: "neon-city",
+    name: "Neon City",
+    theme:
+      "Synthwave night-city races with laser grids, glowing billboards and rooftops.",
+    art: "/collections/neon-city.jpg",
+    trackIds: [
+      "custom:synthwave-strip",
+      "custom:laser-grid-lockdown",
+      "custom:rooftop-run",
+      "custom:midnight-overdrive",
+      "custom:neon-city-dream",
+    ],
+    dream: "custom:neon-city-dream",
+  },
 ];
 
 const byTrack = new Map<string, LevelCollection>();

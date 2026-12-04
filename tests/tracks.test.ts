@@ -117,6 +117,11 @@ it("steps to the next and previous level with wraparound", () => {
     "Dragon Pass",
     "Drawbridge Keep",
     "Medieval Kingdom Dream",
+    "Synthwave Strip",
+    "Laser Grid Lockdown",
+    "Rooftop Run",
+    "Midnight Overdrive",
+    "Neon City Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -322,14 +327,24 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:drawbridge-keep", -1)).toBe("custom:dragon-pass");
   expect(stepTrackId("custom:drawbridge-keep", 1)).toBe("custom:medieval-kingdom-dream");
   expect(stepTrackId("custom:medieval-kingdom-dream", -1)).toBe("custom:drawbridge-keep");
-  expect(stepTrackId("custom:medieval-kingdom-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:medieval-kingdom-dream");
+  expect(stepTrackId("custom:medieval-kingdom-dream", 1)).toBe("custom:synthwave-strip");
+  expect(stepTrackId("custom:synthwave-strip", -1)).toBe("custom:medieval-kingdom-dream");
+  expect(stepTrackId("custom:synthwave-strip", 1)).toBe("custom:laser-grid-lockdown");
+  expect(stepTrackId("custom:laser-grid-lockdown", -1)).toBe("custom:synthwave-strip");
+  expect(stepTrackId("custom:laser-grid-lockdown", 1)).toBe("custom:rooftop-run");
+  expect(stepTrackId("custom:rooftop-run", -1)).toBe("custom:laser-grid-lockdown");
+  expect(stepTrackId("custom:rooftop-run", 1)).toBe("custom:midnight-overdrive");
+  expect(stepTrackId("custom:midnight-overdrive", -1)).toBe("custom:rooftop-run");
+  expect(stepTrackId("custom:midnight-overdrive", 1)).toBe("custom:neon-city-dream");
+  expect(stepTrackId("custom:neon-city-dream", -1)).toBe("custom:midnight-overdrive");
+  expect(stepTrackId("custom:neon-city-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:neon-city-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:medieval-kingdom-dream",
+    "custom:neon-city-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:medieval-kingdom-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:neon-city-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

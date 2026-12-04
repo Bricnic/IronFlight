@@ -725,6 +725,31 @@
           "bytes": 393776
         }
       }
+    },
+    {
+      "id": "neon_asphalt_01",
+      "source": "Gemini-generated (neon city)",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/neon_asphalt_01_diffuse.jpg",
+          "url": "Gemini-generated (neon city)",
+          "sha256": "94cb55c86892acccc15f475b788486e3a0abec3bb81947317e5ac087a434b746",
+          "bytes": 351938
+        },
+        "normal": {
+          "file": "/textures/neon_asphalt_01_normal.jpg",
+          "url": "Gemini-generated (neon city)",
+          "sha256": "b06a4728f570ff9097e4406edc0658a73b44f043bc308ac47bb0af63e110045b",
+          "bytes": 335618
+        },
+        "roughness": {
+          "file": "/textures/neon_asphalt_01_roughness.jpg",
+          "url": "Gemini-generated (neon city)",
+          "sha256": "ec748099703d82ae1810ef6e0324d042c7c44fc27b4cf2b00d14961a357c9abc",
+          "bytes": 200020
+        }
+      }
     }
   ]
 }

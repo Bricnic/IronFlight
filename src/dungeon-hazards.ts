@@ -218,6 +218,31 @@ export const MED_TOWER = { w: 7, h: 20, d: 7 } as const;
 export const MED_DRAW = { postW: 2.5, postH: 12, postD: 2.5, postX: 8 } as const;
 export const MED_BANNER = { w: 1.5, h: 10, d: 1.5 } as const;
 export const MED_HUT = { w: 9, h: 6, d: 8 } as const;
+/** Neon night-city decor, shared by the collider builder and the artist. Solid but never lethal. */
+export const NEON_PYLON = { w: 2.5, h: 16, d: 2.5 } as const;
+export const NEON_BILLBOARD = { w: 12, h: 9, d: 2 } as const;
+export const NEON_VENT = { w: 5, h: 3.5, d: 5 } as const;
+export const NEON_BRIDGE = { postW: 2.5, postH: 13, postD: 2.5, postX: 8.5 } as const;
+export const NEON_SIGNAL = { w: 1.5, h: 9, d: 1.5 } as const;
+export const NEON_SUN = { w: 10, h: 12, d: 2 } as const;
+/** Security laser grid: beams cycle on a fixed period, lethal while lit. */
+export const LASER_GRID = {
+  postW: 2,
+  postH: 10,
+  postD: 2,
+  postX: 8,
+  period: 6,
+  /** Beams burn during the first onTime seconds of each period. */
+  onTime: 2,
+  /** Lethal half-depth of the beam plane in local units. */
+  halfDepth: 1.5,
+  height: 8,
+} as const;
+/** True while the grid's beams burn for the given phase-shifted time. */
+export function laserGridLit(shifted: number) {
+  const t = ((shifted % LASER_GRID.period) + LASER_GRID.period) % LASER_GRID.period;
+  return t < LASER_GRID.onTime;
+}
 /** Siege catapult: lobs a heavy stone in a high arc onto the field. */
 export const CATAPULT = {
   baseW: 4,

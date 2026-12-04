@@ -1404,6 +1404,95 @@ const siegeBreaker = vehicle(
   },
 );
 
+const gridRunner = vehicle(
+  "grid-runner",
+  "Grid Runner",
+  "A light-cycle-inspired interceptor with underglow, a holo canopy and twinkling trace lines. On the grid.",
+  [0x0a0c14, 0x29e6ff, 0xff2a7a, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const cyan = finish(0x29e6ff, 0.25, 0.3);
+    const pink = finish(0xff2a7a, 0.25, 0.3);
+    // Hood: faceted nose with a twinkling light strip.
+    k.panel("hood", [1.6, 0.14, 1.2], [0, 0.7, 1.8], k.dark);
+    const stripMat = new T.MeshStandardMaterial({
+      color: 0x29e6ff,
+      emissive: 0x29e6ff,
+      emissiveIntensity: 2,
+      roughness: 0.3,
+    });
+    k.mesh("hood", new T.BoxGeometry(0.12, 0.06, 1.1), [0, 0.78, 1.8], stripMat);
+    twinklesOf(k.root).push({ mat: stripMat, phase: 0.3, base: 2 });
+    for (const x of [-0.7, 0.7])
+      k.mesh("hood", new T.BoxGeometry(0.5, 0.1, 0.9), [x, 0.72, 1.8], pink);
+    // Roof: holo canopy with a glowing frame.
+    const canopy = k.mesh(
+      "roof",
+      new T.SphereGeometry(0.75, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2),
+      [0, 1.35, -0.5],
+      new T.MeshStandardMaterial({
+        color: 0x29e6ff,
+        emissive: 0x1899bb,
+        emissiveIntensity: 0.9,
+        roughness: 0.15,
+        metalness: 0.4,
+        transparent: true,
+        opacity: 0.85,
+      }),
+    );
+    canopy.scale.set(1, 0.7, 1.3);
+    for (const x of [-0.7, 0.7])
+      k.bar("roof", [x, 1.35, -1.2], [x, 1.35, 0.2], 0.04, cyan);
+    mountedBeacon(k, [0, 1.51, -0.05], 0x29e6ff);
+    // Bed: engine deck with twinkling exhaust ring.
+    k.panel("bed", [1.7, 0.14, 1.5], [0, 0.95, -1.85], k.dark);
+    const exhaustMat = new T.MeshStandardMaterial({
+      color: 0xff2a7a,
+      emissive: 0xff2a7a,
+      emissiveIntensity: 2,
+      roughness: 0.3,
+    });
+    const exhaust = k.mesh(
+      "bed",
+      new T.TorusGeometry(0.35, 0.08, 12, 32),
+      [0, 1.1, -2.3],
+      exhaustMat,
+    );
+    exhaust.rotation.x = 0;
+    twinklesOf(k.root).push({ mat: exhaustMat, phase: 1.7, base: 2 });
+    for (const x of [-0.5, 0.5])
+      k.mesh("bed", new T.BoxGeometry(0.3, 0.12, 1.2), [x, 1.0, -1.85], cyan);
+    // Doors: full-length light traces.
+    for (const side of sides) {
+      k.mesh(
+        door(side),
+        new T.BoxGeometry(0.06, 0.1, 2.2),
+        [side * 1.24, 0.5, -0.2],
+        side < 0 ? cyan : pink,
+      );
+      k.mesh(
+        door(side),
+        new T.CylinderGeometry(0.09, 0.09, 0.5, 16),
+        [side * 1.24, 0.25, 0.7],
+        k.dark,
+      );
+    }
+    // Bumpers: underglow blades front and rear.
+    k.mesh(
+      "bumper-front",
+      new T.BoxGeometry(1.8, 0.08, 0.3),
+      [0, 0.12, 2.75],
+      stripMat,
+    );
+    k.mesh(
+      "bumper-rear",
+      new T.BoxGeometry(1.8, 0.08, 0.3),
+      [0, 0.12, -2.75],
+      exhaustMat,
+    );
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -1419,6 +1508,7 @@ export const DREAM_VEHICLES = [
   jollyRoger,
   stormChaser,
   siegeBreaker,
+  gridRunner,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

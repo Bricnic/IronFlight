@@ -31,6 +31,7 @@ export const TEXTURE_IDS = [
   "dock_planks_01",
   "sky_meadow_01",
   "castle_stone_01",
+  "neon_asphalt_01",
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 export const PROP_PREFAB_KINDS = [
@@ -389,6 +390,25 @@ export type MedievalHazardKind = (typeof MEDIEVAL_HAZARD_KINDS)[number];
 export function isMedievalHazard(kind: string): kind is MedievalHazardKind {
   return (MEDIEVAL_HAZARD_KINDS as readonly string[]).includes(kind);
 }
+/** Neon decor: solid non-lethal night-city scenery. */
+export const NEON_PREFAB_KINDS = [
+  "neon-pylon",
+  "holo-billboard",
+  "rooftop-vent",
+  "sky-bridge",
+  "traffic-signal",
+  "synth-sun",
+] as const;
+export type NeonKind = (typeof NEON_PREFAB_KINDS)[number];
+export function isNeonDecor(kind: string): kind is NeonKind {
+  return (NEON_PREFAB_KINDS as readonly string[]).includes(kind);
+}
+/** Neon hazards: the cycling laser grid, served through the dungeon pipeline. */
+export const NEON_HAZARD_KINDS = ["laser-grid"] as const;
+export type NeonHazardKind = (typeof NEON_HAZARD_KINDS)[number];
+export function isNeonHazard(kind: string): kind is NeonHazardKind {
+  return (NEON_HAZARD_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -433,6 +453,8 @@ export const DUNGEON_PREFAB_KINDS = [
   ...CLOUD_HAZARD_KINDS,
   ...MEDIEVAL_PREFAB_KINDS,
   ...MEDIEVAL_HAZARD_KINDS,
+  ...NEON_PREFAB_KINDS,
+  ...NEON_HAZARD_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;
@@ -467,7 +489,8 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
  * dungeon/gauntlet/comic physics):
  * - lethal: insta-kill on contact/strike (snap traps, jaw chompers,
  *   lime-chomper, boulder, volcano, spikes, pelican, spider, mailbox,
- *   birthday-card, asteroid, meteor, train, cannon, kraken-tentacle, catapult).
+ *   birthday-card, asteroid, meteor, train, cannon, kraken-tentacle,
+ *   catapult, laser-grid).
  * - dangerous: significant non-instant harm (dinos, poison/confusion,
  *   UFO lasers, fire/water/sharks, gauntlet machines, bumper rams, storms...).
  * - destructibles: knocked over or destroyed (props, loose blocks, ice).
@@ -501,6 +524,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
   "cannon",
   "kraken-tentacle",
   "catapult",
+  "laser-grid",
 ]);
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([
@@ -611,7 +635,7 @@ export interface CustomPrefab {
   trigger?: number;
   /** Hammer rotation multiplier: 1 preserves normal speed; 0 stops the rotor. */
   spinSpeed?: number;
-  /** First-shot delay in sim seconds for cannons, storm cells and catapults. Omitted, staggers from the hazard phase. */
+  /** First-shot delay in sim seconds for cannons, storm cells, catapults and laser grids. Omitted, staggers from the hazard phase. */
   delay?: number;
 }
 /** Hover height above the placement surface for kinds that float by default. */
@@ -987,10 +1011,11 @@ export function validateCustomLevel(input: unknown): CustomLevel {
       p?.delay === undefined ||
         ((p?.kind === "cannon" ||
           p?.kind === "storm-cloud" ||
-          p?.kind === "catapult") &&
+          p?.kind === "catapult" ||
+          p?.kind === "laser-grid") &&
           finite(p.delay) &&
           p.delay >= 0),
-      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud or catapult`,
+      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult or laser-grid`,
     );
   }
   for (const [i, item] of [spawn, ...solids, ...prefabs, ...checkpoints, ...collectibles, ...demolish, ...rings].entries()) {

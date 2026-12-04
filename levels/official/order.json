@@ -433,5 +433,30 @@
     "file": "/official/medieval-kingdom/Medieval Kingdom Dream.json",
     "thumbnail": "/tracks/medieval-kingdom-dream.png",
     "description": "Tour the moonlit bailey, beat the dragon, earn wings and fly the moat gorge."
+  },
+  {
+    "file": "/official/neon-city/Synthwave Strip.json",
+    "thumbnail": "/tracks/synthwave-strip.png",
+    "description": "Cruise the glowing boulevard under sky bridges, past pylons and billboards."
+  },
+  {
+    "file": "/official/neon-city/Laser Grid Lockdown.json",
+    "thumbnail": "/tracks/laser-grid-lockdown.png",
+    "description": "Thread three cycling laser grids on the lockdown straight. Cross only when dark."
+  },
+  {
+    "file": "/official/neon-city/Rooftop Run.json",
+    "thumbnail": "/tracks/rooftop-run.png",
+    "description": "Sweep the rooftop S-curves past vents and billboards, through the grid gate."
+  },
+  {
+    "file": "/official/neon-city/Midnight Overdrive.json",
+    "thumbnail": "/tracks/midnight-overdrive.png",
+    "description": "Final grid gauntlet at full overdrive, racing the synth sun to the line."
+  },
+  {
+    "file": "/official/neon-city/Neon City Dream.json",
+    "thumbnail": "/tracks/neon-city-dream.png",
+    "description": "Cross the dream grid, earn wings and fly the tower gap to the synth-sun finish."
   }
 ]
