@@ -107,6 +107,11 @@ it("steps to the next and previous level with wraparound", () => {
     "Kraken Wharf",
     "Dead Mans Cay",
     "Buccaneer Bay Dream",
+    "Cirrus Sprint",
+    "Rainbow Span",
+    "Thunderhead Alley",
+    "Tempest Spire",
+    "Cloud Kingdom Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -292,14 +297,24 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:dead-mans-cay", -1)).toBe("custom:kraken-wharf");
   expect(stepTrackId("custom:dead-mans-cay", 1)).toBe("custom:buccaneer-bay-dream");
   expect(stepTrackId("custom:buccaneer-bay-dream", -1)).toBe("custom:dead-mans-cay");
-  expect(stepTrackId("custom:buccaneer-bay-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:buccaneer-bay-dream");
+  expect(stepTrackId("custom:buccaneer-bay-dream", 1)).toBe("custom:cirrus-sprint");
+  expect(stepTrackId("custom:cirrus-sprint", -1)).toBe("custom:buccaneer-bay-dream");
+  expect(stepTrackId("custom:cirrus-sprint", 1)).toBe("custom:rainbow-span");
+  expect(stepTrackId("custom:rainbow-span", -1)).toBe("custom:cirrus-sprint");
+  expect(stepTrackId("custom:rainbow-span", 1)).toBe("custom:thunderhead-alley");
+  expect(stepTrackId("custom:thunderhead-alley", -1)).toBe("custom:rainbow-span");
+  expect(stepTrackId("custom:thunderhead-alley", 1)).toBe("custom:tempest-spire");
+  expect(stepTrackId("custom:tempest-spire", -1)).toBe("custom:thunderhead-alley");
+  expect(stepTrackId("custom:tempest-spire", 1)).toBe("custom:cloud-kingdom-dream");
+  expect(stepTrackId("custom:cloud-kingdom-dream", -1)).toBe("custom:tempest-spire");
+  expect(stepTrackId("custom:cloud-kingdom-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:cloud-kingdom-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:buccaneer-bay-dream",
+    "custom:cloud-kingdom-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:buccaneer-bay-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:cloud-kingdom-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

@@ -82,3 +82,10 @@ stylized look better than photoscanned stone.
   `scripts/gemini-image.mjs` (gemini-3.1-flash-image, seamless prompt).
   Normal/roughness maps derived with `scripts/derive-texture-maps.mjs`.
   See `manifest.json` for file hashes.
+
+## Gemini-generated (cloud kingdom collection)
+
+- `sky_meadow_01_diffuse` -- generated with
+  `scripts/gemini-image.mjs` (gemini-3.1-flash-image, seamless prompt).
+  Normal/roughness maps derived with `scripts/derive-texture-maps.mjs`.
+  See `manifest.json` for file hashes.

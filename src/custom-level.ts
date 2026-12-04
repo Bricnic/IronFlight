@@ -29,6 +29,7 @@ export const TEXTURE_IDS = [
   "temple_stone_01",
   "canyon_sand_01",
   "dock_planks_01",
+  "sky_meadow_01",
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 export const PROP_PREFAB_KINDS = [
@@ -349,6 +350,25 @@ export type BayHazardKind = (typeof BAY_HAZARD_KINDS)[number];
 export function isBayHazard(kind: string): kind is BayHazardKind {
   return (BAY_HAZARD_KINDS as readonly string[]).includes(kind);
 }
+/** Cloud decor: solid non-lethal sky-island scenery. */
+export const CLOUD_PREFAB_KINDS = [
+  "cloud-puff",
+  "rainbow-arch",
+  "floating-rock",
+  "island-keel",
+  "sky-lantern",
+  "zephyr-flag",
+] as const;
+export type CloudKind = (typeof CLOUD_PREFAB_KINDS)[number];
+export function isCloudDecor(kind: string): kind is CloudKind {
+  return (CLOUD_PREFAB_KINDS as readonly string[]).includes(kind);
+}
+/** Cloud hazards: the lightning storm cell, served through the dungeon pipeline. */
+export const CLOUD_HAZARD_KINDS = ["storm-cloud"] as const;
+export type CloudHazardKind = (typeof CLOUD_HAZARD_KINDS)[number];
+export function isCloudHazard(kind: string): kind is CloudHazardKind {
+  return (CLOUD_HAZARD_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -389,6 +409,8 @@ export const DUNGEON_PREFAB_KINDS = [
   ...WEST_HAZARD_KINDS,
   ...BAY_PREFAB_KINDS,
   ...BAY_HAZARD_KINDS,
+  ...CLOUD_PREFAB_KINDS,
+  ...CLOUD_HAZARD_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;
@@ -425,7 +447,7 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
  *   lime-chomper, boulder, volcano, spikes, pelican, spider, mailbox,
  *   birthday-card, asteroid, meteor, train, cannon, kraken-tentacle).
  * - dangerous: significant non-instant harm (dinos, poison/confusion,
- *   UFO lasers, fire/water/sharks, gauntlet machines, bumper rams...).
+ *   UFO lasers, fire/water/sharks, gauntlet machines, bumper rams, storms...).
  * - destructibles: knocked over or destroyed (props, loose blocks, ice).
  * - colliders: rigid harmless scenery. This bucket also holds the few
  *   harmless kinds without colliders (bats, fairies, fireflies) and the
@@ -474,6 +496,7 @@ const DANGEROUS_PREFAB_KINDS = new Set<string>([
   "bouncy-castle",
   "helium-balloon",
   "birthday-candle",
+  "storm-cloud",
   "burning-coals",
   "hydrant",
   "burner",
@@ -565,7 +588,7 @@ export interface CustomPrefab {
   trigger?: number;
   /** Hammer rotation multiplier: 1 preserves normal speed; 0 stops the rotor. */
   spinSpeed?: number;
-  /** Cannon first-shot delay in sim seconds. Omitted, staggers from the hazard phase. */
+  /** First-shot delay in sim seconds for cannons and storm cells. Omitted, staggers from the hazard phase. */
   delay?: number;
 }
 /** Hover height above the placement surface for kinds that float by default. */
@@ -939,8 +962,10 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     check(
       errors,
       p?.delay === undefined ||
-        (p?.kind === "cannon" && finite(p.delay) && p.delay >= 0),
-      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon`,
+        ((p?.kind === "cannon" || p?.kind === "storm-cloud") &&
+          finite(p.delay) &&
+          p.delay >= 0),
+      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon or storm-cloud`,
     );
   }
   for (const [i, item] of [spawn, ...solids, ...prefabs, ...checkpoints, ...collectibles, ...demolish, ...rings].entries()) {

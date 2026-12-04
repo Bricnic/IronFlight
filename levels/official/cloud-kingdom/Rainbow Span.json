@@ -1,0 +1,597 @@
+{
+  "name": "Rainbow Span",
+  "mode": "race",
+  "spawn": {
+    "x": 0,
+    "y": 2,
+    "z": -20,
+    "yaw": 0
+  },
+  "checkpoints": [
+    {
+      "x": 0,
+      "z": 30
+    },
+    {
+      "x": 0,
+      "z": 90
+    },
+    {
+      "x": 0,
+      "z": 150
+    },
+    {
+      "x": 0,
+      "z": 210
+    },
+    {
+      "x": 0,
+      "z": 270
+    },
+    {
+      "x": 0,
+      "z": 330
+    },
+    {
+      "x": 0,
+      "z": 375
+    }
+  ],
+  "solids": [
+    {
+      "id": "g1",
+      "kind": "ground",
+      "x": 0,
+      "y": -0.6,
+      "z": 175,
+      "w": 170,
+      "h": 1.2,
+      "d": 450,
+      "color": 16777215,
+      "texture": "sky_meadow_01"
+    },
+    {
+      "id": "r-main-0",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": -22.93,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 16726876,
+      "lightLumens": 250,
+      "lightColor": 16726876
+    },
+    {
+      "id": "r-main-1",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": -8.79,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 16747038,
+      "lightLumens": 250,
+      "lightColor": 16747038
+    },
+    {
+      "id": "r-main-2",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 5.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.09,
+      "color": 15909376,
+      "lightLumens": 250,
+      "lightColor": 15909376
+    },
+    {
+      "id": "r-main-3",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 19.48,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 3134303,
+      "lightLumens": 250,
+      "lightColor": 3134303
+    },
+    {
+      "id": "r-main-4",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 33.62,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 2850274,
+      "lightLumens": 250,
+      "lightColor": 2850274
+    },
+    {
+      "id": "r-main-5",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 47.76,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 10117088,
+      "lightLumens": 250,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-6",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 61.9,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 16726876,
+      "lightLumens": 250,
+      "lightColor": 16726876
+    },
+    {
+      "id": "r-main-7",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 76.04,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.09,
+      "color": 16747038,
+      "lightLumens": 250,
+      "lightColor": 16747038
+    },
+    {
+      "id": "r-main-8",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 90.17,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 15909376,
+      "lightLumens": 250,
+      "lightColor": 15909376
+    },
+    {
+      "id": "r-main-9",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 104.31,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 3134303,
+      "lightLumens": 250,
+      "lightColor": 3134303
+    },
+    {
+      "id": "r-main-10",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 118.45,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 2850274,
+      "lightLumens": 250,
+      "lightColor": 2850274
+    },
+    {
+      "id": "r-main-11",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 132.59,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 10117088,
+      "lightLumens": 250,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-12",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 146.73,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.09,
+      "color": 16726876,
+      "lightLumens": 250,
+      "lightColor": 16726876
+    },
+    {
+      "id": "r-main-13",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 160.86,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 16747038,
+      "lightLumens": 250,
+      "lightColor": 16747038
+    },
+    {
+      "id": "r-main-14",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 175,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 15909376,
+      "lightLumens": 250,
+      "lightColor": 15909376
+    },
+    {
+      "id": "r-main-15",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 189.14,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 3134303,
+      "lightLumens": 250,
+      "lightColor": 3134303
+    },
+    {
+      "id": "r-main-16",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 203.28,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.09,
+      "color": 2850274,
+      "lightLumens": 250,
+      "lightColor": 2850274
+    },
+    {
+      "id": "r-main-17",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 217.41,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 10117088,
+      "lightLumens": 250,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-18",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 231.55,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 16726876,
+      "lightLumens": 250,
+      "lightColor": 16726876
+    },
+    {
+      "id": "r-main-19",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 245.69,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 16747038,
+      "lightLumens": 250,
+      "lightColor": 16747038
+    },
+    {
+      "id": "r-main-20",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 259.83,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 15909376,
+      "lightLumens": 250,
+      "lightColor": 15909376
+    },
+    {
+      "id": "r-main-21",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 273.96,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.09,
+      "color": 3134303,
+      "lightLumens": 250,
+      "lightColor": 3134303
+    },
+    {
+      "id": "r-main-22",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 288.1,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 2850274,
+      "lightLumens": 250,
+      "lightColor": 2850274
+    },
+    {
+      "id": "r-main-23",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 302.24,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 10117088,
+      "lightLumens": 250,
+      "lightColor": 10117088
+    },
+    {
+      "id": "r-main-24",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 316.38,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 16726876,
+      "lightLumens": 250,
+      "lightColor": 16726876
+    },
+    {
+      "id": "r-main-25",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 330.52,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 16747038,
+      "lightLumens": 250,
+      "lightColor": 16747038
+    },
+    {
+      "id": "r-main-26",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 344.66,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.09,
+      "color": 15909376,
+      "lightLumens": 250,
+      "lightColor": 15909376
+    },
+    {
+      "id": "r-main-27",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 358.79,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 3134303,
+      "lightLumens": 250,
+      "lightColor": 3134303
+    },
+    {
+      "id": "r-main-28",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 372.93,
+      "w": 16,
+      "h": 0.06,
+      "d": 14.1,
+      "color": 2850274,
+      "lightLumens": 250,
+      "lightColor": 2850274
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "gold-star-1",
+      "kind": "gold-star",
+      "x": -4,
+      "z": 150,
+      "y": 2
+    },
+    {
+      "id": "rainbow-arch-2",
+      "kind": "rainbow-arch",
+      "x": 0,
+      "z": 8
+    },
+    {
+      "id": "rainbow-arch-3",
+      "kind": "rainbow-arch",
+      "x": 0,
+      "z": 70
+    },
+    {
+      "id": "rainbow-arch-4",
+      "kind": "rainbow-arch",
+      "x": 0,
+      "z": 130
+    },
+    {
+      "id": "rainbow-arch-5",
+      "kind": "rainbow-arch",
+      "x": 0,
+      "z": 190
+    },
+    {
+      "id": "rainbow-arch-6",
+      "kind": "rainbow-arch",
+      "x": 0,
+      "z": 250
+    },
+    {
+      "id": "rainbow-arch-7",
+      "kind": "rainbow-arch",
+      "x": 0,
+      "z": 310
+    },
+    {
+      "id": "rainbow-arch-8",
+      "kind": "rainbow-arch",
+      "x": 0,
+      "z": 360
+    },
+    {
+      "id": "cloud-puff-9",
+      "kind": "cloud-puff",
+      "x": -20,
+      "z": 50
+    },
+    {
+      "id": "cloud-puff-10",
+      "kind": "cloud-puff",
+      "x": 20,
+      "z": 100
+    },
+    {
+      "id": "cloud-puff-11",
+      "kind": "cloud-puff",
+      "x": -20,
+      "z": 170
+    },
+    {
+      "id": "cloud-puff-12",
+      "kind": "cloud-puff",
+      "x": 20,
+      "z": 230
+    },
+    {
+      "id": "cloud-puff-13",
+      "kind": "cloud-puff",
+      "x": -20,
+      "z": 290
+    },
+    {
+      "id": "cloud-puff-14",
+      "kind": "cloud-puff",
+      "x": 20,
+      "z": 350
+    },
+    {
+      "id": "floating-rock-15",
+      "kind": "floating-rock",
+      "x": 22,
+      "z": 80
+    },
+    {
+      "id": "floating-rock-16",
+      "kind": "floating-rock",
+      "x": -22,
+      "z": 140
+    },
+    {
+      "id": "floating-rock-17",
+      "kind": "floating-rock",
+      "x": 22,
+      "z": 200
+    },
+    {
+      "id": "floating-rock-18",
+      "kind": "floating-rock",
+      "x": -22,
+      "z": 260
+    },
+    {
+      "id": "floating-rock-19",
+      "kind": "floating-rock",
+      "x": 22,
+      "z": 320
+    },
+    {
+      "id": "storm-cloud-20",
+      "kind": "storm-cloud",
+      "x": -18,
+      "z": 110
+    },
+    {
+      "id": "storm-cloud-21",
+      "kind": "storm-cloud",
+      "x": 18,
+      "z": 280
+    },
+    {
+      "id": "sky-lantern-22",
+      "kind": "sky-lantern",
+      "x": -16,
+      "z": 380
+    },
+    {
+      "id": "sky-lantern-23",
+      "kind": "sky-lantern",
+      "x": 16,
+      "z": 380
+    },
+    {
+      "id": "zephyr-flag-24",
+      "kind": "zephyr-flag",
+      "x": -20,
+      "z": 10
+    },
+    {
+      "id": "keel-1",
+      "kind": "island-keel",
+      "x": 70,
+      "z": 150
+    },
+    {
+      "id": "keel-2",
+      "kind": "island-keel",
+      "x": -70,
+      "z": 300
+    }
+  ],
+  "medals": {
+    "gold": 62,
+    "silver": 87,
+    "bronze": 118
+  },
+  "limit": 156,
+  "backgroundTemplate": "cloud-kingdom"
+}

@@ -204,6 +204,21 @@ export const BAY_CHEST = { w: 3, h: 2, d: 2.2 } as const;
 export const BAY_HULL = { w: 26, h: 8, d: 10 } as const;
 export const BAY_CRANE = { w: 3, h: 14, d: 3 } as const;
 export const BAY_SKULL = { w: 8, h: 9, d: 8 } as const;
+/** Cloud-island decor, shared by the collider builder and the artist. Solid but never lethal. */
+export const CLOUD_PUFF = { w: 8, h: 5, d: 8 } as const;
+export const CLOUD_RAINBOW = { postW: 2, postH: 12, postD: 2, postX: 9 } as const;
+export const CLOUD_ROCK = { w: 6, h: 7, d: 6 } as const;
+export const CLOUD_KEEL = { w: 4, h: 10, d: 4 } as const;
+export const CLOUD_LANTERN = { w: 1.5, h: 7, d: 1.5 } as const;
+export const CLOUD_FLAG = { w: 1, h: 11, d: 1 } as const;
+/** Storm cell: periodic lightning strike, heavy but survivable damage. */
+export const STORM = {
+  period: 6,
+  radius: 6,
+  damage: 40,
+  /** The bolt mesh lingers this long after each strike. */
+  flash: 0.45,
+} as const;
 /** Deck cannon: lobs an iron ball downrange on a fixed period. */
 export const CANNON = {
   baseW: 3,

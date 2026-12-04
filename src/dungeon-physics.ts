@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isGauntletMachine, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -119,6 +119,13 @@ import {
   BAY_CRANE,
   BAY_SKULL,
   CANNON,
+  CLOUD_PUFF,
+  CLOUD_RAINBOW,
+  CLOUD_ROCK,
+  CLOUD_KEEL,
+  CLOUD_LANTERN,
+  CLOUD_FLAG,
+  STORM,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -156,6 +163,7 @@ type Mechanism = {
   aboard?: boolean;
   train?: { launchedAt?: number };
   cannon?: { next: number; balls: { body: R.RigidBody; collider: R.Collider; until: number }[] };
+  storm?: { next: number; last: number };
   pelican?: {
     spots: { x: number; z: number }[];
     index: number;
@@ -1019,6 +1027,25 @@ export class DungeonPhysics {
       }
     } else if (h.kind === "kraken-tentacle") {
       // Snap-strike zone only (DUNGEON_STRIKE): no static collider, like the jaw traps.
+    } else if (h.kind === "storm-cloud") {
+      // Radial strike zone only: no static collider, like the snap traps.
+      m.storm = { next: h.delay ?? (h.phase % STORM.period), last: -Infinity };
+    } else if (isCloudDecor(h.kind)) {
+      // Bumpable scenery only: cloud kinds have no strike entry, so after() never fires.
+      if (h.kind === "cloud-puff") {
+        solid(CLOUD_PUFF.w, CLOUD_PUFF.h, CLOUD_PUFF.d, 0, 0);
+      } else if (h.kind === "rainbow-arch") {
+        solid(CLOUD_RAINBOW.postW, CLOUD_RAINBOW.postH, CLOUD_RAINBOW.postD, -CLOUD_RAINBOW.postX, 0);
+        solid(CLOUD_RAINBOW.postW, CLOUD_RAINBOW.postH, CLOUD_RAINBOW.postD, CLOUD_RAINBOW.postX, 0);
+      } else if (h.kind === "floating-rock") {
+        solid(CLOUD_ROCK.w, CLOUD_ROCK.h, CLOUD_ROCK.d, 0, 0);
+      } else if (h.kind === "island-keel") {
+        solid(CLOUD_KEEL.w, CLOUD_KEEL.h, CLOUD_KEEL.d, 0, 0, -CLOUD_KEEL.h);
+      } else if (h.kind === "sky-lantern") {
+        solid(CLOUD_LANTERN.w, CLOUD_LANTERN.h, CLOUD_LANTERN.d, 0, 0);
+      } else if (h.kind === "zephyr-flag") {
+        solid(CLOUD_FLAG.w, CLOUD_FLAG.h, CLOUD_FLAG.d, 0, 0);
+      }
     }
   }
   /** Pre-step kinematic updates: rockers, anchors, trains and the departing ship. */
@@ -1043,6 +1070,9 @@ export class DungeonPhysics {
       }
       if (m.h.kind === "cannon" && m.cannon) {
         this.fireCannon(m);
+      }
+      if (m.h.kind === "storm-cloud" && m.storm) {
+        this.fireStorm(m);
       }
       if (m.h.kind === "ship" && m.body && m.ship) {
         const need =
@@ -1380,6 +1410,26 @@ export class DungeonPhysics {
       }
     }
     m.cannon.balls = live;
+  }
+  /** Storm cell: periodic lightning strike, heavy but survivable damage. */
+  private fireStorm(m: Mechanism) {
+    const s = this.sim;
+    const storm = m.storm!;
+    if (s.status !== "driving") return;
+    if (s.time < storm.next) return;
+    storm.next += STORM.period;
+    storm.last = s.time;
+    const p = s.body.translation();
+    const dx = p.x - m.h.x, dz = p.z - m.h.z;
+    if (dx * dx + dz * dz > STORM.radius * STORM.radius) return;
+    if (Math.abs(p.y - ((m.h.y ?? 0) + 1.5)) > 4) return;
+    m.contacts++;
+    s.damage("chassis-front", STORM.damage);
+    s.damageEvents.push({
+      source: "storm",
+      part: "chassis-front",
+      time: s.time,
+    });
   }
   /** Oncoming train: launches once near the crossing, lethal on contact. */
   private rollTrain(m: Mechanism, p: R.Vector) {

@@ -234,6 +234,21 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
     ],
     dream: "custom:buccaneer-bay-dream",
   },
+  {
+    id: "cloud-kingdom",
+    name: "Cloud Kingdom",
+    theme:
+      "Floating island races with rainbow bridges, glowing lanterns and lightning storms.",
+    art: "/collections/cloud-kingdom.jpg",
+    trackIds: [
+      "custom:cirrus-sprint",
+      "custom:rainbow-span",
+      "custom:thunderhead-alley",
+      "custom:tempest-spire",
+      "custom:cloud-kingdom-dream",
+    ],
+    dream: "custom:cloud-kingdom-dream",
+  },
 ];
 
 const byTrack = new Map<string, LevelCollection>();

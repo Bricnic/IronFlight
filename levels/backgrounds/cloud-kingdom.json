@@ -1,0 +1,28 @@
+{
+  "name": "cloud-kingdom",
+  "sky": { "top": 2841062, "horizon": 13625599 },
+  "fog": { "color": 13173760, "near": 200, "far": 750 },
+  "sun": { "color": 16777215, "intensity": 2.1 },
+  "hemi": { "sky": 14803487, "ground": 10701766, "intensity": 1.5 },
+  "env": 0.9,
+  "shapes": [
+    {
+      "kind": "hill",
+      "texture": "snow_01",
+      "count": 7,
+      "radius": 380,
+      "y": -40,
+      "size": [60, 110],
+      "seed": 601
+    }
+  ],
+  "clouds": {
+    "count": 26,
+    "y": [-30, 120],
+    "radius": [200, 520],
+    "color": 16777215,
+    "opacity": 0.95,
+    "drift": 5,
+    "seed": 603
+  }
+}

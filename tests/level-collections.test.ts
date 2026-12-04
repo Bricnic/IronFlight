@@ -50,8 +50,8 @@ function goldRun(trackId: string) {
   };
 }
 
-it("covers all 85 official levels in 12 collections with no duplicates", () => {
-  expect(LEVEL_COLLECTIONS).toHaveLength(12);
+it("covers all 90 official levels in 13 collections with no duplicates", () => {
+  expect(LEVEL_COLLECTIONS).toHaveLength(13);
   expect(LEVEL_COLLECTIONS.map((c) => c.name)).toEqual([
     "Sweet Celebrations",
     "Winter Wonderland",
@@ -65,10 +65,11 @@ it("covers all 85 official levels in 12 collections with no duplicates", () => {
     "Lost Temple Expedition",
     "Wild West Frontier",
     "Buccaneer Bay",
+    "Cloud Kingdom",
   ]);
   const ids = collectionOrderIds();
-  expect(ids).toHaveLength(85);
-  expect(new Set(ids).size).toBe(85);
+  expect(ids).toHaveLength(90);
+  expect(new Set(ids).size).toBe(90);
   expect(new Set(ids)).toEqual(new Set(officialTracks.map((t) => t.id)));
   for (const track of officialTracks)
     expect(collectionForTrack(track.id)?.trackIds).toContain(track.id);
@@ -82,7 +83,7 @@ it("ships one artwork file per collection", () => {
 });
 
 it("stores every official file level in a collection subfolder", () => {
-  expect(officialFileTracks).toHaveLength(77);
+  expect(officialFileTracks).toHaveLength(82);
   for (const track of officialFileTracks) {
     expect(track.sourceFile?.startsWith("levels/official/")).toBe(true);
     const rel = track.sourceFile!.slice("levels/official/".length);
@@ -209,8 +210,8 @@ it("steps through unlocked levels only, with wraparound", () => {
   const unlocked = new Set(
     LEVEL_COLLECTIONS.flatMap((c) => unlockedIds(c, scores)),
   );
-  // Fresh save: 2 per collection x 12 = 24 unlocked.
-  expect(unlocked.size).toBe(24);
+  // Fresh save: 2 per collection x 13 = 26 unlocked.
+  expect(unlocked.size).toBe(26);
   // Locked tracks are skipped: dungeon (spooky #1, unlocked) next-unlocked
   // is haunted-hollow (spooky #2), not pumpkin-pass (spooky #3, locked).
   expect(stepUnlockedTrackId("custom:dungeon", 1, unlocked)).toBe(
@@ -244,9 +245,13 @@ it("steps through unlocked levels only, with wraparound", () => {
   expect(stepUnlockedTrackId("custom:gold-mine-gauntlet", 1, unlocked)).toBe(
     "custom:palm-shore-sprint",
   );
-  // Wraparound stays inside the unlocked set: last unlocked (cannon-cove,
-  // Buccaneer Bay #2) wraps to the first (birthday-cake-circuit, Sweet #1).
+  // Collection order: exhausting Buccaneer Bay crosses into Cloud Kingdom.
   expect(stepUnlockedTrackId("custom:cannon-cove", 1, unlocked)).toBe(
+    "custom:cirrus-sprint",
+  );
+  // Wraparound stays inside the unlocked set: last unlocked (rainbow-span,
+  // Cloud Kingdom #2) wraps to the first (birthday-cake-circuit, Sweet #1).
+  expect(stepUnlockedTrackId("custom:rainbow-span", 1, unlocked)).toBe(
     "custom:birthday-cake-circuit",
   );
   let at: string | undefined;

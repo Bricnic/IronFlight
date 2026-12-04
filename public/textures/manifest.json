@@ -675,6 +675,31 @@
           "bytes": 287317
         }
       }
+    },
+    {
+      "id": "sky_meadow_01",
+      "source": "Gemini-generated (cloud kingdom)",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/sky_meadow_01_diffuse.jpg",
+          "url": "Gemini-generated (cloud kingdom)",
+          "sha256": "acde0b0ebd40a351868ec181e2431afe00d4d917377b438b5ef9640e8652f102",
+          "bytes": 475835
+        },
+        "normal": {
+          "file": "/textures/sky_meadow_01_normal.jpg",
+          "url": "Gemini-generated (cloud kingdom)",
+          "sha256": "ef342a8bcfc539990767d3f3f0f994394c767e5352b240cb88e1b9a265c6cec9",
+          "bytes": 485536
+        },
+        "roughness": {
+          "file": "/textures/sky_meadow_01_roughness.jpg",
+          "url": "Gemini-generated (cloud kingdom)",
+          "sha256": "108725e6e58a498b51d5dc43711ca2e2ffc7448a76c7ca32a1590abeec882cd1",
+          "bytes": 304854
+        }
+      }
     }
   ]
 }

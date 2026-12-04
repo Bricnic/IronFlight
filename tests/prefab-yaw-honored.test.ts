@@ -295,6 +295,7 @@ const PHYSICS_EXEMPT = new Map<string, string>([
   ["alien", "NO_COLLIDERS: radial touch zone plus planar wander; model carries yaw"],
   ["ufo", "NO_COLLIDERS: radial laser range plus planar cruise; model carries yaw"],
   ["kraken-tentacle", "NO_COLLIDERS: radial snap-strike zone; model carries yaw"],
+  ["storm-cloud", "NO_COLLIDERS: radial strike zone on a fixed period; model carries yaw"],
 ]);
 
 it("every prefab kind rotates its physics with yaw", () => {

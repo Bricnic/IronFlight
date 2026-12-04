@@ -383,5 +383,30 @@
     "file": "/official/buccaneer-bay/Buccaneer Bay Dream.json",
     "thumbnail": "/tracks/buccaneer-bay-dream.png",
     "description": "Sail the moonlit bay, earn wings and fly the shark strait to Skull Rock finish."
+  },
+  {
+    "file": "/official/cloud-kingdom/Cirrus Sprint.json",
+    "thumbnail": "/tracks/cirrus-sprint.png",
+    "description": "Sprint the rainbow bridges between meadow isles, under the great arches."
+  },
+  {
+    "file": "/official/cloud-kingdom/Rainbow Span.json",
+    "thumbnail": "/tracks/rainbow-span.png",
+    "description": "Run the seven-arch bridge gauntlet past floating rocks and lanterns."
+  },
+  {
+    "file": "/official/cloud-kingdom/Thunderhead Alley.json",
+    "thumbnail": "/tracks/thunderhead-alley.png",
+    "description": "Thread the storm alley: flanking cells strafe while the mid cell counts down."
+  },
+  {
+    "file": "/official/cloud-kingdom/Tempest Spire.json",
+    "thumbnail": "/tracks/tempest-spire.png",
+    "description": "Circle the great spire storm through the island S-curves."
+  },
+  {
+    "file": "/official/cloud-kingdom/Cloud Kingdom Dream.json",
+    "thumbnail": "/tracks/cloud-kingdom-dream.png",
+    "description": "Cross the storm runway, earn wings and fly the cloud gap to the lantern finish."
   }
 ]

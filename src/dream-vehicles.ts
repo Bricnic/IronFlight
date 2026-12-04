@@ -1245,6 +1245,92 @@ const jollyRoger = vehicle(
   },
 );
 
+const stormChaser = vehicle(
+  "storm-chaser",
+  "Storm Chaser",
+  "A lightning-rod roadster with a crackling roof array and twinkling storm lamps. Into the gale.",
+  [0x2b3245, 0x9ac8ff, 0xe8ecf5, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const bolt = finish(0x9ac8ff, 0.25, 0.4);
+    const cloud = finish(0xe8ecf5, 0.8, 0);
+    // Hood: cloud bank with an embedded lightning shard.
+    k.mesh("hood", new T.SphereGeometry(0.55, 32, 24), [-0.4, 0.8, 1.7], cloud);
+    k.mesh("hood", new T.SphereGeometry(0.45, 28, 20), [0.4, 0.75, 1.8], cloud);
+    const shardMat = new T.MeshStandardMaterial({
+      color: 0xcfe8ff,
+      emissive: 0x9ac8ff,
+      emissiveIntensity: 1.8,
+      roughness: 0.2,
+    });
+    const shard = k.mesh(
+      "hood",
+      new T.ConeGeometry(0.12, 0.7, 4),
+      [0, 1.1, 1.75],
+      shardMat,
+    );
+    shard.rotation.y = Math.PI / 4;
+    twinklesOf(k.root).push({ mat: shardMat, phase: 1.1, base: 1.8 });
+    // Roof: lightning-rod array with crackling tips.
+    for (const x of [-0.5, 0, 0.5]) {
+      k.bar("roof", [x, 1.4, -0.5], [x, 2.2, -0.5], 0.04, k.steel);
+      const tip = k.mesh(
+        "roof",
+        new T.SphereGeometry(0.08, 14, 10),
+        [x, 2.26, -0.5],
+        shardMat,
+      );
+      tip.scale.setScalar(1);
+    }
+    mountedBeacon(k, [0, 1.51, -0.05], 0x9ac8ff);
+    // Bed: rain barrel with overflow arcs.
+    k.mesh(
+      "bed",
+      new T.CylinderGeometry(0.7, 0.6, 0.9, 28),
+      [0, 0.95, -1.85],
+      cloud,
+    );
+    for (const a of [0, 2.1, 4.2]) {
+      const arc = k.mesh(
+        "bed",
+        new T.TorusGeometry(0.72, 0.04, 8, 32),
+        [0, 0.95, -1.85],
+        bolt,
+      );
+      arc.rotation.x = Math.PI / 2;
+      arc.rotation.z = a;
+    }
+    const lampMat = new T.MeshStandardMaterial({
+      color: 0xffe9a8,
+      emissive: 0xa8822a,
+      emissiveIntensity: 1.4,
+      roughness: 0.3,
+    });
+    k.mesh("bed", new T.SphereGeometry(0.16, 18, 12), [0, 1.55, -1.85], lampMat);
+    twinklesOf(k.root).push({ mat: lampMat, phase: 2.7, base: 1.4 });
+    // Doors: rainbow pinstripes arcing over the flanks.
+    for (const side of sides)
+      for (let i = 0; i < 3; i++) {
+        const stripe = k.mesh(
+          door(side),
+          new T.TorusGeometry(0.45 - i * 0.1, 0.035, 8, 24, Math.PI),
+          [side * 1.24, 0.35, -0.2],
+          finish([0xff3b5c, 0xf2c200, 0x2b7de2][i], 0.4, 0.2),
+        );
+        stripe.rotation.y = Math.PI / 2;
+      }
+    // Bumpers: gust splitter with twin fog lamps.
+    k.panel("bumper-front", [1.6, 0.1, 0.5], [0, 0.18, 2.8], k.dark);
+    for (const x of [-0.5, 0.5])
+      k.mesh(
+        "bumper-front",
+        new T.SphereGeometry(0.12, 16, 12),
+        [x, 0.3, 2.95],
+        lampMat,
+      );
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -1258,6 +1344,7 @@ export const DREAM_VEHICLES = [
   relicRunner,
   goldRushRig,
   jollyRoger,
+  stormChaser,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {
