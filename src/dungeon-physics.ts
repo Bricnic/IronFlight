@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -112,6 +112,13 @@ import {
   WEST_CART,
   WEST_WINDMILL,
   TRAIN,
+  BAY_PALM,
+  BAY_MAST,
+  BAY_CHEST,
+  BAY_HULL,
+  BAY_CRANE,
+  BAY_SKULL,
+  CANNON,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -148,6 +155,7 @@ type Mechanism = {
   triggered?: boolean;
   aboard?: boolean;
   train?: { launchedAt?: number };
+  cannon?: { next: number; balls: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   pelican?: {
     spots: { x: number; z: number }[];
     index: number;
@@ -410,6 +418,10 @@ export class DungeonPhysics {
           body,
         ),
       );
+    } else if (h.kind === "cannon") {
+      solid(CANNON.baseW, CANNON.baseH, CANNON.baseD, 0, 0);
+      // First shot staggered inside the opening period unless authored.
+      m.cannon = { next: h.delay ?? (h.phase % CANNON.period), balls: [] };
     } else if (isWestHazard(h.kind)) {
       // Kinematic consist parked off-road; before() drives it once launched.
       const yaw = h.yaw ?? 0;
@@ -990,6 +1002,23 @@ export class DungeonPhysics {
       } else if (h.kind === "windmill-pump") {
         solid(WEST_WINDMILL.w, WEST_WINDMILL.h, WEST_WINDMILL.d, 0, 0);
       }
+    } else if (isBayDecor(h.kind)) {
+      // Bumpable scenery only: bay decor kinds have no strike entry, so after() never fires.
+      if (h.kind === "palm-tree") {
+        solid(BAY_PALM.w, BAY_PALM.h, BAY_PALM.d, 0, 0);
+      } else if (h.kind === "pirate-mast") {
+        solid(BAY_MAST.w, BAY_MAST.h, BAY_MAST.d, 0, 0);
+      } else if (h.kind === "treasure-chest") {
+        solid(BAY_CHEST.w, BAY_CHEST.h, BAY_CHEST.d, 0, 0);
+      } else if (h.kind === "ship-hull") {
+        solid(BAY_HULL.w, BAY_HULL.h, BAY_HULL.d, 0, 0);
+      } else if (h.kind === "dock-crane") {
+        solid(BAY_CRANE.w, BAY_CRANE.h, BAY_CRANE.d, 0, 0);
+      } else if (h.kind === "skull-rock") {
+        solid(BAY_SKULL.w, BAY_SKULL.h, BAY_SKULL.d, 0, 0);
+      }
+    } else if (h.kind === "kraken-tentacle") {
+      // Snap-strike zone only (DUNGEON_STRIKE): no static collider, like the jaw traps.
     }
   }
   /** Pre-step kinematic updates: rockers, anchors, trains and the departing ship. */
@@ -1011,6 +1040,9 @@ export class DungeonPhysics {
           },
           true,
         );
+      }
+      if (m.h.kind === "cannon" && m.cannon) {
+        this.fireCannon(m);
       }
       if (m.h.kind === "ship" && m.body && m.ship) {
         const need =
@@ -1240,6 +1272,10 @@ export class DungeonPhysics {
     this.gauntlet.remove(id);
     for (const c of m.colliders) this.sim.world.removeCollider(c, true);
     if (m.body) this.sim.world.removeRigidBody(m.body);
+    for (const ball of m.cannon?.balls ?? []) {
+      this.sim.world.removeCollider(ball.collider, true);
+      this.sim.world.removeRigidBody(ball.body);
+    }
   }
   /** Proximity boulder: rolls along its yaw heading once, lethal on contact. */
   private rollBoulder(m: Mechanism, p: R.Vector) {
@@ -1284,6 +1320,66 @@ export class DungeonPhysics {
         });
       }
     }
+  }
+  /** Deck cannon: fires an iron ball downrange every period, lethal on contact. */
+  private fireCannon(m: Mechanism) {
+    const s = this.sim;
+    const cannon = m.cannon!;
+    // Retire spent balls first so the view never chases a removed body.
+    cannon.balls = cannon.balls.filter((ball) => {
+      if (s.time < ball.until) return true;
+      s.world.removeCollider(ball.collider, true);
+      s.world.removeRigidBody(ball.body);
+      return false;
+    });
+    if (s.status !== "driving") return;
+    if (s.time < cannon.next) return;
+    cannon.next += CANNON.period;
+    const yaw = m.h.yaw ?? 0;
+    const dir = new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    const body = s.world.createRigidBody(
+      R.RigidBodyDesc.dynamic()
+        .setTranslation(
+          m.h.x + dir.x * 2.5,
+          (m.h.y ?? 0) + 2,
+          m.h.z + dir.z * 2.5,
+        )
+        .setLinvel(dir.x * CANNON.ballSpeed, 1.5, dir.z * CANNON.ballSpeed)
+        .setCcdEnabled(true),
+    );
+    const collider = s.world.createCollider(
+      R.ColliderDesc.ball(CANNON.ballRadius).setMass(20).setRestitution(0.3),
+      body,
+    );
+    cannon.balls.push({ body, collider, until: s.time + CANNON.fuse });
+  }
+  private cannonBallHit(m: Mechanism) {
+    const s = this.sim;
+    if (s.status !== "driving" || !m.cannon) return;
+    const live: typeof m.cannon.balls = [];
+    for (const ball of m.cannon.balls) {
+      let hit = false;
+      s.world.contactPairsWith(ball.collider, (other) => {
+        if (other.parent()?.handle === s.body.handle)
+          s.world.contactPair(ball.collider, other, (manifold) => {
+            if (manifold.numSolverContacts() > 0) hit = true;
+          });
+      });
+      if (hit) {
+        m.contacts++;
+        s.damage("chassis-front", 10000);
+        s.damageEvents.push({
+          source: "cannon",
+          part: "chassis-front",
+          time: s.time,
+        });
+        s.world.removeCollider(ball.collider, true);
+        s.world.removeRigidBody(ball.body);
+      } else {
+        live.push(ball);
+      }
+    }
+    m.cannon.balls = live;
   }
   /** Oncoming train: launches once near the crossing, lethal on contact. */
   private rollTrain(m: Mechanism, p: R.Vector) {
@@ -2352,6 +2448,10 @@ export class DungeonPhysics {
       }
       if (h.kind === "train") {
         this.rollTrain(m, p);
+        continue;
+      }
+      if (h.kind === "cannon") {
+        this.cannonBallHit(m);
         continue;
       }
       if (h.kind === "pelican") {

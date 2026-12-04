@@ -1,0 +1,37 @@
+{
+  "name": "buccaneer-bay",
+  "sky": { "top": 3832789, "horizon": 16770740 },
+  "fog": { "color": 9035194, "near": 180, "far": 700 },
+  "sun": { "color": 16777215, "intensity": 2.0 },
+  "hemi": { "sky": 13230087, "ground": 3444000, "intensity": 1.4 },
+  "env": 0.8,
+  "shapes": [
+    {
+      "kind": "hill",
+      "texture": "coast_sand_rocks_02",
+      "count": 8,
+      "radius": 360,
+      "y": -10,
+      "size": [45, 80],
+      "seed": 501
+    },
+    {
+      "kind": "mesa",
+      "texture": "rock_06",
+      "count": 5,
+      "radius": 320,
+      "y": -4,
+      "size": [30, 55],
+      "seed": 502
+    }
+  ],
+  "clouds": {
+    "count": 16,
+    "y": [110, 190],
+    "radius": [260, 480],
+    "color": 16777215,
+    "opacity": 0.9,
+    "drift": 4,
+    "seed": 503
+  }
+}

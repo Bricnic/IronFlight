@@ -1,5 +1,5 @@
 import type { Track } from "./tracks.ts";
-import { DUNGEON_PREFAB_KINDS, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind } from "./custom-level.ts";
+import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind } from "./custom-level.ts";
 export type DungeonKind = (typeof DUNGEON_PREFAB_KINDS)[number];
 export type DungeonHazard = {
   id: string;
@@ -13,6 +13,7 @@ export type DungeonHazard = {
   spots?: { x: number; z: number }[];
   seed?: number;
   trigger?: number;
+  delay?: number;
 };
 /** Custom levels serve whatever dungeon prefabs the author placed. */
 export function dungeonHazards(track?: Track): DungeonHazard[] {
@@ -34,6 +35,7 @@ export function dungeonHazards(track?: Track): DungeonHazard[] {
       ...(p.spots === undefined ? {} : { spots: p.spots.map((s) => ({ ...s })) }),
       ...(p.seed === undefined ? {} : { seed: p.seed }),
       ...(p.trigger === undefined ? {} : { trigger: p.trigger }),
+      ...(p.delay === undefined ? {} : { delay: p.delay }),
     }));
 }
 /** Open crossing window, violent 0.2 s slam, shut hold, quick reopen. 3.2-second cycle. */
@@ -66,7 +68,14 @@ export function snapStriking(time: number) {
 }
 /** Strike-zone radius and downward slam per trap kind; the shut trap is instantly lethal. */
 export const DUNGEON_STRIKE: Record<
-  "hands" | "scissors" | "clippers" | "cup" | "clip" | CandyLethalKind | ChristmasLethalKind,
+  | "hands"
+  | "scissors"
+  | "clippers"
+  | "cup"
+  | "clip"
+  | CandyLethalKind
+  | ChristmasLethalKind
+  | Extract<BayHazardKind, "kraken-tentacle">,
   { radius: number; slam: number }
 > = {
   hands: { radius: 8, slam: 4 },
@@ -90,6 +99,7 @@ export const DUNGEON_STRIKE: Record<
   "christmas-sleigh-crusher": { radius: 7, slam: 6 },
   "christmas-icicle-shears": { radius: 11, slam: 0 },
   "christmas-tinsel-snapper": { radius: 11, slam: 4 },
+  "kraken-tentacle": { radius: 7, slam: 5 },
 };
 /** Scrap-bot stomp: moderate timed damage, never instantly lethal. */
 export const ROBOT_STOMP_RADIUS = 6;
@@ -187,6 +197,24 @@ export const WEST_TOWER = { w: 4, h: 14, d: 4 } as const;
 export const WEST_SALOON = { w: 16, h: 9, d: 6 } as const;
 export const WEST_CART = { w: 3, h: 2.5, d: 5 } as const;
 export const WEST_WINDMILL = { w: 3, h: 16, d: 3 } as const;
+/** Buccaneer decor furniture, shared by the collider builder and the artist. Solid but never lethal. */
+export const BAY_PALM = { w: 2, h: 12, d: 2 } as const;
+export const BAY_MAST = { w: 2.5, h: 22, d: 2.5 } as const;
+export const BAY_CHEST = { w: 3, h: 2, d: 2.2 } as const;
+export const BAY_HULL = { w: 26, h: 8, d: 10 } as const;
+export const BAY_CRANE = { w: 3, h: 14, d: 3 } as const;
+export const BAY_SKULL = { w: 8, h: 9, d: 8 } as const;
+/** Deck cannon: lobs an iron ball downrange on a fixed period. */
+export const CANNON = {
+  baseW: 3,
+  baseH: 2.5,
+  baseD: 4.5,
+  period: 5,
+  ballSpeed: 32,
+  ballRadius: 0.9,
+  /** Balls fizzle after this many seconds downrange. */
+  fuse: 3.5,
+} as const;
 /** Oncoming train: waits off-road, launches once the truck nears the crossing. */
 export const TRAIN = {
   length: 34,

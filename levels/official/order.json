@@ -358,5 +358,30 @@
     "file": "/official/wild-west/Wild West Frontier Dream.json",
     "thumbnail": "/tracks/wild-west-frontier-dream.png",
     "description": "Ride the moonlit frontier, beat the night train, earn wings and fly the canyon gorge."
+  },
+  {
+    "file": "/official/buccaneer-bay/Palm Shore Sprint.json",
+    "thumbnail": "/tracks/palm-shore-sprint.png",
+    "description": "Sprint the palm shore under full masts, past treasure chests and a beached hull."
+  },
+  {
+    "file": "/official/buccaneer-bay/Cannon Cove.json",
+    "thumbnail": "/tracks/cannon-cove.png",
+    "description": "Run the broadside batteries: thread the crossfire gaps and never lift."
+  },
+  {
+    "file": "/official/buccaneer-bay/Kraken Wharf.json",
+    "thumbnail": "/tracks/kraken-wharf.png",
+    "description": "Hold the dock centerline between slamming kraken nests. Swerve wide and feed the beast."
+  },
+  {
+    "file": "/official/buccaneer-bay/Dead Mans Cay.json",
+    "thumbnail": "/tracks/dead-mans-cay.png",
+    "description": "Circle Dead Mans Cay past the skull rock, a shore gun and twin krakens."
+  },
+  {
+    "file": "/official/buccaneer-bay/Buccaneer Bay Dream.json",
+    "thumbnail": "/tracks/buccaneer-bay-dream.png",
+    "description": "Sail the moonlit bay, earn wings and fly the shark strait to Skull Rock finish."
   }
 ]

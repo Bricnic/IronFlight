@@ -1163,6 +1163,88 @@ const goldRushRig = vehicle(
   },
 );
 
+const jollyRoger = vehicle(
+  "jolly-roger",
+  "Jolly Roger",
+  "A black-sailed raider with a skull figurehead, deck guns and a twinkling treasure hold. No prey, no pay.",
+  [0x14161a, 0xf2ede0, 0x6b4a26, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const bone = finish(0xf2ede0, 0.6, 0);
+    const oak = finish(0x6b4a26, 0.8, 0);
+    const iron = finish(0x2b2f34, 0.4, 0.8);
+    // Hood: skull figurehead with twinkling doubloon eyes.
+    k.mesh("hood", new T.SphereGeometry(0.45, 32, 24), [0, 0.9, 1.75], bone);
+    k.mesh("hood", new T.BoxGeometry(0.5, 0.3, 0.35), [0, 0.55, 1.9], bone);
+    const eyeMat = new T.MeshStandardMaterial({
+      color: 0xd8a833,
+      emissive: 0x6a4a00,
+      emissiveIntensity: 1.5,
+      roughness: 0.3,
+      metalness: 0.8,
+    });
+    for (const x of [-0.16, 0.16])
+      k.mesh("hood", new T.SphereGeometry(0.09, 16, 12), [x, 0.95, 2.16], eyeMat);
+    twinklesOf(k.root).push({ mat: eyeMat, phase: 0.8, base: 1.5 });
+    for (const side of [-1, 1]) {
+      const boneBar = k.mesh(
+        "hood",
+        new T.CylinderGeometry(0.05, 0.05, 0.7, 10),
+        [side * 0.55, 0.75, 1.75],
+        bone,
+      );
+      boneBar.rotation.z = side * 0.7;
+    }
+    // Roof: black sail mast with rigging.
+    k.bar("roof", [0, 1.4, -0.5], [0, 2.6, -0.5], 0.06, oak);
+    k.panel("roof", [1.3, 0.9, 0.06], [0, 2.1, -0.5], iron);
+    k.mesh("roof", new T.SphereGeometry(0.16, 16, 12), [0, 2.1, -0.45], bone);
+    for (const x of [-0.6, 0.6])
+      k.bar("roof", [x, 1.4, -0.5], [0, 2.55, -0.5], 0.02, oak);
+    mountedBeacon(k, [0, 1.51, -0.05], 0xff3b3b);
+    // Bed: treasure hold with twinkling doubloon mound.
+    k.mesh("bed", new T.BoxGeometry(1.8, 0.7, 1.6), [0, 0.85, -1.85], oak);
+    const doubloon = new T.MeshStandardMaterial({
+      color: 0xd8a833,
+      emissive: 0x6a4a00,
+      emissiveIntensity: 0.9,
+      roughness: 0.3,
+      metalness: 0.85,
+    });
+    for (let i = 0; i < 7; i++)
+      k.mesh(
+        "bed",
+        new T.CylinderGeometry(0.14, 0.14, 0.05, 20),
+        [-0.6 + (i % 3) * 0.6, 1.24 + Math.floor(i / 3) * 0.09, -1.85 + (i % 2) * 0.3],
+        doubloon,
+      );
+    twinklesOf(k.root).push({ mat: doubloon, phase: 1.9, base: 0.9 });
+    // Doors: deck guns bristling from both flanks.
+    for (const side of sides)
+      for (const z of [-0.5, 0.3]) {
+        const gun = k.mesh(
+          door(side),
+          new T.CylinderGeometry(0.09, 0.12, 0.7, 16),
+          [side * 1.35, 0.4, z],
+          iron,
+        );
+        gun.rotation.z = Math.PI / 2;
+      }
+    // Bumpers: anchor stock on the nose.
+    k.bar("bumper-front", [0, 0.15, 2.8], [0, 0.8, 2.8], 0.05, iron);
+    k.bar("bumper-front", [-0.35, 0.62, 2.8], [0.35, 0.62, 2.8], 0.04, iron);
+    for (const x of [-0.22, 0.22]) {
+      const fluke = k.mesh(
+        "bumper-front",
+        new T.ConeGeometry(0.09, 0.25, 12),
+        [x, 0.18, 2.8],
+        iron,
+      );
+      fluke.rotation.x = Math.PI;
+    }
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -1175,6 +1257,7 @@ export const DREAM_VEHICLES = [
   magmaHauler,
   relicRunner,
   goldRushRig,
+  jollyRoger,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

@@ -102,6 +102,11 @@ it("steps to the next and previous level with wraparound", () => {
     "Train Crossing",
     "Desperado Ridge",
     "Wild West Frontier Dream",
+    "Palm Shore Sprint",
+    "Cannon Cove",
+    "Kraken Wharf",
+    "Dead Mans Cay",
+    "Buccaneer Bay Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -277,14 +282,24 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:desperado-ridge", -1)).toBe("custom:train-crossing");
   expect(stepTrackId("custom:desperado-ridge", 1)).toBe("custom:wild-west-frontier-dream");
   expect(stepTrackId("custom:wild-west-frontier-dream", -1)).toBe("custom:desperado-ridge");
-  expect(stepTrackId("custom:wild-west-frontier-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:wild-west-frontier-dream");
+  expect(stepTrackId("custom:wild-west-frontier-dream", 1)).toBe("custom:palm-shore-sprint");
+  expect(stepTrackId("custom:palm-shore-sprint", -1)).toBe("custom:wild-west-frontier-dream");
+  expect(stepTrackId("custom:palm-shore-sprint", 1)).toBe("custom:cannon-cove");
+  expect(stepTrackId("custom:cannon-cove", -1)).toBe("custom:palm-shore-sprint");
+  expect(stepTrackId("custom:cannon-cove", 1)).toBe("custom:kraken-wharf");
+  expect(stepTrackId("custom:kraken-wharf", -1)).toBe("custom:cannon-cove");
+  expect(stepTrackId("custom:kraken-wharf", 1)).toBe("custom:dead-mans-cay");
+  expect(stepTrackId("custom:dead-mans-cay", -1)).toBe("custom:kraken-wharf");
+  expect(stepTrackId("custom:dead-mans-cay", 1)).toBe("custom:buccaneer-bay-dream");
+  expect(stepTrackId("custom:buccaneer-bay-dream", -1)).toBe("custom:dead-mans-cay");
+  expect(stepTrackId("custom:buccaneer-bay-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:buccaneer-bay-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:wild-west-frontier-dream",
+    "custom:buccaneer-bay-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:wild-west-frontier-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:buccaneer-bay-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

@@ -17,7 +17,7 @@ import {
   type DungeonHazard,
 } from "./dungeon-hazards";
 import { dungeonHazards } from "./dungeon-hazards";
-import { isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
+import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
 import { buildDinosaur, dinosaurAimPitch, poseDinosaur } from "./dinosaur-view";
 import { buildAnchor, buildPelican, buildShip, layAnchorChain, posePelican } from "./shipyard-view";
 import { buildSpider, poseSpider } from "./hollow-view";
@@ -38,6 +38,7 @@ import { buildIndustrialDream, poseIndustrialDream } from "./industrial-dream-vi
 import { buildOutdoorDream, poseOutdoorDream } from "./outdoor-dream-view";
 import { buildTempleDecor, poseTempleDecor } from "./temple-view";
 import { TRAIN_WHEEL_R, buildWestDecor, buildWestHazard, poseWestDecor } from "./west-view";
+import { buildBayDecor, buildBayHazard, poseBayDecor, poseBayHazard } from "./bay-view";
 import { TRAIN } from "./dungeon-hazards";
 import { buildChristmasDecor } from "./christmas-view";
 import { buildCandyLethal, poseCandyLethal } from "./candy-lethal-view";
@@ -121,6 +122,8 @@ const labelMessages: Record<string, [string, string]> = {
   "lime-chomper": ["LIME CHOMPER", "CROSS WHEN THE JAWS ARE OPEN"],
   boulder: ["BOULDER DASH", "ROLLS WHEN CLOSE / SLOW OR DODGE"],
   train: ["IRON HORSE", "THUNDERS THROUGH ONCE / CROSS FIRST"],
+  cannon: ["CANNON BATTERY", "FIRES DOWNRANGE / TIME THE GAPS"],
+  "kraken-tentacle": ["KRAKEN", "SLAMS SHUT / NEVER SWERVE WIDE"],
   spider: ["WEB SPINNER", "STICKY SILK / RUNS YOU DOWN"],
   "cave-caterpillar": ["CAVE CATERPILLAR", "GIANT CRAWLER / TOUCH IS VENOM"],
   "cave-moth": ["DUST MOTH", "GREEN SPRINKLES / DODGE THE DUST"],
@@ -1066,6 +1069,11 @@ export function buildDungeonModel(h: DungeonHazard): Model {
   } else if (isWestHazard(h.kind)) {
     model.pivots = buildWestHazard(root, h.kind);
     root.add(buildDungeonLabel(h, 9));
+  } else if (isBayDecor(h.kind)) {
+    model.pivots = buildBayDecor(root, h.kind);
+  } else if (isBayHazard(h.kind)) {
+    model.pivots = buildBayHazard(root, h.kind);
+    root.add(buildDungeonLabel(h, h.kind === "kraken-tentacle" ? 14 : 7));
   } else if (isChristmasDecor(h.kind)) {
     model.pivots = buildChristmasDecor(root, h.kind);
   } else if (isChristmasLethal(h.kind)) {
@@ -1348,6 +1356,22 @@ export class DungeonView extends T.Group {
         }
         continue;
       }
+      if (m.h.kind === "cannon") {
+        const mech = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id);
+        const ball = mech?.cannon?.balls[0];
+        const mesh = m.pivots[0];
+        if (mesh) {
+          if (ball) {
+            const t = ball.body.translation();
+            m.root.updateMatrixWorld(true);
+            mesh.visible = true;
+            m.root.worldToLocal(mesh.position.set(t.x, t.y, t.z));
+          } else {
+            mesh.visible = false;
+          }
+        }
+        continue;
+      }
       if (m.h.kind === "pelican" && m.pelican) {
         const pel = s.dungeon.mechanisms.find(
           ({ h }) => h.id === m.h.id,
@@ -1567,6 +1591,8 @@ export class DungeonView extends T.Group {
         poseChristmasLethal(m.h.kind, m.pivots, open);
       } else if (isCandyLethal(m.h.kind)) {
         poseCandyLethal(m.h.kind, m.pivots, open);
+      } else if (m.h.kind === "kraken-tentacle") {
+        poseBayHazard(m.h.kind, m.pivots, open, s.time + m.h.phase);
       } else if (isSweetDream(m.h.kind)) {
         poseSweetDream(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isWinterDream(m.h.kind)) {
@@ -1585,6 +1611,8 @@ export class DungeonView extends T.Group {
         poseTempleDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isWestDecor(m.h.kind)) {
         poseWestDecor(m.h.kind, m.pivots, s.time + m.h.phase);
+      } else if (isBayDecor(m.h.kind)) {
+        poseBayDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (m.h.kind === "candle") {
         m.pivots.forEach((f, i) => {
           const base = (f.userData.base as number | undefined) ?? 1;

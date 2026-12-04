@@ -1,0 +1,526 @@
+{
+  "name": "Kraken Wharf",
+  "mode": "race",
+  "spawn": {
+    "x": 0,
+    "y": 2,
+    "z": -20,
+    "yaw": 0
+  },
+  "checkpoints": [
+    {
+      "x": 0,
+      "z": 30
+    },
+    {
+      "x": 0,
+      "z": 90
+    },
+    {
+      "x": 0,
+      "z": 150
+    },
+    {
+      "x": 0,
+      "z": 210
+    },
+    {
+      "x": 0,
+      "z": 270
+    },
+    {
+      "x": 0,
+      "z": 330
+    },
+    {
+      "x": 0,
+      "z": 395
+    }
+  ],
+  "solids": [
+    {
+      "id": "g1",
+      "kind": "ground",
+      "x": 0,
+      "y": -0.6,
+      "z": 185,
+      "w": 190,
+      "h": 1.2,
+      "d": 470,
+      "color": 16777215,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-0",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -22.03,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-1",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -6.11,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-2",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 9.82,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-3",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 25.74,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-4",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 41.67,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-5",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 57.6,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-6",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 73.52,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-7",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 89.45,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-8",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 105.37,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-9",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 121.29,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-10",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 137.23,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-11",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 153.15,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-12",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 169.08,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-13",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 185,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-14",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 200.93,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-15",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 216.85,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-16",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 232.78,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-17",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 248.71,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-18",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 264.63,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-19",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 280.55,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-20",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 296.48,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-21",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 312.4,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-22",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 328.34,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-23",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 344.26,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-24",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 360.19,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-25",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 376.11,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    },
+    {
+      "id": "r-main-26",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 392.04,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 13213802,
+      "texture": "dock_planks_01"
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "gold-star-1",
+      "kind": "gold-star",
+      "x": -4,
+      "z": 150,
+      "y": 2
+    },
+    {
+      "id": "kraken-tentacle-2",
+      "kind": "kraken-tentacle",
+      "x": -10,
+      "z": 70
+    },
+    {
+      "id": "kraken-tentacle-3",
+      "kind": "kraken-tentacle",
+      "x": 10,
+      "z": 130
+    },
+    {
+      "id": "kraken-tentacle-4",
+      "kind": "kraken-tentacle",
+      "x": -10,
+      "z": 190
+    },
+    {
+      "id": "kraken-tentacle-5",
+      "kind": "kraken-tentacle",
+      "x": 10,
+      "z": 250
+    },
+    {
+      "id": "kraken-tentacle-6",
+      "kind": "kraken-tentacle",
+      "x": -10,
+      "z": 310
+    },
+    {
+      "id": "kraken-tentacle-7",
+      "kind": "kraken-tentacle",
+      "x": 10,
+      "z": 360
+    },
+    {
+      "id": "ship-hull-8",
+      "kind": "ship-hull",
+      "x": -35,
+      "z": 120,
+      "yaw": 0.15
+    },
+    {
+      "id": "ship-hull-9",
+      "kind": "ship-hull",
+      "x": 35,
+      "z": 230,
+      "yaw": -0.15
+    },
+    {
+      "id": "dock-crane-10",
+      "kind": "dock-crane",
+      "x": -22,
+      "z": 60,
+      "yaw": 0.5
+    },
+    {
+      "id": "dock-crane-11",
+      "kind": "dock-crane",
+      "x": 22,
+      "z": 160,
+      "yaw": 0.5
+    },
+    {
+      "id": "dock-crane-12",
+      "kind": "dock-crane",
+      "x": -22,
+      "z": 260,
+      "yaw": 0.5
+    },
+    {
+      "id": "dock-crane-13",
+      "kind": "dock-crane",
+      "x": 22,
+      "z": 340,
+      "yaw": 0.5
+    },
+    {
+      "id": "palm-tree-14",
+      "kind": "palm-tree",
+      "x": 18,
+      "z": 40
+    },
+    {
+      "id": "palm-tree-15",
+      "kind": "palm-tree",
+      "x": -18,
+      "z": 110
+    },
+    {
+      "id": "palm-tree-16",
+      "kind": "palm-tree",
+      "x": 18,
+      "z": 220
+    },
+    {
+      "id": "palm-tree-17",
+      "kind": "palm-tree",
+      "x": -18,
+      "z": 290
+    },
+    {
+      "id": "palm-tree-18",
+      "kind": "palm-tree",
+      "x": 18,
+      "z": 370
+    },
+    {
+      "id": "treasure-chest-19",
+      "kind": "treasure-chest",
+      "x": -20,
+      "z": 170
+    },
+    {
+      "id": "treasure-chest-20",
+      "kind": "treasure-chest",
+      "x": 20,
+      "z": 280
+    },
+    {
+      "id": "treasure-chest-21",
+      "kind": "treasure-chest",
+      "x": -20,
+      "z": 350
+    },
+    {
+      "id": "pirate-mast-22",
+      "kind": "pirate-mast",
+      "x": 0,
+      "z": 418
+    }
+  ],
+  "medals": {
+    "gold": 65,
+    "silver": 91,
+    "bronze": 124
+  },
+  "limit": 163,
+  "backgroundTemplate": "buccaneer-bay"
+}

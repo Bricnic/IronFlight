@@ -219,6 +219,21 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
     ],
     dream: "custom:wild-west-frontier-dream",
   },
+  {
+    id: "buccaneer-bay",
+    name: "Buccaneer Bay",
+    theme:
+      "Pirate shore races with broadside cannons, slamming krakens and buried treasure.",
+    art: "/collections/buccaneer-bay.jpg",
+    trackIds: [
+      "custom:palm-shore-sprint",
+      "custom:cannon-cove",
+      "custom:kraken-wharf",
+      "custom:dead-mans-cay",
+      "custom:buccaneer-bay-dream",
+    ],
+    dream: "custom:buccaneer-bay-dream",
+  },
 ];
 
 const byTrack = new Map<string, LevelCollection>();

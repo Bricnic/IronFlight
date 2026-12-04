@@ -650,6 +650,31 @@
           "bytes": 160765
         }
       }
+    },
+    {
+      "id": "dock_planks_01",
+      "source": "Gemini-generated (buccaneer bay)",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/dock_planks_01_diffuse.jpg",
+          "url": "Gemini-generated (buccaneer bay)",
+          "sha256": "0604c79d08fa9a0d245a76edf6bd2fbd8048d779e0ea431f5f6dd60585f22468",
+          "bytes": 451102
+        },
+        "normal": {
+          "file": "/textures/dock_planks_01_normal.jpg",
+          "url": "Gemini-generated (buccaneer bay)",
+          "sha256": "227f74d1ad2e5b0ca8c42294ab5e8169fd54bdb806c4087076b230eb7dfca291",
+          "bytes": 478759
+        },
+        "roughness": {
+          "file": "/textures/dock_planks_01_roughness.jpg",
+          "url": "Gemini-generated (buccaneer bay)",
+          "sha256": "9b191c9a41b42ac21bc2fa54e7cb47cbc604d1c1a46725558e0017857a5c6521",
+          "bytes": 287317
+        }
+      }
     }
   ]
 }
