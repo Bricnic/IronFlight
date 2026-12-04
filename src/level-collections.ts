@@ -204,6 +204,21 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
     ],
     dream: "custom:lost-temple-expedition-dream",
   },
+  {
+    id: "wild-west",
+    name: "Wild West Frontier",
+    theme:
+      "Desert canyon races with gold mines, frontier towns and oncoming trains.",
+    art: "/collections/wild-west.jpg",
+    trackIds: [
+      "custom:canyon-dust-run",
+      "custom:gold-mine-gauntlet",
+      "custom:train-crossing",
+      "custom:desperado-ridge",
+      "custom:wild-west-frontier-dream",
+    ],
+    dream: "custom:wild-west-frontier-dream",
+  },
 ];
 
 const byTrack = new Map<string, LevelCollection>();

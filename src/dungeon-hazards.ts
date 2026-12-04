@@ -180,6 +180,25 @@ export const TEMPLE_WALL = { w: 14, h: 6, d: 2 } as const;
 export const TEMPLE_IDOL = { w: 6, h: 8, d: 6 } as const;
 export const TEMPLE_VINE = { postW: 1.5, postH: 10, postD: 1.5, postX: 7 } as const;
 export const TEMPLE_SUN = { w: 4, h: 10, d: 4 } as const;
+/** Wild-west frontier decor, shared by the collider builder and the artist. Solid but never lethal. */
+export const WEST_ARCH = { postW: 2.5, postH: 13, postD: 2.5, postX: 8.5 } as const;
+export const WEST_MINE = { w: 10, h: 8, d: 8 } as const;
+export const WEST_TOWER = { w: 4, h: 14, d: 4 } as const;
+export const WEST_SALOON = { w: 16, h: 9, d: 6 } as const;
+export const WEST_CART = { w: 3, h: 2.5, d: 5 } as const;
+export const WEST_WINDMILL = { w: 3, h: 16, d: 3 } as const;
+/** Oncoming train: waits off-road, launches once the truck nears the crossing. */
+export const TRAIN = {
+  length: 34,
+  width: 4,
+  height: 5,
+  /** Start/finish offset along the travel axis from the crossing. */
+  range: 70,
+  /** Launch when the truck comes within this distance of the crossing. */
+  trigger: 18,
+  /** Thunder across at this speed once launched. */
+  speed: 24,
+} as const;
 /** Candy press-trap gantry posts; cars drive between them under the moving stamp. */
 export const CANDY_PRESS = { postW: 1.8, postH: 9, postD: 1.8, postX: 6 } as const;
 /** Christmas decor furniture, shared by the collider builder and the artist. Solid but never lethal: christmas kinds have no DUNGEON_STRIKE entry. */

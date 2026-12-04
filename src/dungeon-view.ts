@@ -17,7 +17,7 @@ import {
   type DungeonHazard,
 } from "./dungeon-hazards";
 import { dungeonHazards } from "./dungeon-hazards";
-import { isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor } from "./custom-level";
+import { isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
 import { buildDinosaur, dinosaurAimPitch, poseDinosaur } from "./dinosaur-view";
 import { buildAnchor, buildPelican, buildShip, layAnchorChain, posePelican } from "./shipyard-view";
 import { buildSpider, poseSpider } from "./hollow-view";
@@ -37,6 +37,8 @@ import { buildStuntDream, poseStuntDream } from "./stunt-dream-view";
 import { buildIndustrialDream, poseIndustrialDream } from "./industrial-dream-view";
 import { buildOutdoorDream, poseOutdoorDream } from "./outdoor-dream-view";
 import { buildTempleDecor, poseTempleDecor } from "./temple-view";
+import { TRAIN_WHEEL_R, buildWestDecor, buildWestHazard, poseWestDecor } from "./west-view";
+import { TRAIN } from "./dungeon-hazards";
 import { buildChristmasDecor } from "./christmas-view";
 import { buildCandyLethal, poseCandyLethal } from "./candy-lethal-view";
 import { buildChristmasLethal, poseChristmasLethal } from "./christmas-lethal-view";
@@ -118,6 +120,7 @@ const labelMessages: Record<string, [string, string]> = {
   robot: ["SCRAP BOT", "SWEEPING LASER / TIME THE STOMP"],
   "lime-chomper": ["LIME CHOMPER", "CROSS WHEN THE JAWS ARE OPEN"],
   boulder: ["BOULDER DASH", "ROLLS WHEN CLOSE / SLOW OR DODGE"],
+  train: ["IRON HORSE", "THUNDERS THROUGH ONCE / CROSS FIRST"],
   spider: ["WEB SPINNER", "STICKY SILK / RUNS YOU DOWN"],
   "cave-caterpillar": ["CAVE CATERPILLAR", "GIANT CRAWLER / TOUCH IS VENOM"],
   "cave-moth": ["DUST MOTH", "GREEN SPRINKLES / DODGE THE DUST"],
@@ -1058,6 +1061,11 @@ export function buildDungeonModel(h: DungeonHazard): Model {
     model.pivots = buildOutdoorDream(root, h.kind);
   } else if (isTempleDecor(h.kind)) {
     model.pivots = buildTempleDecor(root, h.kind);
+  } else if (isWestDecor(h.kind)) {
+    model.pivots = buildWestDecor(root, h.kind);
+  } else if (isWestHazard(h.kind)) {
+    model.pivots = buildWestHazard(root, h.kind);
+    root.add(buildDungeonLabel(h, 9));
   } else if (isChristmasDecor(h.kind)) {
     model.pivots = buildChristmasDecor(root, h.kind);
   } else if (isChristmasLethal(h.kind)) {
@@ -1325,6 +1333,21 @@ export class DungeonView extends T.Group {
         }
         continue;
       }
+      if (m.h.kind === "train") {
+        const mech = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id);
+        const body = mech?.body;
+        if (body) {
+          const t = body.translation();
+          m.root.position.set(t.x, m.h.y ?? 0, t.z);
+          m.root.rotation.y = m.h.yaw ?? 0;
+        }
+        const launchedAt = mech?.train?.launchedAt;
+        if (launchedAt !== undefined) {
+          const rolled = ((s.time - launchedAt) * TRAIN.speed) / TRAIN_WHEEL_R;
+          for (const w of m.pivots) w.rotation.x = rolled;
+        }
+        continue;
+      }
       if (m.h.kind === "pelican" && m.pelican) {
         const pel = s.dungeon.mechanisms.find(
           ({ h }) => h.id === m.h.id,
@@ -1560,6 +1583,8 @@ export class DungeonView extends T.Group {
         poseOutdoorDream(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isTempleDecor(m.h.kind)) {
         poseTempleDecor(m.h.kind, m.pivots, s.time + m.h.phase);
+      } else if (isWestDecor(m.h.kind)) {
+        poseWestDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (m.h.kind === "candle") {
         m.pivots.forEach((f, i) => {
           const base = (f.userData.base as number | undefined) ?? 1;

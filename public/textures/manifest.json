@@ -625,6 +625,31 @@
           "bytes": 288824
         }
       }
+    },
+    {
+      "id": "canyon_sand_01",
+      "source": "Gemini-generated (wild west)",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/canyon_sand_01_diffuse.jpg",
+          "url": "Gemini-generated (wild west)",
+          "sha256": "83e6d9cc69394190724a26a530ba767705634ceadf3acd0b0ed958c5bbf25ffb",
+          "bytes": 295555
+        },
+        "normal": {
+          "file": "/textures/canyon_sand_01_normal.jpg",
+          "url": "Gemini-generated (wild west)",
+          "sha256": "79fbc68813eed5570731abafbedf1f3c7103c6b8d6f4c984fe1ba9a85efa885a",
+          "bytes": 279553
+        },
+        "roughness": {
+          "file": "/textures/canyon_sand_01_roughness.jpg",
+          "url": "Gemini-generated (wild west)",
+          "sha256": "2e3455376f722793c2a330647bd5b72c567c5f2ec0558b5fbceea24b420dfbfc",
+          "bytes": 160765
+        }
+      }
     }
   ]
 }

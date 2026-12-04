@@ -1,0 +1,600 @@
+{
+  "name": "Train Crossing",
+  "mode": "race",
+  "spawn": {
+    "x": 0,
+    "y": 2,
+    "z": -20,
+    "yaw": 0
+  },
+  "checkpoints": [
+    {
+      "x": 0,
+      "z": 30
+    },
+    {
+      "x": 0,
+      "z": 90
+    },
+    {
+      "x": 0,
+      "z": 150
+    },
+    {
+      "x": 0,
+      "z": 210
+    },
+    {
+      "x": 0,
+      "z": 270
+    },
+    {
+      "x": 0,
+      "z": 330
+    },
+    {
+      "x": 0,
+      "z": 375
+    }
+  ],
+  "solids": [
+    {
+      "id": "g1",
+      "kind": "ground",
+      "x": 0,
+      "y": -0.6,
+      "z": 175,
+      "w": 190,
+      "h": 1.2,
+      "d": 450,
+      "color": 16777215,
+      "texture": "canyon_sand_01"
+    },
+    {
+      "id": "r-main-0",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -22.11,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-1",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -6.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-2",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 9.42,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-3",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 25.2,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-4",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 40.97,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-5",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 56.74,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-6",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 72.5,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.72,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-7",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 88.27,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-8",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 104.04,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-9",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 119.81,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-10",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 135.57,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-11",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 151.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-12",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 167.12,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-13",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 182.89,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-14",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 198.66,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-15",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 214.43,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-16",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 230.2,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-17",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 245.97,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-18",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 261.74,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-19",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 277.5,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.72,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-20",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 293.27,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-21",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 309.03,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-22",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 324.81,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-23",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 340.58,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-24",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 356.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-main-25",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 372.12,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 14267264,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "track-a-bed",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 150,
+      "w": 150,
+      "h": 0.05,
+      "d": 5,
+      "color": 7035464
+    },
+    {
+      "id": "track-a-rail--1.5",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.06,
+      "z": 148.5,
+      "w": 150,
+      "h": 0.05,
+      "d": 0.3,
+      "color": 12172998
+    },
+    {
+      "id": "track-a-rail-1.5",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.06,
+      "z": 151.5,
+      "w": 150,
+      "h": 0.05,
+      "d": 0.3,
+      "color": 12172998
+    },
+    {
+      "id": "track-b-bed",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.02,
+      "z": 300,
+      "w": 150,
+      "h": 0.05,
+      "d": 5,
+      "color": 7035464
+    },
+    {
+      "id": "track-b-rail--1.5",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.06,
+      "z": 298.5,
+      "w": 150,
+      "h": 0.05,
+      "d": 0.3,
+      "color": 12172998
+    },
+    {
+      "id": "track-b-rail-1.5",
+      "kind": "tile",
+      "x": 0,
+      "y": 0.06,
+      "z": 301.5,
+      "w": 150,
+      "h": 0.05,
+      "d": 0.3,
+      "color": 12172998
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "gold-star-1",
+      "kind": "gold-star",
+      "x": 4,
+      "z": 220,
+      "y": 2
+    },
+    {
+      "id": "canyon-arch-2",
+      "kind": "canyon-arch",
+      "x": 0,
+      "z": 8
+    },
+    {
+      "id": "train-a",
+      "kind": "train",
+      "x": 0,
+      "z": 150
+    },
+    {
+      "id": "train-b",
+      "kind": "train",
+      "x": 0,
+      "z": 300
+    },
+    {
+      "id": "canyon-arch-5",
+      "kind": "canyon-arch",
+      "x": 0,
+      "z": 60
+    },
+    {
+      "id": "canyon-arch-6",
+      "kind": "canyon-arch",
+      "x": 0,
+      "z": 110
+    },
+    {
+      "id": "canyon-arch-7",
+      "kind": "canyon-arch",
+      "x": 0,
+      "z": 190
+    },
+    {
+      "id": "canyon-arch-8",
+      "kind": "canyon-arch",
+      "x": 0,
+      "z": 250
+    },
+    {
+      "id": "canyon-arch-9",
+      "kind": "canyon-arch",
+      "x": 0,
+      "z": 340
+    },
+    {
+      "id": "mine-shaft-10",
+      "kind": "mine-shaft",
+      "x": -22,
+      "z": 60,
+      "yaw": 0.3
+    },
+    {
+      "id": "mine-shaft-11",
+      "kind": "mine-shaft",
+      "x": 22,
+      "z": 120,
+      "yaw": 0.3
+    },
+    {
+      "id": "mine-shaft-12",
+      "kind": "mine-shaft",
+      "x": -22,
+      "z": 210,
+      "yaw": 0.3
+    },
+    {
+      "id": "mine-shaft-13",
+      "kind": "mine-shaft",
+      "x": 22,
+      "z": 260,
+      "yaw": 0.3
+    },
+    {
+      "id": "mine-shaft-14",
+      "kind": "mine-shaft",
+      "x": -22,
+      "z": 350,
+      "yaw": 0.3
+    },
+    {
+      "id": "water-tower-15",
+      "kind": "water-tower",
+      "x": 24,
+      "z": 90
+    },
+    {
+      "id": "water-tower-16",
+      "kind": "water-tower",
+      "x": -24,
+      "z": 180
+    },
+    {
+      "id": "water-tower-17",
+      "kind": "water-tower",
+      "x": 24,
+      "z": 330
+    },
+    {
+      "id": "saloon-facade-18",
+      "kind": "saloon-facade",
+      "x": -24,
+      "z": 130,
+      "yaw": 1.5708
+    },
+    {
+      "id": "saloon-facade-19",
+      "kind": "saloon-facade",
+      "x": 24,
+      "z": 240,
+      "yaw": -1.5708
+    },
+    {
+      "id": "saloon-facade-20",
+      "kind": "saloon-facade",
+      "x": -24,
+      "z": 320,
+      "yaw": 1.5708
+    },
+    {
+      "id": "gold-cart-21",
+      "kind": "gold-cart",
+      "x": 18,
+      "z": 40
+    },
+    {
+      "id": "gold-cart-22",
+      "kind": "gold-cart",
+      "x": -18,
+      "z": 270
+    },
+    {
+      "id": "gold-cart-23",
+      "kind": "gold-cart",
+      "x": 18,
+      "z": 360
+    },
+    {
+      "id": "windmill-pump-24",
+      "kind": "windmill-pump",
+      "x": -20,
+      "z": 395
+    },
+    {
+      "id": "windmill-pump-25",
+      "kind": "windmill-pump",
+      "x": 20,
+      "z": 395
+    }
+  ],
+  "medals": {
+    "gold": 62,
+    "silver": 87,
+    "bronze": 118
+  },
+  "limit": 156,
+  "backgroundTemplate": "wild-west"
+}

@@ -97,6 +97,11 @@ it("steps to the next and previous level with wraparound", () => {
     "Quicksand Crossing",
     "Sunken Shrine",
     "Lost Temple Expedition Dream",
+    "Canyon Dust Run",
+    "Gold Mine Gauntlet",
+    "Train Crossing",
+    "Desperado Ridge",
+    "Wild West Frontier Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -262,14 +267,24 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:sunken-shrine", -1)).toBe("custom:quicksand-crossing");
   expect(stepTrackId("custom:sunken-shrine", 1)).toBe("custom:lost-temple-expedition-dream");
   expect(stepTrackId("custom:lost-temple-expedition-dream", -1)).toBe("custom:sunken-shrine");
-  expect(stepTrackId("custom:lost-temple-expedition-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:lost-temple-expedition-dream");
+  expect(stepTrackId("custom:lost-temple-expedition-dream", 1)).toBe("custom:canyon-dust-run");
+  expect(stepTrackId("custom:canyon-dust-run", -1)).toBe("custom:lost-temple-expedition-dream");
+  expect(stepTrackId("custom:canyon-dust-run", 1)).toBe("custom:gold-mine-gauntlet");
+  expect(stepTrackId("custom:gold-mine-gauntlet", -1)).toBe("custom:canyon-dust-run");
+  expect(stepTrackId("custom:gold-mine-gauntlet", 1)).toBe("custom:train-crossing");
+  expect(stepTrackId("custom:train-crossing", -1)).toBe("custom:gold-mine-gauntlet");
+  expect(stepTrackId("custom:train-crossing", 1)).toBe("custom:desperado-ridge");
+  expect(stepTrackId("custom:desperado-ridge", -1)).toBe("custom:train-crossing");
+  expect(stepTrackId("custom:desperado-ridge", 1)).toBe("custom:wild-west-frontier-dream");
+  expect(stepTrackId("custom:wild-west-frontier-dream", -1)).toBe("custom:desperado-ridge");
+  expect(stepTrackId("custom:wild-west-frontier-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:wild-west-frontier-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:lost-temple-expedition-dream",
+    "custom:wild-west-frontier-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:lost-temple-expedition-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:wild-west-frontier-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

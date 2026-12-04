@@ -333,5 +333,30 @@
     "file": "/official/lost-temple/Lost Temple Expedition Dream.json",
     "thumbnail": "/tracks/lost-temple-expedition-dream.png",
     "description": "Tour the moonlit ruins, earn wings and fly the quicksand gorge to the shrine finish."
+  },
+  {
+    "file": "/official/wild-west/Canyon Dust Run.json",
+    "thumbnail": "/tracks/canyon-dust-run.png",
+    "description": "Dust through red-rock arches past mine shafts, water towers and gold carts."
+  },
+  {
+    "file": "/official/wild-west/Gold Mine Gauntlet.json",
+    "thumbnail": "/tracks/gold-mine-gauntlet.png",
+    "description": "Wind the S-curves past the mine row, dodge rockfalls and salute the saloon."
+  },
+  {
+    "file": "/official/wild-west/Train Crossing.json",
+    "thumbnail": "/tracks/train-crossing.png",
+    "description": "Beat two iron horses across the long straight — hesitate and the express collects you."
+  },
+  {
+    "file": "/official/wild-west/Desperado Ridge.json",
+    "thumbnail": "/tracks/desperado-ridge.png",
+    "description": "Thread the ridge walls, cross the tracks under the windmills and outrun the rockfall."
+  },
+  {
+    "file": "/official/wild-west/Wild West Frontier Dream.json",
+    "thumbnail": "/tracks/wild-west-frontier-dream.png",
+    "description": "Ride the moonlit frontier, beat the night train, earn wings and fly the canyon gorge."
   }
 ]

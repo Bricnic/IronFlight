@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, type DinosaurKind } from "./custom-level";
+import { isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -105,6 +105,13 @@ import {
   TEMPLE_IDOL,
   TEMPLE_VINE,
   TEMPLE_SUN,
+  WEST_ARCH,
+  WEST_MINE,
+  WEST_TOWER,
+  WEST_SALOON,
+  WEST_CART,
+  WEST_WINDMILL,
+  TRAIN,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -140,6 +147,7 @@ type Mechanism = {
   tilt?: number;
   triggered?: boolean;
   aboard?: boolean;
+  train?: { launchedAt?: number };
   pelican?: {
     spots: { x: number; z: number }[];
     index: number;
@@ -399,6 +407,29 @@ export class DungeonPhysics {
             .setMass(120)
             .setFriction(0.9)
             .setRestitution(0.1),
+          body,
+        ),
+      );
+    } else if (isWestHazard(h.kind)) {
+      // Kinematic consist parked off-road; before() drives it once launched.
+      const yaw = h.yaw ?? 0;
+      const dir = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      const body = world.createRigidBody(
+        R.RigidBodyDesc.kinematicPositionBased()
+          .setTranslation(
+            h.x - dir.x * TRAIN.range,
+            (h.y ?? 0) + TRAIN.height / 2,
+            h.z - dir.z * TRAIN.range,
+          )
+          .setRotation(yawQuat())
+          .setCcdEnabled(true),
+      );
+      m.body = body;
+      m.train = {};
+      m.colliders.push(
+        world.createCollider(
+          R.ColliderDesc.cuboid(TRAIN.length / 2, TRAIN.height / 2, TRAIN.width / 2)
+            .setFriction(0.6),
           body,
         ),
       );
@@ -943,12 +974,44 @@ export class DungeonPhysics {
       } else if (h.kind === "sun-disc") {
         solid(TEMPLE_SUN.w, TEMPLE_SUN.h, TEMPLE_SUN.d, 0, 0);
       }
+    } else if (isWestDecor(h.kind)) {
+      // Bumpable scenery only: west decor kinds have no strike entry, so after() never fires.
+      if (h.kind === "canyon-arch") {
+        solid(WEST_ARCH.postW, WEST_ARCH.postH, WEST_ARCH.postD, -WEST_ARCH.postX, 0);
+        solid(WEST_ARCH.postW, WEST_ARCH.postH, WEST_ARCH.postD, WEST_ARCH.postX, 0);
+      } else if (h.kind === "mine-shaft") {
+        solid(WEST_MINE.w, WEST_MINE.h, WEST_MINE.d, 0, 0);
+      } else if (h.kind === "water-tower") {
+        solid(WEST_TOWER.w, WEST_TOWER.h, WEST_TOWER.d, 0, 0);
+      } else if (h.kind === "saloon-facade") {
+        solid(WEST_SALOON.w, WEST_SALOON.h, WEST_SALOON.d, 0, 0);
+      } else if (h.kind === "gold-cart") {
+        solid(WEST_CART.w, WEST_CART.h, WEST_CART.d, 0, 0);
+      } else if (h.kind === "windmill-pump") {
+        solid(WEST_WINDMILL.w, WEST_WINDMILL.h, WEST_WINDMILL.d, 0, 0);
+      }
     }
   }
-  /** Pre-step kinematic updates: rockers, anchors and the departing ship. */
+  /** Pre-step kinematic updates: rockers, anchors, trains and the departing ship. */
   before() {
     const s = this.sim;
     for (const m of this.mechanisms) {
+      if (m.h.kind === "train" && m.body && m.train?.launchedAt !== undefined) {
+        const yaw = m.h.yaw ?? 0;
+        const dir = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+        const dist = Math.min(
+          TRAIN.range * 2 + TRAIN.length,
+          (s.time - m.train.launchedAt) * TRAIN.speed,
+        );
+        m.body.setTranslation(
+          {
+            x: m.h.x - dir.x * TRAIN.range + dir.x * dist,
+            y: (m.h.y ?? 0) + TRAIN.height / 2,
+            z: m.h.z - dir.z * TRAIN.range + dir.z * dist,
+          },
+          true,
+        );
+      }
       if (m.h.kind === "ship" && m.body && m.ship) {
         const need =
           m.h.trigger ??
@@ -1216,6 +1279,34 @@ export class DungeonPhysics {
         s.damage("chassis-front", 10000);
         s.damageEvents.push({
           source: "boulder",
+          part: "chassis-front",
+          time: s.time,
+        });
+      }
+    }
+  }
+  /** Oncoming train: launches once near the crossing, lethal on contact. */
+  private rollTrain(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving" || !m.body || !m.train) return;
+    if (m.train.launchedAt === undefined) {
+      if (Math.hypot(p.x - m.h.x, p.z - m.h.z) > TRAIN.trigger) return;
+      m.train.launchedAt = s.time;
+      return;
+    }
+    for (const c of m.colliders) {
+      let hit = false;
+      this.sim.world.contactPairsWith(c, (other) => {
+        if (other.parent()?.handle === s.body.handle)
+          this.sim.world.contactPair(c, other, (manifold) => {
+            if (manifold.numSolverContacts() > 0) hit = true;
+          });
+      });
+      if (hit) {
+        m.contacts++;
+        s.damage("chassis-front", 10000);
+        s.damageEvents.push({
+          source: "train",
           part: "chassis-front",
           time: s.time,
         });
@@ -2257,6 +2348,10 @@ export class DungeonPhysics {
       }
       if (h.kind === "boulder") {
         this.rollBoulder(m, p);
+        continue;
+      }
+      if (h.kind === "train") {
+        this.rollTrain(m, p);
         continue;
       }
       if (h.kind === "pelican") {

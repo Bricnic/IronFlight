@@ -27,6 +27,7 @@ export const TEXTURE_IDS = [
   "station_deck_01",
   "moon_regolith_01",
   "temple_stone_01",
+  "canyon_sand_01",
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 export const PROP_PREFAB_KINDS = [
@@ -309,6 +310,25 @@ export type TempleKind = (typeof TEMPLE_PREFAB_KINDS)[number];
 export function isTempleDecor(kind: string): kind is TempleKind {
   return (TEMPLE_PREFAB_KINDS as readonly string[]).includes(kind);
 }
+/** Wild-west decor: solid non-lethal frontier scenery. */
+export const WEST_PREFAB_KINDS = [
+  "canyon-arch",
+  "mine-shaft",
+  "water-tower",
+  "saloon-facade",
+  "gold-cart",
+  "windmill-pump",
+] as const;
+export type WestKind = (typeof WEST_PREFAB_KINDS)[number];
+export function isWestDecor(kind: string): kind is WestKind {
+  return (WEST_PREFAB_KINDS as readonly string[]).includes(kind);
+}
+/** Wild-west hazards: the oncoming train, served through the dungeon pipeline. */
+export const WEST_HAZARD_KINDS = ["train"] as const;
+export type WestHazardKind = (typeof WEST_HAZARD_KINDS)[number];
+export function isWestHazard(kind: string): kind is WestHazardKind {
+  return (WEST_HAZARD_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -345,6 +365,8 @@ export const DUNGEON_PREFAB_KINDS = [
   ...OUTDOOR_DREAM_PREFAB_KINDS,
   ...SPACE_PREFAB_KINDS,
   ...TEMPLE_PREFAB_KINDS,
+  ...WEST_PREFAB_KINDS,
+  ...WEST_HAZARD_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;
@@ -379,7 +401,7 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
  * dungeon/gauntlet/comic physics):
  * - lethal: insta-kill on contact/strike (snap traps, jaw chompers,
  *   lime-chomper, boulder, volcano, spikes, pelican, spider, mailbox,
- *   birthday-card, asteroid, meteor).
+ *   birthday-card, asteroid, meteor, train).
  * - dangerous: significant non-instant harm (dinos, poison/confusion,
  *   UFO lasers, fire/water/sharks, gauntlet machines, bumper rams...).
  * - destructibles: knocked over or destroyed (props, loose blocks, ice).
@@ -409,6 +431,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
   "birthday-card",
   "asteroid",
   "meteor",
+  "train",
 ]);
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([

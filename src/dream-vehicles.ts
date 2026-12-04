@@ -1074,6 +1074,95 @@ const relicRunner = vehicle(
   },
 );
 
+const goldRushRig = vehicle(
+  "gold-rush-rig",
+  "Gold Rush Rig",
+  "A boiler-stoked gold hauler with a cowcatcher, brass stack and twinkling bullion bed. All aboard.",
+  [0x7a1f1f, 0xd8a833, 0x1d2126, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const brass = finish(0xc9973f, 0.3, 0.85);
+    const iron = finish(0x1d2126, 0.45, 0.6);
+    // Hood: brass boiler with bands and a glowing headlamp.
+    const boiler = k.mesh(
+      "hood",
+      new T.CylinderGeometry(0.55, 0.55, 1.6, 32),
+      [0, 0.85, 1.7],
+      iron,
+    );
+    boiler.rotation.x = Math.PI / 2;
+    for (const z of [1.2, 1.7, 2.2]) {
+      const band = k.mesh(
+        "hood",
+        new T.TorusGeometry(0.56, 0.05, 10, 40),
+        [0, 0.85, z],
+        brass,
+      );
+      band.rotation.x = 0;
+    }
+    const lampMat = new T.MeshStandardMaterial({
+      color: 0xffe9a8,
+      emissive: 0xa86a00,
+      emissiveIntensity: 1.8,
+      roughness: 0.3,
+    });
+    k.mesh("hood", new T.SphereGeometry(0.18, 20, 14), [0, 1.0, 2.58], lampMat);
+    twinklesOf(k.root).push({ mat: lampMat, phase: 0.4, base: 1.8 });
+    k.mesh("hood", new T.CylinderGeometry(0.12, 0.16, 0.5, 20), [0, 1.5, 1.3], iron);
+    k.mesh("hood", new T.CylinderGeometry(0.26, 0.14, 0.3, 24), [0, 1.85, 1.3], brass);
+    // Roof: brass-trimmed cab with a bell.
+    k.panel("roof", [1.7, 0.12, 1.6], [0, 2.02, -0.5], iron);
+    for (const x of [-0.75, 0.75])
+      k.bar("roof", [x, 1.4, -1.2], [x, 2.0, -1.2], 0.05, brass);
+    const bell = k.mesh(
+      "roof",
+      new T.ConeGeometry(0.16, 0.3, 20),
+      [0, 1.85, 0.2],
+      brass,
+    );
+    bell.rotation.x = Math.PI;
+    mountedBeacon(k, [0, 1.51, -0.05], 0xffb03a);
+    // Bed: open bullion wagon with twinkling gold bars.
+    k.mesh("bed", new T.BoxGeometry(1.8, 0.7, 1.6), [0, 0.85, -1.85], iron);
+    const bullion = new T.MeshStandardMaterial({
+      color: 0xd8a833,
+      emissive: 0x6a4a00,
+      emissiveIntensity: 0.8,
+      roughness: 0.3,
+      metalness: 0.8,
+    });
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 2; j++)
+        k.mesh(
+          "bed",
+          new T.BoxGeometry(0.5, 0.18, 0.3),
+          [-0.55 + i * 0.55, 1.28 + j * 0.19, -1.85],
+          bullion,
+        );
+    twinklesOf(k.root).push({ mat: bullion, phase: 2.4, base: 0.8 });
+    // Doors: brass boiler bands along the flanks.
+    for (const side of sides)
+      for (const z of [-0.6, 0.1, 0.8])
+        k.mesh(
+          door(side),
+          new T.TorusGeometry(0.3, 0.045, 8, 24),
+          [side * 1.24, 0.45, z],
+          brass,
+        );
+    // Bumpers: cowcatcher wedge on the nose.
+    for (let i = 0; i < 5; i++) {
+      const bar = k.mesh(
+        "bumper-front",
+        new T.BoxGeometry(0.08, 0.08, 1.1),
+        [-0.5 + i * 0.25, 0.3, 2.9],
+        iron,
+      );
+      bar.rotation.x = -0.5;
+    }
+    k.bar("bumper-front", [-0.6, 0.55, 2.7], [0.6, 0.55, 2.7], 0.04, brass);
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -1085,6 +1174,7 @@ export const DREAM_VEHICLES = [
   meteorProspector,
   magmaHauler,
   relicRunner,
+  goldRushRig,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {
