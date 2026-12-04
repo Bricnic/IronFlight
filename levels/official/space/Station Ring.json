@@ -1101,7 +1101,7 @@
     "bronze": 136
   },
   "limit": 179,
-  "backgroundTemplate": "station-void",
+  "forceNight": true,
   "gravityScale": 0.5,
-  "forceNight": true
+  "backgroundTemplate": "station-void"
 }

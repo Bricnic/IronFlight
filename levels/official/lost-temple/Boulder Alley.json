@@ -415,70 +415,70 @@
       "kind": "boulder",
       "x": -12,
       "z": 60,
-      "yaw": 0
+      "yaw": 1.5707963267948966
     },
     {
       "id": "boulder-4",
       "kind": "boulder",
       "x": 12,
       "z": 60,
-      "yaw": 0
+      "yaw": 4.71238898038469
     },
     {
       "id": "boulder-5",
       "kind": "boulder",
       "x": -12,
       "z": 120,
-      "yaw": 0
+      "yaw": 1.5707963267948966
     },
     {
       "id": "boulder-6",
       "kind": "boulder",
       "x": 12,
       "z": 120,
-      "yaw": 0
+      "yaw": 4.71238898038469
     },
     {
       "id": "boulder-7",
       "kind": "boulder",
       "x": -12,
       "z": 180,
-      "yaw": 0
+      "yaw": 1.5707963267948966
     },
     {
       "id": "boulder-8",
       "kind": "boulder",
       "x": 12,
       "z": 180,
-      "yaw": 0
+      "yaw": 4.71238898038469
     },
     {
       "id": "boulder-9",
       "kind": "boulder",
       "x": -12,
       "z": 240,
-      "yaw": 0
+      "yaw": 1.5707963267948966
     },
     {
       "id": "boulder-10",
       "kind": "boulder",
       "x": 12,
       "z": 240,
-      "yaw": 0
+      "yaw": 4.71238898038469
     },
     {
       "id": "boulder-11",
       "kind": "boulder",
       "x": -12,
       "z": 300,
-      "yaw": 0
+      "yaw": 1.5707963267948966
     },
     {
       "id": "boulder-12",
       "kind": "boulder",
       "x": 12,
       "z": 300,
-      "yaw": 0
+      "yaw": 4.71238898038469
     },
     {
       "id": "vine-gate-13",

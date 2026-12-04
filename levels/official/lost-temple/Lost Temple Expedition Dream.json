@@ -918,6 +918,6 @@
     "bronze": 165
   },
   "limit": 217,
-  "backgroundTemplate": "lost-temple",
-  "forceNight": true
+  "forceNight": true,
+  "backgroundTemplate": "lost-temple"
 }

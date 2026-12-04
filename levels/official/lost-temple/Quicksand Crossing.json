@@ -584,28 +584,14 @@
       "kind": "boulder",
       "x": -12,
       "z": 70,
-      "yaw": 0
-    },
-    {
-      "id": "boulder-19",
-      "kind": "boulder",
-      "x": 12,
-      "z": 70,
-      "yaw": 0
-    },
-    {
-      "id": "boulder-20",
-      "kind": "boulder",
-      "x": -12,
-      "z": 250,
-      "yaw": 0
+      "yaw": 1.5707963267948966
     },
     {
       "id": "boulder-21",
       "kind": "boulder",
       "x": 12,
       "z": 250,
-      "yaw": 0
+      "yaw": 1.5707963267948966
     }
   ],
   "medals": {
