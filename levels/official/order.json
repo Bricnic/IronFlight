@@ -408,5 +408,30 @@
     "file": "/official/cloud-kingdom/Cloud Kingdom Dream.json",
     "thumbnail": "/tracks/cloud-kingdom-dream.png",
     "description": "Cross the storm runway, earn wings and fly the cloud gap to the lantern finish."
+  },
+  {
+    "file": "/official/medieval-kingdom/Castle Gate Sprint.json",
+    "thumbnail": "/tracks/castle-gate-sprint.png",
+    "description": "Sprint the gate arches past curtain walls, guard towers and the village."
+  },
+  {
+    "file": "/official/medieval-kingdom/Catapult Field.json",
+    "thumbnail": "/tracks/catapult-field.png",
+    "description": "Run the bombardment straight as siege engines lob stones at the cobbles."
+  },
+  {
+    "file": "/official/medieval-kingdom/Dragon Pass.json",
+    "thumbnail": "/tracks/dragon-pass.png",
+    "description": "Brave the dragon pass: time the flame jets and never linger in the beam."
+  },
+  {
+    "file": "/official/medieval-kingdom/Drawbridge Keep.json",
+    "thumbnail": "/tracks/drawbridge-keep.png",
+    "description": "Cross the moat causeways under raised bridges, past the keep gun."
+  },
+  {
+    "file": "/official/medieval-kingdom/Medieval Kingdom Dream.json",
+    "thumbnail": "/tracks/medieval-kingdom-dream.png",
+    "description": "Tour the moonlit bailey, beat the dragon, earn wings and fly the moat gorge."
   }
 ]

@@ -700,6 +700,31 @@
           "bytes": 304854
         }
       }
+    },
+    {
+      "id": "castle_stone_01",
+      "source": "Gemini-generated (medieval kingdom)",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/castle_stone_01_diffuse.jpg",
+          "url": "Gemini-generated (medieval kingdom)",
+          "sha256": "af58d2abf402008a4a300142be50067ed53c249f68d2dd89e13fd5285ae1589c",
+          "bytes": 572195
+        },
+        "normal": {
+          "file": "/textures/castle_stone_01_normal.jpg",
+          "url": "Gemini-generated (medieval kingdom)",
+          "sha256": "456cd59cb968cc0a66dbd98a5bdb5f224cfaee3aac4e1ee790d4c42a6c41397c",
+          "bytes": 632699
+        },
+        "roughness": {
+          "file": "/textures/castle_stone_01_roughness.jpg",
+          "url": "Gemini-generated (medieval kingdom)",
+          "sha256": "9357c33bf59aa6dd2182fe8846ce3001efba83bd35697481e6e75c13c6476b77",
+          "bytes": 393776
+        }
+      }
     }
   ]
 }

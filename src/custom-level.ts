@@ -30,6 +30,7 @@ export const TEXTURE_IDS = [
   "canyon_sand_01",
   "dock_planks_01",
   "sky_meadow_01",
+  "castle_stone_01",
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 export const PROP_PREFAB_KINDS = [
@@ -369,6 +370,25 @@ export type CloudHazardKind = (typeof CLOUD_HAZARD_KINDS)[number];
 export function isCloudHazard(kind: string): kind is CloudHazardKind {
   return (CLOUD_HAZARD_KINDS as readonly string[]).includes(kind);
 }
+/** Medieval decor: solid non-lethal castle scenery. */
+export const MEDIEVAL_PREFAB_KINDS = [
+  "castle-wall",
+  "castle-gate",
+  "guard-tower",
+  "drawbridge",
+  "banner-pole",
+  "village-hut",
+] as const;
+export type MedievalKind = (typeof MEDIEVAL_PREFAB_KINDS)[number];
+export function isMedievalDecor(kind: string): kind is MedievalKind {
+  return (MEDIEVAL_PREFAB_KINDS as readonly string[]).includes(kind);
+}
+/** Medieval hazards: the stone-lobbing catapult, served through the dungeon pipeline. */
+export const MEDIEVAL_HAZARD_KINDS = ["catapult"] as const;
+export type MedievalHazardKind = (typeof MEDIEVAL_HAZARD_KINDS)[number];
+export function isMedievalHazard(kind: string): kind is MedievalHazardKind {
+  return (MEDIEVAL_HAZARD_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -411,6 +431,8 @@ export const DUNGEON_PREFAB_KINDS = [
   ...BAY_HAZARD_KINDS,
   ...CLOUD_PREFAB_KINDS,
   ...CLOUD_HAZARD_KINDS,
+  ...MEDIEVAL_PREFAB_KINDS,
+  ...MEDIEVAL_HAZARD_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;
@@ -445,7 +467,7 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
  * dungeon/gauntlet/comic physics):
  * - lethal: insta-kill on contact/strike (snap traps, jaw chompers,
  *   lime-chomper, boulder, volcano, spikes, pelican, spider, mailbox,
- *   birthday-card, asteroid, meteor, train, cannon, kraken-tentacle).
+ *   birthday-card, asteroid, meteor, train, cannon, kraken-tentacle, catapult).
  * - dangerous: significant non-instant harm (dinos, poison/confusion,
  *   UFO lasers, fire/water/sharks, gauntlet machines, bumper rams, storms...).
  * - destructibles: knocked over or destroyed (props, loose blocks, ice).
@@ -478,6 +500,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
   "train",
   "cannon",
   "kraken-tentacle",
+  "catapult",
 ]);
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([
@@ -588,7 +611,7 @@ export interface CustomPrefab {
   trigger?: number;
   /** Hammer rotation multiplier: 1 preserves normal speed; 0 stops the rotor. */
   spinSpeed?: number;
-  /** First-shot delay in sim seconds for cannons and storm cells. Omitted, staggers from the hazard phase. */
+  /** First-shot delay in sim seconds for cannons, storm cells and catapults. Omitted, staggers from the hazard phase. */
   delay?: number;
 }
 /** Hover height above the placement surface for kinds that float by default. */
@@ -962,10 +985,12 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     check(
       errors,
       p?.delay === undefined ||
-        ((p?.kind === "cannon" || p?.kind === "storm-cloud") &&
+        ((p?.kind === "cannon" ||
+          p?.kind === "storm-cloud" ||
+          p?.kind === "catapult") &&
           finite(p.delay) &&
           p.delay >= 0),
-      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon or storm-cloud`,
+      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud or catapult`,
     );
   }
   for (const [i, item] of [spawn, ...solids, ...prefabs, ...checkpoints, ...collectibles, ...demolish, ...rings].entries()) {

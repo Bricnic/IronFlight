@@ -112,6 +112,11 @@ it("steps to the next and previous level with wraparound", () => {
     "Thunderhead Alley",
     "Tempest Spire",
     "Cloud Kingdom Dream",
+    "Castle Gate Sprint",
+    "Catapult Field",
+    "Dragon Pass",
+    "Drawbridge Keep",
+    "Medieval Kingdom Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -307,14 +312,24 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:tempest-spire", -1)).toBe("custom:thunderhead-alley");
   expect(stepTrackId("custom:tempest-spire", 1)).toBe("custom:cloud-kingdom-dream");
   expect(stepTrackId("custom:cloud-kingdom-dream", -1)).toBe("custom:tempest-spire");
-  expect(stepTrackId("custom:cloud-kingdom-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:cloud-kingdom-dream");
+  expect(stepTrackId("custom:cloud-kingdom-dream", 1)).toBe("custom:castle-gate-sprint");
+  expect(stepTrackId("custom:castle-gate-sprint", -1)).toBe("custom:cloud-kingdom-dream");
+  expect(stepTrackId("custom:castle-gate-sprint", 1)).toBe("custom:catapult-field");
+  expect(stepTrackId("custom:catapult-field", -1)).toBe("custom:castle-gate-sprint");
+  expect(stepTrackId("custom:catapult-field", 1)).toBe("custom:dragon-pass");
+  expect(stepTrackId("custom:dragon-pass", -1)).toBe("custom:catapult-field");
+  expect(stepTrackId("custom:dragon-pass", 1)).toBe("custom:drawbridge-keep");
+  expect(stepTrackId("custom:drawbridge-keep", -1)).toBe("custom:dragon-pass");
+  expect(stepTrackId("custom:drawbridge-keep", 1)).toBe("custom:medieval-kingdom-dream");
+  expect(stepTrackId("custom:medieval-kingdom-dream", -1)).toBe("custom:drawbridge-keep");
+  expect(stepTrackId("custom:medieval-kingdom-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:medieval-kingdom-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:cloud-kingdom-dream",
+    "custom:medieval-kingdom-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:cloud-kingdom-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:medieval-kingdom-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

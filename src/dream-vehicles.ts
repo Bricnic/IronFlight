@@ -1331,6 +1331,79 @@ const stormChaser = vehicle(
   },
 );
 
+const siegeBreaker = vehicle(
+  "siege-breaker",
+  "Siege Breaker",
+  "A battering-ram war rig with tower shields, a ballista rack and a twinkling dragon-eye crest. For the keep.",
+  [0x6e6f75, 0x9a1f2e, 0x2b2f34, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const crimson = finish(0x9a1f2e, 0.6, 0.1);
+    const steel = finish(0x6e6f75, 0.4, 0.7);
+    // Hood: battering ram with iron bands and a twinkling dragon eye.
+    const ram = k.mesh(
+      "hood",
+      new T.CylinderGeometry(0.35, 0.35, 1.8, 24),
+      [0, 0.85, 1.9],
+      k.dark,
+    );
+    ram.rotation.x = Math.PI / 2;
+    for (const z of [1.3, 1.9, 2.5])
+      k.mesh("hood", new T.TorusGeometry(0.36, 0.05, 8, 28), [0, 0.85, z], steel);
+    const eyeMat = new T.MeshStandardMaterial({
+      color: 0xffd34d,
+      emissive: 0xa86a00,
+      emissiveIntensity: 1.6,
+      roughness: 0.3,
+    });
+    k.mesh("hood", new T.SphereGeometry(0.2, 20, 14), [0, 1.25, 1.55], eyeMat);
+    twinklesOf(k.root).push({ mat: eyeMat, phase: 0.6, base: 1.6 });
+    for (const side of [-1, 1])
+      k.bar("hood", [side * 0.7, 0.5, 1.2], [side * 0.7, 0.85, 1.2], 0.05, k.dark);
+    // Roof: crenellated fighting top with a war horn.
+    for (let i = 0; i < 4; i++)
+      for (const z of [-1.15, 0.15])
+        k.mesh("roof", new T.BoxGeometry(0.3, 0.3, 0.15), [-0.75 + i * 0.5, 1.65, z], steel);
+    k.panel("roof", [1.9, 0.12, 1.7], [0, 1.45, -0.5], k.dark);
+    const horn = k.mesh(
+      "roof",
+      new T.ConeGeometry(0.14, 0.7, 16),
+      [0.6, 1.85, -0.5],
+      finish(0xd8a833, 0.35, 0.8),
+    );
+    horn.rotation.z = -Math.PI / 2;
+    mountedBeacon(k, [0, 1.51, -0.05], 0xffd34d);
+    // Bed: ballista rack with three loaded bolts.
+    for (const x of [-0.6, 0, 0.6]) {
+      k.bar("bed", [x, 0.9, -2.4], [x, 0.9, -1.3], 0.05, k.dark);
+      k.mesh("bed", new T.ConeGeometry(0.07, 0.3, 12), [x, 0.9, -1.15], steel);
+    }
+    k.bar("bed", [-0.8, 0.9, -1.8], [0.8, 0.9, -1.8], 0.04, steel);
+    const rackMat = new T.MeshStandardMaterial({
+      color: 0x9a1f2e,
+      emissive: 0x5a0f1c,
+      emissiveIntensity: 0.9,
+      roughness: 0.5,
+    });
+    k.panel("bed", [1.7, 0.5, 0.08], [0, 0.7, -2.55], rackMat);
+    twinklesOf(k.root).push({ mat: rackMat, phase: 2.2, base: 0.9 });
+    // Doors: tower shields with gold bosses.
+    for (const side of sides) {
+      k.panel(door(side), [0.08, 1.1, 1.4], [side * 1.24, 0.45, -0.2], crimson);
+      k.mesh(
+        door(side),
+        new T.SphereGeometry(0.14, 18, 12),
+        [side * 1.3, 0.45, -0.2],
+        finish(0xd8a833, 0.3, 0.8),
+      );
+    }
+    // Bumpers: portcullis grille on the nose.
+    for (let i = 0; i < 5; i++)
+      k.bar("bumper-front", [-0.5 + i * 0.25, 0.1, 2.8], [-0.5 + i * 0.25, 0.7, 2.8], 0.035, steel);
+    k.bar("bumper-front", [-0.6, 0.7, 2.8], [0.6, 0.7, 2.8], 0.04, steel);
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -1345,6 +1418,7 @@ export const DREAM_VEHICLES = [
   goldRushRig,
   jollyRoger,
   stormChaser,
+  siegeBreaker,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

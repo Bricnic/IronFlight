@@ -249,6 +249,21 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
     ],
     dream: "custom:cloud-kingdom-dream",
   },
+  {
+    id: "medieval-kingdom",
+    name: "Medieval Kingdom",
+    theme:
+      "Castle races with drawbridges, catapults, guard towers and dragons.",
+    art: "/collections/medieval-kingdom.jpg",
+    trackIds: [
+      "custom:castle-gate-sprint",
+      "custom:catapult-field",
+      "custom:dragon-pass",
+      "custom:drawbridge-keep",
+      "custom:medieval-kingdom-dream",
+    ],
+    dream: "custom:medieval-kingdom-dream",
+  },
 ];
 
 const byTrack = new Map<string, LevelCollection>();

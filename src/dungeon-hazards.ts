@@ -211,6 +211,25 @@ export const CLOUD_ROCK = { w: 6, h: 7, d: 6 } as const;
 export const CLOUD_KEEL = { w: 4, h: 10, d: 4 } as const;
 export const CLOUD_LANTERN = { w: 1.5, h: 7, d: 1.5 } as const;
 export const CLOUD_FLAG = { w: 1, h: 11, d: 1 } as const;
+/** Medieval castle decor, shared by the collider builder and the artist. Solid but never lethal. */
+export const MED_WALL = { w: 18, h: 8, d: 3 } as const;
+export const MED_GATE = { postW: 3, postH: 14, postD: 3, postX: 8 } as const;
+export const MED_TOWER = { w: 7, h: 20, d: 7 } as const;
+export const MED_DRAW = { postW: 2.5, postH: 12, postD: 2.5, postX: 8 } as const;
+export const MED_BANNER = { w: 1.5, h: 10, d: 1.5 } as const;
+export const MED_HUT = { w: 9, h: 6, d: 8 } as const;
+/** Siege catapult: lobs a heavy stone in a high arc onto the field. */
+export const CATAPULT = {
+  baseW: 4,
+  baseH: 3,
+  baseD: 7,
+  period: 7,
+  ballSpeed: 12,
+  upSpeed: 14,
+  ballRadius: 1.2,
+  /** Stones crumble this many seconds after landing. */
+  fuse: 6,
+} as const;
 /** Storm cell: periodic lightning strike, heavy but survivable damage. */
 export const STORM = {
   period: 6,

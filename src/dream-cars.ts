@@ -24,6 +24,7 @@ export const DREAM_CARS: { collection: CollectionId; car: string }[] = [
   { collection: "wild-west", car: "gold-rush-rig" },
   { collection: "buccaneer-bay", car: "jolly-roger" },
   { collection: "cloud-kingdom", car: "storm-chaser" },
+  { collection: "medieval-kingdom", car: "siege-breaker" },
 ];
 
 export function dreamCarForCollection(collection: CollectionId): string {

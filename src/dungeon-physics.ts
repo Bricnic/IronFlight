@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isGauntletMachine, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isGauntletMachine, isMedievalDecor, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -126,6 +126,13 @@ import {
   CLOUD_LANTERN,
   CLOUD_FLAG,
   STORM,
+  MED_WALL,
+  MED_GATE,
+  MED_TOWER,
+  MED_DRAW,
+  MED_BANNER,
+  MED_HUT,
+  CATAPULT,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -164,6 +171,7 @@ type Mechanism = {
   train?: { launchedAt?: number };
   cannon?: { next: number; balls: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   storm?: { next: number; last: number };
+  catapult?: { next: number; last: number; stones: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   pelican?: {
     spots: { x: number; z: number }[];
     index: number;
@@ -430,6 +438,10 @@ export class DungeonPhysics {
       solid(CANNON.baseW, CANNON.baseH, CANNON.baseD, 0, 0);
       // First shot staggered inside the opening period unless authored.
       m.cannon = { next: h.delay ?? (h.phase % CANNON.period), balls: [] };
+    } else if (h.kind === "catapult") {
+      solid(CATAPULT.baseW, CATAPULT.baseH, CATAPULT.baseD, 0, 0);
+      // First release staggered inside the opening period unless authored.
+      m.catapult = { next: h.delay ?? (h.phase % CATAPULT.period), last: -Infinity, stones: [] };
     } else if (isWestHazard(h.kind)) {
       // Kinematic consist parked off-road; before() drives it once launched.
       const yaw = h.yaw ?? 0;
@@ -1030,6 +1042,23 @@ export class DungeonPhysics {
     } else if (h.kind === "storm-cloud") {
       // Radial strike zone only: no static collider, like the snap traps.
       m.storm = { next: h.delay ?? (h.phase % STORM.period), last: -Infinity };
+    } else if (isMedievalDecor(h.kind)) {
+      // Bumpable scenery only: medieval kinds have no strike entry, so after() never fires.
+      if (h.kind === "castle-wall") {
+        solid(MED_WALL.w, MED_WALL.h, MED_WALL.d, 0, 0);
+      } else if (h.kind === "castle-gate") {
+        solid(MED_GATE.postW, MED_GATE.postH, MED_GATE.postD, -MED_GATE.postX, 0);
+        solid(MED_GATE.postW, MED_GATE.postH, MED_GATE.postD, MED_GATE.postX, 0);
+      } else if (h.kind === "guard-tower") {
+        solid(MED_TOWER.w, MED_TOWER.h, MED_TOWER.d, 0, 0);
+      } else if (h.kind === "drawbridge") {
+        solid(MED_DRAW.postW, MED_DRAW.postH, MED_DRAW.postD, -MED_DRAW.postX, 0);
+        solid(MED_DRAW.postW, MED_DRAW.postH, MED_DRAW.postD, MED_DRAW.postX, 0);
+      } else if (h.kind === "banner-pole") {
+        solid(MED_BANNER.w, MED_BANNER.h, MED_BANNER.d, 0, 0);
+      } else if (h.kind === "village-hut") {
+        solid(MED_HUT.w, MED_HUT.h, MED_HUT.d, 0, 0);
+      }
     } else if (isCloudDecor(h.kind)) {
       // Bumpable scenery only: cloud kinds have no strike entry, so after() never fires.
       if (h.kind === "cloud-puff") {
@@ -1073,6 +1102,9 @@ export class DungeonPhysics {
       }
       if (m.h.kind === "storm-cloud" && m.storm) {
         this.fireStorm(m);
+      }
+      if (m.h.kind === "catapult" && m.catapult) {
+        this.fireCatapult(m);
       }
       if (m.h.kind === "ship" && m.body && m.ship) {
         const need =
@@ -1306,6 +1338,10 @@ export class DungeonPhysics {
       this.sim.world.removeCollider(ball.collider, true);
       this.sim.world.removeRigidBody(ball.body);
     }
+    for (const stone of m.catapult?.stones ?? []) {
+      this.sim.world.removeCollider(stone.collider, true);
+      this.sim.world.removeRigidBody(stone.body);
+    }
   }
   /** Proximity boulder: rolls along its yaw heading once, lethal on contact. */
   private rollBoulder(m: Mechanism, p: R.Vector) {
@@ -1410,6 +1446,67 @@ export class DungeonPhysics {
       }
     }
     m.cannon.balls = live;
+  }
+  /** Siege catapult: lobs a heavy stone in a high arc, lethal on contact. */
+  private fireCatapult(m: Mechanism) {
+    const s = this.sim;
+    const siege = m.catapult!;
+    // Retire crumbled stones first so the view never chases a removed body.
+    siege.stones = siege.stones.filter((stone) => {
+      if (s.time < stone.until) return true;
+      s.world.removeCollider(stone.collider, true);
+      s.world.removeRigidBody(stone.body);
+      return false;
+    });
+    if (s.status !== "driving") return;
+    if (s.time < siege.next) return;
+    siege.next += CATAPULT.period;
+    siege.last = s.time;
+    const yaw = m.h.yaw ?? 0;
+    const dir = new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    const body = s.world.createRigidBody(
+      R.RigidBodyDesc.dynamic()
+        .setTranslation(
+          m.h.x + dir.x * 3,
+          (m.h.y ?? 0) + 4,
+          m.h.z + dir.z * 3,
+        )
+        .setLinvel(dir.x * CATAPULT.ballSpeed, CATAPULT.upSpeed, dir.z * CATAPULT.ballSpeed)
+        .setCcdEnabled(true),
+    );
+    const collider = s.world.createCollider(
+      R.ColliderDesc.ball(CATAPULT.ballRadius).setMass(60).setRestitution(0.25),
+      body,
+    );
+    siege.stones.push({ body, collider, until: s.time + CATAPULT.fuse });
+  }
+  private catapultStoneHit(m: Mechanism) {
+    const s = this.sim;
+    if (s.status !== "driving" || !m.catapult) return;
+    const live: typeof m.catapult.stones = [];
+    for (const stone of m.catapult.stones) {
+      let hit = false;
+      s.world.contactPairsWith(stone.collider, (other) => {
+        if (other.parent()?.handle === s.body.handle)
+          s.world.contactPair(stone.collider, other, (manifold) => {
+            if (manifold.numSolverContacts() > 0) hit = true;
+          });
+      });
+      if (hit) {
+        m.contacts++;
+        s.damage("chassis-front", 10000);
+        s.damageEvents.push({
+          source: "catapult",
+          part: "chassis-front",
+          time: s.time,
+        });
+        s.world.removeCollider(stone.collider, true);
+        s.world.removeRigidBody(stone.body);
+      } else {
+        live.push(stone);
+      }
+    }
+    m.catapult.stones = live;
   }
   /** Storm cell: periodic lightning strike, heavy but survivable damage. */
   private fireStorm(m: Mechanism) {
@@ -2502,6 +2599,10 @@ export class DungeonPhysics {
       }
       if (h.kind === "cannon") {
         this.cannonBallHit(m);
+        continue;
+      }
+      if (h.kind === "catapult") {
+        this.catapultStoneHit(m);
         continue;
       }
       if (h.kind === "pelican") {

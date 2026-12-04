@@ -1,0 +1,528 @@
+{
+  "name": "Dragon Pass",
+  "mode": "race",
+  "spawn": {
+    "x": 0,
+    "y": 2,
+    "z": -20,
+    "yaw": 0
+  },
+  "checkpoints": [
+    {
+      "x": 0,
+      "z": 30
+    },
+    {
+      "x": 0,
+      "z": 90
+    },
+    {
+      "x": 0,
+      "z": 150
+    },
+    {
+      "x": 0,
+      "z": 210
+    },
+    {
+      "x": 0,
+      "z": 270
+    },
+    {
+      "x": 0,
+      "z": 330
+    },
+    {
+      "x": 0,
+      "z": 395
+    }
+  ],
+  "solids": [
+    {
+      "id": "g1",
+      "kind": "ground",
+      "x": 0,
+      "y": -0.6,
+      "z": 185,
+      "w": 200,
+      "h": 1.2,
+      "d": 470,
+      "color": 8826986,
+      "texture": "grass_ground"
+    },
+    {
+      "id": "r-main-0",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -22.03,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-1",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -6.11,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-2",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 9.82,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-3",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 25.74,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-4",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 41.67,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-5",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 57.6,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-6",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 73.52,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-7",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 89.45,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-8",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 105.37,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-9",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 121.29,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-10",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 137.23,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-11",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 153.15,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-12",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 169.08,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-13",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 185,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-14",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 200.93,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-15",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 216.85,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-16",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 232.78,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-17",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 248.71,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-18",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 264.63,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-19",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 280.55,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-20",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 296.48,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-21",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 312.4,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-22",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 328.34,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-23",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 344.26,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-24",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 360.19,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-25",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 376.11,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.88,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-26",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 392.04,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.89,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "gold-star-1",
+      "kind": "gold-star",
+      "x": 4,
+      "z": 220,
+      "y": 2
+    },
+    {
+      "id": "dragon-east",
+      "kind": "dragon",
+      "x": 10,
+      "z": 150,
+      "yaw": 0
+    },
+    {
+      "id": "dragon-west",
+      "kind": "dragon",
+      "x": -10,
+      "z": 260,
+      "yaw": 3.1416
+    },
+    {
+      "id": "castle-gate-4",
+      "kind": "castle-gate",
+      "x": 0,
+      "z": 50
+    },
+    {
+      "id": "castle-gate-5",
+      "kind": "castle-gate",
+      "x": 0,
+      "z": 110
+    },
+    {
+      "id": "castle-gate-6",
+      "kind": "castle-gate",
+      "x": 0,
+      "z": 200
+    },
+    {
+      "id": "castle-gate-7",
+      "kind": "castle-gate",
+      "x": 0,
+      "z": 290
+    },
+    {
+      "id": "castle-gate-8",
+      "kind": "castle-gate",
+      "x": 0,
+      "z": 350
+    },
+    {
+      "id": "guard-tower-9",
+      "kind": "guard-tower",
+      "x": -24,
+      "z": 60
+    },
+    {
+      "id": "guard-tower-10",
+      "kind": "guard-tower",
+      "x": 24,
+      "z": 120
+    },
+    {
+      "id": "guard-tower-11",
+      "kind": "guard-tower",
+      "x": -24,
+      "z": 190
+    },
+    {
+      "id": "guard-tower-12",
+      "kind": "guard-tower",
+      "x": 24,
+      "z": 300
+    },
+    {
+      "id": "guard-tower-13",
+      "kind": "guard-tower",
+      "x": -24,
+      "z": 360
+    },
+    {
+      "id": "castle-wall-14",
+      "kind": "castle-wall",
+      "x": 22,
+      "z": 80,
+      "yaw": 0.15
+    },
+    {
+      "id": "castle-wall-15",
+      "kind": "castle-wall",
+      "x": -22,
+      "z": 170,
+      "yaw": 0.15
+    },
+    {
+      "id": "castle-wall-16",
+      "kind": "castle-wall",
+      "x": 22,
+      "z": 240,
+      "yaw": 0.15
+    },
+    {
+      "id": "castle-wall-17",
+      "kind": "castle-wall",
+      "x": -22,
+      "z": 320,
+      "yaw": 0.15
+    },
+    {
+      "id": "castle-wall-18",
+      "kind": "castle-wall",
+      "x": 22,
+      "z": 370,
+      "yaw": 0.15
+    },
+    {
+      "id": "banner-pole-19",
+      "kind": "banner-pole",
+      "x": -18,
+      "z": 100
+    },
+    {
+      "id": "banner-pole-20",
+      "kind": "banner-pole",
+      "x": 18,
+      "z": 230
+    },
+    {
+      "id": "banner-pole-21",
+      "kind": "banner-pole",
+      "x": -18,
+      "z": 350
+    },
+    {
+      "id": "village-hut-22",
+      "kind": "village-hut",
+      "x": -26,
+      "z": 30,
+      "yaw": 0.3
+    }
+  ],
+  "medals": {
+    "gold": 65,
+    "silver": 91,
+    "bronze": 124
+  },
+  "limit": 163,
+  "backgroundTemplate": "medieval-kingdom"
+}

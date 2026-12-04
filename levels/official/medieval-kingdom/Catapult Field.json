@@ -1,0 +1,502 @@
+{
+  "name": "Catapult Field",
+  "mode": "race",
+  "spawn": {
+    "x": 0,
+    "y": 2,
+    "z": -20,
+    "yaw": 0
+  },
+  "checkpoints": [
+    {
+      "x": 0,
+      "z": 30
+    },
+    {
+      "x": 0,
+      "z": 90
+    },
+    {
+      "x": 0,
+      "z": 150
+    },
+    {
+      "x": 0,
+      "z": 210
+    },
+    {
+      "x": 0,
+      "z": 270
+    },
+    {
+      "x": 0,
+      "z": 330
+    },
+    {
+      "x": 0,
+      "z": 375
+    }
+  ],
+  "solids": [
+    {
+      "id": "g1",
+      "kind": "ground",
+      "x": 0,
+      "y": -0.6,
+      "z": 175,
+      "w": 200,
+      "h": 1.2,
+      "d": 450,
+      "color": 8826986,
+      "texture": "grass_ground"
+    },
+    {
+      "id": "r-main-0",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -22.11,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-1",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -6.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-2",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 9.42,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-3",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 25.2,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-4",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 40.97,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-5",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 56.74,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-6",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 72.5,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.72,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-7",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 88.27,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-8",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 104.04,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-9",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 119.81,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-10",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 135.57,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-11",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 151.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-12",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 167.12,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-13",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 182.89,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-14",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 198.66,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-15",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 214.43,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-16",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 230.2,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-17",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 245.97,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-18",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 261.74,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-19",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 277.5,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.72,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-20",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 293.27,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-21",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 309.03,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-22",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 324.81,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-23",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 340.58,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-24",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 356.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-25",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 372.12,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "gold-star-1",
+      "kind": "gold-star",
+      "x": -4,
+      "z": 150,
+      "y": 2
+    },
+    {
+      "id": "siege-east",
+      "kind": "catapult",
+      "x": 36,
+      "z": 150,
+      "yaw": -1.5708,
+      "delay": 4
+    },
+    {
+      "id": "siege-west",
+      "kind": "catapult",
+      "x": -36,
+      "z": 260,
+      "yaw": 1.5708,
+      "delay": 4
+    },
+    {
+      "id": "castle-gate-4",
+      "kind": "castle-gate",
+      "x": 0,
+      "z": 60
+    },
+    {
+      "id": "castle-gate-5",
+      "kind": "castle-gate",
+      "x": 0,
+      "z": 120
+    },
+    {
+      "id": "castle-gate-6",
+      "kind": "castle-gate",
+      "x": 0,
+      "z": 200
+    },
+    {
+      "id": "castle-gate-7",
+      "kind": "castle-gate",
+      "x": 0,
+      "z": 300
+    },
+    {
+      "id": "castle-gate-8",
+      "kind": "castle-gate",
+      "x": 0,
+      "z": 350
+    },
+    {
+      "id": "castle-wall-9",
+      "kind": "castle-wall",
+      "x": -22,
+      "z": 70
+    },
+    {
+      "id": "castle-wall-10",
+      "kind": "castle-wall",
+      "x": 22,
+      "z": 130
+    },
+    {
+      "id": "castle-wall-11",
+      "kind": "castle-wall",
+      "x": -22,
+      "z": 220
+    },
+    {
+      "id": "castle-wall-12",
+      "kind": "castle-wall",
+      "x": 22,
+      "z": 290
+    },
+    {
+      "id": "guard-tower-13",
+      "kind": "guard-tower",
+      "x": 24,
+      "z": 100
+    },
+    {
+      "id": "guard-tower-14",
+      "kind": "guard-tower",
+      "x": -24,
+      "z": 180
+    },
+    {
+      "id": "guard-tower-15",
+      "kind": "guard-tower",
+      "x": 24,
+      "z": 330
+    },
+    {
+      "id": "banner-pole-16",
+      "kind": "banner-pole",
+      "x": -20,
+      "z": 40
+    },
+    {
+      "id": "banner-pole-17",
+      "kind": "banner-pole",
+      "x": 20,
+      "z": 250
+    },
+    {
+      "id": "banner-pole-18",
+      "kind": "banner-pole",
+      "x": -20,
+      "z": 360
+    },
+    {
+      "id": "village-hut-19",
+      "kind": "village-hut",
+      "x": 26,
+      "z": 30,
+      "yaw": -0.3
+    },
+    {
+      "id": "village-hut-20",
+      "kind": "village-hut",
+      "x": -26,
+      "z": 340,
+      "yaw": 0.5
+    }
+  ],
+  "medals": {
+    "gold": 62,
+    "silver": 87,
+    "bronze": 118
+  },
+  "limit": 156,
+  "backgroundTemplate": "medieval-kingdom"
+}
