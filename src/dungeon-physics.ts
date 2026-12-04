@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, type DinosaurKind } from "./custom-level";
+import { isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isDinosaur, isGauntletMachine, isMystic, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -99,6 +99,12 @@ import {
   OUT_FALLS,
   OUT_RAFT,
   OUT_COMPASS,
+  TEMPLE_PILLAR,
+  TEMPLE_ARCH,
+  TEMPLE_WALL,
+  TEMPLE_IDOL,
+  TEMPLE_VINE,
+  TEMPLE_SUN,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -919,6 +925,23 @@ export class DungeonPhysics {
         solid(OUT_RAFT.w, OUT_RAFT.h, OUT_RAFT.d, 0, 0);
       } else if (h.kind === "compass-rock") {
         solid(OUT_COMPASS.w, OUT_COMPASS.h, OUT_COMPASS.d, 0, 0);
+      }
+    } else if (isTempleDecor(h.kind)) {
+      // Bumpable scenery only: temple kinds have no strike entry, so after() never fires.
+      if (h.kind === "temple-pillar") {
+        solid(TEMPLE_PILLAR.w, TEMPLE_PILLAR.h, TEMPLE_PILLAR.d, 0, 0);
+      } else if (h.kind === "jungle-arch") {
+        solid(TEMPLE_ARCH.postW, TEMPLE_ARCH.postH, TEMPLE_ARCH.postD, -TEMPLE_ARCH.postX, 0);
+        solid(TEMPLE_ARCH.postW, TEMPLE_ARCH.postH, TEMPLE_ARCH.postD, TEMPLE_ARCH.postX, 0);
+      } else if (h.kind === "ruin-wall") {
+        solid(TEMPLE_WALL.w, TEMPLE_WALL.h, TEMPLE_WALL.d, 0, 0);
+      } else if (h.kind === "idol-head") {
+        solid(TEMPLE_IDOL.w, TEMPLE_IDOL.h, TEMPLE_IDOL.d, 0, 0);
+      } else if (h.kind === "vine-gate") {
+        solid(TEMPLE_VINE.postW, TEMPLE_VINE.postH, TEMPLE_VINE.postD, -TEMPLE_VINE.postX, 0);
+        solid(TEMPLE_VINE.postW, TEMPLE_VINE.postH, TEMPLE_VINE.postD, TEMPLE_VINE.postX, 0);
+      } else if (h.kind === "sun-disc") {
+        solid(TEMPLE_SUN.w, TEMPLE_SUN.h, TEMPLE_SUN.d, 0, 0);
       }
     }
   }

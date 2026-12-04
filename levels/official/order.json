@@ -308,5 +308,30 @@
     "file": "/official/hot-cauldron/Hot Cauldron Dream.json",
     "thumbnail": "/tracks/hot-cauldron-dream.png",
     "description": "Nightmare ride: earn wings and fly the lava canyon between erupting giants."
+  },
+  {
+    "file": "/official/lost-temple/Jungle Gate Run.json",
+    "thumbnail": "/tracks/jungle-gate-run.png",
+    "description": "Slalom vine gates under the grand arch, skirt quicksand pools and salute the idol."
+  },
+  {
+    "file": "/official/lost-temple/Boulder Alley.json",
+    "thumbnail": "/tracks/boulder-alley.png",
+    "description": "Sprint the gauntlet straight as boulders thunder past both flanks. Gold in about a minute."
+  },
+  {
+    "file": "/official/lost-temple/Quicksand Crossing.json",
+    "thumbnail": "/tracks/quicksand-crossing.png",
+    "description": "Thread flanking sand pools, cross the stone causeway over the sand lake and race north."
+  },
+  {
+    "file": "/official/lost-temple/Sunken Shrine.json",
+    "thumbnail": "/tracks/sunken-shrine.png",
+    "description": "Wind the S-curves past golden-eyed idols and spinning sun discs, dodging rolling stone."
+  },
+  {
+    "file": "/official/lost-temple/Lost Temple Expedition Dream.json",
+    "thumbnail": "/tracks/lost-temple-expedition-dream.png",
+    "description": "Tour the moonlit ruins, earn wings and fly the quicksand gorge to the shrine finish."
   }
 ]

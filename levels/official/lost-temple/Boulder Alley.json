@@ -1,0 +1,627 @@
+{
+  "name": "Boulder Alley",
+  "mode": "race",
+  "spawn": {
+    "x": 0,
+    "y": 2,
+    "z": -20,
+    "yaw": 0
+  },
+  "checkpoints": [
+    {
+      "x": 0,
+      "z": 30
+    },
+    {
+      "x": 0,
+      "z": 90
+    },
+    {
+      "x": 0,
+      "z": 150
+    },
+    {
+      "x": 0,
+      "z": 210
+    },
+    {
+      "x": 0,
+      "z": 270
+    },
+    {
+      "x": 0,
+      "z": 330
+    },
+    {
+      "x": 0,
+      "z": 375
+    }
+  ],
+  "solids": [
+    {
+      "id": "g1",
+      "kind": "ground",
+      "x": 0,
+      "y": -0.6,
+      "z": 175,
+      "w": 170,
+      "h": 1.2,
+      "d": 450,
+      "color": 16777215,
+      "texture": "brown_mud_leaves_01"
+    },
+    {
+      "id": "r-main-0",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -22.11,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-1",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -6.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-2",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 9.42,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-3",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 25.2,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-4",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 40.97,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-5",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 56.74,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-6",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 72.5,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.72,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-7",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 88.27,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-8",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 104.04,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-9",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 119.81,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-10",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 135.57,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-11",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 151.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-12",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 167.12,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-13",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 182.89,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-14",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 198.66,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-15",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 214.43,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-16",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 230.2,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-17",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 245.97,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-18",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 261.74,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-19",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 277.5,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.72,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-20",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 293.27,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-21",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 309.03,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-22",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 324.81,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-23",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 340.58,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-24",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 356.35,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "r-main-25",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 372.12,
+      "w": 16,
+      "h": 0.06,
+      "d": 15.73,
+      "color": 10134904,
+      "texture": "temple_stone_01"
+    },
+    {
+      "id": "sand-1",
+      "kind": "slime",
+      "x": 30,
+      "y": -0.03,
+      "z": 100,
+      "w": 20,
+      "h": 0.3,
+      "d": 30,
+      "color": 12755290
+    },
+    {
+      "id": "sand-2",
+      "kind": "slime",
+      "x": -30,
+      "y": -0.03,
+      "z": 220,
+      "w": 20,
+      "h": 0.3,
+      "d": 30,
+      "color": 12755290
+    },
+    {
+      "id": "sand-3",
+      "kind": "slime",
+      "x": 30,
+      "y": -0.03,
+      "z": 340,
+      "w": 20,
+      "h": 0.3,
+      "d": 30,
+      "color": 12755290
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "gold-star-1",
+      "kind": "gold-star",
+      "x": -4,
+      "z": 150,
+      "y": 2
+    },
+    {
+      "id": "jungle-arch-2",
+      "kind": "jungle-arch",
+      "x": 0,
+      "z": 8
+    },
+    {
+      "id": "boulder-3",
+      "kind": "boulder",
+      "x": -12,
+      "z": 60,
+      "yaw": 0
+    },
+    {
+      "id": "boulder-4",
+      "kind": "boulder",
+      "x": 12,
+      "z": 60,
+      "yaw": 0
+    },
+    {
+      "id": "boulder-5",
+      "kind": "boulder",
+      "x": -12,
+      "z": 120,
+      "yaw": 0
+    },
+    {
+      "id": "boulder-6",
+      "kind": "boulder",
+      "x": 12,
+      "z": 120,
+      "yaw": 0
+    },
+    {
+      "id": "boulder-7",
+      "kind": "boulder",
+      "x": -12,
+      "z": 180,
+      "yaw": 0
+    },
+    {
+      "id": "boulder-8",
+      "kind": "boulder",
+      "x": 12,
+      "z": 180,
+      "yaw": 0
+    },
+    {
+      "id": "boulder-9",
+      "kind": "boulder",
+      "x": -12,
+      "z": 240,
+      "yaw": 0
+    },
+    {
+      "id": "boulder-10",
+      "kind": "boulder",
+      "x": 12,
+      "z": 240,
+      "yaw": 0
+    },
+    {
+      "id": "boulder-11",
+      "kind": "boulder",
+      "x": -12,
+      "z": 300,
+      "yaw": 0
+    },
+    {
+      "id": "boulder-12",
+      "kind": "boulder",
+      "x": 12,
+      "z": 300,
+      "yaw": 0
+    },
+    {
+      "id": "vine-gate-13",
+      "kind": "vine-gate",
+      "x": 0,
+      "z": 45
+    },
+    {
+      "id": "vine-gate-14",
+      "kind": "vine-gate",
+      "x": 0,
+      "z": 105
+    },
+    {
+      "id": "vine-gate-15",
+      "kind": "vine-gate",
+      "x": 0,
+      "z": 170
+    },
+    {
+      "id": "vine-gate-16",
+      "kind": "vine-gate",
+      "x": 0,
+      "z": 225
+    },
+    {
+      "id": "vine-gate-17",
+      "kind": "vine-gate",
+      "x": 0,
+      "z": 285
+    },
+    {
+      "id": "vine-gate-18",
+      "kind": "vine-gate",
+      "x": 0,
+      "z": 345
+    },
+    {
+      "id": "temple-pillar-19",
+      "kind": "temple-pillar",
+      "x": -20,
+      "z": 40
+    },
+    {
+      "id": "temple-pillar-20",
+      "kind": "temple-pillar",
+      "x": 20,
+      "z": 80
+    },
+    {
+      "id": "temple-pillar-21",
+      "kind": "temple-pillar",
+      "x": -20,
+      "z": 140
+    },
+    {
+      "id": "temple-pillar-22",
+      "kind": "temple-pillar",
+      "x": 20,
+      "z": 200
+    },
+    {
+      "id": "temple-pillar-23",
+      "kind": "temple-pillar",
+      "x": -20,
+      "z": 260
+    },
+    {
+      "id": "temple-pillar-24",
+      "kind": "temple-pillar",
+      "x": 20,
+      "z": 320
+    },
+    {
+      "id": "temple-pillar-25",
+      "kind": "temple-pillar",
+      "x": -20,
+      "z": 365
+    },
+    {
+      "id": "idol-head-26",
+      "kind": "idol-head",
+      "x": 22,
+      "z": 130,
+      "yaw": 3.1416
+    },
+    {
+      "id": "idol-head-27",
+      "kind": "idol-head",
+      "x": -22,
+      "z": 190,
+      "yaw": 3.1416
+    },
+    {
+      "id": "idol-head-28",
+      "kind": "idol-head",
+      "x": 22,
+      "z": 250,
+      "yaw": 3.1416
+    },
+    {
+      "id": "idol-head-29",
+      "kind": "idol-head",
+      "x": -22,
+      "z": 310,
+      "yaw": 3.1416
+    },
+    {
+      "id": "ruin-wall-30",
+      "kind": "ruin-wall",
+      "x": -24,
+      "z": 70
+    },
+    {
+      "id": "ruin-wall-31",
+      "kind": "ruin-wall",
+      "x": 24,
+      "z": 170
+    },
+    {
+      "id": "ruin-wall-32",
+      "kind": "ruin-wall",
+      "x": -24,
+      "z": 280
+    },
+    {
+      "id": "ruin-wall-33",
+      "kind": "ruin-wall",
+      "x": 24,
+      "z": 350
+    },
+    {
+      "id": "sun-disc-34",
+      "kind": "sun-disc",
+      "x": 0,
+      "z": 392
+    }
+  ],
+  "medals": {
+    "gold": 62,
+    "silver": 87,
+    "bronze": 118
+  },
+  "limit": 156,
+  "backgroundTemplate": "lost-temple"
+}

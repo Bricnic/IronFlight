@@ -1,0 +1,37 @@
+{
+  "name": "lost-temple",
+  "sky": { "top": 2312801, "horizon": 12246281 },
+  "fog": { "color": 8546879, "near": 160, "far": 650 },
+  "sun": { "color": 16772032, "intensity": 2.2 },
+  "hemi": { "sky": 12171752, "ground": 4463208, "intensity": 1.4 },
+  "env": 0.7,
+  "shapes": [
+    {
+      "kind": "hill",
+      "texture": "brown_mud_leaves_01",
+      "count": 10,
+      "radius": 360,
+      "y": -8,
+      "size": [50, 95],
+      "seed": 301
+    },
+    {
+      "kind": "mesa",
+      "texture": "bark_brown_01",
+      "count": 6,
+      "radius": 300,
+      "y": -4,
+      "size": [30, 60],
+      "seed": 302
+    }
+  ],
+  "clouds": {
+    "count": 14,
+    "y": [110, 190],
+    "radius": [260, 480],
+    "color": 16777215,
+    "opacity": 0.85,
+    "drift": 2,
+    "seed": 303
+  }
+}

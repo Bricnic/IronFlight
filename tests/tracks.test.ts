@@ -92,6 +92,11 @@ it("steps to the next and previous level with wraparound", () => {
     "Caldera Rim",
     "Ember Falls",
     "Hot Cauldron Dream",
+    "Jungle Gate Run",
+    "Boulder Alley",
+    "Quicksand Crossing",
+    "Sunken Shrine",
+    "Lost Temple Expedition Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -247,14 +252,24 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:ember-falls", -1)).toBe("custom:caldera-rim");
   expect(stepTrackId("custom:ember-falls", 1)).toBe("custom:hot-cauldron-dream");
   expect(stepTrackId("custom:hot-cauldron-dream", -1)).toBe("custom:ember-falls");
-  expect(stepTrackId("custom:hot-cauldron-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:hot-cauldron-dream");
+  expect(stepTrackId("custom:hot-cauldron-dream", 1)).toBe("custom:jungle-gate-run");
+  expect(stepTrackId("custom:jungle-gate-run", -1)).toBe("custom:hot-cauldron-dream");
+  expect(stepTrackId("custom:jungle-gate-run", 1)).toBe("custom:boulder-alley");
+  expect(stepTrackId("custom:boulder-alley", -1)).toBe("custom:jungle-gate-run");
+  expect(stepTrackId("custom:boulder-alley", 1)).toBe("custom:quicksand-crossing");
+  expect(stepTrackId("custom:quicksand-crossing", -1)).toBe("custom:boulder-alley");
+  expect(stepTrackId("custom:quicksand-crossing", 1)).toBe("custom:sunken-shrine");
+  expect(stepTrackId("custom:sunken-shrine", -1)).toBe("custom:quicksand-crossing");
+  expect(stepTrackId("custom:sunken-shrine", 1)).toBe("custom:lost-temple-expedition-dream");
+  expect(stepTrackId("custom:lost-temple-expedition-dream", -1)).toBe("custom:sunken-shrine");
+  expect(stepTrackId("custom:lost-temple-expedition-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:lost-temple-expedition-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:hot-cauldron-dream",
+    "custom:lost-temple-expedition-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:hot-cauldron-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:lost-temple-expedition-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

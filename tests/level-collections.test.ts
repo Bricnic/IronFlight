@@ -50,8 +50,8 @@ function goldRun(trackId: string) {
   };
 }
 
-it("covers all 70 official levels in 9 collections with no duplicates", () => {
-  expect(LEVEL_COLLECTIONS).toHaveLength(9);
+it("covers all 75 official levels in 10 collections with no duplicates", () => {
+  expect(LEVEL_COLLECTIONS).toHaveLength(10);
   expect(LEVEL_COLLECTIONS.map((c) => c.name)).toEqual([
     "Sweet Celebrations",
     "Winter Wonderland",
@@ -62,10 +62,11 @@ it("covers all 70 official levels in 9 collections with no duplicates", () => {
     "Outdoor Adventures",
     "Space",
     "Hot Cauldron",
+    "Lost Temple Expedition",
   ]);
   const ids = collectionOrderIds();
-  expect(ids).toHaveLength(70);
-  expect(new Set(ids).size).toBe(70);
+  expect(ids).toHaveLength(75);
+  expect(new Set(ids).size).toBe(75);
   expect(new Set(ids)).toEqual(new Set(officialTracks.map((t) => t.id)));
   for (const track of officialTracks)
     expect(collectionForTrack(track.id)?.trackIds).toContain(track.id);
@@ -79,7 +80,7 @@ it("ships one artwork file per collection", () => {
 });
 
 it("stores every official file level in a collection subfolder", () => {
-  expect(officialFileTracks).toHaveLength(62);
+  expect(officialFileTracks).toHaveLength(67);
   for (const track of officialFileTracks) {
     expect(track.sourceFile?.startsWith("levels/official/")).toBe(true);
     const rel = track.sourceFile!.slice("levels/official/".length);
@@ -206,8 +207,8 @@ it("steps through unlocked levels only, with wraparound", () => {
   const unlocked = new Set(
     LEVEL_COLLECTIONS.flatMap((c) => unlockedIds(c, scores)),
   );
-  // Fresh save: 2 per collection x 9 = 18 unlocked.
-  expect(unlocked.size).toBe(18);
+  // Fresh save: 2 per collection x 10 = 20 unlocked.
+  expect(unlocked.size).toBe(20);
   // Locked tracks are skipped: dungeon (spooky #1, unlocked) next-unlocked
   // is haunted-hollow (spooky #2), not pumpkin-pass (spooky #3, locked).
   expect(stepUnlockedTrackId("custom:dungeon", 1, unlocked)).toBe(
@@ -229,9 +230,13 @@ it("steps through unlocked levels only, with wraparound", () => {
   expect(stepUnlockedTrackId("custom:station-ring", 1, unlocked)).toBe(
     "custom:hot-heels",
   );
-  // Wraparound stays inside the unlocked set: last unlocked (peak-danger,
-  // Hot Cauldron #2) wraps to the first (birthday-cake-circuit, Sweet #1).
+  // Collection order: exhausting Hot Cauldron crosses into Lost Temple.
   expect(stepUnlockedTrackId("custom:peak-danger", 1, unlocked)).toBe(
+    "custom:jungle-gate-run",
+  );
+  // Wraparound stays inside the unlocked set: last unlocked (boulder-alley,
+  // Lost Temple #2) wraps to the first (birthday-cake-circuit, Sweet #1).
+  expect(stepUnlockedTrackId("custom:boulder-alley", 1, unlocked)).toBe(
     "custom:birthday-cake-circuit",
   );
   let at: string | undefined;

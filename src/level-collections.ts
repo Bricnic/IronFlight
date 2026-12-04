@@ -10,7 +10,13 @@ export type CollectionId =
   | "industrial-mayhem"
   | "outdoor-adventures"
   | "space"
-  | "hot-cauldron";
+  | "hot-cauldron"
+  | "lost-temple"
+  | "wild-west"
+  | "buccaneer-bay"
+  | "cloud-kingdom"
+  | "medieval-kingdom"
+  | "neon-city";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -182,6 +188,21 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:hot-cauldron-dream",
     ],
     dream: "custom:hot-cauldron-dream",
+  },
+  {
+    id: "lost-temple",
+    name: "Lost Temple Expedition",
+    theme:
+      "Jungle ruins choked with vines, with rolling boulders, quicksand pools and golden idols.",
+    art: "/collections/lost-temple.jpg",
+    trackIds: [
+      "custom:jungle-gate-run",
+      "custom:boulder-alley",
+      "custom:quicksand-crossing",
+      "custom:sunken-shrine",
+      "custom:lost-temple-expedition-dream",
+    ],
+    dream: "custom:lost-temple-expedition-dream",
   },
 ];
 

@@ -26,6 +26,7 @@ export const TEXTURE_IDS = [
   "toy_table_wood",
   "station_deck_01",
   "moon_regolith_01",
+  "temple_stone_01",
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 export const PROP_PREFAB_KINDS = [
@@ -295,6 +296,19 @@ export type OutdoorDreamKind = (typeof OUTDOOR_DREAM_PREFAB_KINDS)[number];
 export function isOutdoorDream(kind: string): kind is OutdoorDreamKind {
   return (OUTDOOR_DREAM_PREFAB_KINDS as readonly string[]).includes(kind);
 }
+/** Lost-temple decor: solid non-lethal jungle-ruin scenery. */
+export const TEMPLE_PREFAB_KINDS = [
+  "temple-pillar",
+  "jungle-arch",
+  "ruin-wall",
+  "idol-head",
+  "vine-gate",
+  "sun-disc",
+] as const;
+export type TempleKind = (typeof TEMPLE_PREFAB_KINDS)[number];
+export function isTempleDecor(kind: string): kind is TempleKind {
+  return (TEMPLE_PREFAB_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -330,6 +344,7 @@ export const DUNGEON_PREFAB_KINDS = [
   ...INDUSTRIAL_DREAM_PREFAB_KINDS,
   ...OUTDOOR_DREAM_PREFAB_KINDS,
   ...SPACE_PREFAB_KINDS,
+  ...TEMPLE_PREFAB_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;

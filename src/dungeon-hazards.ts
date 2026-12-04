@@ -173,6 +173,13 @@ export const OUT_TRAIL = { postW: 1.5, postH: 10, postD: 1.5, postX: 10 } as con
 export const OUT_FALLS = { w: 10, h: 14, d: 4 } as const;
 export const OUT_RAFT = { w: 9, h: 2, d: 9 } as const;
 export const OUT_COMPASS = { w: 3, h: 3, d: 3 } as const;
+/** Lost-temple jungle-ruin decor, shared by the collider builder and the artist. Solid but never lethal. */
+export const TEMPLE_PILLAR = { w: 3, h: 14, d: 3 } as const;
+export const TEMPLE_ARCH = { postW: 2, postH: 12, postD: 2, postX: 8 } as const;
+export const TEMPLE_WALL = { w: 14, h: 6, d: 2 } as const;
+export const TEMPLE_IDOL = { w: 6, h: 8, d: 6 } as const;
+export const TEMPLE_VINE = { postW: 1.5, postH: 10, postD: 1.5, postX: 7 } as const;
+export const TEMPLE_SUN = { w: 4, h: 10, d: 4 } as const;
 /** Candy press-trap gantry posts; cars drive between them under the moving stamp. */
 export const CANDY_PRESS = { postW: 1.8, postH: 9, postD: 1.8, postX: 6 } as const;
 /** Christmas decor furniture, shared by the collider builder and the artist. Solid but never lethal: christmas kinds have no DUNGEON_STRIKE entry. */

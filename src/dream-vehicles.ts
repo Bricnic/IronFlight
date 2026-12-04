@@ -981,6 +981,99 @@ const magmaHauler = vehicle(
   },
 );
 
+const relicRunner = vehicle(
+  "relic-runner",
+  "Relic Runner",
+  "A vine-draped expedition rig with a golden idol hood ornament and torch beacons. The jungle provides.",
+  [0x3f6b34, 0xd8a833, 0x5a4128, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const goldTrim = finish(0xd8a833, 0.3, 0.8);
+    const vine = finish(0x3a6b2a, 0.85, 0);
+    const wood = finish(0x5a4128, 0.8, 0);
+    // Hood: golden idol head with twinkling eyes.
+    k.mesh("hood", new T.SphereGeometry(0.5, 32, 24), [0, 0.95, 1.7], goldTrim);
+    k.mesh("hood", new T.BoxGeometry(0.6, 0.35, 0.4), [0, 0.62, 1.85], goldTrim);
+    const eyeMat = new T.MeshStandardMaterial({
+      color: 0xffe9a8,
+      emissive: 0xa86a00,
+      emissiveIntensity: 1.4,
+      roughness: 0.3,
+    });
+    for (const x of [-0.18, 0.18])
+      k.mesh("hood", new T.SphereGeometry(0.09, 16, 12), [x, 1.0, 2.16], eyeMat);
+    twinklesOf(k.root).push({ mat: eyeMat, phase: 1.2, base: 1.4 });
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI * (0.2 + (i / 5) * 0.6);
+      const spike = k.mesh(
+        "hood",
+        new T.ConeGeometry(0.07, 0.3, 12),
+        [Math.cos(a) * 0.52, 0.95 + Math.sin(a) * 0.52, 1.7],
+        goldTrim,
+      );
+      spike.rotation.z = a - Math.PI / 2;
+    }
+    // Roof: expedition rack with rolled canvas and twin torches.
+    for (const x of [-0.7, 0.7])
+      k.bar("roof", [x, 1.42, -1.3], [x, 1.42, 0.3], 0.05, wood);
+    for (const z of [-1.2, -0.5, 0.2])
+      k.bar("roof", [-0.7, 1.42, z], [0.7, 1.42, z], 0.05, wood);
+    const roll = k.mesh(
+      "roof",
+      new T.CylinderGeometry(0.22, 0.22, 1.3, 24),
+      [0, 1.68, -0.5],
+      cream(),
+    );
+    roll.rotation.z = Math.PI / 2;
+    for (const x of [-0.85, 0.85]) {
+      k.bar("roof", [x, 1.35, 0.35], [x, 1.95, 0.35], 0.06, wood);
+      const mat = flameMaterial();
+      const flame = k.mesh(
+        "roof",
+        new T.ConeGeometry(0.1, 0.32, 16),
+        [x, 2.06, 0.35],
+        mat,
+      );
+      flamesOf(k.root).push({ mesh: flame, mat, phase: x * 4 });
+    }
+    mountedBeacon(k, [0, 1.51, -0.05], 0xffb03a);
+    // Bed: relic vault crate with gold bands and a vine latch.
+    k.mesh("bed", new T.BoxGeometry(1.7, 0.9, 1.5), [0, 0.95, -1.85], wood);
+    for (const y of [0.65, 1.25])
+      k.panel("bed", [1.78, 0.09, 1.58], [0, y, -1.85], goldTrim);
+    k.bar("bed", [-0.5, 1.4, -1.85], [0.5, 1.4, -1.85], 0.05, vine);
+    k.mesh("bed", new T.SphereGeometry(0.14, 16, 12), [0, 1.4, -1.1], goldTrim);
+    // Doors: climbing vines with gold-leaf studs.
+    for (const side of sides) {
+      k.bar(
+        door(side),
+        [side * 1.24, 0.1, -1.1],
+        [side * 1.24, 0.6, 0.7],
+        0.045,
+        vine,
+      );
+      for (const z of [-0.7, -0.1, 0.5])
+        k.mesh(
+          door(side),
+          new T.IcosahedronGeometry(0.09, 0),
+          [side * 1.26, 0.35 + (z + 0.7) * 0.12, z],
+          vine,
+        );
+    }
+    // Bumpers: brush guard with a centered gold disc.
+    for (const x of [-0.7, 0, 0.7])
+      k.bar("bumper-front", [x, 0.1, 2.75], [x, 0.75, 2.75], 0.05, k.dark);
+    k.bar("bumper-front", [-0.7, 0.75, 2.75], [0.7, 0.75, 2.75], 0.05, k.dark);
+    const disc = k.mesh(
+      "bumper-front",
+      new T.CylinderGeometry(0.16, 0.16, 0.06, 24),
+      [0, 0.42, 2.78],
+      goldTrim,
+    );
+    disc.rotation.x = Math.PI / 2;
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -991,6 +1084,7 @@ export const DREAM_VEHICLES = [
   canyonCamper,
   meteorProspector,
   magmaHauler,
+  relicRunner,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

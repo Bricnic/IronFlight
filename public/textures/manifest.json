@@ -600,6 +600,31 @@
           "bytes": 192709
         }
       }
+    },
+    {
+      "id": "temple_stone_01",
+      "source": "Gemini-generated (lost temple)",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/temple_stone_01_diffuse.jpg",
+          "url": "Gemini-generated (lost temple)",
+          "sha256": "75567977e72a4acdc6d5e326abc4c031216dfcf8e72f6cd64567397b185743ea",
+          "bytes": 460481
+        },
+        "normal": {
+          "file": "/textures/temple_stone_01_normal.jpg",
+          "url": "Gemini-generated (lost temple)",
+          "sha256": "46db8e974e490f1bad1834da8832bcdf5a894a4238bff461816b7c84ffbf1bfe",
+          "bytes": 473869
+        },
+        "roughness": {
+          "file": "/textures/temple_stone_01_roughness.jpg",
+          "url": "Gemini-generated (lost temple)",
+          "sha256": "c2c0bf4099ccc756b4ccb2c965f928cfdbc5f5cf9689b6afa58d580e1cea26bf",
+          "bytes": 288824
+        }
+      }
     }
   ]
 }
