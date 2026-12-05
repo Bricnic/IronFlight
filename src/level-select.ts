@@ -44,7 +44,7 @@ export function createLevelSelect(
     });
   const screen = document.createElement("main");
   screen.id = "level-select";
-  screen.innerHTML = `<div class="track-select-intro"><div><div class="eyebrow">IRON FLIGHT / TRACK COLLECTIONS</div><h1>Choose your collection.</h1><p>${officialTracks.length} tracks across ${LEVEL_COLLECTIONS.length} collections. Earn gold medals to unlock more.</p></div><div class="menu-actions"><button id="menu-tuning">Truck tuning</button><button id="menu-lab">Destruction lab</button></div></div><div class="collection-grid"></div><div class="collection-tracks" hidden><div class="collection-tracks-head"><button id="collection-back">← All collections</button><div><div class="eyebrow" id="collection-eyebrow"></div><h2 id="collection-title"></h2><p id="collection-theme"></p></div></div><div class="track-grid"></div></div><p class="selection-footnote">Choose with arrow keys, D-pad or left stick · A confirms · B goes back · Space to play · L for level select · C for vehicle select · N/P for next/previous unlocked level · Drive with WASD or arrow keys · Space to handbrake · Best times stay on this browser</p><div id="lock-toast" role="status" hidden></div>`;
+  screen.innerHTML = `<div class="track-select-intro"><div><div class="eyebrow">IRON FLIGHT / TRACK COLLECTIONS</div><h1>Choose your collection.</h1><p>${officialTracks.length} tracks across ${LEVEL_COLLECTIONS.length} collections. Earn gold medals to unlock more.</p></div><div class="menu-actions"><button id="menu-tuning">Truck tuning</button><button id="menu-lab">Destruction lab</button></div></div><div class="collection-grid"></div><div class="collection-tracks" hidden><div class="collection-tracks-head"><button id="collection-back">← All collections</button><div><div class="eyebrow" id="collection-eyebrow"></div><h2 id="collection-title"></h2><p id="collection-theme"></p></div></div><div class="track-grid"></div></div><p class="selection-footnote">Choose with arrow keys, D-pad or left stick · A confirms · B goes back · Space to play · L for level select, again for all collections · C for vehicle select · N/P for next/previous unlocked level · Drive with WASD or arrow keys · Space to handbrake · Best times stay on this browser</p><div id="lock-toast" role="status" hidden></div>`;
   const collectionGrid =
     screen.querySelector<HTMLElement>(".collection-grid")!;
   const tracksSection =
@@ -68,13 +68,15 @@ export function createLevelSelect(
     collectionGrid.append(card);
     collectionCards.set(collection.id, card);
   }
-  screen.querySelector<HTMLButtonElement>("#collection-back")!.onclick = () => {
+  const closeCollection = () => {
     activeCollection = null;
     tracksSection.hidden = true;
     collectionGrid.hidden = false;
     refresh();
     collectionButtons[selectedCollection].focus();
   };
+  screen.querySelector<HTMLButtonElement>("#collection-back")!.onclick =
+    closeCollection;
 
   const toast = screen.querySelector<HTMLElement>("#lock-toast")!;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -332,6 +334,16 @@ export function createLevelSelect(
       screen.hidden = true;
       result.hidden = true;
       host.classList.remove("at-level-select");
+    },
+    /**
+     * L shortcut: pop an open collection back to the grid. True whenever
+     * level select is already visible (already on the grid counts as
+     * handled, so repeat presses never reopen the hinted collection).
+     */
+    backToCollections() {
+      if (screen.hidden) return false;
+      if (activeCollection && !tracksSection.hidden) closeCollection();
+      return true;
     },
     reveal(opacity: number) {
       result.style.opacity = String(opacity);

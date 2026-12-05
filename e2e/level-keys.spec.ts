@@ -96,3 +96,23 @@ test("L returns to the current track's collection from an active run", async ({
     page.locator('[data-track="foundry-run"] .track-play'),
   ).toBeFocused();
 });
+
+test("L backs out of an open collection to the grid", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.__game);
+  await page.evaluate(() => {
+    const g = window.__game!;
+    g.pause(true);
+    g.startTrack("foundry-run");
+  });
+  await page.keyboard.press("l");
+  await expect(page.locator("#collection-title")).toHaveText(
+    "Industrial Mayhem",
+  );
+  await page.keyboard.press("l");
+  await expect(page.locator(".collection-grid")).toBeVisible();
+  await expect(page.locator(".collection-tracks")).toBeHidden();
+  // L on the grid keeps the grid.
+  await page.keyboard.press("l");
+  await expect(page.locator(".collection-grid")).toBeVisible();
+});

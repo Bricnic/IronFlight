@@ -73,13 +73,13 @@ it("holds the wreck for the death animation, then requests respawn", () => {
 });
 
 it("counts down to the delayed respawn", () => {
-  expect(DEATH_ANIMATION).toBe(4);
+  expect(DEATH_ANIMATION).toBe(0.5);
   expect(RESPAWN_COUNTDOWN).toBe(3);
   const run = new TrackRun(race, "default", 2);
   expect(run.respawnIn()).toBe(null);
   run.step(1, p(0), p(1), 0);
-  expect(run.respawnIn()).toBe(7);
-  run.step(5, p(1), p(1), 0);
+  expect(run.respawnIn()).toBe(3.5);
+  run.step(1.5, p(1), p(1), 0);
   expect(run.respawnIn()).toBe(2);
 });
 

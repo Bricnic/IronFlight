@@ -1084,7 +1084,7 @@ async function boot() {
     // The paint shop owns c/l: leaving by shortcut would drop unsaved paint.
     if (k === "l" && !paintScreens?.isVisible()) {
       e.preventDefault();
-      if (!e.repeat) showLevelSelect();
+      if (!e.repeat && !screens.backToCollections()) showLevelSelect();
       return;
     }
     if (k === "c" && !paintScreens?.isVisible()) {

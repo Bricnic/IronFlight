@@ -52,7 +52,7 @@ export function clampLives(lives: unknown): number {
  * Death-to-respawn pacing, in run seconds: the destruction animation plays
  * out uninterrupted first, then LIFE LOST fades in with the countdown.
  */
-export const DEATH_ANIMATION = 4;
+export const DEATH_ANIMATION = 0.5;
 export const RESPAWN_COUNTDOWN = 3;
 /** Respawn transform: last crossed gate, or spawn with none crossed. */
 export function respawnPose(
