@@ -16,7 +16,8 @@ export type CollectionId =
   | "buccaneer-bay"
   | "cloud-kingdom"
   | "medieval-kingdom"
-  | "neon-city";
+  | "neon-city"
+  | "sakura-springs";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -278,6 +279,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:neon-city-dream",
     ],
     dream: "custom:neon-city-dream",
+  },
+  {
+    id: "sakura-springs",
+    name: "Sakura Springs",
+    theme:
+      "Cherry-blossom festival races with torii gates, leaping koi and koi ponds.",
+    art: "/collections/sakura-springs.jpg",
+    trackIds: [
+      "custom:blossom-boulevard",
+      "custom:torii-turnpike",
+      "custom:koi-pond-crossing",
+      "custom:lantern-alley",
+      "custom:petal-storm-pass",
+      "custom:summit-shrine-run",
+      "custom:sakura-springs-dream",
+    ],
+    dream: "custom:sakura-springs-dream",
   },
 ];
 

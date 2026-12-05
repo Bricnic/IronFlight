@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isGauntletMachine, isMedievalDecor, isMystic, isNeonDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isGauntletMachine, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -141,6 +141,16 @@ import {
   NEON_SUN,
   LASER_GRID,
   laserGridLit,
+  SAKURA_TREE,
+  SAKURA_TORII,
+  SAKURA_LANTERN,
+  SAKURA_BAMBOO,
+  LEAPING_KOI,
+  koiLeapPose,
+  HANABI,
+  HANABI_BASE,
+  PETAL_GUST,
+  petalGustBlowing,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -179,6 +189,7 @@ type Mechanism = {
   train?: { launchedAt?: number };
   cannon?: { next: number; balls: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   storm?: { next: number; last: number };
+  hanabi?: { next: number; pending: number | null; lastBlast: number };
   catapult?: { next: number; last: number; stones: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   pelican?: {
     spots: { x: number; z: number }[];
@@ -1053,6 +1064,31 @@ export class DungeonPhysics {
     } else if (h.kind === "laser-grid") {
       solid(LASER_GRID.postW, LASER_GRID.postH, LASER_GRID.postD, -LASER_GRID.postX, 0);
       solid(LASER_GRID.postW, LASER_GRID.postH, LASER_GRID.postD, LASER_GRID.postX, 0);
+    } else if (h.kind === "leaping-koi") {
+      // Airborne arc only: no static collider, lethal on contact mid-leap.
+    } else if (h.kind === "hanabi-mortar") {
+      solid(HANABI_BASE.w, HANABI_BASE.h, HANABI_BASE.d, 0, 0);
+      m.hanabi = { next: h.delay ?? (h.phase % HANABI.period), pending: null, lastBlast: -Infinity };
+    } else if (h.kind === "torii-slammer") {
+      // Snap-strike zone (DUNGEON_STRIKE): posts are solid, the beam is the strike.
+      solid(SAKURA_TORII.postW, SAKURA_TORII.postH, SAKURA_TORII.postD, -SAKURA_TORII.postX, 0);
+      solid(SAKURA_TORII.postW, SAKURA_TORII.postH, SAKURA_TORII.postD, SAKURA_TORII.postX, 0);
+    } else if (h.kind === "petal-gust") {
+      // Force zone only: no static collider.
+    } else if (isSakuraDecor(h.kind)) {
+      // Bumpable scenery only: sakura decor has no strike entry, so after() never fires.
+      if (h.kind === "sakura-tree") {
+        solid(SAKURA_TREE.trunkW, SAKURA_TREE.trunkH, SAKURA_TREE.trunkW, 0, 0);
+      } else if (h.kind === "torii-gate") {
+        solid(SAKURA_TORII.postW, SAKURA_TORII.postH, SAKURA_TORII.postD, -SAKURA_TORII.postX, 0);
+        solid(SAKURA_TORII.postW, SAKURA_TORII.postH, SAKURA_TORII.postD, SAKURA_TORII.postX, 0);
+      } else if (h.kind === "stone-lantern") {
+        solid(SAKURA_LANTERN.w, SAKURA_LANTERN.h, SAKURA_LANTERN.d, 0, 0);
+      } else if (h.kind === "koi-pond") {
+        // Flat water: drive-through, no collider.
+      } else if (h.kind === "bamboo-cluster") {
+        solid(SAKURA_BAMBOO.w, SAKURA_BAMBOO.h, SAKURA_BAMBOO.d, 0, 0);
+      }
     } else if (isNeonDecor(h.kind)) {
       // Bumpable scenery only: neon kinds have no strike entry, so after() never fires.
       if (h.kind === "neon-pylon") {
@@ -1495,6 +1531,60 @@ export class DungeonPhysics {
       part: "chassis-front",
       time: s.time,
     });
+  }
+  /** Leaping koi: giant carp arcs across the road, lethal on contact. */
+  private koiLeapHit(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving") return;
+    const pose = koiLeapPose(s.time + (m.h.delay ?? m.h.phase));
+    if (!pose.active) return;
+    // Local +X leap axis rotated by yaw (same convention as the collider builder).
+    const yaw = m.h.yaw ?? 0;
+    const wx = m.h.x + pose.s * Math.cos(yaw);
+    const wz = m.h.z - pose.s * Math.sin(yaw);
+    const dx = p.x - wx, dz = p.z - wz;
+    if (Math.hypot(dx, dz) > LEAPING_KOI.radius + 1.2) return;
+    m.contacts++;
+    s.damage("chassis-front", 10000);
+    s.damageEvents.push({ source: "leaping-koi", part: "chassis-front", time: s.time });
+  }
+  /** Hanabi mortar: lobs a timed shell onto its fixed target, lethal blast. */
+  private hanabiBlast(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    const shells = m.hanabi!;
+    if (s.status !== "driving") return;
+    if (shells.pending === null && s.time >= shells.next) {
+      shells.pending = s.time + HANABI.fuse;
+      shells.next += HANABI.period;
+    }
+    if (shells.pending === null || s.time < shells.pending) return;
+    shells.pending = null;
+    shells.lastBlast = s.time;
+    const yaw = m.h.yaw ?? 0;
+    const tx = m.h.x + Math.sin(yaw) * HANABI.range;
+    const tz = m.h.z + Math.cos(yaw) * HANABI.range;
+    if (Math.hypot(p.x - tx, p.z - tz) > HANABI.radius) return;
+    m.contacts++;
+    s.damage("chassis-front", 10000);
+    s.damageEvents.push({ source: "hanabi-mortar", part: "chassis-front", time: s.time });
+  }
+  /** Petal gust: periodic directional shove inside its ground zone. */
+  private gustPush(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving") return;
+    if (!petalGustBlowing(s.time + (m.h.delay ?? m.h.phase))) return;
+    const yaw = m.h.yaw ?? 0;
+    const dx = p.x - m.h.x, dz = p.z - m.h.z;
+    const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+    const lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    if (Math.abs(lx) > PETAL_GUST.halfW || Math.abs(lz) > PETAL_GUST.halfD) return;
+    // Kinematic shove: velocity nudges die in tire grip, so the wind carries
+    // the truck directly. Small per-step offsets never tunnel.
+    const push = PETAL_GUST.shove * DT;
+    s.body.setTranslation(
+      { x: p.x + Math.sin(yaw) * push, y: p.y, z: p.z + Math.cos(yaw) * push },
+      true,
+    );
   }
   /** Siege catapult: lobs a heavy stone in a high arc, lethal on contact. */
   private fireCatapult(m: Mechanism) {
@@ -2652,6 +2742,18 @@ export class DungeonPhysics {
         this.cannonBallHit(m);
         continue;
       }
+      if (h.kind === "leaping-koi") {
+        this.koiLeapHit(m, p);
+        continue;
+      }
+      if (h.kind === "hanabi-mortar") {
+        if (m.hanabi) this.hanabiBlast(m, p);
+        continue;
+      }
+      if (h.kind === "petal-gust") {
+        this.gustPush(m, p);
+        continue;
+      }
       if (h.kind === "catapult") {
         this.catapultStoneHit(m);
         continue;
@@ -2839,7 +2941,13 @@ export class DungeonPhysics {
                           ? m.mailbox?.started !== undefined && !m.mailbox.exploded
                           : m.h.kind === "teeter-totter"
                             ? false
-                            : snapStriking(this.sim.time + m.h.phase)),
+                            : m.h.kind === "leaping-koi"
+                              ? koiLeapPose(this.sim.time + (m.h.delay ?? m.h.phase)).active
+                              : m.h.kind === "hanabi-mortar"
+                                ? m.hanabi?.pending !== null && m.hanabi?.pending !== undefined
+                                : m.h.kind === "petal-gust"
+                                  ? petalGustBlowing(this.sim.time + (m.h.delay ?? m.h.phase))
+                                  : snapStriking(this.sim.time + m.h.phase)),
         };
         if (m.pelican) {
           entry.perch = m.pelican.index;

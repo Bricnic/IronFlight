@@ -296,6 +296,9 @@ const PHYSICS_EXEMPT = new Map<string, string>([
   ["ufo", "NO_COLLIDERS: radial laser range plus planar cruise; model carries yaw"],
   ["kraken-tentacle", "NO_COLLIDERS: radial snap-strike zone; model carries yaw"],
   ["storm-cloud", "NO_COLLIDERS: radial strike zone on a fixed period; model carries yaw"],
+  ["koi-pond", "NO_COLLIDERS: flat drive-through water decor; model carries yaw"],
+  ["leaping-koi", "CODE: leap axis and strike position computed in the yawed frame (sakura-physics.test.ts); lethal touch is radial"],
+  ["petal-gust", "CODE: push direction and zone evaluated in the yawed local frame (sakura-physics.test.ts)"],
 ]);
 
 it("every prefab kind rotates its physics with yaw", () => {

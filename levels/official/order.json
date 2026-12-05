@@ -458,5 +458,40 @@
     "file": "/official/neon-city/Neon City Dream.json",
     "thumbnail": "/tracks/neon-city-dream.png",
     "description": "Cross the dream grid, earn wings and fly the tower gap to the synth-sun finish."
+  },
+  {
+    "file": "/official/sakura-springs/Blossom Boulevard.json",
+    "thumbnail": "/tracks/blossom-boulevard.png",
+    "description": "Bend the blossom boulevard under the grand torii, jump the brook gap and time the leaping koi."
+  },
+  {
+    "file": "/official/sakura-springs/Torii Turnpike.json",
+    "thumbnail": "/tracks/torii-turnpike.png",
+    "description": "Run the torii S-curves east, brave the slammer gate and clear the mortar landing ring."
+  },
+  {
+    "file": "/official/sakura-springs/Koi Pond Crossing.json",
+    "thumbnail": "/tracks/koi-pond-crossing.png",
+    "description": "Cross the pond causeway west, thread koi leaps and the slammer into the final straight."
+  },
+  {
+    "file": "/official/sakura-springs/Lantern Alley.json",
+    "thumbnail": "/tracks/lantern-alley.png",
+    "description": "Wind the lantern chicane past stone lights, four timed killers and a brook jump."
+  },
+  {
+    "file": "/official/sakura-springs/Petal Storm Pass.json",
+    "thumbnail": "/tracks/petal-storm-pass.png",
+    "description": "Ride the gusty U-route over two brook jumps between five blocking festival traps."
+  },
+  {
+    "file": "/official/sakura-springs/Summit Shrine Run.json",
+    "thumbnail": "/tracks/summit-shrine-run.png",
+    "description": "The summit finale: S-curves, six killers, gust crosswinds and a shrine-gate jump."
+  },
+  {
+    "file": "/official/sakura-springs/Sakura Springs Dream.json",
+    "thumbnail": "/tracks/sakura-springs-dream.png",
+    "description": "Tour the moonlit festival, earn wings and fly the blossom gorge to the shrine finish."
   }
 ]

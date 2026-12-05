@@ -122,6 +122,13 @@ it("steps to the next and previous level with wraparound", () => {
     "Rooftop Run",
     "Midnight Overdrive",
     "Neon City Dream",
+    "Blossom Boulevard",
+    "Torii Turnpike",
+    "Koi Pond Crossing",
+    "Lantern Alley",
+    "Petal Storm Pass",
+    "Summit Shrine Run",
+    "Sakura Springs Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -337,14 +344,28 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:midnight-overdrive", -1)).toBe("custom:rooftop-run");
   expect(stepTrackId("custom:midnight-overdrive", 1)).toBe("custom:neon-city-dream");
   expect(stepTrackId("custom:neon-city-dream", -1)).toBe("custom:midnight-overdrive");
-  expect(stepTrackId("custom:neon-city-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:neon-city-dream");
+  expect(stepTrackId("custom:neon-city-dream", 1)).toBe("custom:blossom-boulevard");
+  expect(stepTrackId("custom:blossom-boulevard", -1)).toBe("custom:neon-city-dream");
+  expect(stepTrackId("custom:blossom-boulevard", 1)).toBe("custom:torii-turnpike");
+  expect(stepTrackId("custom:torii-turnpike", -1)).toBe("custom:blossom-boulevard");
+  expect(stepTrackId("custom:torii-turnpike", 1)).toBe("custom:koi-pond-crossing");
+  expect(stepTrackId("custom:koi-pond-crossing", -1)).toBe("custom:torii-turnpike");
+  expect(stepTrackId("custom:koi-pond-crossing", 1)).toBe("custom:lantern-alley");
+  expect(stepTrackId("custom:lantern-alley", -1)).toBe("custom:koi-pond-crossing");
+  expect(stepTrackId("custom:lantern-alley", 1)).toBe("custom:petal-storm-pass");
+  expect(stepTrackId("custom:petal-storm-pass", -1)).toBe("custom:lantern-alley");
+  expect(stepTrackId("custom:petal-storm-pass", 1)).toBe("custom:summit-shrine-run");
+  expect(stepTrackId("custom:summit-shrine-run", -1)).toBe("custom:petal-storm-pass");
+  expect(stepTrackId("custom:summit-shrine-run", 1)).toBe("custom:sakura-springs-dream");
+  expect(stepTrackId("custom:sakura-springs-dream", -1)).toBe("custom:summit-shrine-run");
+  expect(stepTrackId("custom:sakura-springs-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:sakura-springs-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:neon-city-dream",
+    "custom:sakura-springs-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:neon-city-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:sakura-springs-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

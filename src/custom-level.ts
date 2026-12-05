@@ -71,6 +71,8 @@ export const PROP_PREFAB_KINDS = [
   "hay-bale",
   "holo-sign",
   "parking-meter",
+  "paper-lantern",
+  "koi-nobori",
 ] as const;
 export const COMIC_PREFAB_KINDS = [
   "book",
@@ -421,6 +423,29 @@ export type NeonHazardKind = (typeof NEON_HAZARD_KINDS)[number];
 export function isNeonHazard(kind: string): kind is NeonHazardKind {
   return (NEON_HAZARD_KINDS as readonly string[]).includes(kind);
 }
+/** Sakura decor: solid non-lethal blossom-festival scenery. */
+export const SAKURA_PREFAB_KINDS = [
+  "sakura-tree",
+  "torii-gate",
+  "stone-lantern",
+  "koi-pond",
+  "bamboo-cluster",
+] as const;
+export type SakuraKind = (typeof SAKURA_PREFAB_KINDS)[number];
+export function isSakuraDecor(kind: string): kind is SakuraKind {
+  return (SAKURA_PREFAB_KINDS as readonly string[]).includes(kind);
+}
+/** Sakura hazards: leaping koi, firework mortars, slam beams, petal gusts. */
+export const SAKURA_HAZARD_KINDS = [
+  "leaping-koi",
+  "hanabi-mortar",
+  "torii-slammer",
+  "petal-gust",
+] as const;
+export type SakuraHazardKind = (typeof SAKURA_HAZARD_KINDS)[number];
+export function isSakuraHazard(kind: string): kind is SakuraHazardKind {
+  return (SAKURA_HAZARD_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -467,6 +492,8 @@ export const DUNGEON_PREFAB_KINDS = [
   ...MEDIEVAL_HAZARD_KINDS,
   ...NEON_PREFAB_KINDS,
   ...NEON_HAZARD_KINDS,
+  ...SAKURA_PREFAB_KINDS,
+  ...SAKURA_HAZARD_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;
@@ -992,11 +1019,12 @@ export function validateCustomLevel(input: unknown): CustomLevel {
       p?.scale === undefined ||
         (DINOSAUR_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (JAW_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
+        (SAKURA_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         p?.kind === "snowman" ||
         p?.kind === "birthday-card" ||
         p?.kind === "bouncy-castle" ||
         p?.kind === "gold-star",
-      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, snowmen, birthday cards, bouncy castles and gold stars`,
+      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, snowmen, birthday cards, bouncy castles and gold stars`,
     );
     check(
       errors,
@@ -1024,10 +1052,13 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         ((p?.kind === "cannon" ||
           p?.kind === "storm-cloud" ||
           p?.kind === "catapult" ||
-          p?.kind === "laser-grid") &&
+          p?.kind === "laser-grid" ||
+          p?.kind === "leaping-koi" ||
+          p?.kind === "hanabi-mortar" ||
+          p?.kind === "petal-gust") &&
           finite(p.delay) &&
           p.delay >= 0),
-      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult or laser-grid`,
+      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar or petal-gust`,
     );
   }
   for (const [i, item] of [spawn, ...solids, ...prefabs, ...checkpoints, ...collectibles, ...demolish, ...rings].entries()) {

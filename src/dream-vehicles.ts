@@ -1493,6 +1493,88 @@ const gridRunner = vehicle(
   },
 );
 
+const petalDrifter = vehicle(
+  "petal-drifter",
+  "Petal Drifter",
+  "A cherry-blossom festival roadster with a torii roof rack, lantern beacons and koi door crests. Catch the wind.",
+  [0xf4a7c3, 0xc73e1d, 0xf2ede0, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const blossom = finish(0xf4a7c3, 0.45, 0.2);
+    const cream = finish(0xf2ede0, 0.5, 0.1);
+    const vermilion = finish(0xc73e1d, 0.5, 0.2);
+    const goldTrim = finish(0xd8a833, 0.3, 0.8);
+    // Hood: five-petal blossom inlay with a gold heart.
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const petal = k.mesh(
+        "hood",
+        new T.SphereGeometry(0.3, 20, 14),
+        [Math.cos(a) * 0.42, 0.68, 1.8 + Math.sin(a) * 0.42],
+        blossom,
+      );
+      petal.scale.set(1, 0.35, 1);
+    }
+    k.mesh("hood", new T.SphereGeometry(0.14, 18, 12), [0, 0.7, 1.8], goldTrim);
+    // Roof: mini torii rack with hanging lantern beacons.
+    for (const side of [-1, 1]) {
+      k.bar("roof", [side * 0.8, 1.4, -0.3], [side * 0.8, 2.2, -0.3], 0.07, vermilion);
+      const lampMat = new T.MeshStandardMaterial({
+        color: 0xf2ede0,
+        emissive: 0xffb03a,
+        emissiveIntensity: 1.6,
+        roughness: 0.4,
+      });
+      const lamp = k.mesh(
+        "roof",
+        new T.SphereGeometry(0.2, 20, 14),
+        [side * 0.8, 1.85, 0.25],
+        lampMat,
+      );
+      lamp.scale.set(1, 1.25, 1);
+      twinklesOf(k.root).push({ mat: lampMat, phase: side * 1.4, base: 1.6 });
+      k.bar("roof", [side * 0.8, 2.0, 0.25], [side * 0.8, 2.2, -0.3], 0.03, k.dark);
+    }
+    k.bar("roof", [-1.1, 2.25, -0.3], [1.1, 2.25, -0.3], 0.08, vermilion);
+    k.bar("roof", [-0.8, 2.0, -0.3], [0.8, 2.0, -0.3], 0.05, vermilion);
+    mountedBeacon(k, [0, 1.51, -0.05], 0xffb03a);
+    // Bed: picnic hamper with a blossom cloth and sake barrels.
+    k.mesh("bed", new T.BoxGeometry(1.6, 0.7, 1.2), [0, 0.85, -1.85], cream);
+    k.panel("bed", [1.7, 0.08, 1.3], [0, 1.24, -1.85], blossom);
+    for (const x of [-0.45, 0.45]) {
+      const barrel = k.mesh(
+        "bed",
+        new T.CylinderGeometry(0.22, 0.22, 0.6, 20),
+        [x, 1.41, -1.85],
+        finish(0x6b4a26, 0.8, 0),
+      );
+      barrel.rotation.x = Math.PI / 2;
+    }
+    // Doors: leaping-koi crests with gold fins.
+    for (const side of sides) {
+      const fish = k.mesh(
+        door(side),
+        new T.SphereGeometry(0.32, 24, 16),
+        [side * 1.26, 0.45, -0.2],
+        finish(0xe86a1d, 0.45, 0.2),
+      );
+      fish.scale.set(0.5, 1, 1.6);
+      const fin = k.mesh(
+        door(side),
+        new T.ConeGeometry(0.12, 0.4, 12),
+        [side * 1.28, 0.45, -0.85],
+        goldTrim,
+      );
+      fin.rotation.x = -Math.PI / 2;
+    }
+    // Bumpers: bamboo brush guard with a blossom crest.
+    for (const x of [-0.7, 0, 0.7])
+      k.bar("bumper-front", [x, 0.1, 2.75], [x, 0.75, 2.75], 0.055, finish(0x4d7a35, 0.7, 0));
+    k.bar("bumper-front", [-0.7, 0.75, 2.75], [0.7, 0.75, 2.75], 0.055, finish(0x4d7a35, 0.7, 0));
+    k.mesh("bumper-front", new T.SphereGeometry(0.16, 18, 12), [0, 0.42, 2.78], blossom);
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -1509,6 +1591,7 @@ export const DREAM_VEHICLES = [
   stormChaser,
   siegeBreaker,
   gridRunner,
+  petalDrifter,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

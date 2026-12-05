@@ -1,5 +1,5 @@
 import type { Track } from "./tracks.ts";
-import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind } from "./custom-level.ts";
+import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind, type SakuraHazardKind } from "./custom-level.ts";
 export type DungeonKind = (typeof DUNGEON_PREFAB_KINDS)[number];
 export type DungeonHazard = {
   id: string;
@@ -75,7 +75,8 @@ export const DUNGEON_STRIKE: Record<
   | "clip"
   | CandyLethalKind
   | ChristmasLethalKind
-  | Extract<BayHazardKind, "kraken-tentacle">,
+  | Extract<BayHazardKind, "kraken-tentacle">
+  | Extract<SakuraHazardKind, "torii-slammer">,
   { radius: number; slam: number }
 > = {
   hands: { radius: 8, slam: 4 },
@@ -100,6 +101,7 @@ export const DUNGEON_STRIKE: Record<
   "christmas-icicle-shears": { radius: 11, slam: 0 },
   "christmas-tinsel-snapper": { radius: 11, slam: 4 },
   "kraken-tentacle": { radius: 7, slam: 5 },
+  "torii-slammer": { radius: 7, slam: 5 },
 };
 /** Scrap-bot stomp: moderate timed damage, never instantly lethal. */
 export const ROBOT_STOMP_RADIUS = 6;
@@ -737,4 +739,77 @@ export function dinosaurPose(elapsed: number) {
   const lunge = Math.max(0, Math.min(1, (elapsed - 0.24) / 0.19, (0.82 - elapsed) / 0.27));
   const turn = Math.max(0, Math.min(1, elapsed / 0.24, (1 - elapsed) / 0.28));
   return { open, lunge, turn, striking: elapsed >= 0.43 && elapsed <= 0.55 };
+}
+/** Sakura decor furniture, shared by the collider builder and the artist. */
+export const SAKURA_TREE = { trunkW: 1.6, trunkH: 7, canopyR: 5.5, canopyY: 8 } as const;
+export const SAKURA_TORII = { postW: 1.8, postH: 11, postD: 1.8, postX: 7.5 } as const;
+export const SAKURA_LANTERN = { w: 2.2, h: 4.5, d: 2.2 } as const;
+export const SAKURA_POND = { r: 7, rimW: 1 } as const;
+export const SAKURA_BAMBOO = { w: 5, h: 12, d: 5 } as const;
+/**
+ * Leaping koi: a giant carp arcs across the road on a fixed period, lethal
+ * on contact. Leap axis is local +X rotated by yaw (matching the collider
+ * builder's yaw convention); yaw 0 leaps along world +X.
+ */
+export const LEAPING_KOI = {
+  period: 7,
+  /** Airborne seconds per leap; the koi rests out of sight otherwise. */
+  leap: 1.8,
+  /** Leap span in local X (from -span/2 to +span/2). */
+  span: 20,
+  /** Arc apex height above the prefab origin. */
+  height: 6,
+  /** Lethal contact radius around the koi body. */
+  radius: 2.4,
+} as const;
+/** Koi position for phase-shifted time; active only mid-leap. */
+export function koiLeapPose(shifted: number) {
+  const t = ((shifted % LEAPING_KOI.period) + LEAPING_KOI.period) % LEAPING_KOI.period;
+  if (t >= LEAPING_KOI.leap) return { active: false, s: 0, y: 0 };
+  const f = t / LEAPING_KOI.leap;
+  return {
+    active: true,
+    s: (f - 0.5) * LEAPING_KOI.span,
+    y: Math.sin(f * Math.PI) * LEAPING_KOI.height,
+  };
+}
+/**
+ * Hanabi mortar: lobs a firework shell onto a fixed target on a fixed
+ * period; the blast is lethal inside its radius. The shell lands at the
+ * mortar position plus range along its aim (yaw 0 aims +Z, like cannons).
+ */
+export const HANABI = {
+  period: 6,
+  /** Shell flight seconds; the target ring pulses while one is airborne. */
+  fuse: 2,
+  range: 14,
+  radius: 5,
+} as const;
+/** Hanabi mortar tube furniture, shared by the collider builder and the artist. */
+export const HANABI_BASE = { w: 2.4, h: 3, d: 2.4 } as const;
+/** Shells currently airborne for phase-shifted time (at most one per mortar). */
+export function hanabiFlight(shifted: number) {
+  const t = ((shifted % HANABI.period) + HANABI.period) % HANABI.period;
+  // Shells launch at period start and land `fuse` seconds later.
+  if (t >= HANABI.fuse) return { flying: false, f: 0 };
+  return { flying: true, f: t / HANABI.fuse };
+}
+/**
+ * Petal gust: a periodic directional shove inside a ground zone. The push
+ * runs along the aim (yaw 0 pushes +Z); petals stream while it blows.
+ * Kinematic (tire grip eats velocity shoves), capped by the zone bounds.
+ */
+export const PETAL_GUST = {
+  period: 5,
+  onTime: 2.5,
+  /** Zone half-extents in local units (x across, z along). */
+  halfW: 8,
+  halfD: 10,
+  /** Lateral shove speed in units per second while blowing. */
+  shove: 4,
+} as const;
+/** True while the gust blows for the given phase-shifted time. */
+export function petalGustBlowing(shifted: number) {
+  const t = ((shifted % PETAL_GUST.period) + PETAL_GUST.period) % PETAL_GUST.period;
+  return t < PETAL_GUST.onTime;
 }

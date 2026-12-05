@@ -1,0 +1,37 @@
+{
+  "name": "sakura-springs",
+  "sky": { "top": 2443526, "horizon": 16116713 },
+  "fog": { "color": 8546879, "near": 160, "far": 650 },
+  "sun": { "color": 16772032, "intensity": 2.1 },
+  "hemi": { "sky": 13226729, "ground": 5722477, "intensity": 1.35 },
+  "env": 0.7,
+  "shapes": [
+    {
+      "kind": "hill",
+      "texture": "grass_ground",
+      "count": 10,
+      "radius": 360,
+      "y": -8,
+      "size": [50, 95],
+      "seed": 901
+    },
+    {
+      "kind": "hill",
+      "texture": "grass_ground",
+      "count": 6,
+      "radius": 430,
+      "y": -10,
+      "size": [60, 110],
+      "seed": 902
+    }
+  ],
+  "clouds": {
+    "count": 12,
+    "y": [120, 200],
+    "radius": [280, 500],
+    "color": 16771340,
+    "opacity": 0.8,
+    "drift": 2,
+    "seed": 903
+  }
+}

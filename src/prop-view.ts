@@ -389,6 +389,46 @@ export function buildPropModel(definition: PropState["definition"]) {
       new T.SphereGeometry(0.1, 14, 10),
       new T.MeshStandardMaterial({ color: 0x2b7de2, emissive: 0x2b7de2, emissiveIntensity: 2, roughness: 0.3 }),
     ).position.set(0, 0.75, 0.16);
+  } else if (definition.kind === "paper-lantern") {
+    const wood = new T.MeshStandardMaterial({ color: 0x4a3428, roughness: 0.85 });
+    mesh(new T.CylinderGeometry(0.09, 0.12, 1.9, 12), wood).position.y = -0.25;
+    const shade = mesh(
+      new T.SphereGeometry(0.55, 24, 18),
+      new T.MeshStandardMaterial({ color: 0xf2ede0, emissive: 0xffb03a, emissiveIntensity: 0.9, roughness: 0.6 }),
+    );
+    shade.position.y = 0.85;
+    shade.scale.set(1, 1.25, 1);
+    mesh(new T.CylinderGeometry(0.2, 0.28, 0.18, 16), wood).position.y = 1.6;
+    mesh(new T.CylinderGeometry(0.2, 0.28, 0.18, 16), wood).position.y = 0.1;
+    for (const y of [0.45, 0.85, 1.25]) {
+      const rib = mesh(new T.TorusGeometry(0.56, 0.025, 8, 28), wood);
+      rib.rotation.x = Math.PI / 2;
+      rib.position.y = y;
+    }
+  } else if (definition.kind === "koi-nobori") {
+    const wood = new T.MeshStandardMaterial({ color: 0x4a3428, roughness: 0.85 });
+    mesh(new T.CylinderGeometry(0.1, 0.13, 3.4, 12), wood).position.y = 0.4;
+    mesh(new T.SphereGeometry(0.16, 16, 12), wood).position.y = 2.15;
+    const sock = mesh(
+      new T.CylinderGeometry(0.42, 0.3, 1.5, 20, 1, true),
+      new T.MeshStandardMaterial({ color: 0xe86a1d, roughness: 0.6, side: T.DoubleSide }),
+    );
+    sock.rotation.z = Math.PI / 2 - 0.12;
+    sock.position.set(0.85, 1.7, 0);
+    const mouth = mesh(new T.TorusGeometry(0.42, 0.05, 8, 24), wood);
+    mouth.rotation.y = Math.PI / 2;
+    mouth.position.set(0.12, 1.79, 0);
+    const tail = mesh(
+      new T.ConeGeometry(0.3, 0.7, 4),
+      new T.MeshStandardMaterial({ color: 0xf2ede0, roughness: 0.6, side: T.DoubleSide }),
+    );
+    tail.rotation.z = -Math.PI / 2;
+    tail.position.set(1.9, 1.63, 0);
+    for (const z of [-0.3, 0.3]) {
+      mesh(new T.SphereGeometry(0.07, 12, 8), new T.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.4 })).position.set(
+        0.45, 1.85, z,
+      );
+    }
   } else {
     const h = definition.kind === "trash" ? 1.3 : 1.4,
       r = definition.kind === "trash" ? 0.48 : 0.5;

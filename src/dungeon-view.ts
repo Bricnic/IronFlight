@@ -17,7 +17,7 @@ import {
   type DungeonHazard,
 } from "./dungeon-hazards";
 import { dungeonHazards } from "./dungeon-hazards";
-import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isCloudHazard, isDinosaur, isGauntletMachine, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
+import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isCloudHazard, isDinosaur, isGauntletMachine, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSakuraDecor, isSakuraHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
 import { buildDinosaur, dinosaurAimPitch, poseDinosaur } from "./dinosaur-view";
 import { buildAnchor, buildPelican, buildShip, layAnchorChain, posePelican } from "./shipyard-view";
 import { buildSpider, poseSpider } from "./hollow-view";
@@ -42,7 +42,8 @@ import { buildBayDecor, buildBayHazard, poseBayDecor, poseBayHazard } from "./ba
 import { buildCloudDecor, buildCloudHazard, poseCloudDecor } from "./cloud-view";
 import { buildMedievalDecor, buildMedievalHazard, poseMedievalDecor } from "./medieval-view";
 import { buildNeonDecor, buildNeonHazard, poseNeonDecor } from "./neon-view";
-import { CATAPULT, STORM, TRAIN, laserGridLit } from "./dungeon-hazards";
+import { buildSakuraDecor, buildSakuraHazard, poseSakuraDecor } from "./sakura-view";
+import { CATAPULT, HANABI, LEAPING_KOI, PETAL_GUST, STORM, TRAIN, koiLeapPose, laserGridLit, petalGustBlowing } from "./dungeon-hazards";
 import { buildChristmasDecor } from "./christmas-view";
 import { buildCandyLethal, poseCandyLethal } from "./candy-lethal-view";
 import { buildChristmasLethal, poseChristmasLethal } from "./christmas-lethal-view";
@@ -130,6 +131,10 @@ const labelMessages: Record<string, [string, string]> = {
   "storm-cloud": ["STORM CELL", "LIGHTNING EVERY 6S / KEEP MOVING"],
   catapult: ["SIEGE ENGINE", "LOBS STONES / MIND THE SHADOW"],
   "laser-grid": ["LASER GRID", "BEAMS CYCLE / CROSS WHEN DARK"],
+  "leaping-koi": ["LEAPING KOI", "ARCS ACROSS / TIME THE SPLASH"],
+  "hanabi-mortar": ["HANABI MORTAR", "SHELLS LAND ON THE RING / CLEAR OUT"],
+  "torii-slammer": ["TORII SLAMMER", "BEAM DROPS / CROSS WHEN RAISED"],
+  "petal-gust": ["PETAL GUST", "SHOVES WHEN BLOOMING / BRACE OR WAIT"],
   spider: ["WEB SPINNER", "STICKY SILK / RUNS YOU DOWN"],
   "cave-caterpillar": ["CAVE CATERPILLAR", "GIANT CRAWLER / TOUCH IS VENOM"],
   "cave-moth": ["DUST MOTH", "GREEN SPRINKLES / DODGE THE DUST"],
@@ -1094,6 +1099,10 @@ export function buildDungeonModel(h: DungeonHazard): Model {
     model.pivots = buildNeonDecor(root, h.kind);
   } else if (isNeonHazard(h.kind)) {
     model.pivots = buildNeonHazard(root, h.kind);
+  } else if (isSakuraDecor(h.kind)) {
+    model.pivots = buildSakuraDecor(root, h.kind);
+  } else if (isSakuraHazard(h.kind)) {
+    model.pivots = buildSakuraHazard(root, h.kind);
     root.add(buildDungeonLabel(h, 12));
   } else if (isChristmasDecor(h.kind)) {
     model.pivots = buildChristmasDecor(root, h.kind);
@@ -1410,6 +1419,84 @@ export class DungeonView extends T.Group {
         }
         continue;
       }
+      if (m.h.kind === "leaping-koi") {
+        const koi = m.pivots[0];
+        if (koi) {
+          const shifted = s.time + (m.h.delay ?? m.h.phase);
+          const pose = koiLeapPose(shifted);
+          koi.visible = pose.active;
+          if (pose.active) {
+            koi.position.set(pose.s, pose.y + 1.2, 0);
+            // Nose along the arc tangent (koi faces local +X).
+            const f = pose.s / LEAPING_KOI.span + 0.5;
+            koi.rotation.z = Math.atan2(
+              Math.PI * LEAPING_KOI.height * Math.cos(f * Math.PI),
+              LEAPING_KOI.span,
+            );
+          }
+        }
+        continue;
+      }
+      if (m.h.kind === "hanabi-mortar") {
+        const mech = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id);
+        const shell = m.pivots[0];
+        if (shell) {
+          // Stateful like the storm bolt: the shell flies from launch to landing.
+          const pending = mech?.hanabi?.pending;
+          const flying = pending !== null && pending !== undefined && s.time < pending;
+          shell.visible = flying;
+          if (flying) {
+            const f = 1 - (pending - s.time) / HANABI.fuse;
+            shell.position.set(0, 3 + Math.sin(f * Math.PI) * 16, f * HANABI.range);
+          }
+        }
+        const flash = m.pivots[1];
+        if (flash) {
+          const last = mech?.hanabi?.lastBlast ?? -Infinity;
+          const since = s.time - last;
+          flash.visible = since < 0.45;
+          if (flash.visible) {
+            const grow = 0.5 + (since / 0.45) * 0.8;
+            flash.scale.set(grow, grow * 0.7, grow);
+          }
+        }
+        continue;
+      }
+      if (m.h.kind === "torii-slammer") {
+        const beam = m.pivots[0];
+        if (beam) {
+          // Snap cycle: beam rides high while open, slams down to shut.
+          const openness = snapOpenness(s.time + m.h.phase);
+          beam.position.y = 1.2 + openness * 7.6;
+        }
+        continue;
+      }
+      if (m.h.kind === "petal-gust") {
+        const petals = m.pivots[0];
+        if (petals) {
+          const shifted = s.time + (m.h.delay ?? m.h.phase);
+          const blowing = petalGustBlowing(shifted);
+          petals.visible = blowing;
+          if (blowing) {
+            const kids = petals.children;
+            for (let i = 0; i < kids.length; i++) {
+              const petal = kids[i];
+              // Golden-ratio scatter: deterministic spread without per-mesh state.
+              const seed = (i * 0.61803398875) % 1;
+              const lane = (i % 11) / 10 - 0.5;
+              const row = Math.floor(i / 11) / 3;
+              const f = (s.time * 0.55 + seed + row * 0.25) % 1;
+              petal.position.set(
+                lane * PETAL_GUST.halfW * 2 + Math.sin(s.time * 2 + seed * 9) * 1.2,
+                0.6 + row * 1.6 + Math.sin(s.time * 3 + seed * 17) * 0.4,
+                (f - 0.5) * PETAL_GUST.halfD * 2,
+              );
+              petal.rotation.set(seed * 9 + s.time * 2, seed * 17 + s.time * 3, 0);
+            }
+          }
+        }
+        continue;
+      }
       if (m.h.kind === "catapult") {
         const mech = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id);
         const arm = m.pivots[0];
@@ -1685,6 +1772,8 @@ export class DungeonView extends T.Group {
         poseMedievalDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isNeonDecor(m.h.kind)) {
         poseNeonDecor(m.h.kind, m.pivots, s.time + m.h.phase);
+      } else if (isSakuraDecor(m.h.kind)) {
+        poseSakuraDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (m.h.kind === "candle") {
         m.pivots.forEach((f, i) => {
           const base = (f.userData.base as number | undefined) ?? 1;
