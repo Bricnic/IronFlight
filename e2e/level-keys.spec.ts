@@ -1,31 +1,18 @@
 import { test, expect } from "@playwright/test";
+import { LEVEL_COLLECTIONS } from "../src/level-collections";
 
 test.slow();
 
 test("N and P step through unlocked levels in collection order", async ({ page }) => {
-  // 30 level switches across the 14 unlocked tracks (2 per collection).
+  // Full lineup switches, forward then backward, with wraparound.
   test.setTimeout(960000);
   await page.goto("/");
   await page.waitForFunction(() => !!window.__game);
   const trackId = () =>
     page.evaluate(() => window.__game!.snapshot().run?.trackId);
-  // Fresh profile: 2 unlocked per collection in collection order.
-  const unlocked = [
-    "custom:birthday-cake-circuit",
-    "custom:birthday-table-loop",
-    "custom:tinsel-town",
-    "custom:mistletoe-mile",
-    "custom:dungeon",
-    "haunted-hollow",
-    "custom:block-party",
-    "custom:toybox-road",
-    "triple-loop",
-    "custom:fairground",
-    "foundry-run",
-    "inferno-vault",
-    "canyon-plunge",
-    "sky-slide",
-  ];
+  // Fresh profile: first 2 tracks of every collection, in collection order.
+  const unlocked = LEVEL_COLLECTIONS.flatMap((c) => c.trackIds.slice(0, 2));
+  expect(unlocked.length).toBeGreaterThan(0);
   await page.evaluate(() => {
     const g = window.__game!;
     g.pause(true);
