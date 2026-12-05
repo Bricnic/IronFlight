@@ -17,7 +17,8 @@ export type CollectionId =
   | "cloud-kingdom"
   | "medieval-kingdom"
   | "neon-city"
-  | "sakura-springs";
+  | "sakura-springs"
+  | "farm-frenzy";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -296,6 +297,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:sakura-springs-dream",
     ],
     dream: "custom:sakura-springs-dream",
+  },
+  {
+    id: "farm-frenzy",
+    name: "Farm Frenzy",
+    theme:
+      "Barnyard races with red barns, corn rows, harvesters and sweeper windmills.",
+    art: "/collections/farm-frenzy.jpg",
+    trackIds: [
+      "custom:barnyard-dash",
+      "custom:corn-maze-chase",
+      "custom:mud-pit-run",
+      "custom:windmill-way",
+      "custom:harvest-haul",
+      "custom:silo-summit-sprint",
+      "custom:farm-frenzy-dream",
+    ],
+    dream: "custom:farm-frenzy-dream",
   },
 ];
 

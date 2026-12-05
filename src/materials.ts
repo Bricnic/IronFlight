@@ -175,7 +175,16 @@ export function bulkLavaMaterial() {
 export function slimeMaterial(color: number) {
   const time = { value: 0 };
   const material = patternSurface(
-    new T.MeshStandardMaterial({ color, emissive: 0x285b03, emissiveIntensity: 0.75, roughness: 0.28 }),
+    new T.MeshStandardMaterial({
+      color,
+      // Glow in the pool's own hue: fixed green washed tinted pools (mud) out.
+      emissive: color,
+      emissiveIntensity: 0.25,
+      // Fully matte: any gloss turned tinted pools into white sun mirrors.
+      roughness: 1,
+      // No sky reflection: bright scenes washed dark pools white.
+      envMapIntensity: 0,
+    }),
     `vec2 p = (vSurfaceUv + slimeTime * vec2(0.012, 0.0085)) * vec2(11.0, 7.0);
       float eddy = sin(p.x * 1.8 + cos(p.y * 2.7)) * cos(p.y * 2.1 + sin(p.x));
       float streak = sin(p.x * 2.7 + p.y * 3.1 + eddy * 1.9);

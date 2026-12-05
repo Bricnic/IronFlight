@@ -1,0 +1,362 @@
+// Deterministic generator for the 6 Farm Frenzy race levels (dream excluded).
+// Usage: node scripts/generate-farm-levels.mjs
+// Writes levels/official/farm-frenzy/*.json and prints ideal-line stats.
+//
+// Layout rules (per collection brief): every level has at least one turn
+// (no straight-line levels), at least one ramp-gap jump, a gold star offset
+// from the main path (L4's star hangs over its jump gap), 5+ destructibles
+// (1+ collection-unique), and a lethal count ramping 1..6 with at least
+// half blocking the drive line.
+import { writeFileSync, mkdirSync } from "node:fs";
+
+const DIR = "levels/official/farm-frenzy";
+mkdirSync(DIR, { recursive: true });
+
+const round2 = (n) => Math.round(n * 100) / 100;
+const round4 = (n) => Math.round(n * 10000) / 10000;
+
+const GROUND = "grass_ground";
+const GROUND_TINT = 0x7ab648;
+const ROAD_TEX = "monastery_stone_floor";
+const ROAD_TINT = 0xd8c0a0;
+const MUD = 0x3d2c14;
+
+function makeLevel(name) {
+  return {
+    level: {
+      name,
+      mode: "race",
+      spawn: { x: 0, y: 2, z: -20, yaw: 0 },
+      checkpoints: [],
+      solids: [],
+      prefabs: [],
+      medals: { gold: 100, silver: 150, bronze: 220 },
+      limit: 240,
+      backgroundTemplate: "farm-frenzy",
+    },
+    prefabSeq: 0,
+  };
+}
+
+function checkpoint(ctx, x, z, yaw) {
+  ctx.level.checkpoints.push(yaw === undefined ? { x, z } : { x, z, yaw: round4(yaw) });
+}
+
+function solid(ctx, kind, id, x, yTop, z, w, d, o = {}) {
+  const h = o.h ?? 1.2;
+  ctx.level.solids.push({
+    id, kind,
+    x: round2(x), y: round2(yTop - h / 2), z: round2(z),
+    w: round2(w), h, d: round2(d),
+    ...(o.yaw === undefined ? {} : { yaw: round4(o.yaw) }),
+    ...(o.angle === undefined ? {} : { angle: round4(o.angle) }),
+    color: o.color ?? 0xffffff,
+    ...(o.texture === undefined ? {} : { texture: o.texture }),
+    ...(o.lightLumens === undefined ? {} : { lightLumens: o.lightLumens }),
+    ...(o.lightColor === undefined ? {} : { lightColor: o.lightColor }),
+    ...(o.footprint === undefined ? {} : { footprint: o.footprint }),
+  });
+}
+
+function prefab(ctx, kind, x, z, o = {}) {
+  ctx.prefabSeq += 1;
+  ctx.level.prefabs.push({
+    id: o.id ?? `${kind}-${ctx.prefabSeq}`,
+    kind, x: round2(x), z: round2(z),
+    ...(o.y === undefined ? {} : { y: round2(o.y) }),
+    ...(o.yaw === undefined ? {} : { yaw: round4(o.yaw) }),
+    ...(o.scale === undefined ? {} : { scale: o.scale }),
+    ...(o.delay === undefined ? {} : { delay: o.delay }),
+  });
+}
+
+/** Straight stone road: butt-jointed chunks. */
+function straight(ctx, id, x0, z0, x1, z1, w = 16) {
+  const len = Math.hypot(x1 - x0, z1 - z0);
+  const n = Math.max(1, Math.round(len / 16));
+  const yaw = Math.atan2(x1 - x0, z1 - z0);
+  for (let i = 0; i < n; i++) {
+    const ax = round2(x0 + ((x1 - x0) * i) / n), az = round2(z0 + ((z1 - z0) * i) / n);
+    const bx = round2(x0 + ((x1 - x0) * (i + 1)) / n), bz = round2(z0 + ((z1 - z0) * (i + 1)) / n);
+    solid(ctx, "road", `${id}-${i}`, (ax + bx) / 2, 0.05, (az + bz) / 2, w,
+      round2(Math.hypot(bx - ax, bz - az) - 0.04), {
+        h: 0.06, color: ROAD_TINT, texture: ROAD_TEX,
+        ...(yaw === 0 ? {} : { yaw }),
+      });
+  }
+}
+
+/**
+ * Smooth arc road: chained convex trapezoid footprint solids sharing exact
+ * miter edges (no gaps, no overlaps, no z-fighting).
+ * Angles in radians, point(t) = center + r*(cos t, sin t) in x/z.
+ */
+function arc(ctx, id, cx, cz, r, a0, a1, w = 16, pieces = 10) {
+  if (a1 < a0) [a0, a1] = [a1, a0];
+  const pt = (a, rr) => [cx + rr * Math.cos(a), cz + rr * Math.sin(a)];
+  for (let i = 0; i < pieces; i++) {
+    const t0 = a0 + ((a1 - a0) * i) / pieces;
+    const t1 = a0 + ((a1 - a0) * (i + 1)) / pieces;
+    const pad = ((a1 - a0) / pieces) * 0.004;
+    const s0 = t0 + pad, s1 = t1 - pad;
+    const [ix0, iz0] = pt(s0, r - w / 2), [ox0, oz0] = pt(s0, r + w / 2);
+    const [ix1, iz1] = pt(s1, r - w / 2), [ox1, oz1] = pt(s1, r + w / 2);
+    const cx0 = (ix0 + ox0 + ix1 + ox1) / 4, cz0 = (iz0 + oz0 + iz1 + oz1) / 4;
+    const span = Math.hypot(ix1 - ix0, iz1 - iz0);
+    solid(ctx, "road", `${id}-${i}`, cx0, 0.05, cz0, w + 1, span + 1, {
+      h: 0.06, color: ROAD_TINT, texture: ROAD_TEX,
+      footprint: [
+        { x: round2(ix0 - cx0), z: round2(iz0 - cz0) },
+        { x: round2(ox0 - cx0), z: round2(oz0 - cz0) },
+        { x: round2(ox1 - cx0), z: round2(oz1 - cz0) },
+        { x: round2(ix1 - cx0), z: round2(iz1 - cz0) },
+      ],
+    });
+  }
+}
+
+/**
+ * Jump gap on a +Z straight: road ends at zGap, a ramp lip launches the
+ * truck over `gap` units of void, landing road resumes past it. There is
+ * no ground under the gap (ground slabs must leave it open).
+ */
+function jumpGap(ctx, id, x, zGap, gap = 14, landLen = 60) {
+  solid(ctx, "ramp", `${id}-lip`, x, 0.45, zGap - 4, 14, 8, {
+    h: 0.5, color: ROAD_TINT, texture: ROAD_TEX, angle: -0.45,
+  });
+  straight(ctx, `${id}-land`, x, zGap + gap, x, zGap + gap + landLen);
+}
+
+/** Five-smashable spread: 2 corn stalks, 1 milk churn, 1 sign, 1 barrel. */
+function smashables(ctx, at, prefix) {
+  const [cornSpots, churn, sign, barrel] = at;
+  cornSpots.forEach(([x, z], i) => prefab(ctx, "corn-stalk", x, z, { id: `${prefix}-corn-${i + 1}` }));
+  prefab(ctx, "milk-churn", churn[0], churn[1], { id: `${prefix}-churn` });
+  prefab(ctx, "sign", sign[0], sign[1], { id: `${prefix}-sign` });
+  prefab(ctx, "barrel", barrel[0], barrel[1], { id: `${prefix}-barrel` });
+}
+
+/** Hay bales with varied scale (1 / 1.25 / 1.5 rotation). */
+function bales(ctx, spots) {
+  const scales = [1, 1.25, 1.5, 1.25];
+  spots.forEach(([x, z], i) => {
+    const s = scales[i % scales.length];
+    prefab(ctx, "hay-bale", x, z, s === 1 ? {} : { scale: s });
+  });
+}
+
+// --- Level 1: Barnyard Dash (L-turn intro, 1 lethal) ---
+{
+  const ctx = makeLevel("Barnyard Dash");
+  solid(ctx, "ground", "g1a", 0, 0, 30, 170, 120, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g1b", 0, 0, 147, 170, 86, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g2", 167.5, 0, 190, 165, 120, { texture: GROUND, color: GROUND_TINT });
+  straight(ctx, "r-s1", 0, -30, 0, 90);
+  jumpGap(ctx, "j1", 0, 90, 14, 46);
+  arc(ctx, "r-turn", 40, 150, 40, Math.PI, Math.PI / 2, 16, 10);
+  straight(ctx, "r-leg", 40, 190, 200, 190);
+  for (const [x, z] of [[0, 40], [0, 80], [0, 120], [0, 150], [19, 184], [40, 190], [100, 190], [160, 190]])
+    checkpoint(ctx, x, z);
+  checkpoint(ctx, 195, 190);
+  prefab(ctx, "gold-star", 8, 130, { id: "gold-star-1", y: 2 });
+  // 1 lethal: pitchfork slammer on the opening straight (blocking, timed).
+  prefab(ctx, "pitchfork-slammer", 0, 60, { id: "slam-1" });
+  prefab(ctx, "red-barn", -40, 60);
+  prefab(ctx, "corn-row", 30, 120);
+  prefab(ctx, "farm-fence", 19, 40, { id: "fence-1" });
+  prefab(ctx, "farm-fence", -19, 140, { id: "fence-2" });
+  prefab(ctx, "water-tower", -30, 140);
+  prefab(ctx, "scarecrow", -12, 112);
+  bales(ctx, [[-14, 30], [14, 55], [-14, 125], [14, 165], [70, 206], [130, 174], [180, 206]]);
+  smashables(ctx, [[[1, 45], [-1, 105]], [60, 190], [120, 190], [170, 190]], "barnyard");
+  finishLevel(ctx, "Barnyard Dash.json");
+}
+
+// --- Level 2: Corn Maze Chase (S-curve west + corn slalom, 2 lethals) ---
+{
+  const ctx = makeLevel("Corn Maze Chase");
+  solid(ctx, "ground", "g1", 0, 0, 80, 170, 220, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g2", -155, 0, 160, 140, 80, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g3a", -100, 0, 235, 170, 70, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g3b", -100, 0, 322, 170, 76, { texture: GROUND, color: GROUND_TINT });
+  straight(ctx, "r-s1", 0, -30, 0, 120);
+  arc(ctx, "r-t1", -40, 120, 40, 0, Math.PI / 2, 16, 10);
+  straight(ctx, "r-s2", -40, 160, -140, 160);
+  arc(ctx, "r-t2", -140, 200, 40, -Math.PI / 2, 0, 16, 10);
+  straight(ctx, "r-s3", -100, 200, -100, 270);
+  jumpGap(ctx, "j1", -100, 270, 14, 76);
+  for (const [x, z] of [[0, 40], [0, 100], [-20, 150], [-60, 160], [-120, 160], [-120, 184], [-100, 210], [-100, 260], [-100, 320]])
+    checkpoint(ctx, x, z);
+  checkpoint(ctx, -100, 355);
+  prefab(ctx, "gold-star", -112, 320, { id: "gold-star-1", y: 2 });
+  // 2 lethals: sweeper on the opening straight, slammer on the final leg.
+  prefab(ctx, "windmill-sweeper", 4.5, 60, { id: "sweep-1" });
+  prefab(ctx, "pitchfork-slammer", -100, 230, { id: "slam-1" });
+  // Corn slalom walls: staggered rows leave a z=160 thread line; the south
+  // row stays east of the west arc road (which needs x < -112 at z ~165).
+  for (const x of [-80, -68, -56, -44])
+    prefab(ctx, "corn-row", x, 155, { yaw: 0 });
+  for (const x of [-98, -86, -74, -62])
+    prefab(ctx, "corn-row", x, 165, { yaw: 0 });
+  prefab(ctx, "red-barn", 40, 60);
+  prefab(ctx, "farm-fence", -19, 60, { id: "fence-1" });
+  prefab(ctx, "water-tower", 30, 140);
+  prefab(ctx, "scarecrow", 12, 100);
+  bales(ctx, [[-14, 40], [14, 80], [-60, 144], [-120, 176], [-84, 220], [-116, 260], [-84, 340]]);
+  smashables(ctx, [[[1, 45], [-99, 215]], [-110, 310], [-60, 160], [-130, 160]], "maze");
+  finishLevel(ctx, "Corn Maze Chase.json");
+}
+
+// --- Level 3: Mud Pit Run (S-curve east + mud twins, 3 lethals) ---
+{
+  const ctx = makeLevel("Mud Pit Run");
+  solid(ctx, "ground", "g1", 0, 0, 80, 170, 220, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g2", 155, 0, 160, 140, 80, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g3a", 180, 0, 225, 170, 50, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g3b", 180, 0, 312, 170, 96, { texture: GROUND, color: GROUND_TINT });
+  straight(ctx, "r-s1", 0, -30, 0, 120);
+  arc(ctx, "r-t1", 40, 120, 40, Math.PI, Math.PI / 2, 16, 10);
+  straight(ctx, "r-s2", 40, 160, 140, 160);
+  arc(ctx, "r-t2", 140, 200, 40, -Math.PI / 2, 0, 16, 10);
+  straight(ctx, "r-s3", 180, 200, 180, 250);
+  jumpGap(ctx, "j1", 180, 250, 14, 90);
+  for (const [x, z] of [[0, 40], [0, 100], [20, 150], [60, 160], [120, 160], [120, 184], [180, 210], [180, 240], [180, 300]])
+    checkpoint(ctx, x, z);
+  checkpoint(ctx, 180, 345);
+  prefab(ctx, "gold-star", 192, 300, { id: "gold-star-1", y: 2 });
+  // 3 lethals: harvester across the opening straight, sweeper + slammer late.
+  prefab(ctx, "combine-harvester", 0, 70, { id: "harv-1", delay: 2.5 });
+  prefab(ctx, "windmill-sweeper", 184, 210, { id: "sweep-1" });
+  prefab(ctx, "pitchfork-slammer", 100, 160, { id: "slam-1" });
+  // Mud twins: lethal pools flanking a 6-wide thread line.
+  solid(ctx, "slime", "mud-1", -7, 0.12, 105, 8, 8, { h: 0.3, color: MUD });
+  solid(ctx, "slime", "mud-2", 9, 0.12, 125, 8, 8, { h: 0.3, color: MUD });
+  prefab(ctx, "red-barn", -40, 60);
+  prefab(ctx, "corn-row", -30, 200);
+  prefab(ctx, "farm-fence", 19, 60, { id: "fence-1" });
+  prefab(ctx, "water-tower", -30, 140);
+  prefab(ctx, "scarecrow", -12, 100);
+  bales(ctx, [[-14, 40], [14, 80], [60, 144], [120, 176], [164, 210], [196, 240], [164, 320]]);
+  smashables(ctx, [[[1, 45], [181, 230]], [190, 296], [60, 160], [140, 160]], "mud");
+  finishLevel(ctx, "Mud Pit Run.json");
+}
+
+// --- Level 4: Windmill Way (chicane, jump-hover star, 4 lethals) ---
+{
+  const ctx = makeLevel("Windmill Way");
+  solid(ctx, "ground", "g1", 0, 0, 80, 170, 220, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g2", 0, 0, 230, 170, 80, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g3", 0, 0, 322, 170, 76, { texture: GROUND, color: GROUND_TINT });
+  straight(ctx, "r-s1", 0, -30, 0, 100);
+  arc(ctx, "r-t1", -30, 100, 30, 0, Math.PI / 2, 16, 10);
+  straight(ctx, "r-s2", -30, 130, -30, 200);
+  arc(ctx, "r-t2", 0, 200, 30, Math.PI, Math.PI / 2, 16, 10);
+  straight(ctx, "r-s3", 0, 230, 0, 270);
+  jumpGap(ctx, "j1", 0, 270, 14, 76);
+  for (const [x, z] of [[0, 40], [0, 90], [-20, 120], [-30, 160], [-20, 195], [0, 220], [0, 260], [0, 300], [0, 330]])
+    checkpoint(ctx, x, z);
+  checkpoint(ctx, 0, 345);
+  // Star hovers over the jump gap: only collectible mid-flight.
+  prefab(ctx, "gold-star", 0, 277, { id: "gold-star-1", y: 6.5 });
+  // 4 lethals: slammer + sweeper + harvester + slammer.
+  prefab(ctx, "pitchfork-slammer", 0, 60, { id: "slam-1" });
+  prefab(ctx, "windmill-sweeper", -24.5, 180, { id: "sweep-1" });
+  prefab(ctx, "combine-harvester", -30, 140, { id: "harv-1" });
+  prefab(ctx, "pitchfork-slammer", 0, 320, { id: "slam-2" });
+  prefab(ctx, "red-barn", 40, 150);
+  prefab(ctx, "corn-row", 30, 90);
+  prefab(ctx, "farm-fence", 19, 120, { id: "fence-1" });
+  prefab(ctx, "water-tower", -55, 220);
+  prefab(ctx, "scarecrow", 12, 250);
+  bales(ctx, [[-14, 40], [14, 80], [-44, 150], [-16, 180], [-10, 290], [10, 290], [14, 335]]);
+  smashables(ctx, [[[1, 60], [-29, 165]], [6, 310], [0, 250], [-31, 200]], "windmill");
+  finishLevel(ctx, "Windmill Way.json");
+}
+
+// --- Level 5: Harvest Haul (U-route, TWO jumps, 5 lethals) ---
+{
+  const ctx = makeLevel("Harvest Haul");
+  solid(ctx, "ground", "g1a", 0, 0, 15, 170, 90, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g1b", 0, 0, 102, 170, 56, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g2", -60, 0, 195, 170, 130, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g3a", -60, 0, 280, 170, 40, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g3b", -60, 0, 342, 170, 56, { texture: GROUND, color: GROUND_TINT });
+  straight(ctx, "r-s1", 0, -30, 0, 60);
+  jumpGap(ctx, "j1", 0, 60, 14, 26);
+  arc(ctx, "r-t1", -30, 100, 30, 0, Math.PI / 2, 16, 10);
+  straight(ctx, "r-s2", -30, 130, -30, 230);
+  arc(ctx, "r-t2", -60, 230, 30, 0, Math.PI / 2, 16, 10);
+  straight(ctx, "r-s3", -60, 260, -60, 300);
+  jumpGap(ctx, "j2", -60, 300, 14, 56);
+  for (const [x, z] of [[0, 30], [0, 55], [0, 90], [-15, 125], [-30, 160], [-30, 210], [-45, 245], [-60, 280], [-60, 330]])
+    checkpoint(ctx, x, z);
+  checkpoint(ctx, -60, 355);
+  prefab(ctx, "gold-star", -70, 330, { id: "gold-star-1", y: 2 });
+  // 5 lethals: slammer, sweeper, harvester, harvester, slammer.
+  prefab(ctx, "pitchfork-slammer", 0, 110, { id: "slam-1" });
+  prefab(ctx, "windmill-sweeper", -22.5, 150, { id: "sweep-1" });
+  prefab(ctx, "combine-harvester", -30, 200, { id: "harv-1" });
+  prefab(ctx, "combine-harvester", -60, 340, { id: "harv-2" });
+  prefab(ctx, "pitchfork-slammer", -60, 250, { id: "slam-2" });
+  prefab(ctx, "farm-tractor", -60, 275, { id: "tractor-1", yaw: Math.PI / 2 });
+  prefab(ctx, "red-barn", -100, 200);
+  prefab(ctx, "corn-row", 30, 100);
+  prefab(ctx, "farm-fence", -19, 160, { id: "fence-1" });
+  prefab(ctx, "water-tower", -100, 290);
+  prefab(ctx, "scarecrow", -40, 262);
+  bales(ctx, [[-14, 20], [14, 85], [-44, 160], [-16, 200], [-74, 250], [-46, 320], [-82, 362]]);
+  smashables(ctx, [[[1, 40], [-61, 285]], [-68, 324], [-30, 180], [-45, 230]], "harvest");
+  finishLevel(ctx, "Harvest Haul.json");
+}
+
+// --- Level 6: Silo Summit Sprint (finale S, 6 lethals) ---
+{
+  const ctx = makeLevel("Silo Summit Sprint");
+  solid(ctx, "ground", "g1", 0, 0, 55, 170, 170, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g2", 60, 0, 195, 170, 130, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g3a", 60, 0, 280, 170, 40, { texture: GROUND, color: GROUND_TINT });
+  solid(ctx, "ground", "g3b", 60, 0, 342, 170, 76, { texture: GROUND, color: GROUND_TINT });
+  straight(ctx, "r-s1", 0, -30, 0, 100);
+  arc(ctx, "r-t1", 30, 100, 30, Math.PI, Math.PI / 2, 16, 10);
+  straight(ctx, "r-s2", 30, 130, 30, 230);
+  arc(ctx, "r-t2", 60, 230, 30, Math.PI, Math.PI / 2, 16, 10);
+  straight(ctx, "r-s3", 60, 260, 60, 300);
+  jumpGap(ctx, "j1", 60, 300, 14, 56);
+  for (const [x, z] of [[0, 40], [0, 90], [15, 125], [30, 160], [30, 210], [45, 245], [60, 280], [60, 330]])
+    checkpoint(ctx, x, z);
+  checkpoint(ctx, 60, 355);
+  prefab(ctx, "gold-star", 70, 345, { id: "gold-star-1", y: 2 });
+  // 6 lethals: sweeper, slammer, harvester, slammer, harvester, sweeper.
+  prefab(ctx, "windmill-sweeper", 4.5, 50, { id: "sweep-1" });
+  prefab(ctx, "pitchfork-slammer", 0, 90, { id: "slam-1" });
+  prefab(ctx, "combine-harvester", 30, 140, { id: "harv-1", delay: 6 });
+  prefab(ctx, "pitchfork-slammer", 30, 180, { id: "slam-2" });
+  prefab(ctx, "combine-harvester", 60, 280, { id: "harv-2" });
+  prefab(ctx, "windmill-sweeper", 54.5, 340, { id: "sweep-2" });
+  prefab(ctx, "farm-tractor", 0, 110, { id: "tractor-1", yaw: Math.PI / 2 });
+  prefab(ctx, "red-barn", -30, 80);
+  prefab(ctx, "corn-row", 90, 220);
+  prefab(ctx, "farm-fence", -19, 60, { id: "fence-1" });
+  prefab(ctx, "water-tower", 90, 290);
+  prefab(ctx, "scarecrow", 44, 215);
+  bales(ctx, [[-14, 30], [14, 70], [16, 150], [44, 190], [20, 255], [74, 292], [46, 355]]);
+  smashables(ctx, [[[1, 50], [61, 285]], [66, 345], [24, 156], [45, 230]], "silo");
+  finishLevel(ctx, "Silo Summit Sprint.json");
+}
+
+function finishLevel(ctx, file) {
+  const level = ctx.level;
+  const pts = [{ x: level.spawn.x, z: level.spawn.z }, ...level.checkpoints];
+  let poly = 0;
+  for (let i = 1; i < pts.length; i++)
+    poly += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
+  const ideal = poly / 12.7;
+  level.medals = {
+    gold: Math.round(ideal * 2),
+    silver: Math.round(ideal * 2.8),
+    bronze: Math.round(ideal * 3.8),
+  };
+  level.limit = Math.round(ideal * 5);
+  writeFileSync(`${DIR}/${file}`, JSON.stringify(level, null, 2) + "\n");
+  console.log(`${level.name}: ideal ${ideal.toFixed(1)}s over ${poly.toFixed(0)}u, ${level.solids.length} solids, ${level.prefabs.length} prefabs, medals ${level.medals.gold}/${level.medals.silver}/${level.medals.bronze}`);
+}

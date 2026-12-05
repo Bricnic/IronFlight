@@ -129,6 +129,13 @@ it("steps to the next and previous level with wraparound", () => {
     "Petal Storm Pass",
     "Summit Shrine Run",
     "Sakura Springs Dream",
+    "Barnyard Dash",
+    "Corn Maze Chase",
+    "Mud Pit Run",
+    "Windmill Way",
+    "Harvest Haul",
+    "Silo Summit Sprint",
+    "Farm Frenzy Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -358,14 +365,28 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:summit-shrine-run", -1)).toBe("custom:petal-storm-pass");
   expect(stepTrackId("custom:summit-shrine-run", 1)).toBe("custom:sakura-springs-dream");
   expect(stepTrackId("custom:sakura-springs-dream", -1)).toBe("custom:summit-shrine-run");
-  expect(stepTrackId("custom:sakura-springs-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:sakura-springs-dream");
+  expect(stepTrackId("custom:sakura-springs-dream", 1)).toBe("custom:barnyard-dash");
+  expect(stepTrackId("custom:barnyard-dash", -1)).toBe("custom:sakura-springs-dream");
+  expect(stepTrackId("custom:barnyard-dash", 1)).toBe("custom:corn-maze-chase");
+  expect(stepTrackId("custom:corn-maze-chase", -1)).toBe("custom:barnyard-dash");
+  expect(stepTrackId("custom:corn-maze-chase", 1)).toBe("custom:mud-pit-run");
+  expect(stepTrackId("custom:mud-pit-run", -1)).toBe("custom:corn-maze-chase");
+  expect(stepTrackId("custom:mud-pit-run", 1)).toBe("custom:windmill-way");
+  expect(stepTrackId("custom:windmill-way", -1)).toBe("custom:mud-pit-run");
+  expect(stepTrackId("custom:windmill-way", 1)).toBe("custom:harvest-haul");
+  expect(stepTrackId("custom:harvest-haul", -1)).toBe("custom:windmill-way");
+  expect(stepTrackId("custom:harvest-haul", 1)).toBe("custom:silo-summit-sprint");
+  expect(stepTrackId("custom:silo-summit-sprint", -1)).toBe("custom:harvest-haul");
+  expect(stepTrackId("custom:silo-summit-sprint", 1)).toBe("custom:farm-frenzy-dream");
+  expect(stepTrackId("custom:farm-frenzy-dream", -1)).toBe("custom:silo-summit-sprint");
+  expect(stepTrackId("custom:farm-frenzy-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:farm-frenzy-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:sakura-springs-dream",
+    "custom:farm-frenzy-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:sakura-springs-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:farm-frenzy-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

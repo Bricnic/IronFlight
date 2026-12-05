@@ -1,5 +1,5 @@
 import type { Track } from "./tracks.ts";
-import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind, type SakuraHazardKind } from "./custom-level.ts";
+import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind, type FarmHazardKind, type SakuraHazardKind } from "./custom-level.ts";
 export type DungeonKind = (typeof DUNGEON_PREFAB_KINDS)[number];
 export type DungeonHazard = {
   id: string;
@@ -76,7 +76,8 @@ export const DUNGEON_STRIKE: Record<
   | CandyLethalKind
   | ChristmasLethalKind
   | Extract<BayHazardKind, "kraken-tentacle">
-  | Extract<SakuraHazardKind, "torii-slammer">,
+  | Extract<SakuraHazardKind, "torii-slammer">
+  | Extract<FarmHazardKind, "pitchfork-slammer">,
   { radius: number; slam: number }
 > = {
   hands: { radius: 8, slam: 4 },
@@ -102,6 +103,7 @@ export const DUNGEON_STRIKE: Record<
   "christmas-tinsel-snapper": { radius: 11, slam: 4 },
   "kraken-tentacle": { radius: 7, slam: 5 },
   "torii-slammer": { radius: 7, slam: 5 },
+  "pitchfork-slammer": { radius: 7, slam: 5 },
 };
 /** Scrap-bot stomp: moderate timed damage, never instantly lethal. */
 export const ROBOT_STOMP_RADIUS = 6;
@@ -812,4 +814,85 @@ export const PETAL_GUST = {
 export function petalGustBlowing(shifted: number) {
   const t = ((shifted % PETAL_GUST.period) + PETAL_GUST.period) % PETAL_GUST.period;
   return t < PETAL_GUST.onTime;
+}
+/** Farm decor furniture, shared by the collider builder and the artist. */
+export const FORK_POST = { w: 2, h: 10, d: 2, x: 7.5 } as const;
+export const FARM_BARN = { w: 18, h: 10, d: 14 } as const;
+export const FARM_CORN = { w: 12, h: 5, d: 4 } as const;
+export const FARM_FENCE = { w: 16, h: 1.6, d: 0.8 } as const;
+export const FARM_TOWER = { w: 5, h: 14, d: 5 } as const;
+export const FARM_SCARE = { w: 1.6, h: 4.5, d: 1.6 } as const;
+/**
+ * Windmill sweeper: tower with sweeping blades, lethal when a blade crosses
+ * the truck. Blades spin in the local XY plane (facing local +Z, down-road);
+ * yaw 0 faces a +Z road. Blade angle advances 2*PI per period from phase 0.
+ */
+export const WINDMILL = {
+  towerW: 3,
+  towerH: 14,
+  hubY: 12,
+  /** Blade tip radius; the kill annulus spans [inner, reach]. */
+  reach: 11.5,
+  inner: 3,
+  period: 4,
+  /** Half-angle of the blade chord that counts as contact. */
+  bite: 0.32,
+  blades: 4,
+} as const;
+/** Blade angle (radians, 0 = pointing down) for phase-shifted time. */
+export function sweeperAngle(shifted: number) {
+  const t = ((shifted % WINDMILL.period) + WINDMILL.period) % WINDMILL.period;
+  return (t / WINDMILL.period) * Math.PI * 2;
+}
+/** True while any blade points near straight down (the road threat pose). */
+export function sweeperBladeDown(shifted: number) {
+  const step = (Math.PI * 2) / WINDMILL.blades;
+  let d = sweeperAngle(shifted) % step;
+  if (d > step / 2) d -= step;
+  if (d < -step / 2) d += step;
+  return Math.abs(d) < WINDMILL.bite;
+}
+/**
+ * Combine harvester: patrols a straight lane ping-pong, lethal on contact.
+ * The lane runs along local X rotated by yaw (matching the collider
+ * builder); yaw 0 patrols world X across a +Z road.
+ */
+export const HARVESTER = {
+  period: 9,
+  /** Patrol span in local X (from -span/2 to +span/2). */
+  span: 26,
+  /** Lethal contact radius around the header. */
+  radius: 3.2,
+} as const;
+/** Harvester lane offset for phase-shifted time (triangle ping-pong). */
+export function harvesterLane(shifted: number) {
+  const t = ((shifted % HARVESTER.period) + HARVESTER.period) % HARVESTER.period;
+  const f = t / HARVESTER.period;
+  return (f < 0.5 ? f * 2 - 0.5 : 0.5 - (f - 0.5) * 2) * HARVESTER.span;
+}
+/**
+ * Farm tractor: the draft interaction. Patrols a straight lane ping-pong;
+ * trucks tucked in the slipstream behind it gain speed, while touching
+ * the tractor itself costs heavy (non-lethal) damage with a 1s cooldown.
+ */
+export const TRACTOR = {
+  period: 12,
+  span: 40,
+  /** Slipstream box behind the nose (local units, extends -Z). */
+  draftW: 5,
+  draftL: 14,
+  /** Kinematic slipstream shove in units per second inside the draft box. */
+  boost: 9,
+  /** Contact damage per hit (heavy but survivable). */
+  damage: 60,
+  /** Minimum seconds between contact hits. */
+  cooldown: 1,
+  /** Tractor body half-extents for the contact check. */
+  bodyR: 2.6,
+} as const;
+/** Tractor lane offset for phase-shifted time (triangle ping-pong). */
+export function tractorLane(shifted: number) {
+  const t = ((shifted % TRACTOR.period) + TRACTOR.period) % TRACTOR.period;
+  const f = t / TRACTOR.period;
+  return (f < 0.5 ? f * 2 - 0.5 : 0.5 - (f - 0.5) * 2) * TRACTOR.span;
 }

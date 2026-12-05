@@ -493,5 +493,40 @@
     "file": "/official/sakura-springs/Sakura Springs Dream.json",
     "thumbnail": "/tracks/sakura-springs-dream.png",
     "description": "Tour the moonlit festival, earn wings and fly the blossom gorge to the shrine finish."
+  },
+  {
+    "file": "/official/farm-frenzy/Barnyard Dash.json",
+    "thumbnail": "/tracks/barnyard-dash.png",
+    "description": "Dash the barnyard straight past the barn, jump the creek gap and dodge the pitchfork slammer."
+  },
+  {
+    "file": "/official/farm-frenzy/Corn Maze Chase.json",
+    "thumbnail": "/tracks/corn-maze-chase.png",
+    "description": "Chase the corn rows west, thread the sweeper and slammer into the final straight."
+  },
+  {
+    "file": "/official/farm-frenzy/Mud Pit Run.json",
+    "thumbnail": "/tracks/mud-pit-run.png",
+    "description": "Run the muddy S-curves east past three farm killers and a creek jump."
+  },
+  {
+    "file": "/official/farm-frenzy/Windmill Way.json",
+    "thumbnail": "/tracks/windmill-way.png",
+    "description": "Wind past the mill towers, four timed killers and a creek jump to the silo line."
+  },
+  {
+    "file": "/official/farm-frenzy/Harvest Haul.json",
+    "thumbnail": "/tracks/harvest-haul.png",
+    "description": "Haul the harvest route over two creek jumps between five blocking farm traps."
+  },
+  {
+    "file": "/official/farm-frenzy/Silo Summit Sprint.json",
+    "thumbnail": "/tracks/silo-summit-sprint.png",
+    "description": "The summit finale: S-curves, six killers, a tractor draft and a silo-gate jump."
+  },
+  {
+    "file": "/official/farm-frenzy/Farm Frenzy Dream.json",
+    "thumbnail": "/tracks/farm-frenzy-dream.png",
+    "description": "Tour the sunny farm, earn wings and fly the pasture gorge to the barn finish."
   }
 ]

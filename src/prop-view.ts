@@ -429,6 +429,31 @@ export function buildPropModel(definition: PropState["definition"]) {
         0.45, 1.85, z,
       );
     }
+  } else if (definition.kind === "corn-stalk") {
+    const leaf = new T.MeshStandardMaterial({ color: 0x3f7a2a, roughness: 0.8, side: T.DoubleSide });
+    mesh(new T.CylinderGeometry(0.07, 0.1, 2.6, 10), leaf).position.y = 0.4;
+    for (let i = 0; i < 4; i++) {
+      const leaflet = mesh(new T.PlaneGeometry(0.45, 1.3), leaf);
+      const a = (i / 4) * Math.PI * 2;
+      leaflet.position.set(Math.cos(a) * 0.35, 1 + (i % 2) * 0.5, Math.sin(a) * 0.35);
+      leaflet.rotation.set(0.5, a, 0.3);
+    }
+    mesh(new T.CapsuleGeometry(0.16, 0.5, 6, 12), new T.MeshStandardMaterial({ color: 0xc9a84a, roughness: 0.7 })).position.set(
+      0.2, 1.3, 0,
+    );
+    const tassel = mesh(new T.ConeGeometry(0.2, 0.6, 10), new T.MeshStandardMaterial({ color: 0xc9a84a, roughness: 0.8 }));
+    tassel.rotation.x = Math.PI;
+    tassel.position.y = 1.95;
+  } else if (definition.kind === "milk-churn") {
+    const tin = new T.MeshStandardMaterial({ color: 0xb9c2c9, roughness: 0.35, metalness: 0.75 });
+    mesh(new T.CylinderGeometry(0.34, 0.42, 1.1, 20), tin).position.y = -0.15;
+    mesh(new T.CylinderGeometry(0.2, 0.3, 0.35, 20), tin).position.y = 0.55;
+    mesh(new T.CylinderGeometry(0.24, 0.24, 0.12, 20), tin).position.y = 0.78;
+    for (const y of [-0.3, 0.15]) {
+      const hoop = mesh(new T.TorusGeometry(0.4, 0.035, 8, 28), new T.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.5, metalness: 0.7 }));
+      hoop.rotation.x = Math.PI / 2;
+      hoop.position.y = y;
+    }
   } else {
     const h = definition.kind === "trash" ? 1.3 : 1.4,
       r = definition.kind === "trash" ? 0.48 : 0.5;

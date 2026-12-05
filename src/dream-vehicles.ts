@@ -1575,6 +1575,99 @@ const petalDrifter = vehicle(
   },
 );
 
+const barnstormer = vehicle(
+  "barnstormer",
+  "Barnstormer",
+  "A barn-red farm pickup with a spinning windmill rack, hay-bale bed and corn door decals. Storm the barnyard.",
+  [0xb03028, 0xf2ede0, 0xd8a833, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const barn = finish(0xb03028, 0.45, 0.2);
+    const cream = finish(0xf2ede0, 0.5, 0.1);
+    const straw = finish(0xd8a833, 0.75, 0);
+    const leaf = finish(0x4d7a35, 0.7, 0);
+    const steel = finish(0x9aa0a8, 0.35, 0.8);
+    // Hood: wheat-sheaf emblem with a cream roundel.
+    k.mesh("hood", new T.CylinderGeometry(0.42, 0.42, 0.06, 28), [0, 0.66, 1.8], cream);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const grain = k.mesh(
+        "hood",
+        new T.ConeGeometry(0.09, 0.42, 10),
+        [Math.cos(a) * 0.22, 0.82, 1.8 + Math.sin(a) * 0.22],
+        straw,
+      );
+      grain.rotation.x = -Math.sin(a) * 0.5;
+      grain.rotation.z = Math.cos(a) * 0.5;
+    }
+    // Roof: mini windmill tower with a spinning four-blade rotor facing back.
+    for (const sx of [-1, 1])
+      k.bar("roof", [sx * 0.55, 1.4, -0.5], [sx * 0.3, 2.3, -0.5], 0.06, steel);
+    k.bar("roof", [-0.55, 1.85, -0.5], [0.55, 1.85, -0.5], 0.04, steel);
+    k.mesh("roof", new T.SphereGeometry(0.12, 16, 12), [0, 2.35, -0.5], barn);
+    const rotor = new T.Group();
+    for (let i = 0; i < 4; i++) {
+      const blade = new T.Mesh(new T.BoxGeometry(0.22, 1.1, 0.05), cream);
+      blade.position.set(0, 0.62, 0);
+      const arm = new T.Group();
+      arm.rotation.z = (i / 4) * Math.PI * 2;
+      arm.add(blade);
+      rotor.add(arm);
+    }
+    rotor.traverse((o) => {
+      if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = true;
+    });
+    k.groups.roof.add(rotor);
+    rotor.position.set(0, 2.35, -0.62).sub(k.groups.roof.position);
+    spinnersOf(k.root).push({ node: rotor, base: 0, speed: 2.2, axis: "z" });
+    const beaconMat = new T.MeshStandardMaterial({
+      color: 0xf2ede0,
+      emissive: 0xffb03a,
+      emissiveIntensity: 1.6,
+      roughness: 0.4,
+    });
+    k.mesh("roof", new T.SphereGeometry(0.14, 18, 12), [0, 1.52, -0.05], beaconMat);
+    twinklesOf(k.root).push({ mat: beaconMat, phase: 0.7, base: 1.6 });
+    mountedBeacon(k, [0, 1.51, 0.35], 0xffb03a);
+    // Bed: hay bales with twine bands and a milk churn.
+    for (const x of [-0.45, 0.45]) {
+      const bale = k.mesh(
+        "bed",
+        new T.CylinderGeometry(0.34, 0.34, 0.9, 24),
+        [x, 0.95, -1.85],
+        straw,
+      );
+      bale.rotation.x = Math.PI / 2;
+      for (const z of [-2.05, -1.65]) {
+        const band = k.mesh(
+          "bed",
+          new T.TorusGeometry(0.34, 0.03, 8, 28),
+          [x, 0.95, z],
+          finish(0x6b4a26, 0.8, 0),
+        );
+        band.rotation.x = 0;
+      }
+    }
+    k.mesh("bed", new T.CylinderGeometry(0.16, 0.2, 0.55, 18), [0, 0.9, -1.85], steel);
+    // Doors: corn-stalk decals with golden ears.
+    for (const side of sides) {
+      k.bar(door(side), [side * 1.26, 0.15, -0.2], [side * 1.26, 0.75, -0.2], 0.05, leaf);
+      const ear = k.mesh(
+        door(side),
+        new T.ConeGeometry(0.11, 0.42, 12),
+        [side * 1.28, 0.55, -0.2],
+        straw,
+      );
+      ear.rotation.x = Math.PI;
+    }
+    // Bumpers: ranch cow-catcher with a barn-red crest.
+    for (const x of [-0.6, -0.2, 0.2, 0.6])
+      k.bar("bumper-front", [x, 0.05, 2.75], [x * 0.4, 0.8, 2.6], 0.05, steel);
+    k.bar("bumper-front", [-0.6, 0.05, 2.75], [0.6, 0.05, 2.75], 0.05, steel);
+    k.mesh("bumper-front", new T.BoxGeometry(0.5, 0.3, 0.08), [0, 0.42, 2.72], barn);
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -1592,6 +1685,7 @@ export const DREAM_VEHICLES = [
   siegeBreaker,
   gridRunner,
   petalDrifter,
+  barnstormer,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

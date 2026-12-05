@@ -40,7 +40,9 @@ export type PropKind =
   | "holo-sign"
   | "parking-meter"
   | "paper-lantern"
-  | "koi-nobori";
+  | "koi-nobori"
+  | "corn-stalk"
+  | "milk-churn";
 export type PropDefinition = {
   id: string;
   kind: PropKind;
@@ -119,6 +121,8 @@ export function propHeight(kind: string) {
   if (kind === "parking-meter") return 0.5;
   if (kind === "paper-lantern") return 0.6;
   if (kind === "koi-nobori") return 0.9;
+  if (kind === "corn-stalk") return 0.9;
+  if (kind === "milk-churn") return 0.5;
   return 0.7;
 }
 export class Destructibles {
@@ -393,7 +397,7 @@ export class Destructibles {
             body,
           ),
         );
-      else if (kind === "wanted-sign" || kind === "kite" || kind === "holo-sign" || kind === "koi-nobori")
+      else if (kind === "wanted-sign" || kind === "kite" || kind === "holo-sign" || kind === "koi-nobori" || kind === "corn-stalk")
         colliders.push(
           world.createCollider(
             RAPIER.ColliderDesc.cuboid(0.8, 1.0, 0.15)
@@ -402,7 +406,7 @@ export class Destructibles {
             body,
           ),
         );
-      else if (kind === "torch-post" || kind === "wind-chime" || kind === "parking-meter" || kind === "paper-lantern")
+      else if (kind === "torch-post" || kind === "wind-chime" || kind === "parking-meter" || kind === "paper-lantern" || kind === "milk-churn")
         colliders.push(
           world.createCollider(
             RAPIER.ColliderDesc.cylinder(1.0, 0.25)
@@ -604,7 +608,9 @@ export class Destructibles {
             prop.definition.kind === "holo-sign" ||
             prop.definition.kind === "parking-meter" ||
             prop.definition.kind === "paper-lantern" ||
-            prop.definition.kind === "koi-nobori") &&
+            prop.definition.kind === "koi-nobori" ||
+            prop.definition.kind === "corn-stalk" ||
+            prop.definition.kind === "milk-churn") &&
           !prop.broken &&
           closing > 2.5
         ) {
@@ -782,7 +788,11 @@ export class Destructibles {
                                                 ? [0xf2ede0, 0xffb03a, 0xc73e1d, 0x4a3428][i]
                                                 : prop.definition.kind === "koi-nobori"
                                                   ? [0xe86a1d, 0xf2ede0, 0x2b7de2, 0x4a3428][i]
-                                                  : [0x9aa0a3, 0x7d8487, 0x8f979b, 0x6e7477][i],
+                                                  : prop.definition.kind === "corn-stalk"
+                                                    ? [0x3f7a2a, 0xc9a84a, 0x6fa04f, 0x4a3018][i]
+                                                    : prop.definition.kind === "milk-churn"
+                                                      ? [0xb9c2c9, 0x8a8fa0, 0xd8dce5, 0x3a3f45][i]
+                                                      : [0x9aa0a3, 0x7d8487, 0x8f979b, 0x6e7477][i],
       });
     }
   }

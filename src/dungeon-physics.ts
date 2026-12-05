@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isGauntletMachine, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -151,6 +151,19 @@ import {
   HANABI_BASE,
   PETAL_GUST,
   petalGustBlowing,
+  FORK_POST,
+  FARM_BARN,
+  FARM_CORN,
+  FARM_FENCE,
+  FARM_TOWER,
+  FARM_SCARE,
+  WINDMILL,
+  sweeperAngle,
+  sweeperBladeDown,
+  HARVESTER,
+  harvesterLane,
+  TRACTOR,
+  tractorLane,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -190,6 +203,7 @@ type Mechanism = {
   cannon?: { next: number; balls: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   storm?: { next: number; last: number };
   hanabi?: { next: number; pending: number | null; lastBlast: number };
+  tractor?: { lastHit: number };
   catapult?: { next: number; last: number; stones: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   pelican?: {
     spots: { x: number; z: number }[];
@@ -1075,6 +1089,30 @@ export class DungeonPhysics {
       solid(SAKURA_TORII.postW, SAKURA_TORII.postH, SAKURA_TORII.postD, SAKURA_TORII.postX, 0);
     } else if (h.kind === "petal-gust") {
       // Force zone only: no static collider.
+    } else if (h.kind === "windmill-sweeper") {
+      solid(WINDMILL.towerW, WINDMILL.towerH, WINDMILL.towerW, 0, 0);
+    } else if (h.kind === "combine-harvester") {
+      // Patrol lane only: no static collider, lethal on contact.
+    } else if (h.kind === "pitchfork-slammer") {
+      // Snap-strike zone (DUNGEON_STRIKE): posts are solid, the fork is the strike.
+      solid(FORK_POST.w, FORK_POST.h, FORK_POST.d, -FORK_POST.x, 0);
+      solid(FORK_POST.w, FORK_POST.h, FORK_POST.d, FORK_POST.x, 0);
+    } else if (h.kind === "farm-tractor") {
+      // Patrol lane only: code handles draft boost and contact damage.
+      m.tractor = { lastHit: -Infinity };
+    } else if (isFarmDecor(h.kind)) {
+      // Bumpable scenery only: farm decor has no strike entry, so after() never fires.
+      if (h.kind === "red-barn") {
+        solid(FARM_BARN.w, FARM_BARN.h, FARM_BARN.d, 0, 0);
+      } else if (h.kind === "corn-row") {
+        solid(FARM_CORN.w, FARM_CORN.h, FARM_CORN.d, 0, 0);
+      } else if (h.kind === "farm-fence") {
+        solid(FARM_FENCE.w, FARM_FENCE.h, FARM_FENCE.d, 0, 0);
+      } else if (h.kind === "scarecrow") {
+        solid(FARM_SCARE.w, FARM_SCARE.h, FARM_SCARE.d, 0, 0);
+      } else if (h.kind === "water-tower") {
+        solid(FARM_TOWER.w, FARM_TOWER.h, FARM_TOWER.d, 0, 0);
+      }
     } else if (isSakuraDecor(h.kind)) {
       // Bumpable scenery only: sakura decor has no strike entry, so after() never fires.
       if (h.kind === "sakura-tree") {
@@ -1583,6 +1621,83 @@ export class DungeonPhysics {
     const push = PETAL_GUST.shove * DT;
     s.body.setTranslation(
       { x: p.x + Math.sin(yaw) * push, y: p.y, z: p.z + Math.cos(yaw) * push },
+      true,
+    );
+  }
+  /** Windmill sweeper: blades sweep the road ring, lethal on blade contact. */
+  private sweeperCut(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving") return;
+    const yaw = m.h.yaw ?? 0;
+    const dx = p.x - m.h.x, dz = p.z - m.h.z;
+    // Blade plane faces local +Z: lz is the off-plane distance.
+    const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+    const lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    if (Math.abs(lz) > 3.5) return;
+    const ly = p.y - ((m.h.y ?? 0) + WINDMILL.hubY);
+    const r = Math.hypot(lx, ly);
+    if (r < WINDMILL.inner || r > WINDMILL.reach) return;
+    // Blade tips at rotation.z = angle sit at phi = angle (mod blade count).
+    const angle = sweeperAngle(s.time + (m.h.delay ?? m.h.phase));
+    const truckPhi = Math.atan2(lx, -ly);
+    for (let k = 0; k < WINDMILL.blades; k++) {
+      const bladePhi = angle + (k * Math.PI * 2) / WINDMILL.blades;
+      const d = Math.atan2(
+        Math.sin(truckPhi - bladePhi),
+        Math.cos(truckPhi - bladePhi),
+      );
+      if (Math.abs(d) > WINDMILL.bite) continue;
+      m.contacts++;
+      s.damage("chassis-front", 10000);
+      s.damageEvents.push({ source: "windmill-sweeper", part: "chassis-front", time: s.time });
+      return;
+    }
+  }
+  /** Combine harvester: patrols its lane, lethal header on contact. */
+  private harvesterHit(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving") return;
+    const lane = harvesterLane(s.time + (m.h.delay ?? m.h.phase));
+    const yaw = m.h.yaw ?? 0;
+    const wx = m.h.x + lane * Math.cos(yaw);
+    const wz = m.h.z - lane * Math.sin(yaw);
+    if (Math.hypot(p.x - wx, p.z - wz) > HARVESTER.radius + 1.2) return;
+    m.contacts++;
+    s.damage("chassis-front", 10000);
+    s.damageEvents.push({ source: "combine-harvester", part: "chassis-front", time: s.time });
+  }
+  /** Farm tractor: slipstream boost behind, heavy contact damage with cooldown. */
+  private tractorDraft(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving" || !m.tractor) return;
+    const yaw = m.h.yaw ?? 0;
+    const shifted = s.time + (m.h.delay ?? m.h.phase);
+    const lane = tractorLane(shifted);
+    const wx = m.h.x + lane * Math.cos(yaw);
+    const wz = m.h.z - lane * Math.sin(yaw);
+    // Heading from the ping-pong slope: +local X while f < 0.5.
+    const t = ((shifted % TRACTOR.period) + TRACTOR.period) % TRACTOR.period;
+    const fwd = t / TRACTOR.period < 0.5 ? 1 : -1;
+    const hx = fwd * Math.cos(yaw), hz = -fwd * Math.sin(yaw);
+    const dx = p.x - wx, dz = p.z - wz;
+    if (Math.hypot(dx, dz) < TRACTOR.bodyR + 1.2) {
+      if (s.time - m.tractor.lastHit >= TRACTOR.cooldown) {
+        m.tractor.lastHit = s.time;
+        m.contacts++;
+        s.damage("chassis-front", TRACTOR.damage);
+        s.damageEvents.push({ source: "farm-tractor", part: "chassis-front", time: s.time });
+      }
+      return;
+    }
+    // Slipstream: box behind the nose, boost along the heading.
+    // Kinematic shove (like the petal gust): velocity nudges die in tire grip.
+    const along = dx * hx + dz * hz;
+    const across = Math.abs(-dx * hz + dz * hx);
+    if (along > -TRACTOR.bodyR || along < -(TRACTOR.bodyR + TRACTOR.draftL)) return;
+    if (across > TRACTOR.draftW / 2) return;
+    const push = TRACTOR.boost * DT;
+    s.body.setTranslation(
+      { x: p.x + hx * push, y: p.y, z: p.z + hz * push },
       true,
     );
   }
@@ -2754,6 +2869,18 @@ export class DungeonPhysics {
         this.gustPush(m, p);
         continue;
       }
+      if (h.kind === "windmill-sweeper") {
+        this.sweeperCut(m, p);
+        continue;
+      }
+      if (h.kind === "combine-harvester") {
+        this.harvesterHit(m, p);
+        continue;
+      }
+      if (h.kind === "farm-tractor") {
+        this.tractorDraft(m, p);
+        continue;
+      }
       if (h.kind === "catapult") {
         this.catapultStoneHit(m);
         continue;
@@ -2941,7 +3068,13 @@ export class DungeonPhysics {
                           ? m.mailbox?.started !== undefined && !m.mailbox.exploded
                           : m.h.kind === "teeter-totter"
                             ? false
-                            : m.h.kind === "leaping-koi"
+                            : m.h.kind === "windmill-sweeper"
+                              ? sweeperBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
+                              : m.h.kind === "combine-harvester"
+                                ? true
+                                : m.h.kind === "farm-tractor"
+                                  ? true
+                                  : m.h.kind === "leaping-koi"
                               ? koiLeapPose(this.sim.time + (m.h.delay ?? m.h.phase)).active
                               : m.h.kind === "hanabi-mortar"
                                 ? m.hanabi?.pending !== null && m.hanabi?.pending !== undefined

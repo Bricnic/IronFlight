@@ -17,7 +17,7 @@ import {
   type DungeonHazard,
 } from "./dungeon-hazards";
 import { dungeonHazards } from "./dungeon-hazards";
-import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isCloudHazard, isDinosaur, isGauntletMachine, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSakuraDecor, isSakuraHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
+import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isCloudHazard, isDinosaur, isFarmDecor, isFarmHazard, isGauntletMachine, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSakuraDecor, isSakuraHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
 import { buildDinosaur, dinosaurAimPitch, poseDinosaur } from "./dinosaur-view";
 import { buildAnchor, buildPelican, buildShip, layAnchorChain, posePelican } from "./shipyard-view";
 import { buildSpider, poseSpider } from "./hollow-view";
@@ -43,7 +43,8 @@ import { buildCloudDecor, buildCloudHazard, poseCloudDecor } from "./cloud-view"
 import { buildMedievalDecor, buildMedievalHazard, poseMedievalDecor } from "./medieval-view";
 import { buildNeonDecor, buildNeonHazard, poseNeonDecor } from "./neon-view";
 import { buildSakuraDecor, buildSakuraHazard, poseSakuraDecor } from "./sakura-view";
-import { CATAPULT, HANABI, LEAPING_KOI, PETAL_GUST, STORM, TRAIN, koiLeapPose, laserGridLit, petalGustBlowing } from "./dungeon-hazards";
+import { buildFarmDecor, buildFarmHazard, poseFarmDecor } from "./farm-view";
+import { CATAPULT, HANABI, HARVESTER, LEAPING_KOI, PETAL_GUST, STORM, TRACTOR, TRAIN, harvesterLane, koiLeapPose, laserGridLit, petalGustBlowing, sweeperAngle, tractorLane } from "./dungeon-hazards";
 import { buildChristmasDecor } from "./christmas-view";
 import { buildCandyLethal, poseCandyLethal } from "./candy-lethal-view";
 import { buildChristmasLethal, poseChristmasLethal } from "./christmas-lethal-view";
@@ -135,6 +136,10 @@ const labelMessages: Record<string, [string, string]> = {
   "hanabi-mortar": ["HANABI MORTAR", "SHELLS LAND ON THE RING / CLEAR OUT"],
   "torii-slammer": ["TORII SLAMMER", "BEAM DROPS / CROSS WHEN RAISED"],
   "petal-gust": ["PETAL GUST", "SHOVES WHEN BLOOMING / BRACE OR WAIT"],
+  "windmill-sweeper": ["WINDMILL", "BLADES SWEEP / CROSS BETWEEN SWINGS"],
+  "combine-harvester": ["HARVESTER", "PATROLS THE LANE / TIME THE GAP"],
+  "pitchfork-slammer": ["PITCHFORK", "TINES DROP / CROSS WHEN RAISED"],
+  "farm-tractor": ["TRACTOR", "DRAFT BEHIND FOR BOOST / DO NOT TOUCH"],
   spider: ["WEB SPINNER", "STICKY SILK / RUNS YOU DOWN"],
   "cave-caterpillar": ["CAVE CATERPILLAR", "GIANT CRAWLER / TOUCH IS VENOM"],
   "cave-moth": ["DUST MOTH", "GREEN SPRINKLES / DODGE THE DUST"],
@@ -1103,6 +1108,10 @@ export function buildDungeonModel(h: DungeonHazard): Model {
     model.pivots = buildSakuraDecor(root, h.kind);
   } else if (isSakuraHazard(h.kind)) {
     model.pivots = buildSakuraHazard(root, h.kind);
+  } else if (isFarmDecor(h.kind)) {
+    model.pivots = buildFarmDecor(root, h.kind);
+  } else if (isFarmHazard(h.kind)) {
+    model.pivots = buildFarmHazard(root, h.kind);
     root.add(buildDungeonLabel(h, 12));
   } else if (isChristmasDecor(h.kind)) {
     model.pivots = buildChristmasDecor(root, h.kind);
@@ -1471,6 +1480,43 @@ export class DungeonView extends T.Group {
         }
         continue;
       }
+      if (m.h.kind === "windmill-sweeper") {
+        const rotor = m.pivots[0];
+        if (rotor) {
+          const shifted = s.time + (m.h.delay ?? m.h.phase);
+          rotor.rotation.z = sweeperAngle(shifted);
+        }
+        continue;
+      }
+      if (m.h.kind === "combine-harvester") {
+        const rig = m.pivots[0];
+        if (rig) {
+          const shifted = s.time + (m.h.delay ?? m.h.phase);
+          rig.position.set(harvesterLane(shifted), 0, 0);
+          const t = ((shifted % HARVESTER.period) + HARVESTER.period) % HARVESTER.period;
+          rig.rotation.y = t / HARVESTER.period < 0.5 ? 0 : Math.PI;
+        }
+        continue;
+      }
+      if (m.h.kind === "pitchfork-slammer") {
+        const fork = m.pivots[0];
+        if (fork) {
+          // Snap cycle: fork rides high while open, slams down to shut.
+          const openness = snapOpenness(s.time + m.h.phase);
+          fork.position.y = 1.2 + openness * 7.6;
+        }
+        continue;
+      }
+      if (m.h.kind === "farm-tractor") {
+        const rig = m.pivots[0];
+        if (rig) {
+          const shifted = s.time + (m.h.delay ?? m.h.phase);
+          rig.position.set(tractorLane(shifted), 0, 0);
+          const t = ((shifted % TRACTOR.period) + TRACTOR.period) % TRACTOR.period;
+          rig.rotation.y = t / TRACTOR.period < 0.5 ? 0 : Math.PI;
+        }
+        continue;
+      }
       if (m.h.kind === "petal-gust") {
         const petals = m.pivots[0];
         if (petals) {
@@ -1774,6 +1820,8 @@ export class DungeonView extends T.Group {
         poseNeonDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isSakuraDecor(m.h.kind)) {
         poseSakuraDecor(m.h.kind, m.pivots, s.time + m.h.phase);
+      } else if (isFarmDecor(m.h.kind)) {
+        poseFarmDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (m.h.kind === "candle") {
         m.pivots.forEach((f, i) => {
           const base = (f.userData.base as number | undefined) ?? 1;
