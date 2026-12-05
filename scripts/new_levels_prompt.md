@@ -9,6 +9,7 @@ appropriate new decorations, textures, prefabs- aim for high poly count for each
 at least 5 destructible prefabs for each level, of which 1 should be a new unique destructible prefab suitable for that level collection
 an increasing number of lethal prefabs for each level (going from 1 to 6), of which 3 should be new unique lethal prefabs suitable for that level collection
 a dream level and unlockable dream car for each collection
+an appropriate thumbnail for each new level collection, in the same style as the other level collection thumbnails
 
 Then proceed to implement.
 
