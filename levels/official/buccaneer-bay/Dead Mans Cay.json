@@ -1086,6 +1086,30 @@
       "kind": "dock-crane",
       "x": 160,
       "z": 320
+    },
+    {
+      "id": "ball-stack-qa1",
+      "kind": "ball-stack",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "powder-keg-qa2",
+      "kind": "powder-keg",
+      "x": 98,
+      "z": 160
+    },
+    {
+      "id": "barrel-qa3",
+      "kind": "barrel",
+      "x": 181,
+      "z": 290
+    },
+    {
+      "id": "sign-qa4",
+      "kind": "sign",
+      "x": 60,
+      "z": 162
     }
   ],
   "medals": {

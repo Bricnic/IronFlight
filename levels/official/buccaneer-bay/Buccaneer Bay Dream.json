@@ -851,6 +851,30 @@
       "kind": "skull-rock",
       "x": 30,
       "z": 660
+    },
+    {
+      "id": "barrel-qa1",
+      "kind": "barrel",
+      "x": -4,
+      "z": 90
+    },
+    {
+      "id": "powder-keg-qa2",
+      "kind": "powder-keg",
+      "x": 0,
+      "z": 150
+    },
+    {
+      "id": "ball-stack-qa3",
+      "kind": "ball-stack",
+      "x": 32,
+      "z": 360
+    },
+    {
+      "id": "sign-qa4",
+      "kind": "sign",
+      "x": 1,
+      "z": 620
     }
   ],
   "medals": {

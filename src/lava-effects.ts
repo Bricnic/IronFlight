@@ -24,7 +24,12 @@ export class LavaPartEffects extends T.Group {
     for (const def of sim.partDefs) {
       const state = sim.parts.get(def.id)!;
       const lava = state.lava;
-      if (!lava) continue;
+      if (!lava) {
+        // Repair/removal must not strand a frozen sprite behind.
+        const stale = this.effects.get(def.id);
+        if (stale) stale.fire.visible = stale.smoke.visible = false;
+        continue;
+      }
       let effect = this.effects.get(def.id);
       if (!effect) {
         const fire = new T.Group();

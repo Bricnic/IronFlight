@@ -361,6 +361,17 @@
       "d": 15.73,
       "color": 12104356,
       "texture": "castle_stone_01"
+    },
+    {
+      "id": "mud-qa",
+      "kind": "slime",
+      "x": 0,
+      "y": 0.12,
+      "z": 200,
+      "w": 10,
+      "h": 0.3,
+      "d": 8,
+      "color": 7030586
     }
   ],
   "prefabs": [
@@ -490,6 +501,30 @@
       "x": -26,
       "z": 340,
       "yaw": 0.5
+    },
+    {
+      "id": "hay-bale-qa1",
+      "kind": "hay-bale",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "sign-qa2",
+      "kind": "sign",
+      "x": -2,
+      "z": 100
+    },
+    {
+      "id": "barrel-qa3",
+      "kind": "barrel",
+      "x": -2,
+      "z": 200
+    },
+    {
+      "id": "quintain-qa4",
+      "kind": "quintain",
+      "x": 2,
+      "z": 320
     }
   ],
   "medals": {

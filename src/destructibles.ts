@@ -26,7 +26,19 @@ export type PropKind =
   | "cracker"
   | "fruit"
   | "supply-crate"
-  | "oxygen-tank";
+  | "oxygen-tank"
+  | "idol-totem"
+  | "torch-post"
+  | "tnt-crate"
+  | "wanted-sign"
+  | "powder-keg"
+  | "ball-stack"
+  | "kite"
+  | "wind-chime"
+  | "quintain"
+  | "hay-bale"
+  | "holo-sign"
+  | "parking-meter";
 export type PropDefinition = {
   id: string;
   kind: PropKind;
@@ -91,6 +103,18 @@ export function propHeight(kind: string) {
   if (kind === "fruit") return 0.55;
   if (kind === "supply-crate") return 0.9;
   if (kind === "oxygen-tank") return 0.8;
+  if (kind === "idol-totem") return 0.8;
+  if (kind === "torch-post") return 0.5;
+  if (kind === "tnt-crate") return 0.8;
+  if (kind === "wanted-sign") return 0.7;
+  if (kind === "powder-keg") return 0.7;
+  if (kind === "ball-stack") return 0.9;
+  if (kind === "kite") return 0.7;
+  if (kind === "wind-chime") return 0.5;
+  if (kind === "quintain") return 0.8;
+  if (kind === "hay-bale") return 0.9;
+  if (kind === "holo-sign") return 0.8;
+  if (kind === "parking-meter") return 0.5;
   return 0.7;
 }
 export class Destructibles {
@@ -351,6 +375,49 @@ export class Destructibles {
             body,
           ),
         );
+      else if (
+        kind === "idol-totem" ||
+        kind === "tnt-crate" ||
+        kind === "ball-stack" ||
+        kind === "quintain"
+      )
+        colliders.push(
+          world.createCollider(
+            RAPIER.ColliderDesc.cuboid(0.6, 0.9, 0.6)
+              .setMass(kind === "ball-stack" ? 120 : 50)
+              .setFriction(0.7),
+            body,
+          ),
+        );
+      else if (kind === "wanted-sign" || kind === "kite" || kind === "holo-sign")
+        colliders.push(
+          world.createCollider(
+            RAPIER.ColliderDesc.cuboid(0.8, 1.0, 0.15)
+              .setMass(20)
+              .setFriction(0.6),
+            body,
+          ),
+        );
+      else if (kind === "torch-post" || kind === "wind-chime" || kind === "parking-meter")
+        colliders.push(
+          world.createCollider(
+            RAPIER.ColliderDesc.cylinder(1.0, 0.25)
+              .setMass(15)
+              .setFriction(0.5)
+              .setRestitution(0.2),
+            body,
+          ),
+        );
+      else if (kind === "powder-keg" || kind === "hay-bale")
+        colliders.push(
+          world.createCollider(
+            RAPIER.ColliderDesc.cylinder(0.7, 0.65)
+              .setMass(45)
+              .setFriction(0.6)
+              .setRestitution(0.25),
+            body,
+          ),
+        );
       else
         colliders.push(
           world.createCollider(
@@ -519,7 +586,19 @@ export class Destructibles {
             prop.definition.kind === "cookie" ||
             prop.definition.kind === "cracker" ||
             prop.definition.kind === "supply-crate" ||
-            prop.definition.kind === "oxygen-tank") &&
+            prop.definition.kind === "oxygen-tank" ||
+            prop.definition.kind === "idol-totem" ||
+            prop.definition.kind === "torch-post" ||
+            prop.definition.kind === "tnt-crate" ||
+            prop.definition.kind === "wanted-sign" ||
+            prop.definition.kind === "powder-keg" ||
+            prop.definition.kind === "ball-stack" ||
+            prop.definition.kind === "kite" ||
+            prop.definition.kind === "wind-chime" ||
+            prop.definition.kind === "quintain" ||
+            prop.definition.kind === "hay-bale" ||
+            prop.definition.kind === "holo-sign" ||
+            prop.definition.kind === "parking-meter") &&
           !prop.broken &&
           closing > 2.5
         ) {
@@ -669,7 +748,31 @@ export class Destructibles {
                     ? [0x3a6ea5, 0x2a4a7a, 0xf2c200, 0x8a94a5][i]
                     : prop.definition.kind === "oxygen-tank"
                       ? [0x2a9a8a, 0xd8dce5, 0x3a414c, 0x7ae0ff][i]
-                      : [0x9aa0a3, 0x7d8487, 0x8f979b, 0x6e7477][i],
+                      : prop.definition.kind === "idol-totem"
+                        ? [0x9a917f, 0x6e685a, 0xd8a833, 0x4d7a35][i]
+                        : prop.definition.kind === "torch-post"
+                          ? [0x5a4128, 0xffb03a, 0xff7a1a, 0x3a2412][i]
+                          : prop.definition.kind === "tnt-crate"
+                            ? [0x8a2a1e, 0x5a1a12, 0xf2ede0, 0x6b4a26][i]
+                            : prop.definition.kind === "wanted-sign"
+                              ? [0xe8dcc2, 0x6b4a26, 0x4a3018, 0xd8c89a][i]
+                              : prop.definition.kind === "powder-keg"
+                                ? [0x4a3018, 0x2b2f34, 0x8a8f96, 0x6b4a26][i]
+                                : prop.definition.kind === "ball-stack"
+                                  ? [0x2b2f34, 0x3a3f45, 0x1d2126, 0x8a8f96][i]
+                                  : prop.definition.kind === "kite"
+                                    ? [0xff3b5c, 0x2b7de2, 0xf2c200, 0xf4f8ff][i]
+                                    : prop.definition.kind === "wind-chime"
+                                      ? [0xc7ccd4, 0x9aa0a8, 0xd8a833, 0x8a8fa0][i]
+                                      : prop.definition.kind === "quintain"
+                                        ? [0x6b4a26, 0x9a1f2e, 0xd8a833, 0x4a3018][i]
+                                        : prop.definition.kind === "hay-bale"
+                                          ? [0xc9a84a, 0xa8824a, 0x96713c, 0x8a6a3a][i]
+                                          : prop.definition.kind === "holo-sign"
+                                            ? [0x29e6ff, 0xff2a7a, 0x14161c, 0x9a5fe0][i]
+                                            : prop.definition.kind === "parking-meter"
+                                              ? [0x8a8fa0, 0x2b7de2, 0x3a3f45, 0xd8dce5][i]
+                                              : [0x9aa0a3, 0x7d8487, 0x8f979b, 0x6e7477][i],
       });
     }
   }

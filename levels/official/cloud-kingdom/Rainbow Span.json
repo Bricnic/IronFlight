@@ -430,6 +430,15 @@
   ],
   "prefabs": [
     {
+      "id": "storm-qa",
+      "kind": "storm-cloud",
+      "x": 0,
+      "y": 0,
+      "z": 200,
+      "yaw": 0,
+      "delay": 1.7
+    },
+    {
       "id": "gold-star-1",
       "kind": "gold-star",
       "x": -4,
@@ -585,6 +594,30 @@
       "kind": "island-keel",
       "x": -70,
       "z": 300
+    },
+    {
+      "id": "wind-chime-qa1",
+      "kind": "wind-chime",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "sign-qa2",
+      "kind": "sign",
+      "x": -2,
+      "z": 100
+    },
+    {
+      "id": "barrel-qa3",
+      "kind": "barrel",
+      "x": -2,
+      "z": 200
+    },
+    {
+      "id": "kite-qa4",
+      "kind": "kite",
+      "x": 2,
+      "z": 320
     }
   ],
   "medals": {

@@ -1112,7 +1112,7 @@ export class DungeonPhysics {
         const yaw = m.h.yaw ?? 0;
         const dir = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
         const dist = Math.min(
-          TRAIN.range * 2 + TRAIN.length,
+          TRAIN.range * 2,
           (s.time - m.train.launchedAt) * TRAIN.speed,
         );
         m.body.setTranslation(
@@ -1582,6 +1582,8 @@ export class DungeonPhysics {
     const s = this.sim;
     if (s.status !== "driving" || !m.body || !m.train) return;
     if (m.train.launchedAt === undefined) {
+      // Respawn grace: never launch point-blank at a freshly respawned truck.
+      if (s.time - s.lastRespawnAt < TRAIN.grace) return;
       if (Math.hypot(p.x - m.h.x, p.z - m.h.z) > TRAIN.trigger) return;
       m.train.launchedAt = s.time;
       return;

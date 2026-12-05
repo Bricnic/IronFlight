@@ -1148,27 +1148,27 @@
       "id": "boulder-23",
       "kind": "boulder",
       "x": -12,
-      "z": 70,
+      "z": 67,
       "yaw": 1.5707963267948966
     },
     {
       "id": "boulder-24",
       "kind": "boulder",
       "x": 12,
-      "z": 70,
+      "z": 73,
       "yaw": 4.71238898038469
     },
     {
       "id": "boulder-25",
       "kind": "boulder",
-      "x": 90,
+      "x": 86,
       "z": 146,
       "yaw": 0
     },
     {
       "id": "boulder-26",
       "kind": "boulder",
-      "x": 90,
+      "x": 94,
       "z": 174,
       "yaw": 3.141592653589793
     },
@@ -1185,6 +1185,30 @@
       "x": 192.3599659959474,
       "z": 333.920005356259,
       "yaw": 4.71238898038469
+    },
+    {
+      "id": "barrel-qa1",
+      "kind": "barrel",
+      "x": -1,
+      "z": 95
+    },
+    {
+      "id": "idol-totem-qa2",
+      "kind": "idol-totem",
+      "x": 130,
+      "z": 162
+    },
+    {
+      "id": "torch-post-qa3",
+      "kind": "torch-post",
+      "x": 0,
+      "z": 85
+    },
+    {
+      "id": "sign-qa4",
+      "kind": "sign",
+      "x": 180,
+      "z": 340
     }
   ],
   "medals": {

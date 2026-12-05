@@ -471,7 +471,7 @@
       "kind": "storm-cloud",
       "x": 0,
       "z": 150,
-      "delay": 4
+      "delay": 6
     },
     {
       "id": "rainbow-arch-8",
@@ -568,6 +568,30 @@
       "kind": "island-keel",
       "x": 80,
       "z": 200
+    },
+    {
+      "id": "kite-qa1",
+      "kind": "kite",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "sign-qa2",
+      "kind": "sign",
+      "x": -2,
+      "z": 100
+    },
+    {
+      "id": "barrel-qa3",
+      "kind": "barrel",
+      "x": -2,
+      "z": 200
+    },
+    {
+      "id": "wind-chime-qa4",
+      "kind": "wind-chime",
+      "x": 2,
+      "z": 320
     }
   ],
   "medals": {

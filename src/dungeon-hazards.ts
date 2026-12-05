@@ -279,10 +279,16 @@ export const TRAIN = {
   length: 34,
   width: 4,
   height: 5,
+  /** Sim seconds after a respawn during which trains hold their launch. */
+  grace: 6,
   /** Start/finish offset along the travel axis from the crossing. */
   range: 70,
-  /** Launch when the truck comes within this distance of the crossing. */
-  trigger: 18,
+  /**
+   * Launch when the truck comes within this distance of the crossing.
+   * Full-speed runs arrive inside the danger window; slowing down or
+   * crawling lets the consist thunder through first.
+   */
+  trigger: 65,
   /** Thunder across at this speed once launched. */
   speed: 24,
 } as const;

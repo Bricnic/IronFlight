@@ -892,6 +892,30 @@
       "kind": "synth-sun",
       "x": 0,
       "z": 700
+    },
+    {
+      "id": "barrel-qa1",
+      "kind": "barrel",
+      "x": -4,
+      "z": 90
+    },
+    {
+      "id": "holo-sign-qa2",
+      "kind": "holo-sign",
+      "x": 0,
+      "z": 150
+    },
+    {
+      "id": "parking-meter-qa3",
+      "kind": "parking-meter",
+      "x": 32,
+      "z": 360
+    },
+    {
+      "id": "sign-qa4",
+      "kind": "sign",
+      "x": 1,
+      "z": 620
     }
   ],
   "medals": {

@@ -428,21 +428,21 @@
       "kind": "laser-grid",
       "x": 0,
       "z": 90,
-      "delay": 1
+      "delay": 2
     },
     {
       "id": "grid-b",
       "kind": "laser-grid",
       "x": 0,
       "z": 210,
-      "delay": 1
+      "delay": 5.02
     },
     {
       "id": "grid-c",
       "kind": "laser-grid",
       "x": 0,
       "z": 330,
-      "delay": 4
+      "delay": 1.64
     },
     {
       "id": "sky-bridge-5",
@@ -549,6 +549,30 @@
       "x": 30,
       "z": 395,
       "yaw": 3.1416
+    },
+    {
+      "id": "parking-meter-qa1",
+      "kind": "parking-meter",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "sign-qa2",
+      "kind": "sign",
+      "x": -2,
+      "z": 100
+    },
+    {
+      "id": "barrel-qa3",
+      "kind": "barrel",
+      "x": -2,
+      "z": 200
+    },
+    {
+      "id": "holo-sign-qa4",
+      "kind": "holo-sign",
+      "x": 2,
+      "z": 320
     }
   ],
   "medals": {

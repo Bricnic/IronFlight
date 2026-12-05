@@ -17,13 +17,13 @@ export const WEST_ROUTES: Record<string, number[][]> = {
     [168, 172, 10, 8], [180, 250, 14, 8], [180, 320, 14, 8], [180, 345, 10, 8],
   ],
   "custom:train-crossing": [
-    [0, 30, 14, 8], [0, 90, 14, 8], [0, 150, 14, 8],
-    [0, 210, 14, 8], [4, 220, 8, 3], [0, 270, 14, 8],
+    [0, 30, 14, 8], [0, 90, 14, 8], [0, 115, 4, 4], [0, 165, 4, 4],
+    [0, 210, 14, 8], [4, 220, 8, 3], [0, 265, 4, 4], [0, 315, 4, 4],
     [0, 330, 14, 8], [0, 375, 10, 8],
   ],
   "custom:desperado-ridge": [
     [0, 30, 14, 8], [0, 90, 14, 8], [-4, 120, 8, 3],
-    [0, 150, 14, 8], [0, 210, 14, 8], [0, 270, 14, 8],
+    [0, 150, 14, 8], [0, 175, 4, 4], [0, 225, 4, 4], [0, 270, 14, 8],
     [0, 330, 14, 8], [0, 395, 10, 8],
   ],
 };
@@ -32,12 +32,13 @@ export const WEST_ROUTES: Record<string, number[][]> = {
 export function driveWestLevelToCompletion(id: `custom:${string}`): {
   elapsed: number;
   stars: string[];
+  destroyed: string[];
 } {
   registerCustomTrack(officialFileTracks.find((t) => t.id === id)!);
   const sim = new Simulation();
   const route = WEST_ROUTES[id];
   let next = 0;
-  const out = { elapsed: 0, stars: [] as string[] };
+  const out = { elapsed: 0, stars: [] as string[], destroyed: [] as string[] };
   sim.startTrack(id);
   const trail: string[] = [];
   for (
@@ -76,6 +77,7 @@ export function driveWestLevelToCompletion(id: `custom:${string}`): {
   ).toBe("completed");
   out.elapsed = sim.trackRun!.elapsed;
   out.stars = [...sim.trackRun!.stars];
+  out.destroyed = sim.props.snapshot(sim.time).filter((p) => p.broken).map((p) => p.id);
   return out;
 }
 
@@ -83,7 +85,7 @@ const DREAM_ID = "custom:wild-west-frontier-dream";
 /** Driven route as [x, z, speed, reach] waypoints with a flight segment. */
 export const WEST_DREAM_ROUTE = [
   [0, 60, 14, 8], [-8, 120, 12, 8], [8, 180, 12, 8],
-  [0, 250, 14, 8], [0, 330, 14, 8], [55, 380, 10, 9],
+  [0, 215, 4, 4], [0, 265, 4, 4], [0, 330, 14, 8], [55, 380, 10, 9],
   [0, 430, 12, 8], [0, 480, 16, 8], [0, 535, 20, 12],
   [0, 600, 14, 10], [0, 665, 14, 8],
 ];
@@ -93,12 +95,13 @@ export function driveWestDreamToCompletion(): {
   elapsed: number;
   wingsAt: number | null;
   stars: string[];
+  destroyed: string[];
 } {
   registerCustomTrack(officialFileTracks.find((t) => t.id === DREAM_ID)!);
   const sim = new Simulation();
   const route = WEST_DREAM_ROUTE;
   let next = 0;
-  let out = { elapsed: 0, wingsAt: null as number | null, stars: [] as string[] };
+  let out = { elapsed: 0, wingsAt: null as number | null, stars: [] as string[], destroyed: [] as string[] };
   try {
     sim.startTrack(DREAM_ID);
     const trail: string[] = [];
@@ -155,6 +158,7 @@ export function driveWestDreamToCompletion(): {
       elapsed: sim.trackRun!.elapsed,
       wingsAt: sim.trackRun!.wingsAt,
       stars: [...sim.trackRun!.stars],
+      destroyed: sim.props.snapshot(sim.time).filter((p) => p.broken).map((p) => p.id),
     };
   } finally {
     sim.dispose();

@@ -12,7 +12,7 @@ export const BAY_ROUTES: Record<string, number[][]> = {
     [-160, 190, 14, 8], [-195, 190, 10, 8],
   ],
   "custom:cannon-cove": [
-    [0, 30, 14, 8], [0, 90, 14, 8], [0, 150, 14, 8],
+    [0, 30, 14, 8], [0, 90, 14, 8], [0, 150, 14, 8], [13, 200, 12, 8],
     [0, 210, 14, 8], [4, 225, 8, 3], [0, 270, 14, 8],
     [0, 330, 14, 8], [0, 375, 10, 8],
   ],
@@ -31,12 +31,13 @@ export const BAY_ROUTES: Record<string, number[][]> = {
 export function driveBayLevelToCompletion(id: `custom:${string}`): {
   elapsed: number;
   stars: string[];
+  destroyed: string[];
 } {
   registerCustomTrack(officialFileTracks.find((t) => t.id === id)!);
   const sim = new Simulation();
   const route = BAY_ROUTES[id];
   let next = 0;
-  const out = { elapsed: 0, stars: [] as string[] };
+  const out = { elapsed: 0, stars: [] as string[], destroyed: [] as string[] };
   sim.startTrack(id);
   const trail: string[] = [];
   for (
@@ -75,6 +76,7 @@ export function driveBayLevelToCompletion(id: `custom:${string}`): {
   ).toBe("completed");
   out.elapsed = sim.trackRun!.elapsed;
   out.stars = [...sim.trackRun!.stars];
+  out.destroyed = sim.props.snapshot(sim.time).filter((p) => p.broken).map((p) => p.id);
   return out;
 }
 
@@ -82,9 +84,9 @@ const DREAM_ID = "custom:buccaneer-bay-dream";
 /** Driven route as [x, z, speed, reach] waypoints with a flight segment. */
 export const BAY_DREAM_ROUTE = [
   [0, 60, 14, 8], [-8, 120, 12, 8], [8, 180, 12, 8],
-  [0, 250, 14, 8], [0, 330, 14, 8], [55, 380, 10, 9],
+  [0, 250, 14, 8], [0, 330, 14, 8], [55, 380, 8, 4],
   [0, 430, 12, 8], [0, 480, 16, 8], [0, 535, 20, 12],
-  [0, 600, 14, 10], [0, 665, 14, 8],
+  [0, 600, 14, 10], [0, 665, 8, 8],
 ];
 
 /** Salute the batteries, take wing and fly the strait to the finish. */
@@ -92,12 +94,13 @@ export function driveBayDreamToCompletion(): {
   elapsed: number;
   wingsAt: number | null;
   stars: string[];
+  destroyed: string[];
 } {
   registerCustomTrack(officialFileTracks.find((t) => t.id === DREAM_ID)!);
   const sim = new Simulation();
   const route = BAY_DREAM_ROUTE;
   let next = 0;
-  let out = { elapsed: 0, wingsAt: null as number | null, stars: [] as string[] };
+  let out = { elapsed: 0, wingsAt: null as number | null, stars: [] as string[], destroyed: [] as string[] };
   try {
     sim.startTrack(DREAM_ID);
     const trail: string[] = [];
@@ -154,6 +157,7 @@ export function driveBayDreamToCompletion(): {
       elapsed: sim.trackRun!.elapsed,
       wingsAt: sim.trackRun!.wingsAt,
       stars: [...sim.trackRun!.stars],
+      destroyed: sim.props.snapshot(sim.time).filter((p) => p.broken).map((p) => p.id),
     };
   } finally {
     sim.dispose();

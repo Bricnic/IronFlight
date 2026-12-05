@@ -545,6 +545,30 @@
       "kind": "traffic-signal",
       "x": 18,
       "z": 30
+    },
+    {
+      "id": "parking-meter-qa1",
+      "kind": "parking-meter",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "sign-qa2",
+      "kind": "sign",
+      "x": -2,
+      "z": 100
+    },
+    {
+      "id": "barrel-qa3",
+      "kind": "barrel",
+      "x": -2,
+      "z": 200
+    },
+    {
+      "id": "holo-sign-qa4",
+      "kind": "holo-sign",
+      "x": 2,
+      "z": 300
     }
   ],
   "medals": {

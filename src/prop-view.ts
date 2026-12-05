@@ -286,6 +286,109 @@ export function buildPropModel(definition: PropState["definition"]) {
     const wheel = mesh(new T.TorusGeometry(0.22, 0.05, 8, 16), valveMat);
     wheel.rotation.x = Math.PI / 2;
     wheel.position.y = 1.65;
+  } else if (definition.kind === "idol-totem") {
+    const stone = new T.MeshStandardMaterial({ color: 0x9a917f, roughness: 0.8 });
+    mesh(new T.BoxGeometry(1.1, 0.4, 1.1), stone).position.y = -0.7;
+    mesh(new T.CylinderGeometry(0.45, 0.55, 1.4, 16), stone);
+    mesh(new T.SphereGeometry(0.5, 20, 14), stone).position.y = 0.9;
+    const gold = new T.MeshStandardMaterial({ color: 0xd8a833, roughness: 0.3, metalness: 0.8 });
+    for (const x of [-0.18, 0.18])
+      mesh(new T.SphereGeometry(0.09, 12, 8), gold).position.set(x, 0.95, 0.44);
+  } else if (definition.kind === "torch-post") {
+    const wood = new T.MeshStandardMaterial({ color: 0x5a4128, roughness: 0.85 });
+    mesh(new T.CylinderGeometry(0.12, 0.16, 1.8, 12), wood);
+    mesh(new T.CylinderGeometry(0.3, 0.2, 0.35, 14), wood).position.y = 1.0;
+    mesh(
+      new T.ConeGeometry(0.22, 0.55, 14),
+      new T.MeshStandardMaterial({ color: 0xffb03a, emissive: 0xff7a1a, emissiveIntensity: 1.6, roughness: 0.4 }),
+    ).position.y = 1.4;
+  } else if (definition.kind === "tnt-crate") {
+    const red = new T.MeshStandardMaterial({ color: 0x8a2a1e, roughness: 0.7 });
+    mesh(new T.BoxGeometry(1.2, 1.2, 1.2), red);
+    const cream = new T.MeshStandardMaterial({ color: 0xf2ede0, roughness: 0.7 });
+    mesh(new T.BoxGeometry(1.24, 0.28, 1.24), cream);
+    for (const z of [-0.62, 0.62])
+      mesh(new T.BoxGeometry(0.5, 0.5, 0.06), cream).position.set(0, 0.1, z);
+  } else if (definition.kind === "wanted-sign") {
+    const wood = new T.MeshStandardMaterial({ color: 0x6b4a26, roughness: 0.85 });
+    mesh(new T.CylinderGeometry(0.1, 0.12, 2.0, 10), wood).position.y = -0.2;
+    mesh(new T.BoxGeometry(1.4, 1.0, 0.1), new T.MeshStandardMaterial({ color: 0xe8dcc2, roughness: 0.8 })).position.y = 0.7;
+    mesh(new T.BoxGeometry(0.9, 0.16, 0.12), wood).position.y = 0.95;
+    mesh(new T.CircleGeometry(0.28, 20), new T.MeshStandardMaterial({ color: 0x4a3018, roughness: 0.8 })).position.set(0, 0.55, 0.06);
+  } else if (definition.kind === "powder-keg") {
+    const oak = new T.MeshStandardMaterial({ color: 0x4a3018, roughness: 0.85 });
+    mesh(new T.CylinderGeometry(0.6, 0.6, 1.3, 20), oak);
+    const iron = new T.MeshStandardMaterial({ color: 0x2b2f34, roughness: 0.5, metalness: 0.7 });
+    for (const y of [-0.4, 0.4]) {
+      const hoop = mesh(new T.TorusGeometry(0.61, 0.05, 8, 28), iron);
+      hoop.rotation.x = Math.PI / 2;
+      hoop.position.y = y;
+    }
+    mesh(new T.SphereGeometry(0.12, 12, 8), iron).position.y = 0.75;
+  } else if (definition.kind === "ball-stack") {
+    const iron = new T.MeshStandardMaterial({ color: 0x2b2f34, roughness: 0.45, metalness: 0.75 });
+    mesh(new T.BoxGeometry(1.6, 0.25, 1.6), new T.MeshStandardMaterial({ color: 0x6b4a26, roughness: 0.85 })).position.y = -0.75;
+    for (const [x, z] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]] as const)
+      mesh(new T.SphereGeometry(0.34, 20, 14), iron).position.set(x, -0.3, z);
+    mesh(new T.SphereGeometry(0.34, 20, 14), iron).position.y = 0.32;
+  } else if (definition.kind === "kite") {
+    mesh(new T.CylinderGeometry(0.08, 0.1, 1.8, 10), new T.MeshStandardMaterial({ color: 0x8a8fa0, roughness: 0.6 })).position.y = -0.3;
+    const cloth = new T.MeshStandardMaterial({ color: 0xff3b5c, roughness: 0.5, side: T.DoubleSide });
+    const diamond = mesh(new T.PlaneGeometry(1.3, 1.3), cloth);
+    diamond.position.y = 1.1;
+    diamond.rotation.z = Math.PI / 4;
+    const stripe = mesh(
+      new T.BoxGeometry(0.18, 1.1, 0.04),
+      new T.MeshStandardMaterial({ color: 0x2b7de2, roughness: 0.5 }),
+    );
+    stripe.position.y = 1.1;
+    stripe.rotation.z = Math.PI / 4;
+  } else if (definition.kind === "wind-chime") {
+    const steel = new T.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.4, metalness: 0.7 });
+    mesh(new T.CylinderGeometry(0.08, 0.1, 2.0, 10), steel);
+    mesh(new T.CylinderGeometry(0.4, 0.4, 0.12, 20), steel).position.y = 0.7;
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      mesh(new T.CylinderGeometry(0.05, 0.05, 0.7, 8), steel).position.set(Math.cos(a) * 0.3, 0.25, Math.sin(a) * 0.3);
+    }
+    mesh(
+      new T.SphereGeometry(0.12, 14, 10),
+      new T.MeshStandardMaterial({ color: 0xd8a833, roughness: 0.3, metalness: 0.8 }),
+    ).position.y = -0.2;
+  } else if (definition.kind === "quintain") {
+    const wood = new T.MeshStandardMaterial({ color: 0x6b4a26, roughness: 0.85 });
+    mesh(new T.CylinderGeometry(0.14, 0.18, 2.0, 12), wood);
+    const arm = mesh(new T.BoxGeometry(1.6, 0.14, 0.14), wood);
+    arm.position.y = 0.7;
+    mesh(new T.BoxGeometry(0.5, 0.7, 0.1), new T.MeshStandardMaterial({ color: 0x9a1f2e, roughness: 0.6 })).position.set(0.7, 0.7, 0);
+    mesh(new T.SphereGeometry(0.16, 14, 10), new T.MeshStandardMaterial({ color: 0xd8a833, roughness: 0.3, metalness: 0.8 })).position.set(-0.7, 0.7, 0);
+  } else if (definition.kind === "hay-bale") {
+    mesh(
+      new T.CylinderGeometry(0.65, 0.65, 1.2, 24),
+      new T.MeshStandardMaterial({ color: 0xc9a84a, roughness: 0.95 }),
+    );
+    const twine = new T.MeshStandardMaterial({ color: 0x8a6a3a, roughness: 0.9 });
+    for (const y of [-0.35, 0.35]) {
+      const band = mesh(new T.TorusGeometry(0.66, 0.04, 8, 32), twine);
+      band.rotation.x = Math.PI / 2;
+      band.position.y = y;
+    }
+  } else if (definition.kind === "holo-sign") {
+    const dark = new T.MeshStandardMaterial({ color: 0x14161c, roughness: 0.6 });
+    mesh(new T.CylinderGeometry(0.12, 0.16, 1.6, 12), dark).position.y = -0.4;
+    mesh(
+      new T.BoxGeometry(1.5, 0.9, 0.08),
+      new T.MeshStandardMaterial({ color: 0x29e6ff, emissive: 0x29e6ff, emissiveIntensity: 1.8, roughness: 0.3 }),
+    ).position.y = 0.7;
+    mesh(new T.BoxGeometry(0.9, 0.12, 0.1),
+      new T.MeshStandardMaterial({ color: 0xff2a7a, emissive: 0xff2a7a, emissiveIntensity: 1.8, roughness: 0.3 })).position.y = 0.7;
+  } else if (definition.kind === "parking-meter") {
+    mesh(new T.CylinderGeometry(0.09, 0.11, 1.2, 12), new T.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.5, metalness: 0.7 })).position.y = -0.3;
+    mesh(new T.BoxGeometry(0.45, 0.6, 0.3), new T.MeshStandardMaterial({ color: 0x8a8fa0, roughness: 0.4, metalness: 0.7 })).position.y = 0.6;
+    mesh(
+      new T.SphereGeometry(0.1, 14, 10),
+      new T.MeshStandardMaterial({ color: 0x2b7de2, emissive: 0x2b7de2, emissiveIntensity: 2, roughness: 0.3 }),
+    ).position.set(0, 0.75, 0.16);
   } else {
     const h = definition.kind === "trash" ? 1.3 : 1.4,
       r = definition.kind === "trash" ? 0.48 : 0.5;
