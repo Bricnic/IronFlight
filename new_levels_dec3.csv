@@ -1,7 +1,0 @@
-collection,levels_added,start_iso,end_iso,walltime_minutes,comment
-lost-temple,5,2026-12-03T20:03:15-08:00,2026-12-03T20:34:27-08:00,31,template collection: established generator/drive-test/capture pipeline; no new physics (reused boulder+slime hazards)
-wild-west,5,2026-12-03T20:35:05-08:00,2026-12-03T20:48:11-08:00,13,new kinematic train hazard (launch timing tuned twice); poly-boosted 3 prefabs to clear 4k-triangle bar
-buccaneer-bay,5,2026-12-03T20:48:47-08:00,2026-12-03T21:01:14-08:00,12,two new hazards (periodic cannon balls + snap-cycle kraken); extra thumbnail recapture after sky-color fix
-cloud-kingdom,5,2026-12-03T21:02:01-08:00,2026-12-03T21:10:05-08:00,8,fastest: all tests green first run; storm hazard is simple periodic radial strike; also fixed wild-west sky/fog color slip
-medieval-kingdom,5,2026-12-03T21:10:56-08:00,2026-12-03T21:21:12-08:00,10,new catapult siege engine (arcing stones + arm animation) plus reused dragon statues; poly-boosted 3 prefabs; retinted fields green with recapture
-neon-city,5,2026-12-03T21:21:55-08:00,2026-12-03T21:32:22-08:00,10,cycling laser-grid hazard needed two rounds of phase tuning against measured drive times; poly-boosted 3 prefabs; two hint sort fixes

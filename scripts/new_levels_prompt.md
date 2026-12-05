@@ -1,22 +1,25 @@
-Design 7 new levels (+1 dream) in a new level collection with the given theme- "space".
+Draw up a plan to implement these two new level collections:
+Sakura Springs — cherry blossoms, torii gates, koi ponds
+Farm Frenzy — hay bales, corn maze, mud pits, windmills
 
-You should generate entirely new textures using Gemini API to make the world beautiful.
+You'll need:
+6 regular race levels for each
+a level collection thumbnail
+appropriate new decorations, textures, prefabs- aim for high poly count for each
+at least 5 destructible prefabs for each level, of which 1 should be a new unique destructible prefab suitable for that level collection
+an increasing number of lethal prefabs for each level (going from 1 to 6), of which 3 should be new unique lethal prefabs suitable for that level collection
+a dream level and unlockable dream car for each collection
 
-As a general direction, you should spend at least 3 hours of walltime improving the visual quality of the experience in these new levels- make all the turns have smooth edges rather than two straight rectangles, increase poly count of the decorative elements, introduce new decor prefabs as needed and make them high poly count.
+Then proceed to implement.
 
-Include a mix of destructible decor as well as solid collision decor. There should be situations where the vehicle ventures both inside and outside a space station, as well as a moon level. The levels should have roughly half normal gravity.
+This time I want you to pay particular attention to some new constraints:
+* make sure nothing is rotated incorrectly (off by 90 degrees is a common mistake)
+* no z fighting- do a QA pass through the level and take screenshots
+* make sure that simply holding the 'forward' key does not trivially beat the level- 50% of the lethal prefabs should block the way, along with at least one turn per level; there should be no levels that are a direct straight line
+* every level should require at least one jump, and each collection should have at least one level that requires two jumps to beat it
+* the gold star should NOT be directly on the main path. In each new level, put it out of the way a little bit- such as on top of a hay bale that requires a jump to reach, or behind a destructible prefab.
+* to increase variety, don't make every prefab exactly scale = 1, for instance some cherry blossom trees and hay bales could be scale 1.25, 1.5 etc.
+* try to come up with a novel interaction for each new level collection. Examples of innovation in the past: tubes that guide the player, a mailbox that transforms the player into a parcel, lights on the path to guide the player, forced night mode. You should do a 'brainstorm' where you list 10 ideas for unique interactions for each new level collection, weigh up the pros and cons for each, then pick your top recommendation and implement it.
 
-There should also be two new dangerous prefabs:
-* Asteroids that fly by outside, and meteors that crash into the moon. These are lethal upon contact.
-* Walking aliens that apply the confusion effect upon contact
-* Flying UFOs that shoot lasers at the vehicle, these apply heat damage of 40% per hit, destroying two car parts
-
-Give the road pieces 250 lumens, similar to the road pieces in mystic caves, but for these space levels you can use rainbow colors on each consecutive piece to give a rainbow effect.
-
-Be sure to place gold stars in the new levels too.
-
-Make sure the levels pass their usual validation for minimum length.
-
-Make sure you generate a collection thumbnail through Gemini, passing one of the previous thumbnails as a reference image.
-
-You should also design a 'dream' level for this collection in the usual manner.
+As you complete each level collection, you should commit and push it to main.
+Fill out new_level_dev_notes.csv with the appropriate fields for each new level collection as you complete it, you can read the existing file contents to understand the format.
