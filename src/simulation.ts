@@ -123,6 +123,8 @@ export class Simulation {
     return riding ? riding.space.vector(riding.sim.fairground.deckVelocity()) : this.fairground.deckVelocity();
   }
   time = 0;
+  /** Sim time of the last checkpoint respawn; trains hold fire briefly after. */
+  lastRespawnAt = -Infinity;
   ticks = 0;
   airborneTicks = 0;
   landed = false;
@@ -594,6 +596,7 @@ export class Simulation {
       this.dungeon.balloonHolding
     )
       input = {};
+    else if (this.trackRun?.awaitingRespawn) input = {};
     this.previousPosition.copy(this.body.translation());
     this.previousRotation.copy(this.body.rotation());
     this.inFlames = false;
@@ -1753,6 +1756,7 @@ export class Simulation {
     this.previousPosition.copy(this.body.translation());
     this.previousRotation.copy(this.body.rotation());
     this.status = "driving";
+    this.lastRespawnAt = this.time;
     this.repairParts();
     this.inFlames = false;
     this.fireDamageTaken = 0;

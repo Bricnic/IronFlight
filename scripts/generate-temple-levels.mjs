@@ -1,6 +1,10 @@
 // Deterministic generator for the 4 Lost Temple Expedition race levels (dream excluded).
 // Usage: node scripts/generate-temple-levels.mjs
 // Writes levels/official/lost-temple/*.json and prints ideal-line stats.
+// NOTE: the shipped JSONs carry post-generation hand-tuning (converging
+// boulder yaws, deleted/added hazards, nudged decor, ghost placements).
+// Do NOT regen blindly: it would wipe those edits. Extend levels by editing
+// the JSON directly, or port the hand-tuning below first.
 import { writeFileSync, mkdirSync } from "node:fs";
 
 const DIR = "levels/official/lost-temple";

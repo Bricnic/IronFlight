@@ -416,6 +416,17 @@
       "d": 15.34,
       "color": 12104356,
       "texture": "castle_stone_01"
+    },
+    {
+      "id": "moat-qa",
+      "kind": "slime",
+      "x": 0,
+      "y": 0.12,
+      "z": 300,
+      "w": 10,
+      "h": 0.3,
+      "d": 8,
+      "color": 2847714
     }
   ],
   "prefabs": [
@@ -548,6 +559,30 @@
       "x": -26,
       "z": 200,
       "yaw": 0.5
+    },
+    {
+      "id": "hay-bale-qa1",
+      "kind": "hay-bale",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "barrel-qa2",
+      "kind": "barrel",
+      "x": 0,
+      "z": 120
+    },
+    {
+      "id": "quintain-qa3",
+      "kind": "quintain",
+      "x": 10,
+      "z": 290
+    },
+    {
+      "id": "sign-qa4",
+      "kind": "sign",
+      "x": -2,
+      "z": 360
     }
   ],
   "medals": {

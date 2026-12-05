@@ -514,6 +514,30 @@
       "kind": "pirate-mast",
       "x": 0,
       "z": 418
+    },
+    {
+      "id": "powder-keg-qa1",
+      "kind": "powder-keg",
+      "x": 1,
+      "z": 60
+    },
+    {
+      "id": "sign-qa2",
+      "kind": "sign",
+      "x": -1,
+      "z": 120
+    },
+    {
+      "id": "barrel-qa3",
+      "kind": "barrel",
+      "x": -1,
+      "z": 200
+    },
+    {
+      "id": "ball-stack-qa4",
+      "kind": "ball-stack",
+      "x": 1,
+      "z": 340
     }
   ],
   "medals": {

@@ -59,6 +59,18 @@ export const PROP_PREFAB_KINDS = [
   "fruit",
   "supply-crate",
   "oxygen-tank",
+  "idol-totem",
+  "torch-post",
+  "tnt-crate",
+  "wanted-sign",
+  "powder-keg",
+  "ball-stack",
+  "kite",
+  "wind-chime",
+  "quintain",
+  "hay-bale",
+  "holo-sign",
+  "parking-meter",
 ] as const;
 export const COMIC_PREFAB_KINDS = [
   "book",

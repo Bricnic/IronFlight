@@ -1216,6 +1216,30 @@
       "kind": "island-keel",
       "x": 200,
       "z": 300
+    },
+    {
+      "id": "wind-chime-qa1",
+      "kind": "wind-chime",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "kite-qa2",
+      "kind": "kite",
+      "x": 98,
+      "z": 160
+    },
+    {
+      "id": "barrel-qa3",
+      "kind": "barrel",
+      "x": 177,
+      "z": 290
+    },
+    {
+      "id": "sign-qa4",
+      "kind": "sign",
+      "x": 60,
+      "z": 162
     }
   ],
   "medals": {

@@ -12,18 +12,24 @@ export const TEMPLE_ROUTES: Record<string, number[][]> = {
     [-160, 190, 14, 8], [-195, 190, 10, 8],
   ],
   "custom:boulder-alley": [
-    [0, 30, 14, 8], [0, 90, 14, 8], [-4, 150, 8, 3],
-    [0, 210, 14, 8], [0, 270, 14, 8], [0, 330, 14, 8], [0, 375, 10, 8],
+    [0, 30, 14, 8], [0, 32, 3, 3], [0, 66, 3, 3],
+    [0, 80, 14, 8], [0, 92, 3, 3], [0, 126, 3, 3],
+    [0, 140, 14, 8], [-4, 150, 8, 3], [0, 186, 3, 3],
+    [0, 200, 14, 8], [0, 212, 3, 3], [0, 246, 3, 3],
+    [0, 260, 14, 8], [0, 272, 3, 3], [0, 306, 3, 3],
+    [0, 320, 14, 8], [0, 375, 10, 8],
   ],
   "custom:quicksand-crossing": [
-    [0, 30, 14, 8], [0, 90, 14, 8], [0, 140, 12, 8],
-    [0, 170, 10, 8], [0, 200, 12, 8], [6, 260, 8, 3],
-    [0, 320, 14, 8], [0, 370, 14, 8], [0, 395, 10, 8],
+    [0, 30, 14, 8], [0, 50, 3, 3], [0, 68, 3, 3],
+    [0, 90, 14, 8], [0, 140, 12, 8], [0, 170, 10, 8], [0, 200, 12, 8],
+    [6, 260, 8, 3], [0, 320, 14, 8], [0, 370, 14, 8], [0, 395, 10, 8],
   ],
   "custom:sunken-shrine": [
-    [0, 40, 14, 8], [-4, 110, 8, 3], [20, 150, 10, 8],
-    [60, 160, 12, 8], [100, 160, 12, 8], [120, 160, 12, 8],
-    [168, 172, 10, 8], [180, 250, 14, 8], [180, 320, 14, 8], [180, 345, 10, 8],
+    [0, 40, 14, 8], [0, 45, 3, 3], [0, 73, 3, 3],
+    [0, 90, 14, 8], [-4, 110, 8, 3], [20, 150, 10, 8],
+    [60, 160, 12, 8], [68, 160, 2, 2], [98, 160, 2, 2], [120, 160, 12, 8],
+    [168, 172, 10, 8], [180, 250, 14, 8], [180, 258, 2, 2], [180, 286, 2, 2],
+    [180, 300, 14, 8], [180, 315, 2, 2], [180, 332, 2, 2], [180, 345, 10, 8],
   ],
 };
 
@@ -31,12 +37,13 @@ export const TEMPLE_ROUTES: Record<string, number[][]> = {
 export function driveTempleLevelToCompletion(id: `custom:${string}`): {
   elapsed: number;
   stars: string[];
+  destroyed: string[];
 } {
   registerCustomTrack(officialFileTracks.find((t) => t.id === id)!);
   const sim = new Simulation();
   const route = TEMPLE_ROUTES[id];
   let next = 0;
-  const out = { elapsed: 0, stars: [] as string[] };
+  const out = { elapsed: 0, stars: [] as string[], destroyed: [] as string[] };
   sim.startTrack(id);
   const trail: string[] = [];
   for (
@@ -75,6 +82,7 @@ export function driveTempleLevelToCompletion(id: `custom:${string}`): {
   ).toBe("completed");
   out.elapsed = sim.trackRun!.elapsed;
   out.stars = [...sim.trackRun!.stars];
+  out.destroyed = sim.props.snapshot(sim.time).filter((p) => p.broken).map((p) => p.id);
   return out;
 }
 
@@ -92,12 +100,13 @@ export function driveTempleDreamToCompletion(): {
   elapsed: number;
   wingsAt: number | null;
   stars: string[];
+  destroyed: string[];
 } {
   registerCustomTrack(officialFileTracks.find((t) => t.id === DREAM_ID)!);
   const sim = new Simulation();
   const route = TEMPLE_DREAM_ROUTE;
   let next = 0;
-  let out = { elapsed: 0, wingsAt: null as number | null, stars: [] as string[] };
+  let out = { elapsed: 0, wingsAt: null as number | null, stars: [] as string[], destroyed: [] as string[] };
   try {
     sim.startTrack(DREAM_ID);
     const trail: string[] = [];
@@ -154,6 +163,7 @@ export function driveTempleDreamToCompletion(): {
       elapsed: sim.trackRun!.elapsed,
       wingsAt: sim.trackRun!.wingsAt,
       stars: [...sim.trackRun!.stars],
+      destroyed: sim.props.snapshot(sim.time).filter((p) => p.broken).map((p) => p.id),
     };
   } finally {
     sim.dispose();

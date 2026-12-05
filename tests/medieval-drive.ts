@@ -12,18 +12,18 @@ export const MEDIEVAL_ROUTES: Record<string, number[][]> = {
     [-160, 190, 14, 8], [-195, 190, 10, 8],
   ],
   "custom:catapult-field": [
-    [0, 30, 14, 8], [0, 90, 14, 8], [-4, 150, 8, 3],
-    [0, 210, 14, 8], [0, 270, 14, 8], [0, 330, 14, 8], [0, 375, 10, 8],
+    [0, 30, 14, 8], [0, 90, 14, 8], [-4, 150, 8, 3], [15, 200, 10, 8],
+    [0, 215, 12, 8], [0, 270, 14, 8], [0, 330, 14, 8], [0, 375, 10, 8],
   ],
   "custom:dragon-pass": [
-    [0, 30, 14, 8], [0, 90, 14, 8], [0, 150, 14, 8],
-    [0, 210, 14, 8], [4, 220, 8, 3], [0, 270, 14, 8],
+    [0, 30, 14, 8], [0, 90, 14, 8], [0, 150, 14, 8], [4, 220, 8, 3],
+    [14, 225, 12, 8], [14, 255, 12, 8], [0, 270, 14, 8],
     [0, 330, 14, 8], [0, 395, 10, 8],
   ],
   "custom:drawbridge-keep": [
     [0, 30, 14, 8], [0, 90, 14, 8], [0, 140, 12, 8],
-    [0, 170, 10, 8], [0, 200, 12, 8], [6, 260, 8, 3],
-    [0, 320, 14, 8], [0, 370, 14, 8], [0, 395, 10, 8],
+    [0, 170, 10, 8], [0, 200, 12, 8], [6, 260, 8, 3], [12, 300, 10, 8],
+    [0, 325, 12, 8], [0, 370, 14, 8], [0, 395, 10, 8],
   ],
 };
 
@@ -31,12 +31,13 @@ export const MEDIEVAL_ROUTES: Record<string, number[][]> = {
 export function driveMedievalLevelToCompletion(id: `custom:${string}`): {
   elapsed: number;
   stars: string[];
+  destroyed: string[];
 } {
   registerCustomTrack(officialFileTracks.find((t) => t.id === id)!);
   const sim = new Simulation();
   const route = MEDIEVAL_ROUTES[id];
   let next = 0;
-  const out = { elapsed: 0, stars: [] as string[] };
+  const out = { elapsed: 0, stars: [] as string[], destroyed: [] as string[] };
   sim.startTrack(id);
   const trail: string[] = [];
   for (
@@ -75,6 +76,7 @@ export function driveMedievalLevelToCompletion(id: `custom:${string}`): {
   ).toBe("completed");
   out.elapsed = sim.trackRun!.elapsed;
   out.stars = [...sim.trackRun!.stars];
+  out.destroyed = sim.props.snapshot(sim.time).filter((p) => p.broken).map((p) => p.id);
   return out;
 }
 
@@ -92,12 +94,13 @@ export function driveMedievalDreamToCompletion(): {
   elapsed: number;
   wingsAt: number | null;
   stars: string[];
+  destroyed: string[];
 } {
   registerCustomTrack(officialFileTracks.find((t) => t.id === DREAM_ID)!);
   const sim = new Simulation();
   const route = MEDIEVAL_DREAM_ROUTE;
   let next = 0;
-  let out = { elapsed: 0, wingsAt: null as number | null, stars: [] as string[] };
+  let out = { elapsed: 0, wingsAt: null as number | null, stars: [] as string[], destroyed: [] as string[] };
   try {
     sim.startTrack(DREAM_ID);
     const trail: string[] = [];
@@ -154,6 +157,7 @@ export function driveMedievalDreamToCompletion(): {
       elapsed: sim.trackRun!.elapsed,
       wingsAt: sim.trackRun!.wingsAt,
       stars: [...sim.trackRun!.stars],
+      destroyed: sim.props.snapshot(sim.time).filter((p) => p.broken).map((p) => p.id),
     };
   } finally {
     sim.dispose();

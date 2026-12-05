@@ -592,6 +592,30 @@
       "x": 12,
       "z": 250,
       "yaw": 1.5707963267948966
+    },
+    {
+      "id": "barrel-qa1",
+      "kind": "barrel",
+      "x": 1,
+      "z": 100
+    },
+    {
+      "id": "torch-post-qa2",
+      "kind": "torch-post",
+      "x": -1,
+      "z": 150
+    },
+    {
+      "id": "idol-totem-qa3",
+      "kind": "idol-totem",
+      "x": 1,
+      "z": 300
+    },
+    {
+      "id": "sign-qa4",
+      "kind": "sign",
+      "x": -1,
+      "z": 360
     }
   ],
   "medals": {

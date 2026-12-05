@@ -48,6 +48,12 @@ export function clampLives(lives: unknown): number {
   if (typeof lives !== "number" || !Number.isInteger(lives)) return 1;
   return Math.max(1, Math.min(5, lives));
 }
+/**
+ * Death-to-respawn pacing, in run seconds: the destruction animation plays
+ * out uninterrupted first, then LIFE LOST fades in with the countdown.
+ */
+export const DEATH_ANIMATION = 4;
+export const RESPAWN_COUNTDOWN = 3;
 /** Respawn transform: last crossed gate, or spawn with none crossed. */
 export function respawnPose(
   track: Track,
@@ -85,6 +91,19 @@ export class TrackRun {
   respawns = 0;
   /** Set on a survived wreck/fall; the sim consumes it by respawning. */
   respawnRequested = false;
+  /** Run elapsed at a survived wreck; null while driving or after respawn. */
+  diedAt: number | null = null;
+  /** Run elapsed when the delayed respawn fires; null while driving. */
+  respawnAt: number | null = null;
+  /** True between a survived wreck and its respawn. */
+  get awaitingRespawn(): boolean {
+    return this.diedAt !== null;
+  }
+  /** Seconds until respawn, or null while driving. */
+  respawnIn(): number | null {
+    if (this.diedAt === null || this.respawnAt === null) return null;
+    return Math.max(0, this.respawnAt - this.elapsed);
+  }
   constructor(
     readonly track: Track,
     readonly variant = "default",
@@ -107,11 +126,22 @@ export class TrackRun {
     if (this.status !== "running") return;
     if (!Number.isFinite(dt) || dt <= 0) return;
     this.elapsed += dt;
+    if (this.diedAt !== null) {
+      // Death window: the world keeps simulating, but the wreck banks
+      // nothing until the countdown runs out and the sim respawns it.
+      if (this.respawnAt !== null && this.elapsed >= this.respawnAt) {
+        this.respawnRequested = true;
+        this.diedAt = null;
+        this.respawnAt = null;
+      }
+      return;
+    }
     if (integrity <= 0 || current.y < -15) {
       if (this.lives > 1) {
         this.lives--;
         this.respawns++;
-        this.respawnRequested = true;
+        this.diedAt = this.elapsed;
+        this.respawnAt = this.elapsed + DEATH_ANIMATION + RESPAWN_COUNTDOWN;
         return;
       }
       this.status = "failed";
@@ -245,6 +275,9 @@ export class TrackRun {
       bounced: this.bounced,
       lives: this.lives,
       respawns: this.respawns,
+      diedAt: this.diedAt,
+      respawnAt: this.respawnAt,
+      respawnIn: this.respawnIn(),
       ringDone: this.ringDone,
       ringsDone: [...this.ringsDone],
       ringCount: (this.track.rings ?? []).length,

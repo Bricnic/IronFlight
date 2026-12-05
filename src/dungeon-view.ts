@@ -1373,7 +1373,7 @@ export class DungeonView extends T.Group {
         const launchedAt = mech?.train?.launchedAt;
         if (launchedAt !== undefined) {
           const rolled = ((s.time - launchedAt) * TRAIN.speed) / TRAIN_WHEEL_R;
-          for (const w of m.pivots) w.rotation.x = rolled;
+          for (const w of m.pivots) w.rotation.z = -rolled;
         }
         continue;
       }

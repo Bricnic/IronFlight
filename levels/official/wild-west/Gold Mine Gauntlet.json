@@ -1135,6 +1135,30 @@
       "x": 194,
       "z": 310,
       "yaw": 0
+    },
+    {
+      "id": "wanted-sign-qa1",
+      "kind": "wanted-sign",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "tnt-crate-qa2",
+      "kind": "tnt-crate",
+      "x": 98,
+      "z": 160
+    },
+    {
+      "id": "barrel-qa3",
+      "kind": "barrel",
+      "x": 182,
+      "z": 290
+    },
+    {
+      "id": "sign-qa4",
+      "kind": "sign",
+      "x": 178,
+      "z": 340
     }
   ],
   "medals": {

@@ -1,5 +1,6 @@
 import { confettiDelta } from "./confetti";
 import { resultOpacity } from "./result-reveal";
+import { RESPAWN_COUNTDOWN } from "./track-run";
 import { createLevelSelect } from "./level-select";
 import { createVehicleSelect } from "./vehicle-select";
 import { createPaintShop } from "./paint-shop";
@@ -70,7 +71,7 @@ app.innerHTML = `<div id="viewport"></div><header><a class="brand" href="/">IRON
 <section id="lab" hidden><div class="eyebrow">SURGICAL DAMAGE TOOLS</div><label for="target">Target part</label><select id="target">${PARTS.map((p) => `<option value="${p.id}">${p.id}</option>`).join("")}</select><div class="tool-grid"><button id="dent">Dent panel</button><button id="destroy">Destroy part</button><button id="sever">Sever chassis</button><button id="restore">Restore truck</button></div><p>Each tool applies real damage. Detached pieces keep their momentum.</p></section></aside>
 <div id="status"><span id="state-label">READY TO SEND IT</span><strong id="state-copy">Build speed. Hold your line.</strong><div id="run-progress" hidden></div><span id="wings-badge" class="weather-badge" hidden>WINGS</span><div class="progress"><i id="progress"></i></div></div>
 <section id="telemetry"><div class="speed"><strong id="speed">000</strong><span>MPH</span></div><div class="stats"><span>INTEGRITY <b id="integrity">100%</b></span><span>RUN TIME <b id="time">0.00</b></span><span id="hud-best-row" hidden>BEST <b id="hud-best-time">—</b></span><span id="hud-medal-row" hidden>MEDAL <b id="hud-best-medal">UNRANKED</b></span><span id="hud-star-row" hidden>STAR <span class="star-row" id="hud-stars"></span></span><span id="hud-lives-row" hidden>LIVES <b id="hud-lives">1</b></span></div></section>
-<div id="checkpoint-banner" hidden><strong>CHECKPOINT!</strong><span id="checkpoint-delta" hidden></span></div><canvas id="confetti" hidden></canvas>
+<div id="checkpoint-banner" hidden><strong>CHECKPOINT!</strong><span id="checkpoint-delta" hidden></span></div><div id="death-overlay" hidden><strong>LIFE LOST</strong><span id="death-sub"></span></div><canvas id="confetti" hidden></canvas>
 <footer><div class="controls"><span><kbd>W / UP</kbd> GAS</span><span><kbd>S / DOWN</kbd> BRAKE / REV</span><span><kbd>A/D / LEFT/RIGHT</kbd> <span id="steer-label">STEER</span></span><span><kbd>R</kbd> RESTART</span><span><kbd>L</kbd> LEVEL SELECT</span><span><kbd>SPACE</kbd> <span id="handbrake-label">HANDBRAKE</span></span><span class="camera-hint">DRAG TO ORBIT CAMERA</span></div><label class="playback">SIMULATION <select id="rate" aria-label="Playback speed"><option value="1">1× REAL TIME</option><option value="4">4× FAST</option><option value="16">16× TEST SPEED</option></select></label></footer><div id="loading">Preparing the arena…</div>`;
 async function boot() {
   // Navigation occupies the header, not the 3D viewport. Only lab tools use a drawer.
@@ -130,7 +131,6 @@ async function boot() {
   let resultStartedAt = 0;
   let bannerRun: Simulation["trackRun"];
   let bannerCheckpoint = 0;
-  let bannerLives = 0;
   let bannerFiredAt = 0;
   let bannerUntil = 0;
   let starRun: Simulation["trackRun"];
@@ -651,21 +651,56 @@ async function boot() {
     }
     fireConfetti();
   }
-  function showLifeLostBanner(livesLeft: number) {
-    const banner = $("checkpoint-banner");
-    const delta = $("checkpoint-delta");
-    banner.querySelector("strong")!.textContent = "LIFE LOST!";
-    banner.classList.remove("gold");
-    banner.hidden = false;
-    bannerFiredAt = sim.time;
-    bannerUntil = sim.time + 2.5;
-    banner.style.transform = "";
-    banner.style.opacity = "";
-    delta.hidden = false;
-    delta.textContent = livesLeft === 1 ? "Last life!" : `${livesLeft} lives left`;
-    delta.className = "";
-    if (view.renderer.xr.isPresenting)
-      view.xrHud.flash("LIFE LOST!", delta.textContent, sim.time + 2.5);
+  let deathFlashSecond: number | null = null;
+  /** Death overlay: silent during the animation, then LIFE LOST + countdown. */
+  function updateDeathOverlay(
+    run:
+      | {
+          status: string;
+          lives: number;
+          diedAt: number | null;
+          respawnAt: number | null;
+          elapsed: number;
+        }
+      | null
+      | undefined,
+  ) {
+    const overlay = $("death-overlay");
+    const sub = $("death-sub");
+    const dying =
+      !!run &&
+      run.status === "running" &&
+      run.diedAt !== null &&
+      run.respawnAt !== null;
+    if (!dying || !run) {
+      overlay.hidden = true;
+      deathFlashSecond = null;
+      return;
+    }
+    const remain = Math.max(0, (run.respawnAt as number) - run.elapsed);
+    if (remain > RESPAWN_COUNTDOWN) {
+      // Destruction plays out uninterrupted; no text yet.
+      overlay.hidden = true;
+      deathFlashSecond = null;
+      return;
+    }
+    const second = Math.max(1, Math.ceil(remain));
+    const text =
+      run.lives === 1
+        ? `Last life! Respawning in ${second}…`
+        : `${run.lives} lives left. Respawning in ${second}…`;
+    if (overlay.hidden) {
+      overlay.hidden = false;
+      // Restart the fade-in every time the overlay appears.
+      overlay.classList.remove("show");
+      void (overlay as HTMLElement).offsetWidth;
+      overlay.classList.add("show");
+    }
+    if (sub.textContent !== text) sub.textContent = text;
+    if (view.renderer.xr.isPresenting && deathFlashSecond !== second) {
+      deathFlashSecond = second;
+      view.xrHud.flash("LIFE LOST", text, sim.time + remain);
+    }
   }
   /** Start/look/menu sticks; runs every frame, even while paused. */
   function pollController(frameDelta?: number) {
@@ -726,6 +761,7 @@ async function boot() {
     vrButton.hidden = !(xrSupported && surface === "play");
     const s = sim.snapshot(false),
       r = ROUTES.find((r) => r.id === s.stage);
+    updateDeathOverlay(s.run);
     if (view.renderer.xr.isPresenting) {
       const run = s.run;
       const track = run ? getTrack(run.trackId) : null;
@@ -877,16 +913,11 @@ async function boot() {
       if (sim.trackRun !== bannerRun) {
         bannerRun = sim.trackRun;
         bannerCheckpoint = s.run.checkpoint;
-        bannerLives = s.run.lives;
         banner.hidden = true;
       } else if (s.run.status === "running") {
         if (s.run.checkpoint > bannerCheckpoint) {
           bannerCheckpoint = s.run.checkpoint;
           showCheckpointBanner(s.run);
-        }
-        if (s.run.lives < bannerLives) {
-          bannerLives = s.run.lives;
-          showLifeLostBanner(s.run.lives);
         }
         // Bank each newly collected star and celebrate it like a checkpoint.
         if (sim.trackRun !== starRun) {

@@ -386,14 +386,14 @@
     {
       "id": "dragon-east",
       "kind": "dragon",
-      "x": 10,
-      "z": 150,
+      "x": 9,
+      "z": 240,
       "yaw": 0
     },
     {
       "id": "dragon-west",
       "kind": "dragon",
-      "x": -10,
+      "x": -12,
       "z": 260,
       "yaw": 3.1416
     },
@@ -516,6 +516,30 @@
       "x": -26,
       "z": 30,
       "yaw": 0.3
+    },
+    {
+      "id": "quintain-qa1",
+      "kind": "quintain",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "sign-qa2",
+      "kind": "sign",
+      "x": -2,
+      "z": 100
+    },
+    {
+      "id": "barrel-qa3",
+      "kind": "barrel",
+      "x": -2,
+      "z": 200
+    },
+    {
+      "id": "hay-bale-qa4",
+      "kind": "hay-bale",
+      "x": 2,
+      "z": 340
     }
   ],
   "medals": {

@@ -81,3 +81,24 @@ it("builds the train consist with spinning drive wheels", () => {
   expect(wheels.length, "drive wheels").toBeGreaterThanOrEqual(6);
   expect(triangles(root), "train triangles").toBeGreaterThan(20000);
 });
+
+it("leads with the locomotive and rolls its wheels along X", () => {
+  const root = new T.Group();
+  buildWestHazard(root, "train");
+  const lamp = root.getObjectByName("train-headlamp")!;
+  const tail = root.getObjectByName("train-tail")!;
+  expect(lamp, "headlamp").toBeDefined();
+  expect(tail, "tail car").toBeDefined();
+  // Direction of travel at yaw 0 is +X: the lamp leads, the tail trails.
+  expect(lamp.position.x, "lamp ahead of tail").toBeGreaterThan(tail.position.x);
+  expect(lamp.position.x, "lamp in the front half").toBeGreaterThan(0);
+  expect(tail.position.x, "tail in the rear half").toBeLessThan(0);
+  // Wheel tires lie in the XY plane (axle along Z); spokes fan within it.
+  const wheels = buildWestHazard(new T.Group(), "train");
+  for (const pivot of wheels) {
+    const tire = pivot.children.find(
+      (c) => c instanceof T.Mesh && c.geometry instanceof T.TorusGeometry,
+    ) as T.Mesh;
+    expect(tire.rotation.y, "tire axle along Z").toBe(0);
+  }
+});

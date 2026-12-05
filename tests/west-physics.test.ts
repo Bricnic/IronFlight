@@ -7,11 +7,11 @@ import { Simulation, initPhysics } from "../src/simulation";
 
 beforeAll(initPhysics);
 
-function startCrossing() {
+function startCrossing(lives = 1) {
   const id = "custom:train-crossing";
   registerCustomTrack(officialFileTracks.find((t) => t.id === id)!);
   const sim = new Simulation();
-  sim.startTrack(id);
+  sim.startTrack(id, "easy", lives);
   for (let i = 0; i < 30; i++) sim.step({});
   return sim;
 }
@@ -29,8 +29,39 @@ it("parks the trains off-road until the truck nears a crossing", () => {
       const m = trainOf(sim, id);
       expect(m.train?.launchedAt, `${id} waiting`).toBeUndefined();
       const t = m.body!.translation();
-      expect(t.x, `${id} parked west`).toBeCloseTo(-TRAIN.range, 3);
+      // Yaw PI aims the consist west: it waits on the east shoulder.
+      expect(t.x, `${id} parked east`).toBeCloseTo(TRAIN.range, 3);
     }
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("holds fire briefly after a checkpoint respawn, then launches", () => {
+  const sim = startCrossing(2);
+  try {
+    // Wreck once so the respawn cycle stamps the grace window.
+    sim.damage("chassis-front", 10000);
+    for (let i = 0; i < Math.ceil(8 / DT); i++) sim.step({});
+    expect(sim.trackRun!.respawns, "respawned").toBe(1);
+    expect(sim.status, "driving again").toBe("driving");
+    // Park on the first crossing inside the grace window.
+    sim.body.setTranslation({ x: 0, y: 2, z: 150 }, true);
+    for (let i = 0; i < Math.ceil(3 / DT); i++) sim.step({});
+    expect(
+      trainOf(sim, "train-a").train?.launchedAt,
+      "no point-blank launch",
+    ).toBeUndefined();
+    expect(sim.trackRun!.status).toBe("running");
+    // Once grace expires the crossing goes live again.
+    for (let i = 0; i < Math.ceil(5 / DT); i++) {
+      sim.step({});
+      if (sim.trackRun!.status !== "running") break;
+    }
+    expect(
+      trainOf(sim, "train-a").train?.launchedAt,
+      "launches after grace",
+    ).not.toBeUndefined();
   } finally {
     sim.dispose();
   }

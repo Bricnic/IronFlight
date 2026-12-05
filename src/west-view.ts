@@ -328,8 +328,9 @@ export function poseWestDecor(kind: WestKind, pivots: T.Group[], time: number) {
 export const TRAIN_WHEEL_R = 0.9;
 
 /**
- * Iron-horse consist along local X: balloon-stack engine, tender and two
- * ore cars. Returns the drive-wheel pivots for spin sync while running.
+ * Iron-horse consist along local X: the locomotive leads toward +X (the
+ * direction of travel at yaw 0) with the tender and two ore cars trailing.
+ * Returns the drive-wheel pivots for spin sync while running.
  */
 export function buildTrain(root: T.Group): T.Group[] {
   const wheels: T.Group[] = [];
@@ -337,15 +338,15 @@ export function buildTrain(root: T.Group): T.Group[] {
     const pivot = new T.Group();
     pivot.position.set(x, r, z);
     root.add(pivot);
+    // Torus default plane is XY: axle along Z, rolling along X. No rotation.
     const tire = new T.Mesh(new T.TorusGeometry(r, r * 0.18, 14, 40), mat_);
     tire.castShadow = true;
     pivot.add(tire);
-    tire.rotation.y = Math.PI / 2;
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
       const spoke = new T.Mesh(new T.CylinderGeometry(r * 0.09, r * 0.09, r * 1.7, 8), mat_);
       spoke.castShadow = true;
-      spoke.rotation.x = a;
+      spoke.rotation.z = a;
       pivot.add(spoke);
     }
     wheels.push(pivot);
@@ -354,13 +355,13 @@ export function buildTrain(root: T.Group): T.Group[] {
   const cabMat = mat(0x7a1f1f, 0.6);
   const brass = mat(0xc9973f, 0.3, { metalness: 0.85 });
   const steel = mat(0x8a8f96, 0.4, { metalness: 0.8 });
-  // Centered on the 34-long collider: nose cowcatcher at -16, tail car at +15.
-  const ex = -9.3;
+  // Centered on the 34-long collider: nose cowcatcher at +16, tail car at -15.
+  const ex = 9.3;
   // Frame and cowcatcher.
   mesh(root, new T.BoxGeometry(11, 0.7, 3.2), mat(0x4a3018, 0.8), ex, 1, 0);
   for (let i = 0; i < 7; i++) {
-    const bar = mesh(root, new T.BoxGeometry(0.18, 0.18, 2.6), steel, ex - 6.2, 0.7, -1.3 + i * 0.43);
-    bar.rotation.z = -0.6;
+    const bar = mesh(root, new T.BoxGeometry(0.18, 0.18, 2.6), steel, ex + 6.2, 0.7, -1.3 + i * 0.43);
+    bar.rotation.z = 0.6;
   }
   // Boiler with brass bands, domes and balloon stack.
   const boiler = mesh(root, new T.CylinderGeometry(1.5, 1.5, 8, 48), boilerMat, ex, 2.6, 0);
@@ -369,29 +370,31 @@ export function buildTrain(root: T.Group): T.Group[] {
     const band = mesh(root, new T.TorusGeometry(1.52, 0.09, 10, 56), brass, ex + dx, 2.6, 0);
     band.rotation.y = Math.PI / 2;
   }
-  mesh(root, new T.SphereGeometry(1.5, 40, 24), boilerMat, ex - 4, 2.6, 0);
-  mesh(root, new T.SphereGeometry(0.5, 24, 18),
-    mat(0xffe9a8, 0.25, { emissive: 0xa86a00, emissiveIntensity: 2 }), ex - 5.2, 2.9, 0);
-  mesh(root, new T.CylinderGeometry(0.45, 0.6, 1.6, 28), boilerMat, ex - 2.5, 4.6, 0);
-  mesh(root, new T.CylinderGeometry(1, 0.55, 1, 36), boilerMat, ex - 2.5, 5.7, 0);
+  mesh(root, new T.SphereGeometry(1.5, 40, 24), boilerMat, ex + 4, 2.6, 0);
+  const lamp = mesh(root, new T.SphereGeometry(0.5, 24, 18),
+    mat(0xffe9a8, 0.25, { emissive: 0xa86a00, emissiveIntensity: 2 }), ex + 5.2, 2.9, 0);
+  lamp.name = "train-headlamp";
+  mesh(root, new T.CylinderGeometry(0.45, 0.6, 1.6, 28), boilerMat, ex + 2.5, 4.6, 0);
+  mesh(root, new T.CylinderGeometry(1, 0.55, 1, 36), boilerMat, ex + 2.5, 5.7, 0);
   for (const dx of [0.2, 1.4])
-    mesh(root, new T.SphereGeometry(0.55, 28, 20), brass, ex + dx, 4.2, 0);
+    mesh(root, new T.SphereGeometry(0.55, 28, 20), brass, ex - dx, 4.2, 0);
   // Cab with glowing windows.
-  mesh(root, new T.BoxGeometry(3.4, 3, 3.2), cabMat, ex + 5.2, 2.9, 0);
-  mesh(root, new T.BoxGeometry(3.8, 0.4, 3.6), mat(0x2b2f34, 0.6), ex + 5.2, 4.6, 0);
+  mesh(root, new T.BoxGeometry(3.4, 3, 3.2), cabMat, ex - 5.2, 2.9, 0);
+  mesh(root, new T.BoxGeometry(3.8, 0.4, 3.6), mat(0x2b2f34, 0.6), ex - 5.2, 4.6, 0);
   const glow = mat(0xffc861, 0.3, { emissive: 0x7a4d00, emissiveIntensity: 1.4 });
   for (const side of [-1, 1])
-    mesh(root, new T.BoxGeometry(1.4, 1, 0.15), glow, ex + 5.2, 3.4, side * 1.65);
-  for (const dx of [-3.4, -1.2, 1.2]) for (const side of [-1, 1]) spin(ex + dx, side * 1.55, TRAIN_WHEEL_R, steel);
+    mesh(root, new T.BoxGeometry(1.4, 1, 0.15), glow, ex - 5.2, 3.4, side * 1.65);
+  for (const dx of [-3.4, -1.2, 1.2]) for (const side of [-1, 1]) spin(ex - dx, side * 1.55, TRAIN_WHEEL_R, steel);
   // Tender and two ore cars trail behind.
-  const tenderX = ex + 9.5;
+  const tenderX = ex - 9.5;
   mesh(root, new T.BoxGeometry(4.5, 0.6, 3), mat(0x4a3018, 0.8), tenderX, 1, 0);
   mesh(root, new T.BoxGeometry(4.2, 2, 2.8), cabMat, tenderX, 2.3, 0);
   mesh(root, new T.BoxGeometry(3.6, 0.5, 2.2), mat(0x14161a, 0.9), tenderX, 3.4, 0);
   for (const dx of [-1.4, 1.4]) for (const side of [-1, 1]) spin(tenderX + dx, side * 1.45, 0.6, steel);
   for (let c = 0; c < 2; c++) {
-    const cx = tenderX + 5.5 + c * 7;
-    mesh(root, new T.BoxGeometry(6, 0.6, 3), mat(0x4a3018, 0.8), cx, 1, 0);
+    const cx = tenderX - 5.5 - c * 7;
+    const frame = mesh(root, new T.BoxGeometry(6, 0.6, 3), mat(0x4a3018, 0.8), cx, 1, 0);
+    if (c === 1) frame.name = "train-tail";
     mesh(root, new T.BoxGeometry(5.6, 1.8, 2.8), mat(0x5a5f65, 0.5, { metalness: 0.6 }), cx, 2.2, 0);
     const r = rand(830 + c);
     for (let i = 0; i < 7; i++)

@@ -385,7 +385,7 @@
       "x": -25,
       "z": 260,
       "yaw": 1.5708,
-      "delay": 2
+      "delay": 4.5
     },
     {
       "id": "cannon-4",
@@ -414,6 +414,14 @@
       "x": 14,
       "z": 320,
       "yaw": 3.1416
+    },
+    {
+      "id": "kraken-qa",
+      "kind": "kraken-tentacle",
+      "x": 0,
+      "y": 0,
+      "z": 200,
+      "yaw": 0
     },
     {
       "id": "palm-tree-8",
@@ -506,6 +514,30 @@
       "kind": "skull-rock",
       "x": 0,
       "z": 398
+    },
+    {
+      "id": "ball-stack-qa1",
+      "kind": "ball-stack",
+      "x": 2,
+      "z": 60
+    },
+    {
+      "id": "sign-qa2",
+      "kind": "sign",
+      "x": -2,
+      "z": 100
+    },
+    {
+      "id": "powder-keg-qa3",
+      "kind": "powder-keg",
+      "x": 0,
+      "z": 320
+    },
+    {
+      "id": "barrel-qa4",
+      "kind": "barrel",
+      "x": 0,
+      "z": 250
     }
   ],
   "medals": {

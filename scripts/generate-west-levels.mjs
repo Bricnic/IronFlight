@@ -1,6 +1,8 @@
 // Deterministic generator for the 4 Wild West Frontier race levels (dream excluded).
 // Usage: node scripts/generate-west-levels.mjs
 // Writes levels/official/wild-west/*.json and prints ideal-line stats.
+// NOTE: Train Crossing.json carries post-generation hand-tuning (train yaws).
+// Do NOT regen blindly: it would wipe those edits.
 import { writeFileSync, mkdirSync } from "node:fs";
 
 const DIR = "levels/official/wild-west";
