@@ -1085,6 +1085,9 @@ export class GameView {
         !!s.parts.get("chassis-front")?.lava,
         poisonMix * Math.PI +
           confuseMix * 0.25 * Math.sin(renderTime * 6),
+        // Chassis debris means the truck is wrecked: freeze the follow angles
+        // so tumbling chunks can't whip the camera under the stage.
+        !!debris,
       );
     // lookAt faces the rig's +Z at the car, but headsets look down -Z: yaw
     // the rig half a turn so a recentered headset faces the car, not away.

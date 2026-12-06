@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { PerspectiveCamera, Quaternion, Vector3 } from "three";
+import { Euler, PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { ChaseCamera } from "../src/camera";
 
 it.each([-0.4, 0.4])(
@@ -133,6 +133,50 @@ it("starts directly behind the truck and supports bounded mouse orbit", () => {
   expect(Math.abs(c.position.x - 4)).toBeGreaterThan(1);
   expect(rig.pitch).toBeLessThan(1.1);
 });
+it("holds the over-shoulder frame above the stage while the wreck tumbles", () => {
+  const c = new PerspectiveCamera(),
+    rig = new ChaseCamera(c);
+  const anchor = new Vector3(0, 2, 100);
+  rig.update(anchor, new Quaternion(), 0, true);
+  const framed = c.position.clone();
+  expect(framed.y, "starts above the stage").toBeGreaterThan(anchor.y + 1);
+  // Wreck: the debris chunk tumbles end over end while the anchor stays put.
+  const dt = 1 / 60;
+  let minY = Infinity,
+    maxDrift = 0;
+  for (let i = 1; i <= 240; i++) {
+    const tumble = new Quaternion().setFromEuler(
+      new Euler(i * 0.35, i * 0.13, i * 0.21),
+    );
+    rig.update(anchor, tumble, dt, false, false, 0, true);
+    minY = Math.min(minY, c.position.y);
+    maxDrift = Math.max(maxDrift, c.position.distanceTo(framed));
+  }
+  expect(minY, "camera never dips below the stage").toBeGreaterThanOrEqual(
+    anchor.y + 1,
+  );
+  expect(maxDrift, "frame holds still (minimal shake)").toBeLessThan(1e-6);
+});
+
+it("tumble fixture is potent: unfrozen pitch follow dives below the stage", () => {
+  const c = new PerspectiveCamera(),
+    rig = new ChaseCamera(c);
+  const anchor = new Vector3(0, 2, 100);
+  rig.update(anchor, new Quaternion(), 0, true);
+  const dt = 1 / 60;
+  let minY = Infinity;
+  for (let i = 1; i <= 240; i++) {
+    const tumble = new Quaternion().setFromEuler(
+      new Euler(i * 0.35, i * 0.13, i * 0.21),
+    );
+    rig.update(anchor, tumble, dt);
+    minY = Math.min(minY, c.position.y);
+  }
+  // Documents the reported bug (torii/cannon wreck on torii-turnpike): without
+  // the wreck freeze, pitch follow whips the camera under the stage.
+  expect(minY, "unfrozen follow dives").toBeLessThan(anchor.y);
+});
+
 it("camera has no forward/backward jolts under irregular frame timing", () => {
   const c = new PerspectiveCamera(55, 1, 0.1, 650),
     rig = new ChaseCamera(c);

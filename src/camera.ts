@@ -35,6 +35,7 @@ export class ChaseCamera {
     snap = false,
     sinking = false,
     roll = 0,
+    wrecked = false,
   ) {
     const forward = new Vector3(0, 0, 1).applyQuaternion(rotation);
     const horizontal = Math.hypot(forward.x, forward.z);
@@ -50,14 +51,18 @@ export class ChaseCamera {
     } else {
       this.height +=
         (position.y - this.height) * (1 - Math.exp(-8 * Math.max(0, dt)));
-      const delta = Math.atan2(
-        Math.sin(heading - this.heading),
-        Math.cos(heading - this.heading),
-      );
-      this.heading += delta * (1 - Math.exp(-10 * Math.max(0, dt)));
-      this.vehiclePitch +=
-        (vehiclePitch - this.vehiclePitch) *
-        (1 - Math.exp(-8 * Math.max(0, dt)));
+      // Wrecked: the debris chunk tumbles, so hold the last heading and pitch
+      // instead of whipping the camera under the stage.
+      if (!wrecked) {
+        const delta = Math.atan2(
+          Math.sin(heading - this.heading),
+          Math.cos(heading - this.heading),
+        );
+        this.heading += delta * (1 - Math.exp(-10 * Math.max(0, dt)));
+        this.vehiclePitch +=
+          (vehiclePitch - this.vehiclePitch) *
+          (1 - Math.exp(-8 * Math.max(0, dt)));
+      }
     }
     const anchor = new Vector3(position.x, this.height, position.z),
       angle = this.heading + this.yaw,
@@ -86,6 +91,13 @@ export class ChaseCamera {
       );
       this.camera.position.y = Math.max(8, this.camera.position.y);
     }
+    // Wrecked: never let the frame dip below the wreck site, whatever pitch
+    // the destruction started from.
+    if (wrecked)
+      this.camera.position.y = Math.max(
+        this.camera.position.y,
+        anchor.y + 1.5,
+      );
     this.camera.lookAt(
       (sinking ? position : anchor)
         .clone()
