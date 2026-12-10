@@ -2,6 +2,7 @@ import { beforeAll, expect, it, vi } from "vitest";
 import * as T from "three";
 import { Simulation, initPhysics } from "../src/simulation";
 import { CourseView } from "../src/course-view";
+import { applyLavaTier } from "../src/materials";
 import {
   registerCustomTrack,
   toTrack,
@@ -162,6 +163,31 @@ it("builds no rock instances without a bulk lava lake", () => {
     const view = new CourseView();
     view.update(sim);
     expect(rockInstances(view)).toHaveLength(0);
+  } finally {
+    sim.dispose();
+    vi.restoreAllMocks();
+  }
+});
+
+it("stashes swappable lava variants on course solids", () => {
+  stubDom();
+  const sim = start(lavaTrack(true));
+  try {
+    const view = new CourseView();
+    view.update(sim);
+    const lake = view.getObjectByName("lake") as T.Mesh;
+    expect(lake).toBeDefined();
+    const high = lake.userData.lavaHigh as T.Material;
+    const low = lake.userData.lavaLow as T.Material;
+    expect(high).toBeDefined();
+    expect(low).toBeDefined();
+    expect((low as T.MeshLambertMaterial).isMeshLambertMaterial).toBe(true);
+    expect(low.userData.time).toBe(high.userData.time);
+    expect(lake.material).toBe(high);
+    applyLavaTier(view, true);
+    expect(lake.material).toBe(low);
+    applyLavaTier(view, false);
+    expect(lake.material).toBe(high);
   } finally {
     sim.dispose();
     vi.restoreAllMocks();

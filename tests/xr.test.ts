@@ -226,4 +226,6 @@ it("ships a conservative immersive-vr render spec", () => {
   expect(XR_QUALITY.pixelRatio).toBeLessThanOrEqual(0.75);
   expect(XR_QUALITY.far).toBeLessThanOrEqual(350);
   expect(XR_QUALITY.lambertBackground).toBe(true);
+  expect(XR_QUALITY.antialias).toBe(false);
+  expect(XR_QUALITY.simpleMaterials).toBe(true);
 });

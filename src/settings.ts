@@ -11,11 +11,15 @@ export interface QualitySpec {
   fogScale: number;
   /** Distant scenery uses cheap Lambert materials instead of PBR. */
   lambertBackground: boolean;
+  /** MSAA on the default framebuffer; read once at renderer creation. */
+  antialias: boolean;
+  /** Scenery PBR drops normal/roughness maps; lava swaps to Lambert. */
+  simpleMaterials: boolean;
 }
 export const QUALITY: Record<VideoQuality, QualitySpec> = {
-  high: { pixelRatio: 1.5, shadows: true, far: 650, fogScale: 1, lambertBackground: false },
-  medium: { pixelRatio: 1, shadows: true, far: 500, fogScale: 0.8, lambertBackground: false },
-  low: { pixelRatio: 0.75, shadows: false, far: 350, fogScale: 0.6, lambertBackground: true },
+  high: { pixelRatio: 1.5, shadows: true, far: 650, fogScale: 1, lambertBackground: false, antialias: true, simpleMaterials: false },
+  medium: { pixelRatio: 1, shadows: true, far: 500, fogScale: 0.8, lambertBackground: false, antialias: true, simpleMaterials: false },
+  low: { pixelRatio: 0.6, shadows: false, far: 350, fogScale: 0.6, lambertBackground: true, antialias: false, simpleMaterials: true },
 };
 /**
  * Rendering spec auto-applied inside an immersive-vr session and reverted on
@@ -29,6 +33,8 @@ export const XR_QUALITY: QualitySpec = {
   far: 350,
   fogScale: 0.6,
   lambertBackground: true,
+  antialias: false,
+  simpleMaterials: true,
 };
 /** Driving input source; Start/look sticks only poll in controller mode. */
 export type InputDevice = "keyboard" | "controller";

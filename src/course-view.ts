@@ -4,7 +4,9 @@ import { flameIntensity, hammerRotation, type Hazard } from "./hazards";
 import {
   pbr,
   lavaMaterial,
+  lavaMaterialLow,
   bulkLavaMaterial,
+  bulkLavaMaterialLow,
   magneticTileMaterial,
   slimeMaterial,
   textureLoadErrors,
@@ -267,6 +269,12 @@ export class CourseView extends T.Group {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.name = s.id;
+    if (s.kind === "lava") {
+      mesh.userData.lavaHigh = mat;
+      mesh.userData.lavaLow = isBulkLava(s)
+        ? bulkLavaMaterialLow(mat)
+        : lavaMaterialLow(mat);
+    }
     if (s.kind === "container")
       for (let i = -3; i <= 3; i++) {
         const rib = new T.Mesh(

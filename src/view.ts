@@ -20,7 +20,7 @@ import { Simulation } from "./simulation";
 import { getVehicle, lightBarState } from "./vehicles";
 import { HAZARDS, hammerAngle, hammerRotation } from "./hazards";
 import { truckStats } from "./truck";
-import { pbr, flameMaterial, lavaMaterial } from "./materials";
+import { pbr, flameMaterial, lavaMaterial, lavaMaterialLow, setLowMaps, applyLavaTier } from "./materials";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildSkyEnvScene } from "./sky-env";
 import { arenaSolids } from "./arena";
@@ -29,7 +29,7 @@ import { XRHud } from "./xr-hud";
 import type { CourseSolid } from "./course";
 import type { Checkpoint } from "./tracks";
 import { DT } from "./clock";
-import { QUALITY, XR_QUALITY, type QualitySpec, type VideoQuality } from "./settings";
+import { QUALITY, XR_QUALITY, loadSettings, type QualitySpec, type VideoQuality } from "./settings";
 import { TruckFireView } from "./truck-fire";
 import { buildWings, poseWings } from "./wings-view";
 import { SkidView } from "./skids";
@@ -113,6 +113,7 @@ export class GameView {
   private hemi!: T.HemisphereLight;
   private videoTier: VideoQuality = "high";
   private fogScale = 1;
+  private simpleMaterials = false;
   constructor(
     host: HTMLElement,
     readonly simulation: Simulation,
@@ -165,7 +166,7 @@ export class GameView {
       jet.position.set(x, 0.7, -4.4);
       this.nitro.add(jet);
     }
-    this.renderer = new T.WebGLRenderer({ antialias: true });
+    this.renderer = new T.WebGLRenderer({ antialias: QUALITY[loadSettings().video].antialias });
     this.renderer.xr.enabled = true;
     this.scene.add(this.xrRig);
     this.xrRig.add(this.camera);
@@ -341,6 +342,8 @@ export class GameView {
       this.lava.push(lava);
       const s = arenaSolids().find((s) => s.id === `lava-${r.id}`)!;
       const pit = this.box(s.w, s.h, s.d, lava);
+      pit.userData.lavaHigh = lava;
+      pit.userData.lavaLow = lavaMaterialLow(lava);
       pit.position.set(s.x, s.y, s.z);
     }
     for (const item of this.scene.children.slice(courseStart))
@@ -779,6 +782,7 @@ export class GameView {
         shadows: this.renderer.shadowMap.enabled,
         far: this.camera.far,
         fogScale: this.fogScale,
+        simpleMaterials: this.simpleMaterials,
       },
     };
   }
@@ -796,7 +800,7 @@ export class GameView {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
-  /** Live video-quality tier switch: pixel ratio, shadows, far plane, fog. */
+  /** Live video-quality tier switch: pixel ratio, shadows, far plane, fog, material detail. */
   applyQuality(tier: VideoQuality) {
     this.videoTier = tier;
     this.applySpec(QUALITY[tier]);
@@ -818,6 +822,9 @@ export class GameView {
   private applySpec(spec: QualitySpec) {
     this.fogScale = spec.fogScale;
     this.background.setSimpleMaterials(spec.lambertBackground);
+    this.simpleMaterials = spec.simpleMaterials;
+    setLowMaps(this.scene, spec.simpleMaterials);
+    applyLavaTier(this.scene, spec.simpleMaterials);
     this.renderer.setPixelRatio(
       Math.min(devicePixelRatio || 1, spec.pixelRatio),
     );

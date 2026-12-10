@@ -36,12 +36,53 @@ export function pbr(
   repeat = 1,
   params: T.MeshStandardMaterialParameters = {},
 ) {
-  return new T.MeshStandardMaterial({
+  const material = new T.MeshStandardMaterial({
     map: texture(id, "diffuse", repeat),
     normalMap: texture(id, "normal", repeat),
     roughnessMap: texture(id, "roughness", repeat),
     normalScale: new T.Vector2(0.6, 0.6),
     ...params,
+  });
+  material.userData.lowMaps = true;
+  return material;
+}
+/** Tier toggle: tagged PBR drops normal/roughness maps, keeping diffuse. Restores on exit. */
+export function setLowMaps(root: T.Object3D, on: boolean) {
+  root.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return;
+    if (Array.isArray(o.material)) return;
+    const mat = o.material;
+    if (!(mat instanceof T.MeshStandardMaterial)) return;
+    if (!mat.userData.lowMaps) return;
+    if (on) {
+      if (mat.normalMap === null && mat.roughnessMap === null) return;
+      mat.userData.savedNormal = mat.normalMap;
+      mat.userData.savedRough = mat.roughnessMap;
+      mat.normalMap = null;
+      mat.roughnessMap = null;
+      mat.needsUpdate = true;
+    } else {
+      if (mat.userData.savedNormal === undefined) return;
+      mat.normalMap = mat.userData.savedNormal as T.Texture | null;
+      mat.roughnessMap = mat.userData.savedRough as T.Texture | null;
+      mat.userData.savedNormal = undefined;
+      mat.userData.savedRough = undefined;
+      mat.needsUpdate = true;
+    }
+  });
+}
+/** Tier toggle: lava meshes swap between prebuilt Standard/Lambert variants. */
+export function applyLavaTier(root: T.Object3D, low: boolean) {
+  root.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return;
+    if (Array.isArray(o.material)) return;
+    const { lavaHigh, lavaLow } = o.userData as {
+      lavaHigh?: T.Material;
+      lavaLow?: T.Material;
+    };
+    if (!lavaHigh || !lavaLow) return;
+    const next = low ? lavaLow : lavaHigh;
+    if (o.material !== next) o.material = next;
   });
 }
 export function flameMaterial() {
@@ -121,9 +162,22 @@ export function lavaMaterial() {
   };
   return material;
 }
+/** Lambert twin of a tiled-lava material; shares maps, drift clock and flow surgery. */
+export function lavaMaterialLow(from: T.MeshStandardMaterial) {
+  const low = new T.MeshLambertMaterial({
+    map: from.map,
+    emissiveMap: from.emissiveMap,
+    emissive: from.emissive.getHex(),
+    emissiveIntensity: from.emissiveIntensity,
+  });
+  low.userData.tile = from.userData.tile;
+  low.userData.time = from.userData.time;
+  low.onBeforeCompile = from.onBeforeCompile;
+  return low;
+}
 
-function patternSurface(
-  material: T.MeshStandardMaterial,
+function patternSurface<M extends T.MeshStandardMaterial | T.MeshLambertMaterial>(
+  material: M,
   pattern: string,
   uniforms: Record<string, { value: unknown }> = {},
   emissivePattern?: string,
@@ -151,11 +205,13 @@ function patternSurface(
   return material;
 }
 
-/** Procedural crust-and-crack lava for large-scale (>100x100) lakes; drifts like slimeTime flow. */
-export function bulkLavaMaterial() {
-  const lavaTime = { value: 0 };
-  const material = patternSurface(
-    new T.MeshStandardMaterial({ color: 0x581800, emissive: 0xff4400, emissiveIntensity: 1.0, roughness: 0.85 }),
+/** Shared crust-and-crack fragment surgery for both bulk-lava variants. */
+function bulkLavaSurface<M extends T.MeshStandardMaterial | T.MeshLambertMaterial>(
+  material: M,
+  lavaTime: { value: number },
+) {
+  const out = patternSurface(
+    material,
     `vec2 p = (vSurfaceUv + lavaTime * vec2(0.009, 0.006)) * vec2(11.0, 7.0);
       float shimmer = pow(0.5 + 0.5 * sin(p.x * 4.1 + sin(p.y * 3.7)), 4.0);
       p += shimmer * 0.018 * vec2(sin(p.y * 22.0 + lavaTime * 1.4), cos(p.x * 19.0 - lavaTime * 1.1));
@@ -170,9 +226,28 @@ export function bulkLavaMaterial() {
     { lavaTime },
     `totalEmissiveRadiance = mix(totalEmissiveRadiance * 0.35, vec3(1.0, 0.32, 0.03) * 1.7, heat);`,
   );
-  material.map = null;
-  material.userData.time = lavaTime;
-  return material;
+  out.map = null;
+  out.userData.time = lavaTime;
+  return out;
+}
+/** Procedural crust-and-crack lava for large-scale (>100x100) lakes; drifts like slimeTime flow. */
+export function bulkLavaMaterial() {
+  return bulkLavaSurface(
+    new T.MeshStandardMaterial({ color: 0x581800, emissive: 0xff4400, emissiveIntensity: 1.0, roughness: 0.85 }),
+    { value: 0 },
+  );
+}
+/** Lambert twin of a bulk-lava material; shares its drift clock for tier swaps. */
+export function bulkLavaMaterialLow(from?: T.MeshStandardMaterial) {
+  const lavaTime = (from?.userData.time as { value: number } | undefined) ?? { value: 0 };
+  return bulkLavaSurface(
+    new T.MeshLambertMaterial({
+      color: from?.color.getHex() ?? 0x581800,
+      emissive: from?.emissive.getHex() ?? 0xff4400,
+      emissiveIntensity: from?.emissiveIntensity ?? 1.0,
+    }),
+    lavaTime,
+  );
 }
 
 /** Opaque green liquid, oozing diagonally with run time like the lava flow. */

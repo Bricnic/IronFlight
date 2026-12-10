@@ -119,6 +119,8 @@ it("low sacrifices pixel ratio, shadows, far plane and fog", () => {
     far: 650,
     fogScale: 1,
     lambertBackground: false,
+    antialias: true,
+    simpleMaterials: false,
   });
   expect(QUALITY.low.shadows).toBe(false);
   expect(QUALITY.low.pixelRatio).toBeLessThan(QUALITY.medium.pixelRatio);
@@ -129,4 +131,10 @@ it("low sacrifices pixel ratio, shadows, far plane and fog", () => {
   expect(QUALITY.low.lambertBackground).toBe(true);
   expect(QUALITY.medium.lambertBackground).toBe(false);
   expect(QUALITY.high.lambertBackground).toBe(false);
+  expect(QUALITY.low.pixelRatio).toBe(0.6);
+  expect(QUALITY.low.antialias).toBe(false);
+  expect(QUALITY.low.simpleMaterials).toBe(true);
+  expect(QUALITY.medium.antialias).toBe(true);
+  expect(QUALITY.high.antialias).toBe(true);
+  expect(QUALITY.medium.simpleMaterials).toBe(false);
 });

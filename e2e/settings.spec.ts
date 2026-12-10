@@ -18,10 +18,11 @@ test("settings page toggles video quality live", async ({ page }) => {
   await page.locator('[data-video="low"] button').click();
   await expect.poll(video, { timeout: 15000 }).toMatchObject({
     tier: "low",
-    pixelRatio: 0.75,
+    pixelRatio: 0.6,
     shadows: false,
     far: 350,
     fogScale: 0.6,
+    simpleMaterials: true,
   });
   await page.locator('[data-video="medium"] button').click();
   await expect.poll(video, { timeout: 15000 }).toMatchObject({
@@ -62,7 +63,7 @@ test("video tier persists across reload", async ({ page }) => {
     .poll(() => page.evaluate(() => window.__game!.stats().video), {
       timeout: 15000,
     })
-    .toMatchObject({ tier: "low", shadows: false, far: 350 });
+    .toMatchObject({ tier: "low", shadows: false, far: 350, simpleMaterials: true });
 });
 
 test("weather toggles flip badges, stats and storage", async ({ page }) => {
