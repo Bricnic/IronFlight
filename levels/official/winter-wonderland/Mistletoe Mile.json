@@ -1,6 +1,5 @@
 {
   "name": "Mistletoe Mile",
-  "backgroundTemplate": "christmas-village",
   "mode": "race",
   "spawn": {
     "x": -280,
@@ -25470,5 +25469,6 @@
     "silver": 113,
     "bronze": 165
   },
-  "limit": 200
+  "limit": 200,
+  "backgroundTemplate": "christmas-village"
 }
