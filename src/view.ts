@@ -979,7 +979,7 @@ export class GameView {
         s.stage === "lab"
           ? this.labFloor.children
           : s.courseTrack
-            ? this.officialCourse.children
+            ? this.officialCourse.contactShadowObjects(ray.ray)
             : [...this.course.children, ...this.arena.children],
         true,
       )

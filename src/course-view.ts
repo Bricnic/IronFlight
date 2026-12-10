@@ -20,6 +20,7 @@ import {
 import { flameMaterial } from "./materials";
 import { buildWingsPickup, poseWings } from "./wings-view";
 import { courseSolids, type CourseSolid } from "./course";
+import { RoadChunks } from "./road-chunks";
 import { BOOST_PAD } from "./custom-level";
 import { solidQuaternion } from "./euler";
 import { scaleSolidUVs, solidNeedsUVScaling } from "./solid-uv";
@@ -107,6 +108,7 @@ export class CourseView extends T.Group {
   private boostPadModels: T.Group[] = [];
   private gateGlowLevel = 0;
   private wetSurfaces: Wettable[] = [];
+  private wetSurfaceRain?: boolean;
   private wetGlossLevel = 0;
   private lampGlowLevel = 0;
   private ringModels: T.Group[] = [];
@@ -125,6 +127,7 @@ export class CourseView extends T.Group {
   private starModels = new Map<string, T.Group>();
   private wingModels = new Map<string, T.Group>();
   private meshes: T.Mesh[] = [];
+  private roads = new RoadChunks();
   private builtTrack: Track | null = null;
   private label(text: string, color: number) {
     const c = document.createElement("canvas");
@@ -219,11 +222,7 @@ export class CourseView extends T.Group {
     const { stone, cliff, groundMap, roadMap } = this.solidMaps(track, s);
     if (s.kind === "lava") this.lavaMaterials.push(mat);
     if (s.kind === "slime") this.slimeMaterials.push(mat);
-    if (
-      (s.kind === "road" || s.kind === "ramp" || s.kind === "loop" || s.kind === "ground") &&
-      mat instanceof T.MeshStandardMaterial
-    )
-      this.wetSurfaces.push({ mat, roughness: mat.roughness, env: mat.envMapIntensity, color: mat.color.getHex() });
+    this.addWetSurface(s, mat);
     const geometry = s.footprint
       ? new T.ExtrudeGeometry(
           new T.Shape(s.footprint.map(({ x, z }) => new T.Vector2(x, -z))),
@@ -279,6 +278,23 @@ export class CourseView extends T.Group {
         mesh.add(rib);
       }
     return mesh;
+  }
+
+  private addWetSurface(s: CourseSolid, mat: T.Material) {
+    if (
+      (s.kind === "road" || s.kind === "ramp" || s.kind === "loop" || s.kind === "ground") &&
+      mat instanceof T.MeshStandardMaterial
+    ) {
+      this.wetSurfaces.push({ mat, roughness: mat.roughness, env: mat.envMapIntensity, color: mat.color.getHex() });
+      this.wetSurfaceRain = undefined;
+    }
+  }
+
+  private removeWetSurface(mat: T.Material) {
+    const index = this.wetSurfaces.findIndex((surface) => surface.mat === mat);
+    if (index < 0) return;
+    this.wetSurfaces.splice(index, 1);
+    this.wetSurfaceRain = undefined;
   }
 
   private buildGate(track: Track, gate: Checkpoint, index: number, total: number) {
@@ -370,7 +386,8 @@ export class CourseView extends T.Group {
     const track = this.builtTrack;
     if (!track || track.legacy) return;
     const mesh = this.buildSolidMesh(track, s);
-    this.add(mesh);
+    if (s.kind === "road") this.roads.addRoad(mesh);
+    else this.add(mesh);
     this.meshes.push(mesh);
   }
   private solidMesh(id: string) {
@@ -378,13 +395,17 @@ export class CourseView extends T.Group {
   }
   /** Live editing: relocate one solid mesh by id. */
   moveSolidMesh(id: string, x: number, y: number, z: number) {
-    this.solidMesh(id)?.position.set(x, y, z);
+    const mesh = this.solidMesh(id);
+    if (!mesh) return;
+    mesh.position.set(x, y, z);
+    this.roads.invalidate(mesh);
   }
   /** Live editing: rotate one solid mesh by id. */
   rotateSolidMesh(id: string, yaw: number, angle: number, roll: number) {
-    this.solidMesh(id)?.quaternion.copy(
-      solidQuaternion({ yaw, angle, roll }),
-    );
+    const mesh = this.solidMesh(id);
+    if (!mesh) return;
+    mesh.quaternion.copy(solidQuaternion({ yaw, angle, roll }));
+    this.roads.invalidate(mesh);
   }
   /** Live editing: drop one solid mesh by id. */
   removeSolidMesh(id: string) {
@@ -398,6 +419,8 @@ export class CourseView extends T.Group {
       mesh.material as T.MeshStandardMaterial,
     );
     if (slime >= 0) this.slimeMaterials.splice(slime, 1);
+    this.removeWetSurface(mesh.material as T.Material);
+    this.roads.removeRoad(mesh);
     mesh.removeFromParent();
     mesh.geometry.dispose();
     (mesh.material as T.Material).dispose();
@@ -440,14 +463,17 @@ export class CourseView extends T.Group {
     const track = this.builtTrack;
     const mesh = this.solidMesh(s.id);
     if (!track || track.legacy || !mesh) return;
+    this.roads.invalidate(mesh);
     const lava = this.lavaMaterials.indexOf(
       mesh.material as T.MeshStandardMaterial,
     );
     const slime = this.slimeMaterials.indexOf(
       mesh.material as T.MeshStandardMaterial,
     );
+    this.removeWetSurface(mesh.material as T.Material);
     (mesh.material as T.Material).dispose();
     mesh.material = this.buildSolidMaterial(track, s);
+    this.addWetSurface(s, mesh.material);
     if (lava >= 0)
       this.lavaMaterials[lava] =
         mesh.material as T.MeshStandardMaterial;
@@ -492,6 +518,7 @@ export class CourseView extends T.Group {
     const trackChanged = this.builtTrack !== (run?.track ?? null);
     this.builtTrack = run?.track ?? null;
     if (key !== this.key || trackChanged) {
+      this.roads.restoreRoads();
       this.traverse((o) => {
         if (o instanceof T.Mesh) {
           o.geometry.dispose();
@@ -530,7 +557,9 @@ export class CourseView extends T.Group {
       this.starModels.clear();
       this.wingModels.clear();
       this.meshes = [];
+      this.roads = new RoadChunks();
       this.wetSurfaces = [];
+      this.wetSurfaceRain = undefined;
       this.lavaMaterials = [];
       this.slimeMaterials = [];
       this.rockField = [];
@@ -541,6 +570,7 @@ export class CourseView extends T.Group {
       this.rockCovers = [];
       if (run) {
         const track = run.track;
+        this.add(this.roads);
         if (!track.legacy)
           for (const s of courseSolids(track)) {
             if (s.kind === "lamp" || s.kind === "grandstand") {
@@ -554,11 +584,19 @@ export class CourseView extends T.Group {
               continue;
             }
             const mesh = this.buildSolidMesh(track, s);
-            this.add(mesh);
+            if (s.kind === "road") {
+              // Horizontal, explicitly textured roads share the same material
+              // parameters. Keep angled roads and piano keys independently drawn.
+              const batchKey = s.texture && !s.angle && !s.roll && s.pianoKey === undefined
+                ? `${s.texture}/${s.color}`
+                : undefined;
+              this.roads.addRoad(mesh, batchKey);
+            } else this.add(mesh);
             this.meshes.push(mesh);
             if (s.kind === "loop") this.loopSegmentModels++;
           }
         if (!track.legacy) {
+          this.roads.batchRoads();
           this.rockLakes = courseSolids(track)
             .filter(isBulkLava)
             .map((s) => ({ x: s.x, z: s.z, w: s.w, d: s.d, surfaceY: s.y + s.h / 2 }));
@@ -923,11 +961,17 @@ export class CourseView extends T.Group {
     for (const g of this.gateModels) this.gateGlowLevel += applyNightGlow(g, night);
     this.lampGlowLevel = 0;
     for (const g of this.lampModels) this.lampGlowLevel += applyNightGlow(g, night);
-    this.wetGlossLevel = applyWetGloss(this.wetSurfaces, sim.weather.rain);
+    if (this.wetSurfaceRain !== sim.weather.rain) {
+      this.wetSurfaceRain = sim.weather.rain;
+      this.wetGlossLevel = applyWetGloss(this.wetSurfaces, this.wetSurfaceRain);
+    }
   }
   /** Solid occluders for the spawn-visibility probe (no stars, labels, or effects). */
   occluderMeshes(): T.Object3D[] {
     return [...this.meshes, ...this.lampModels, ...this.grandstandModels];
+  }
+  contactShadowObjects(ray: T.Ray): T.Object3D[] {
+    return [...this.children.filter((child) => child !== this.roads), ...this.roads.shadowChunks(ray)];
   }
   inspect() {
     return {
