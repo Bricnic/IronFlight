@@ -98,18 +98,74 @@ function prismCollider(
   const vertices = new Float32Array(
     outline.flatMap(({ x, z }) => [x, -height / 2, z, x, height / 2, z]),
   );
+  return RAPIER.ColliderDesc.convexMesh(
+    vertices,
+    new Uint32Array(prismIndices(outline.length)),
+  );
+}
+
+/** Side quads plus bottom/top cap fans for a prism with n outline points. */
+function prismIndices(n: number): number[] {
   const triangles: number[] = [];
-  for (let i = 0; i < outline.length; i++) {
+  for (let i = 0; i < n; i++) {
     const bottom = 2 * i;
-    const nextBottom = 2 * ((i + 1) % outline.length);
+    const nextBottom = 2 * ((i + 1) % n);
     triangles.push(bottom, bottom + 1, nextBottom);
     triangles.push(nextBottom, bottom + 1, nextBottom + 1);
-    if (i > 0 && i < outline.length - 1) {
+    if (i > 0 && i < n - 1) {
       triangles.push(0, bottom, nextBottom, 1, nextBottom + 1, bottom + 1);
     }
   }
-  return RAPIER.ColliderDesc.convexMesh(vertices, new Uint32Array(triangles));
+  return triangles;
 }
+
+/** Physics merge cell; kept equal to the render RoadChunks cell. */
+const PHYSICS_CHUNK = 32;
+function physicsChunkKey(x: number, z: number) {
+  return `${Math.floor(x / PHYSICS_CHUNK)},${Math.floor(z / PHYSICS_CHUNK)}`;
+}
+
+/**
+ * Clipped roads merge into per-chunk trimeshes. Box roads keep exact cuboid
+ * behavior, and piano keys keep individual colliders so wheel taps resolve
+ * their voice through colliderSolids.
+ */
+function chunkableRoad<
+  T extends {
+    id?: string;
+    kind: string;
+    footprint?: CourseSolid["footprint"];
+    pianoKey?: number;
+  },
+>(
+  s: T,
+): s is T & {
+  id: string;
+  footprint: NonNullable<CourseSolid["footprint"]>;
+} {
+  return (
+    s.id !== undefined &&
+    s.kind === "road" &&
+    !!s.footprint &&
+    s.pianoKey === undefined
+  );
+}
+
+/** Geometry subset a chunk member rebuild needs. */
+type ChunkMember = {
+  id: string;
+  kind: string;
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  h: number;
+  d: number;
+  yaw?: number;
+  angle?: number;
+  roll?: number;
+  footprint: NonNullable<CourseSolid["footprint"]>;
+};
 
 export class Simulation {
   world!: RAPIER.World;
@@ -179,6 +235,9 @@ export class Simulation {
   private lavaPools: (CourseSolid | ArenaSolid)[] = [];
   private solidColliders = new Map<string, RAPIER.Collider>();
   private colliderSolids = new Map<number, string>();
+  private roadChunkColliders = new Map<string, RAPIER.Collider>();
+  private roadChunkMembers = new Map<string, ChunkMember[]>();
+  private roadChunkById = new Map<string, string>();
   private pianoKeyById = new Map<string, number>();
   private pianoKeyTrack?: ReturnType<typeof getTrack>;
   private keyPresses = new Map<number, number>();
@@ -269,7 +328,102 @@ export class Simulation {
       runLives,
     );
   }
-  private addSolidCollider(s: {
+  private stageRoadChunk(s: {
+    id?: string;
+    kind: string;
+    x: number;
+    y: number;
+    z: number;
+    w: number;
+    h: number;
+    d: number;
+    yaw?: number;
+    angle?: number;
+    roll?: number;
+    footprint?: CourseSolid["footprint"];
+    pianoKey?: number;
+  }) {
+    if (!chunkableRoad(s)) return;
+    const key = physicsChunkKey(s.x, s.z);
+    let members = this.roadChunkMembers.get(key);
+    if (!members) {
+      members = [];
+      this.roadChunkMembers.set(key, members);
+    }
+    members.push({
+      id: s.id,
+      kind: s.kind,
+      x: s.x,
+      y: s.y,
+      z: s.z,
+      w: s.w,
+      h: s.h,
+      d: s.d,
+      yaw: s.yaw,
+      angle: s.angle,
+      roll: s.roll,
+      footprint: s.footprint,
+    });
+  }
+
+  /**
+   * (Re)build one merged road chunk: 2+ members share a trimesh, a lone
+   * member falls back to an individual collider, an empty chunk is dropped.
+   */
+  private rebuildRoadChunk(key: string) {
+    const members = this.roadChunkMembers.get(key) ?? [];
+    const old = this.roadChunkColliders.get(key);
+    if (old) {
+      this.surfaceKinds.delete(old.handle);
+      this.colliderSolids.delete(old.handle);
+      this.world.removeCollider(old, true);
+      this.roadChunkColliders.delete(key);
+      for (const m of members) {
+        if (this.solidColliders.get(m.id) === old)
+          this.solidColliders.delete(m.id);
+        this.roadChunkById.delete(m.id);
+      }
+    }
+    if (members.length < 2) {
+      this.roadChunkMembers.delete(key);
+      if (members.length === 1) this.addSingleCollider(members[0]);
+      return;
+    }
+    const collider = this.world.createCollider(
+      this.chunkColliderDesc(members),
+    );
+    this.surfaceKinds.set(collider.handle, "road");
+    // Representative id: piano keys never merge, so piano lookups stay exact.
+    this.colliderSolids.set(collider.handle, members[0].id);
+    this.roadChunkColliders.set(key, collider);
+    for (const m of members) {
+      this.roadChunkById.set(m.id, key);
+      this.solidColliders.set(m.id, collider);
+    }
+  }
+
+  private chunkColliderDesc(members: ChunkMember[]) {
+    const vertices: number[] = [];
+    const indices: number[] = [];
+    for (const s of members) {
+      const outline =
+        twiceArea(s.footprint) < 0 ? [...s.footprint].reverse() : s.footprint;
+      const q = solidQuaternion(s);
+      const base = vertices.length / 3;
+      for (const { x, z } of outline)
+        for (const y of [-s.h / 2, s.h / 2]) {
+          const v = new Vector3(x, y, z).applyQuaternion(q);
+          vertices.push(v.x + s.x, v.y + s.y, v.z + s.z);
+        }
+      for (const t of prismIndices(outline.length)) indices.push(base + t);
+    }
+    return RAPIER.ColliderDesc.trimesh(
+      new Float32Array(vertices),
+      new Uint32Array(indices),
+    ).setFriction(1);
+  }
+
+  private addSingleCollider(s: {
     id?: string;
     w: number;
     h: number;
@@ -302,10 +456,33 @@ export class Simulation {
   surfaceKind(colliderHandle: number) { return this.surfaceKinds.get(colliderHandle); }
   /** Live placement: add one solid collider without resetting the run. */
   addCustomSolid(s: CourseSolid) {
-    this.addSolidCollider(s);
+    if (chunkableRoad(s)) {
+      this.stageRoadChunk(s);
+      this.rebuildRoadChunk(physicsChunkKey(s.x, s.z));
+      return;
+    }
+    this.addSingleCollider(s);
   }
   /** Live editing: move/rotate one solid collider by id. */
   updateSolidCollider(s: CourseSolid) {
+    const key = this.roadChunkById.get(s.id);
+    if (key !== undefined) {
+      const members = this.roadChunkMembers.get(key);
+      const at = members?.findIndex((m) => m.id === s.id) ?? -1;
+      if (members && at >= 0) {
+        members.splice(at, 1);
+        this.roadChunkById.delete(s.id);
+        this.rebuildRoadChunk(key);
+        if (chunkableRoad(s)) {
+          this.stageRoadChunk(s);
+          this.rebuildRoadChunk(physicsChunkKey(s.x, s.z));
+        } else {
+          // A piano key gained mid-edit keeps an individual collider.
+          this.addSingleCollider(s);
+        }
+      }
+      return;
+    }
     const collider = this.solidColliders.get(s.id);
     if (!collider) return;
     collider.setTranslation({ x: s.x, y: s.y, z: s.z });
@@ -313,6 +490,16 @@ export class Simulation {
   }
   /** Live editing: drop one solid collider by id. */
   removeSolidCollider(id: string) {
+    const key = this.roadChunkById.get(id);
+    if (key !== undefined) {
+      const members = this.roadChunkMembers.get(key);
+      const at = members?.findIndex((m) => m.id === id) ?? -1;
+      if (members && at >= 0) members.splice(at, 1);
+      this.roadChunkById.delete(id);
+      this.solidColliders.delete(id);
+      this.rebuildRoadChunk(key);
+      return;
+    }
     const collider = this.solidColliders.get(id);
     if (!collider) return;
     this.surfaceKinds.delete(collider.handle);
@@ -384,6 +571,9 @@ export class Simulation {
     this.surfaceKinds.clear();
     this.solidColliders.clear();
     this.colliderSolids.clear();
+    this.roadChunkColliders.clear();
+    this.roadChunkMembers.clear();
+    this.roadChunkById.clear();
     this.pianoKeyById.clear();
     this.pianoKeyTrack = undefined;
     this.keyPresses.clear();
@@ -394,7 +584,8 @@ export class Simulation {
           .setTranslation(0, -0.5, 0)
           .setFriction(1),
       );
-    else
+    else {
+      const staged = new Set<string>();
       for (const s of this.courseTrack
         ? courseSolids(basePrefabTrack(this.courseTrack))
         : [
@@ -402,8 +593,14 @@ export class Simulation {
             ...arenaSolids(),
             ...loopSolids(),
             ...loopScenerySolids(),
-          ])
-        this.addSolidCollider(s);
+          ]) {
+        if (chunkableRoad(s)) {
+          this.stageRoadChunk(s);
+          staged.add(physicsChunkKey(s.x, s.z));
+        } else this.addSingleCollider(s);
+      }
+      for (const key of staged) this.rebuildRoadChunk(key);
+    }
     const route = ROUTES.find((r) => r.id === stage);
     this.body = this.world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
