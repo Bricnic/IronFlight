@@ -454,6 +454,31 @@ export class Simulation {
   }
   /** Surface identity for geometry queries, including lava sensors. */
   surfaceKind(colliderHandle: number) { return this.surfaceKinds.get(colliderHandle); }
+  /**
+   * First up-facing surface below a point for the contact shadow, answered
+   * by Rapier's broadphase instead of per-frame three.js mesh raycasts.
+   * Dynamic bodies (truck, debris, props) are excluded; sensors (lava)
+   * count so the shadow still grounds over pools.
+   */
+  groundBelow(x: number, y: number, z: number, maxDist = 12): number | null {
+    const ray = new RAPIER.Ray({ x, y, z }, { x: 0, y: -1, z: 0 });
+    let exclude: RAPIER.Collider | undefined;
+    for (let i = 0; i < 4; i++) {
+      const hit = this.world.castRayAndGetNormal(
+        ray,
+        maxDist,
+        false,
+        RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC,
+        undefined,
+        exclude,
+        undefined,
+      );
+      if (!hit) return null;
+      if (hit.normal.y > 0.3) return y - hit.timeOfImpact;
+      exclude = hit.collider;
+    }
+    return null;
+  }
   /** Live placement: add one solid collider without resetting the run. */
   addCustomSolid(s: CourseSolid) {
     if (chunkableRoad(s)) {

@@ -968,30 +968,15 @@ export class GameView {
       lava.map!.offset.set((s.time * 0.035) % 1, (s.time * 0.025) % 1);
       lava.map!.updateMatrix();
     }
-    const ray = new T.Raycaster(
-      new T.Vector3(root.x, root.y + 0.2, root.z),
-      new T.Vector3(0, -1, 0),
-      0,
-      12,
-    );
-    const surface = ray
-      .intersectObjects(
-        s.stage === "lab"
-          ? this.labFloor.children
-          : s.courseTrack
-            ? this.officialCourse.contactShadowObjects(ray.ray)
-            : [...this.course.children, ...this.arena.children],
-        true,
-      )
-      .find((hit) => hit.face && hit.face.normal.y > 0.3);
-    this.contactShadow.visible = !!surface;
-    if (surface) {
-      this.contactShadow.position.set(root.x, surface.point.y + 0.012, root.z);
+    const surfaceY = s.groundBelow(root.x, root.y + 0.2, root.z, 12);
+    this.contactShadow.visible = surfaceY !== null;
+    if (surfaceY !== null) {
+      this.contactShadow.position.set(root.x, surfaceY + 0.012, root.z);
       this.contactShadow.rotation.z = -new T.Euler().setFromQuaternion(q, "YXZ")
         .y;
       (this.contactShadow.material as T.MeshBasicMaterial).opacity =
         Math.min(0.95, s.tuning.shadowDarkness / 10) *
-        Math.max(0, 1 - (root.y - surface.point.y) / 12);
+        Math.max(0, 1 - (root.y - surfaceY) / 12);
     }
     for (const g of this.hazards.children) {
       const h = g.userData.hazard;

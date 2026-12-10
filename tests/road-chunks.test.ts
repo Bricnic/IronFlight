@@ -2,7 +2,7 @@ import * as T from "three";
 import { expect, it } from "vitest";
 import { RoadChunks } from "../src/road-chunks";
 
-it("batches roads by material and retains shadow hits after editing a chunk", () => {
+it("batches roads by material and restores them when a chunk is edited", () => {
   const chunks = new RoadChunks();
   const asphalt = new T.MeshStandardMaterial();
   const concrete = new T.MeshStandardMaterial();
@@ -15,22 +15,24 @@ it("batches roads by material and retains shadow hits after editing a chunk", ()
   const first = add(2, asphalt, "asphalt");
   const second = add(6, asphalt, "asphalt");
   const other = add(12, concrete, "concrete");
-  const shadowHit = (x: number) => {
-    const ray = new T.Raycaster(new T.Vector3(x, 8, 2), new T.Vector3(0, -1, 0), 0, 12);
-    return ray.intersectObjects(chunks.shadowChunks(ray.ray), true)[0];
+  const meshCount = () => {
+    let n = 0;
+    chunks.traverse((o) => {
+      if (o instanceof T.Mesh) n++;
+    });
+    return n;
   };
 
+  expect(meshCount()).toBe(3);
   chunks.batchRoads();
+  expect(meshCount()).toBe(2);
   expect(first.parent).toBeNull();
   expect(second.parent).toBeNull();
   expect(other.parent).not.toBeNull();
-  expect(shadowHit(2)?.point.y).toBe(0.5);
-  expect(shadowHit(6)?.object).toBe(shadowHit(2)?.object);
-  expect(shadowHit(12)?.object).toBe(other);
 
   first.position.x = 40;
   chunks.invalidate(first);
-  expect(shadowHit(2)).toBeUndefined();
-  expect(shadowHit(40)?.object).toBe(first);
-  expect(shadowHit(6)?.object).toBe(second);
+  expect(meshCount()).toBe(3);
+  expect(first.parent).not.toBeNull();
+  expect(second.parent).not.toBeNull();
 });

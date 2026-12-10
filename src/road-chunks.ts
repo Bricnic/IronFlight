@@ -4,14 +4,12 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const CHUNK_SIZE = 32;
 
 class RoadChunk extends T.Group {
-  private bounds?: T.Box3;
   private batchableRoads = new Map<T.Mesh, string>();
   private batches = new Map<T.Mesh, T.Mesh[]>();
 
   addRoad(mesh: T.Mesh, materialKey?: string) {
     this.add(mesh);
     if (materialKey !== undefined) this.batchableRoads.set(mesh, materialKey);
-    this.bounds = undefined;
   }
 
   forgetRoad(mesh: T.Mesh) {
@@ -40,8 +38,7 @@ class RoadChunk extends T.Group {
       this.batches.set(batch, roads);
       for (const road of roads) road.removeFromParent();
       this.add(batch);
-      this.bounds = undefined;
-    }
+      }
   }
 
   restoreRoads() {
@@ -51,13 +48,8 @@ class RoadChunk extends T.Group {
       for (const road of roads) this.add(road);
     }
     this.batches.clear();
-    this.bounds = undefined;
   }
 
-  intersects(ray: T.Ray) {
-    this.bounds ??= new T.Box3().setFromObject(this);
-    return !this.bounds.isEmpty() && ray.intersectsBox(this.bounds);
-  }
 }
 
 /** Static road meshes grouped by location for culling and contact shadows. */
@@ -96,7 +88,4 @@ export class RoadChunks extends T.Group {
     for (const chunk of this.chunks.values()) chunk.restoreRoads();
   }
 
-  shadowChunks(ray: T.Ray) {
-    return [...this.chunks.values()].filter((chunk) => chunk.intersects(ray));
-  }
 }

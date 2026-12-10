@@ -970,9 +970,6 @@ export class CourseView extends T.Group {
   occluderMeshes(): T.Object3D[] {
     return [...this.meshes, ...this.lampModels, ...this.grandstandModels];
   }
-  contactShadowObjects(ray: T.Ray): T.Object3D[] {
-    return [...this.children.filter((child) => child !== this.roads), ...this.roads.shadowChunks(ray)];
-  }
   inspect() {
     return {
       key: this.key,
