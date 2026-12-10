@@ -1,5 +1,5 @@
 import { ComicPhysics } from "./comic-physics";
-import { solidContainsXZ } from "./solid-clip";
+import { solidContainsXZ, twiceArea } from "./solid-clip";
 import { PrefabSpace, basePrefabSimulation, basePrefabTrack } from "./prefab-space";
 import { ResizedPrefab } from "./resized-prefabs";
 import { DungeonPhysics } from "./dungeon-physics";
@@ -51,7 +51,7 @@ import {
   flameIntensity,
   type Hazard,
 } from "./hazards";
-import { arenaSolids } from "./arena";
+import { arenaSolids, type ArenaSolid } from "./arena";
 import { DEFAULT_TUNING, validateTuning, type Tuning } from "./tuning";
 import {
   LOOP,
@@ -87,6 +87,30 @@ let ready: Promise<void> | undefined;
 export function initPhysics() {
   return (ready ??= RAPIER.init());
 }
+
+function prismCollider(
+  footprint: NonNullable<CourseSolid["footprint"]>,
+  height: number,
+) {
+  // Clipped solids already have a convex outline. Supplying faces avoids
+  // Rapier's hull reconstruction, which can fail on tall, narrow fragments.
+  const outline = twiceArea(footprint) < 0 ? [...footprint].reverse() : footprint;
+  const vertices = new Float32Array(
+    outline.flatMap(({ x, z }) => [x, -height / 2, z, x, height / 2, z]),
+  );
+  const triangles: number[] = [];
+  for (let i = 0; i < outline.length; i++) {
+    const bottom = 2 * i;
+    const nextBottom = 2 * ((i + 1) % outline.length);
+    triangles.push(bottom, bottom + 1, nextBottom);
+    triangles.push(nextBottom, bottom + 1, nextBottom + 1);
+    if (i > 0 && i < outline.length - 1) {
+      triangles.push(0, bottom, nextBottom, 1, nextBottom + 1, bottom + 1);
+    }
+  }
+  return RAPIER.ColliderDesc.convexMesh(vertices, new Uint32Array(triangles));
+}
+
 export class Simulation {
   world!: RAPIER.World;
   comic!: ComicPhysics;
@@ -152,6 +176,7 @@ export class Simulation {
   private hammerContacts = new Set<string>();
   private hammerColliderOwners = new Map<number, string>();
   private surfaceKinds = new Map<number, string>();
+  private lavaPools: (CourseSolid | ArenaSolid)[] = [];
   private solidColliders = new Map<string, RAPIER.Collider>();
   private colliderSolids = new Map<number, string>();
   private pianoKeyById = new Map<string, number>();
@@ -259,11 +284,7 @@ export class Simulation {
     footprint?: CourseSolid["footprint"];
   }) {
     const shape = s.footprint
-      ? RAPIER.ColliderDesc.convexHull(
-          new Float32Array(
-            s.footprint.flatMap(({ x, z }) => [x, -s.h / 2, z, x, s.h / 2, z]),
-          ),
-        )
+      ? prismCollider(s.footprint, s.h)
       : RAPIER.ColliderDesc.cuboid(s.w / 2, s.h / 2, s.d / 2);
     if (!shape) throw new Error(`Invalid clipped solid: ${s.id}`);
     const collider = this.world.createCollider(
@@ -306,6 +327,12 @@ export class Simulation {
     this.courseTrack = ["lab", "easy", "medium", "hard"].includes(stage)
       ? undefined
       : getTrack(stage);
+    const lavaSolids = this.courseTrack
+      ? courseSolids(this.courseTrack)
+      : stage === "lab"
+        ? []
+        : arenaSolids();
+    this.lavaPools = lavaSolids.filter((s) => s.kind === "lava" || s.kind === "slime");
     if (isPermanentNight(this.courseTrack?.backgroundTemplate, this.courseTrack?.custom?.forceNight))
       this.weather.night = true;
     this.activeHazards = this.courseTrack
@@ -1227,10 +1254,7 @@ export class Simulation {
     for (let i = 0; i < Math.round(seconds / DT); i++) this.step(input);
   }
   private updateLava() {
-    if (this.stage === "lab") return;
-    const pools = (
-      this.courseTrack ? courseSolids(this.courseTrack) : arenaSolids()
-    ).filter((s) => s.kind === "lava" || s.kind === "slime");
+    if (!this.lavaPools.length) return;
     for (const def of this.partDefs) {
       const state = this.parts.get(def.id)!;
       if (!state.lava) {
@@ -1257,7 +1281,7 @@ export class Simulation {
               ? bounds.max.getComponent(axis)
               : bounds.min.getComponent(axis));
         }
-        const pool = pools.find(
+        const pool = this.lavaPools.find(
           (p) =>
             solidContainsXZ(p, position) &&
             position.y + minY <= p.y + p.h / 2 &&

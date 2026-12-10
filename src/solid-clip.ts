@@ -35,7 +35,7 @@ export function clipFootprint(
   return clipped;
 }
 
-function twiceArea(points: readonly Point[]) {
+export function twiceArea(points: readonly Point[]) {
   return points.reduce((area, a, i) => {
     const b = points[(i + 1) % points.length];
     return area + a.x * b.z - a.z * b.x;
