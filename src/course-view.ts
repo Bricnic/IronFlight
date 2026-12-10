@@ -24,7 +24,9 @@ import { RoadChunks } from "./road-chunks";
 import { BOOST_PAD } from "./custom-level";
 import { solidQuaternion } from "./euler";
 import { scaleSolidUVs, solidNeedsUVScaling } from "./solid-uv";
-import { createRockField, updateRockField, ROCK_SPAWN_RADIUS, type LavaLake, type LavaRock, type RockCover, type RockFocus } from "./lava-rocks";
+import { createRockField, updateRockField, ROCK_SPAWN_RADIUS, MAX_LAVA_ROCKS, type LavaLake, type LavaRock, type RockCover, type RockFocus } from "./lava-rocks";
+import { mergeStaticChildren } from "./merge-meshes";
+const rockDummy = new T.Object3D();
 import { slideProfileY, type Checkpoint, type Track } from "./tracks";
 import type { Simulation } from "./simulation";
 import { buildToyCheckpoint } from "./toy-track-view";
@@ -91,7 +93,7 @@ export class CourseView extends T.Group {
   private slimeMaterials: T.MeshStandardMaterial[] = [];
   private rockField: LavaRock[] = [];
   private rockLakes: LavaLake[] = [];
-  private rockMeshes = new Map<number, T.Mesh>();
+  private rockInstances: T.InstancedMesh | null = null;
   private rockMaterial: T.MeshStandardMaterial | null = null;
   private rockTime = 0;
   private rockFocus: RockFocus | null = null;
@@ -487,27 +489,28 @@ export class CourseView extends T.Group {
     const dt = Math.min(Math.max(sim.time - this.rockTime, 0), 1);
     this.rockTime = sim.time;
     this.rockField = updateRockField(this.rockField, this.rockLakes, dt, sim.time, Math.random, this.rockFocus, this.rockCovers);
-    const live = new Set(this.rockField.map((r) => r.id));
-    for (const [id, mesh] of this.rockMeshes) {
-      if (!live.has(id)) {
-        this.remove(mesh);
-        mesh.geometry.dispose();
-        this.rockMeshes.delete(id);
-      }
+    if (!this.rockInstances) {
+      this.rockInstances = new T.InstancedMesh(
+        new T.IcosahedronGeometry(1, 0),
+        this.rockMaterial,
+        MAX_LAVA_ROCKS,
+      );
+      this.rockInstances.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      this.rockInstances.frustumCulled = false;
+      this.add(this.rockInstances);
     }
-    for (const rock of this.rockField) {
-      let mesh = this.rockMeshes.get(rock.id);
-      if (!mesh) {
-        mesh = new T.Mesh(new T.IcosahedronGeometry(rock.scale, 0), this.rockMaterial);
-        mesh.rotation.z = rock.phase;
-        this.rockMeshes.set(rock.id, mesh);
-        this.add(mesh);
-      }
+    const instances = this.rockInstances;
+    instances.count = Math.min(this.rockField.length, MAX_LAVA_ROCKS);
+    this.rockField.forEach((rock, i) => {
+      if (i >= MAX_LAVA_ROCKS) return;
       const lake = this.rockLakes[rock.lake] ?? this.rockLakes[0];
-      mesh.position.set(rock.x, lake.surfaceY + rock.y - rock.scale * 0.35, rock.z);
-      mesh.rotation.y = rock.angle;
-      mesh.scale.set(1, 0.7, 1);
-    }
+      rockDummy.position.set(rock.x, lake.surfaceY + rock.y - rock.scale * 0.35, rock.z);
+      rockDummy.rotation.set(0, rock.angle, rock.phase);
+      rockDummy.scale.set(rock.scale, rock.scale * 0.7, rock.scale);
+      rockDummy.updateMatrix();
+      instances.setMatrixAt(i, rockDummy.matrix);
+    });
+    instances.instanceMatrix.needsUpdate = true;
   }
   update(sim: Simulation, camera?: T.Camera) {
     this.hazardTime = sim.time;
@@ -520,6 +523,7 @@ export class CourseView extends T.Group {
     if (key !== this.key || trackChanged) {
       this.roads.restoreRoads();
       this.traverse((o) => {
+        if (o instanceof T.InstancedMesh) o.dispose();
         if (o instanceof T.Mesh) {
           o.geometry.dispose();
           for (const m of Array.isArray(o.material)
@@ -564,7 +568,7 @@ export class CourseView extends T.Group {
       this.slimeMaterials = [];
       this.rockField = [];
       this.rockLakes = [];
-      this.rockMeshes.clear();
+      this.rockInstances = null;
       this.rockMaterial = null;
       this.rockFocus = null;
       this.rockCovers = [];
@@ -606,7 +610,6 @@ export class CourseView extends T.Group {
             .filter((s) => s.kind !== "lava" && s.y + s.h / 2 > surface + 1)
             .map((s) => ({ x: s.x, z: s.z, w: s.w, d: s.d }));
           this.rockField = createRockField(this.rockLakes, Math.random, this.rockFocus, this.rockCovers);
-          this.rockMeshes.clear();
           this.rockMaterial = new T.MeshStandardMaterial({ color: 0x14100e, roughness: 0.95, flatShading: true });
           this.rockTime = sim.time;
         }
@@ -1187,6 +1190,7 @@ export function buildTrampolineMesh() {
       o.receiveShadow = true;
     }
   });
+  mergeStaticChildren(group);
   return group;
 }
 export function trampolineStats(group: T.Group) {
@@ -1573,6 +1577,7 @@ export function buildHammerMesh(height = 3.5) {
   );
   axle.rotation.x = Math.PI / 2;
   root.add(axle);
+  mergeStaticChildren(root);
   return { root, rotor };
 }
 
@@ -1589,5 +1594,6 @@ export function buildCheckpointFrame(width = 24, color = 0xffd34d) {
   const banner = new T.Mesh(new T.BoxGeometry(width, 0.35, 0.35), mat);
   banner.position.y = 5.1;
   group.add(banner);
+  mergeStaticChildren(group);
   return group;
 }

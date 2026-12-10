@@ -130,3 +130,35 @@ it("headlight dim scales spots, cones and bulbs", () => {
   for (const cone of cones) expect((cone.material as T.MeshBasicMaterial).opacity).toBeCloseTo(0.021, 6);
   for (const bulb of bulbs) expect((bulb.material as T.MeshStandardMaterial).emissiveIntensity).toBeCloseTo(1.05, 6);
 });
+
+it("consolidates static caterpillar bodywork while segments keep crawling", () => {
+  const model = buildDungeonModel({ id: "cat-1", kind: "cave-caterpillar", x: 0, z: 0, phase: 0 });
+  let meshes = 0;
+  model.root.traverse((o) => {
+    if (o instanceof T.Mesh) meshes++;
+  });
+  expect(meshes).toBeLessThan(35);
+  const root = new T.Group();
+  const direct = buildCaterpillar(root);
+  const cat = { home: { x: 0, z: 0 }, pos: { x: 5, z: 7 }, yaw: 1, dest: { x: 0, z: 0 }, trips: 0 };
+  poseCaterpillar(direct, root, 0, cat, 1.5, true);
+  const y1 = direct.segments[0].position.y;
+  poseCaterpillar(direct, root, 0, cat, 2.5, true);
+  expect(direct.segments[0].position.y).not.toBeCloseTo(y1, 5);
+});
+
+it("consolidates static moth bodywork while wings keep flapping", () => {
+  const model = buildDungeonModel({ id: "moth-1", kind: "cave-moth", x: 0, z: 0, phase: 0 });
+  let meshes = 0;
+  model.root.traverse((o) => {
+    if (o instanceof T.Mesh) meshes++;
+  });
+  expect(meshes).toBeLessThanOrEqual(16);
+  const root = new T.Group();
+  const direct = buildMoth(root);
+  const mo = { home: { x: 0, z: 0 }, pos: { x: 0, y: 2, z: 0 }, yaw: 0, dest: { x: 0, z: 0 }, trips: 0, sprinkleAt: 0, motes: [], piles: [] };
+  poseMoth(direct, root, { x: 0, z: 0 }, mo, 1.5, true);
+  const flap = direct.wings[0].rotation.z;
+  poseMoth(direct, root, { x: 0, z: 0 }, mo, 2.0, true);
+  expect(direct.wings[0].rotation.z).not.toBeCloseTo(flap, 5);
+});
