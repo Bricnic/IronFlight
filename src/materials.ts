@@ -27,6 +27,10 @@ export function textureLoadErrors(): string[] {
 export function loadedTextureIds(): string[] {
   return [...new Set([...cache.keys()].map((k) => k.split("/")[0]))];
 }
+/** Diffuse map only, for cheap materials that skip normal/roughness maps. */
+export function diffuseMap(id: string, repeat = 1) {
+  return texture(id, "diffuse", repeat);
+}
 export function pbr(
   id: string,
   repeat = 1,

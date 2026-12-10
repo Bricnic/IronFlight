@@ -817,6 +817,7 @@ export class GameView {
   private preXRTier: VideoQuality | undefined;
   private applySpec(spec: QualitySpec) {
     this.fogScale = spec.fogScale;
+    this.background.setSimpleMaterials(spec.lambertBackground);
     this.renderer.setPixelRatio(
       Math.min(devicePixelRatio || 1, spec.pixelRatio),
     );

@@ -221,3 +221,50 @@ it("builds tiled skyscraper UVs for city tracks", () => {
   });
   expect(umax).toBeGreaterThan(10);
 });
+
+it("swaps distant scenery to Lambert on the low tier and back", () => {
+  // One template per material branch: textured, skyscraper, tent, toy block,
+  // flat colors and glow.
+  const templates = [
+    "pastoral-hills",
+    "city-skyline",
+    "fairground-park",
+    "toybox-dream",
+    "christmas-village",
+  ];
+  const view = new BackgroundView();
+  const kinds = () =>
+    meshes(view)
+      .filter((m) => m.name !== "background-sky")
+      .map((m) =>
+        (m.material as { isMeshLambertMaterial?: boolean }).isMeshLambertMaterial
+          ? "lambert"
+          : "standard",
+      );
+  for (const template of templates) {
+    const track = { ...getTrack("triple-loop"), backgroundTemplate: template };
+    view.setSimpleMaterials(false);
+    view.update(track, 0, 0, 0, 650);
+    expect(kinds().length).toBeGreaterThan(0);
+    expect(kinds()).not.toContain("lambert");
+    // Full PBR keeps its normal maps on the high tier.
+    for (const m of meshes(view)) {
+      const mat = m.material as import("three").MeshStandardMaterial;
+      if (mat.map) expect(mat.normalMap).toBeDefined();
+    }
+    view.setSimpleMaterials(true);
+    view.update(track, 1, 0, 0, 650);
+    expect(kinds().length).toBeGreaterThan(0);
+    expect(kinds()).not.toContain("standard");
+    for (const m of meshes(view)) {
+      if (m.name === "background-sky") continue;
+      const mat = m.material as import("three").MeshLambertMaterial;
+      expect(mat.isMeshLambertMaterial).toBe(true);
+      expect(mat.fog).toBe(false);
+      // Cheap materials carry diffuse only: no normal-map bandwidth.
+      expect(
+        (mat as unknown as { normalMap?: unknown }).normalMap,
+      ).toBeNull();
+    }
+  }
+});
