@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { buildMinimap, projectMinimap, levelRecords, guideTarget, GUIDE_IDLE_SECONDS } from "../src/level-hud";
+import { buildMinimap, projectMinimap, levelRecords, guideTarget, GUIDE_IDLE_SECONDS, createLevelHUD, minimapBlitTransform } from "../src/level-hud";
 import { blankLevel, registerCustomTrack, toTrack } from "../src/custom-level";
 import { BestTimes } from "../src/best-times";
 import { GoldStars } from "../src/gold-stars";
@@ -189,4 +189,135 @@ it("uses saved bests and lifetime stars rather than current-attempt pickups", ()
   expect(levelRecords(track, "default", scores, stars).stars).toBe(
     "No gold star",
   );
+});
+
+it("rotates the cached base exactly like a fresh projection", () => {
+  const map = buildMinimap(fixture());
+  const points = [
+    { x: 0, z: 0 },
+    { x: 40, z: 30 },
+    { x: -25, z: 60 },
+    { x: 10, z: -15 },
+  ];
+  for (const yaw of [0, 0.3, Math.PI / 2, Math.PI, -1.2]) {
+    const [a, b, c, d, e, f] = minimapBlitTransform(yaw);
+    for (const p of points) {
+      const base = projectMinimap(map, p, 0);
+      const want = projectMinimap(map, p, yaw);
+      expect(a * base.x + c * base.y + e).toBeCloseTo(want.x, 9);
+      expect(b * base.x + d * base.y + f).toBeCloseTo(want.y, 9);
+    }
+  }
+});
+
+it("paints minimap roads once per level and blits the cache per frame", () => {
+  const level = blankLevel("Cache fixture");
+  level.spawn = { x: 0, y: 2, z: 0, yaw: 0 };
+  level.checkpoints = [{ x: 0, z: 30 }];
+  level.solids = Array.from({ length: 25 }, (_, i) => ({
+    id: `road-${i}`,
+    kind: "road" as const,
+    x: (i % 5) * 10,
+    y: 0,
+    z: Math.floor(i / 5) * 10,
+    w: 8,
+    h: 1,
+    d: 8,
+    color: 0xffffff,
+  }));
+  level.prefabs = [];
+  const track = toTrack(level);
+  registerCustomTrack(track);
+  expect(buildMinimap(track).roads).toHaveLength(25);
+
+  const offscreens: { calls: string[] }[] = [];
+  const mainCalls: string[] = [];
+  const recording = (calls: string[]) =>
+    new Proxy(
+      {},
+      {
+        get(_t, k) {
+          if (typeof k !== "string") return undefined;
+          return (..._a: unknown[]) => {
+            calls.push(k);
+          };
+        },
+        set() {
+          return true;
+        },
+      },
+    );
+  const textEl = () => ({
+    textContent: "",
+    dataset: {},
+    classList: { toggle() {} },
+  });
+  const mainCanvas = {
+    width: 480,
+    height: 480,
+    dataset: {},
+    setAttribute() {},
+    getContext: () => recording(mainCalls),
+  };
+  const panel = {
+    id: "",
+    hidden: false,
+    innerHTML: "",
+    append() {},
+    setAttribute() {},
+    querySelector: (sel: string) => (sel === "canvas" ? mainCanvas : textEl()),
+  };
+  const guide = {
+    id: "",
+    hidden: false,
+    innerHTML: "",
+    append() {},
+    setAttribute() {},
+    querySelector: (sel: string) =>
+      sel === "#hud-guide-arrow" ? { style: {} } : { textContent: "" },
+  };
+  const realDocument = (globalThis as Record<string, unknown>).document;
+  (globalThis as Record<string, unknown>).document = {
+    createElement: (tag: string) => {
+      if (tag === "canvas") {
+        const rec = { calls: [] as string[] };
+        offscreens.push(rec);
+        return { width: 0, height: 0, getContext: () => recording(rec.calls) };
+      }
+      return tag === "section" ? panel : guide;
+    },
+  };
+  try {
+    const scores = new BestTimes({ getItem: () => null, setItem() {} });
+    const bank = new GoldStars({ getItem: () => null, setItem() {} });
+    const host = { append() {} };
+    const hud = createLevelHUD(host as never, scores, bank);
+    const run = {
+      status: "running",
+      elapsed: 0,
+      collectElapsed: 0,
+      collected: [] as string[],
+      ringsDone: [] as number[],
+      checkpoint: 0,
+      stars: [] as string[],
+      wings: false,
+      destroyed: [] as string[],
+      variant: "default",
+    };
+    const state = (forward: [number, number, number]) =>
+      ({ forward, position: { x: 0, z: 0 }, run }) as never;
+    hud.update(track, state([0, 0, 1]), true);
+    expect(offscreens).toHaveLength(1);
+    expect(offscreens[0].calls.filter((c) => c === "fill").length).toBeGreaterThanOrEqual(25);
+    const fillsAfterFirst = mainCalls.filter((c) => c === "fill").length;
+    expect(fillsAfterFirst).toBeLessThanOrEqual(10);
+    hud.update(track, state([1, 0, 0]), true);
+    expect(offscreens).toHaveLength(1);
+    expect(mainCalls.filter((c) => c === "fill").length - fillsAfterFirst).toBeLessThanOrEqual(10);
+    expect(mainCalls.filter((c) => c === "drawImage").length).toBeGreaterThan(0);
+    hud.update(toTrack(blankLevel("Other")), state([0, 0, 1]), true);
+    expect(offscreens).toHaveLength(2);
+  } finally {
+    (globalThis as Record<string, unknown>).document = realDocument;
+  }
 });

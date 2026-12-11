@@ -59,7 +59,7 @@ function playableLevel(level: CustomLevel) {
   const official = officialFileTracks.find(t => t.custom?.sourcePath === level.sourcePath);
   return official ? { ...track, thumbnail: official.thumbnail, description: official.description, sourceFile: official.sourceFile } : track;
 }
-/** Validate, register the playable track, mirror locally, persist to disk. */
+/** Persist to disk or browser storage before registering the playable track. */
 export async function saveLevel(
   deps: Partial<LevelStoreDeps> | undefined,
   level: CustomLevel,
@@ -69,36 +69,44 @@ export async function saveLevel(
   const valid = validateCustomLevel(level);
   const path = valid.sourcePath ?? valid.name;
   valid.sourcePath = path;
-  level.sourcePath = path;
-  registerCustomTrack(playableLevel(valid));
-  storage.setItem(levelKey(path), JSON.stringify(valid));
-  const names = readIndex(storage);
-  if (!names.includes(path)) writeIndex(storage, [...names, path]);
-  // A renamed save drops the stale local mirror; the server moves the file.
-  if (previousName && previousName !== path) {
-    storage.removeItem(levelKey(previousName));
-    writeIndex(
-      storage,
-      readIndex(storage).filter((n) => n !== previousName),
-    );
+  const renamed = previousName !== undefined && previousName !== path;
+  let browserError: string | undefined;
+  try {
+    storage.setItem(levelKey(path), JSON.stringify(valid));
+    const names = readIndex(storage);
+    if (!names.includes(path) || (renamed && names.includes(previousName))) {
+      const nextNames = renamed ? names.filter((name) => name !== previousName) : names;
+      if (!nextNames.includes(path)) nextNames.push(path);
+      writeIndex(storage, nextNames);
+    }
+    if (renamed) storage.removeItem(levelKey(previousName));
+  } catch (error) {
+    browserError = error instanceof Error ? error.message : String(error);
   }
-  // Transient disk hiccups (file locks, slow AV scans) retry; deterministic
-  // rejections (400) and total outages still fall back to the local mirror.
+  // A full browser cache must not prevent a disk save.
   const body = JSON.stringify({ name: path, level: valid, previousName });
+  let response: Response | undefined;
   for (let attempt = 1; ; attempt++) {
     try {
-      const res = await fetchFn("/__levels", {
+      response = await fetchFn("/__levels", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body,
       });
-      if (res.ok || (res.status >= 400 && res.status < 500)) return valid;
     } catch {
-      // Fall through to the retry below.
+      response = undefined;
     }
-    if (attempt >= 3) return valid;
+    if (response?.ok || (response && response.status >= 400 && response.status < 500) || attempt >= 3)
+      break;
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
+  if (!response?.ok && browserError !== undefined) {
+    const diskError = response ? `HTTP ${response.status}` : "server unreachable";
+    throw new Error(`Could not save ${path} to disk (${diskError}) or browser storage (${browserError}).`);
+  }
+  level.sourcePath = path;
+  registerCustomTrack(playableLevel(valid));
+  return valid;
 }
 /** Load from disk, falling back to the local mirror, and register the track. */
 export async function loadLevel(

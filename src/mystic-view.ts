@@ -64,17 +64,13 @@ export function buildCaterpillar(root: T.Group) {
     root.add(seg);
     const ball = mesh(seg, new T.SphereGeometry(1.15 - i * 0.04, 20, 14), i % 2 ? belly : hide, [0, 0, 0]);
     ball.scale.set(1, 0.9, 1.1);
-    ball.userData.animate = true;
     const spot = mesh(seg, new T.SphereGeometry(0.28, 10, 8), spotMat, [0, 0.95, 0]);
     spot.scale.set(1, 0.5, 1);
-    spot.userData.animate = true;
     for (const side of [-1, 1]) {
       const leg = mesh(seg, new T.ConeGeometry(0.16, 0.8, 6), belly, [side * 1.0, -0.9, 0]);
       leg.rotation.z = side * 0.5;
-      leg.userData.animate = true;
       const bristle = mesh(seg, new T.ConeGeometry(0.06, 0.7, 5), hide, [side * 0.7, 0.9, 0.3]);
       bristle.rotation.z = side * -0.4;
-      bristle.userData.animate = true;
     }
     segments.push(seg);
   }
@@ -82,14 +78,11 @@ export function buildCaterpillar(root: T.Group) {
   head.position.set(0, 1.7, 5.9);
   root.add(head);
   const skull = mesh(head, new T.SphereGeometry(1.0, 18, 12), hide, [0, 0, 0]);
-  skull.userData.animate = true;
   const eyeMat = glowMat(0x331100, 0xffaa22, 0.6, 1.6);
   for (const side of [-1, 1]) {
     const eye = mesh(head, new T.SphereGeometry(0.22, 10, 8), eyeMat, [side * 0.45, 0.35, 0.75]);
-    eye.userData.animate = true;
     const fang = mesh(head, new T.ConeGeometry(0.14, 0.7, 6), belly, [side * 0.3, -0.6, 0.6]);
     fang.rotation.x = Math.PI;
-    fang.userData.animate = true;
   }
   halo(root, 0x4ff5e0, 4, [0, 2.5, 0], 0.5);
   return { segments, head };
@@ -132,19 +125,14 @@ export function buildMoth(root: T.Group) {
   root.add(bodyG);
   const abdomen = mesh(bodyG, new T.SphereGeometry(0.9, 18, 12), fur, [0, 0, -1.2]);
   abdomen.scale.set(1, 0.9, 1.8);
-  abdomen.userData.animate = true;
   const thorax = mesh(bodyG, new T.SphereGeometry(0.8, 18, 12), fur, [0, 0.15, 0.6]);
-  thorax.userData.animate = true;
   const gland = mesh(bodyG, new T.SphereGeometry(0.45, 12, 10), dustMat, [0, -0.6, -1.0]);
-  gland.userData.animate = true;
   const eyeMat = glowMat(0x110011, 0xff6fe0, 0.6, 1.8);
   for (const side of [-1, 1]) {
     const eye = mesh(bodyG, new T.SphereGeometry(0.25, 12, 10), eyeMat, [side * 0.4, 0.45, 1.2]);
-    eye.userData.animate = true;
     const feeler = mesh(bodyG, new T.CylinderGeometry(0.03, 0.06, 1.4, 6), fur, [side * 0.25, 0.9, 1.3]);
     feeler.rotation.x = -0.5;
     feeler.rotation.z = side * 0.3;
-    feeler.userData.animate = true;
   }
   const wings: T.Group[] = [];
   for (const side of [-1, 1]) {
@@ -153,9 +141,7 @@ export function buildMoth(root: T.Group) {
     bodyG.add(wing);
     const panel = mesh(wing, new T.SphereGeometry(1.9, 20, 12), wingMat, [side * 1.8, 0, -0.3]);
     panel.scale.set(1.15, 0.08, 0.85);
-    panel.userData.animate = true;
     const tip = mesh(wing, new T.SphereGeometry(0.5, 12, 10), dustMat, [side * 3.4, 0, -0.6]);
-    tip.userData.animate = true;
     wings.push(wing);
   }
   halo(bodyG, 0x80ec27, 5, [0, -1, -1], 0.55);

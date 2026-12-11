@@ -189,6 +189,27 @@ it("falls back to the local mirror when the server is down", async () => {
   await removeLevel(d, "Offline");
   expect(await listLevels(d)).toEqual([]);
 });
+it("saves and reloads from disk when browser storage exceeds its quota", async () => {
+  const d = deps();
+  d.storage.setItem = () => {
+    throw new DOMException("Quota exceeded", "QuotaExceededError");
+  };
+  const draft = level("Disk Despite Quota");
+  const saved = await saveLevel(d, draft);
+  expect(d.backend.files.get(draft.name)).toEqual(saved);
+  expect(await loadLevel(d, draft.name)).toEqual(saved);
+  expect(getTrack(toTrack(draft).id).custom).toEqual(saved);
+});
+it("rejects the save when neither disk nor browser storage accepts it", async () => {
+  const d = deps(true);
+  d.storage.setItem = () => {
+    throw new DOMException("Quota exceeded", "QuotaExceededError");
+  };
+  const draft = level("Unsaved After Quota");
+  await expect(saveLevel(d, draft)).rejects.toThrow(/server unreachable.*Quota exceeded/);
+  expect(draft.sourcePath).toBeUndefined();
+  expect(await listLevels(d)).toEqual([]);
+});
 it("merges server and local-only levels in listings", async () => {
   const d = deps();
   await saveLevel(d, level("On Disk"));

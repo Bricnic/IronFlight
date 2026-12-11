@@ -12,6 +12,7 @@ import {
 } from "./loop";
 import { ROUTES } from "./routes";
 import { pbr, dragonFlameMaterial } from "./materials";
+import { mergeStaticChildren } from "./merge-meshes";
 
 
 /** Dragon statue shared by the legacy course and custom prefabs. */
@@ -138,6 +139,7 @@ export function buildDragonStatue(stone: T.Material, bronze: T.Material, horn: T
         3.6 + i * 0.12,
         -1 + i * 0.45,
       );
+    mergeStaticChildren(g);
     return g;
   }
 

@@ -97,6 +97,34 @@ it("validates a minimal race level and round-trips through JSON", () => {
   expect(level.name).toBe("First Sprint");
   expect(validateCustomLevel(JSON.parse(JSON.stringify(level)))).toEqual(level);
 });
+it.each([false, true])("playtests a tall, narrow clipped road (reversed winding: %s)", (reversed) => {
+  const level = minimal();
+  level.name = "Clipped Road";
+  const footprint = [
+    { x: 0.0012530506687935539, z: -0.003164747791899458 },
+    { x: 0.0012530506687926657, z: 0.003164747791899458 },
+    { x: -0.0012530506687936649, z: -0.002416326283679382 },
+  ];
+  level.solids.push({
+    ...level.solids[1],
+    id: "clipped-road",
+    x: 30,
+    y: 10,
+    w: 0.0025061013375872188,
+    h: 10,
+    d: 0.006329495583798916,
+    footprint: reversed ? footprint.reverse() : footprint,
+  });
+  const track = toTrack(validateCustomLevel(level));
+  registerCustomTrack(track);
+  const sim = new Simulation();
+  sim.startTrack(track.id);
+  const clippedRoad = sim.world.colliders.getAll().find(
+    (collider) => collider.containsPoint({ x: 30.0004, y: 10, z: -0.0008 }),
+  );
+  expect(clippedRoad && sim.surfaceKind(clippedRoad.handle)).toBe("road");
+  expect(clippedRoad?.containsPoint({ x: 29.999, y: 10, z: 0.002 })).toBe(false);
+});
 it("rejects malformed levels with specific errors", () => {
   expect(() => validateCustomLevel({ ...minimal(), name: "" })).toThrow(/name/);
   expect(() =>

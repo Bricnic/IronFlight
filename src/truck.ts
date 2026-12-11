@@ -1,6 +1,14 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { PARTS } from "./damage";
+import { mergeStaticChildren } from "./merge-meshes";
+const partIds: Set<string> = new Set(PARTS.map((d) => d.id));
+/** Named meshes that glass tinting, tests and tools resolve by name. */
+const TRUCK_KEEP_NAMES = new Set([
+  "windshield",
+  "rear-window",
+  "steering-wheel-left",
+]);
 export type TruckMaterials = {
   paint?: T.MeshStandardMaterial;
   metal?: T.MeshStandardMaterial;
@@ -409,15 +417,23 @@ export function createTruck(materials: TruckMaterials = {}) {
     mesh(frontBumper, hook, cream, [x, -0.15, 0.2]);
   }
   const tail = groups.get("bumper-rear")!;
+  const tailLight = new T.MeshStandardMaterial({
+    color: 0xef241c,
+    emissive: 0xa80b00,
+  });
   for (const x of [-1.08, 1.08])
     rounded(
       tail,
       [0.2, 0.14, 0.045],
       [x, 0.2, -0.18],
-      new T.MeshStandardMaterial({ color: 0xef241c, emissive: 0xa80b00 }),
+      tailLight,
       2,
       0.03,
     );
+  mergeStaticChildren(truck, {
+    keepNames: TRUCK_KEEP_NAMES,
+    preserveFirstChild: (g) => partIds.has(g.name),
+  });
   return truck;
 }
 export function truckStats(truck: T.Object3D) {

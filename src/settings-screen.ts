@@ -14,7 +14,7 @@ const TIERS: { id: VideoQuality; name: string; blurb: string }[] = [
   {
     id: "low",
     name: "Low",
-    blurb: "Short draw distance, no shadows. Built for weak GPUs.",
+    blurb: "Short draw distance, no shadows or MSAA. Built for weak GPUs.",
   },
   {
     id: "medium",

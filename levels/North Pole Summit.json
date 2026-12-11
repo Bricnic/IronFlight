@@ -1,6 +1,5 @@
 {
   "name": "North Pole Summit",
-  "backgroundTemplate": "christmas-midnight",
   "mode": "race",
   "spawn": {
     "x": -380,
@@ -36054,5 +36053,6 @@
     "silver": 270,
     "bronze": 396
   },
-  "limit": 420
+  "limit": 420,
+  "backgroundTemplate": "christmas-midnight"
 }

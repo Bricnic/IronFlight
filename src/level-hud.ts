@@ -141,6 +141,55 @@ export function projectMinimap(
     y: size / 2 - (dx * s + dz * c) * scale,
   };
 }
+/**
+ * Frame transform for the cached minimap base: rotating the yaw=0 render by
+ * +yaw about the center reproduces a fresh projection (tested against
+ * projectMinimap across points and yaws). Applies under the x2 base scale.
+ */
+export function minimapBlitTransform(yaw: number, size = 240) {
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw),
+    h = size / 2;
+  return [c, s, -s, c, h * (1 - c) + h * s, h * (1 - c) - h * s] as const;
+}
+/** Paints the static roads + route layers of one minimap base render. */
+function paintMinimapBase(
+  ctx: CanvasRenderingContext2D,
+  roads: ReturnType<typeof buildMinimap>["roads"],
+  path: readonly Point[],
+  project: (point: Point) => { x: number; y: number },
+) {
+  for (const road of roads) {
+    ctx.beginPath();
+    road.points.forEach((point, i) => {
+      const p = project(point);
+      if (i) ctx.lineTo(p.x, p.y);
+      else ctx.moveTo(p.x, p.y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = road.backdrop
+      ? "#30454e"
+      : road.ground
+        ? "#75878e"
+        : "#9aa9ad";
+    ctx.fill();
+    ctx.strokeStyle = "#bbccd04a";
+    ctx.lineWidth = 0.65;
+    ctx.stroke();
+  }
+  // Route line connects the objective order without concealing the road shapes.
+  ctx.beginPath();
+  path.forEach((point, i) => {
+    const p = project(point);
+    if (i) ctx.lineTo(p.x, p.y);
+    else ctx.moveTo(p.x, p.y);
+  });
+  ctx.setLineDash([2, 3]);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#f5ba7777";
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
 
 /** Idle seconds without a ring/chest collection before arena guidance appears. */
 export const GUIDE_IDLE_SECONDS = 15;
@@ -243,7 +292,9 @@ export function createLevelHUD(
   const time = panel.querySelector<HTMLElement>("#hud-best-time")!,
     medal = panel.querySelector<HTMLElement>("#hud-best-medal")!,
     star = panel.querySelector<HTMLElement>("#hud-gold-star")!;
-  let source: Track | undefined, map: ReturnType<typeof buildMinimap>;
+  let source: Track | undefined,
+    map: ReturnType<typeof buildMinimap>,
+    base: HTMLCanvasElement | undefined;
   return {
     update(
       track: Track | undefined,
@@ -258,6 +309,14 @@ export function createLevelHUD(
       if (source !== track) {
         source = track;
         map = buildMinimap(track, state.run.variant);
+        base = document.createElement("canvas");
+        base.width = 480;
+        base.height = 480;
+        const b = base.getContext("2d")!;
+        b.setTransform(2, 0, 0, 2, 0, 0);
+        paintMinimapBase(b, map.roads, track.path, (point) =>
+          projectMinimap(map, point, 0),
+        );
       }
       const records = levelRecords(track, state.run.variant, scores, bank);
       time.textContent = records.time;
@@ -274,36 +333,11 @@ export function createLevelHUD(
       ctx.setTransform(2, 0, 0, 2, 0, 0);
       ctx.clearRect(0, 0, 240, 240);
       const project = (point: Point) => projectMinimap(map, point, yaw);
-      for (const road of map.roads) {
-        ctx.beginPath();
-        road.points.forEach((point, i) => {
-          const p = project(point);
-          if (i) ctx.lineTo(p.x, p.y);
-          else ctx.moveTo(p.x, p.y);
-        });
-        ctx.closePath();
-        ctx.fillStyle = road.backdrop
-          ? "#30454e"
-          : road.ground
-            ? "#75878e"
-            : "#9aa9ad";
-        ctx.fill();
-        ctx.strokeStyle = "#bbccd04a";
-        ctx.lineWidth = 0.65;
-        ctx.stroke();
-      }
-      // Route line connects the objective order without concealing the road shapes.
-      ctx.beginPath();
-      track.path.forEach((point, i) => {
-        const p = project(point);
-        if (i) ctx.lineTo(p.x, p.y);
-        else ctx.moveTo(p.x, p.y);
-      });
-      ctx.setLineDash([2, 3]);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = "#f5ba7777";
-      ctx.stroke();
-      ctx.setLineDash([]);
+      // Static layers come from the cached base; only markers repaint.
+      ctx.save();
+      ctx.transform(...minimapBlitTransform(yaw));
+      ctx.drawImage(base!, 0, 0, 240, 240);
+      ctx.restore();
       for (const marker of map.markers) {
         const p = project(marker);
         const collected =

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { pbr } from "./materials";
+import { diffuseMap, pbr } from "./materials";
 import {
   getBackgroundTemplate,
   layoutRing,
@@ -191,12 +191,23 @@ export class BackgroundView extends T.Group {
   private templateName = "";
   private shapeCount = 0;
   private matCache = new Map<string, T.Material>();
+  private simpleMaterials = false;
   private clouds: { sprite: T.Sprite; baseX: number; drift: number; day: number }[] = [];
   private skyMaterial: T.ShaderMaterial | null = null;
   private stars: T.Points | null = null;
   private nightApplied = false;
   private rain: T.LineSegments | null = null;
   private rainApplied = false;
+
+  /**
+   * Low-tier switch: distant scenery rebuilds with cheap Lambert materials
+   * (diffuse only, no PBR maps or IBL) on the next update.
+   */
+  setSimpleMaterials(simple: boolean) {
+    if (simple === this.simpleMaterials) return;
+    this.simpleMaterials = simple;
+    this.key = "";
+  }
 
   update(
     track: Track | null,
@@ -262,30 +273,37 @@ export class BackgroundView extends T.Group {
   }
 
   private flatMat(color: number) {
-    return this.cached(`flat|${color}`, () => {
-      const material = new T.MeshStandardMaterial({
-        color,
-        roughness: 0.9,
-        metalness: 0,
-        flatShading: true,
-      });
+    return this.cached(`flat|${color}|${this.simpleMaterials ? "lamb" : "std"}`, () => {
+      const material = this.simpleMaterials
+        ? new T.MeshLambertMaterial({ color, flatShading: true })
+        : new T.MeshStandardMaterial({
+            color,
+            roughness: 0.9,
+            metalness: 0,
+            flatShading: true,
+          });
       material.fog = false;
       return material;
     });
   }
 
   private glowMat(color: number, emissive: number, intensity: number) {
-    return this.cached(`glow|${color}|${emissive}|${intensity}`, () => {
-      const material = new T.MeshStandardMaterial({
-        color,
-        emissive,
-        emissiveIntensity: intensity,
-        roughness: 0.6,
-        metalness: 0,
-      });
-      material.fog = false;
-      return material;
-    });
+    return this.cached(
+      `glow|${color}|${emissive}|${intensity}|${this.simpleMaterials ? "lamb" : "std"}`,
+      () => {
+        const material = this.simpleMaterials
+          ? new T.MeshLambertMaterial({ color, emissive, emissiveIntensity: intensity })
+          : new T.MeshStandardMaterial({
+              color,
+              emissive,
+              emissiveIntensity: intensity,
+              roughness: 0.6,
+              metalness: 0,
+            });
+        material.fog = false;
+        return material;
+      },
+    );
   }
 
   private texMat(
@@ -295,12 +313,17 @@ export class BackgroundView extends T.Group {
     radius: number,
     color = 0xffffff,
   ) {
-    return this.cached(`pbr|${id}|${repeat}|${color}`, () => {
-      const material = pbr(id, repeat, { color });
-      material.fog = false;
-      applyHaze(material.color as T.Color, horizon, radius);
-      return material;
-    });
+    return this.cached(
+      `pbr|${id}|${repeat}|${color}|${this.simpleMaterials ? "lamb" : "std"}`,
+      () => {
+        const material = this.simpleMaterials
+          ? new T.MeshLambertMaterial({ color, map: diffuseMap(id, repeat) })
+          : pbr(id, repeat, { color });
+        material.fog = false;
+        applyHaze(material.color as T.Color, horizon, radius);
+        return material;
+      },
+    );
   }
 
   private materialFor(
@@ -312,41 +335,60 @@ export class BackgroundView extends T.Group {
     const id = ring.texture ?? KIND_TEXTURE[ring.kind];
     switch (ring.kind) {
       case "tent":
-        return this.cached("tent", () => {
+        return this.cached(`tent|${this.simpleMaterials ? "lamb" : "std"}`, () => {
           const map = getStripeTexture();
-          const material = map
-            ? new T.MeshStandardMaterial({ map, roughness: 0.8 })
-            : new T.MeshStandardMaterial({
-                color: 0xd94f3d,
-                roughness: 0.9,
-                flatShading: true,
-              });
+          const material = this.simpleMaterials
+            ? new T.MeshLambertMaterial(
+                map ? { map } : { color: 0xd94f3d, flatShading: true },
+              )
+            : map
+              ? new T.MeshStandardMaterial({ map, roughness: 0.8 })
+              : new T.MeshStandardMaterial({
+                  color: 0xd94f3d,
+                  roughness: 0.9,
+                  flatShading: true,
+                });
           material.fog = false;
           return material;
         });
       case "skyscraper":
-        return this.cached(`sky|${id}|${repeat}|${ring.color ?? 0xffffff}`, () => {
-          const windows = getWindowTexture();
-          if (windows) windows.wrapS = windows.wrapT = T.RepeatWrapping;
-          const material = id
-            ? pbr(id, 1, {
-                color: ring.color ?? 0xffffff,
-                emissive: 0xffffff,
-                ...(windows ? { emissiveMap: windows } : {}),
-                emissiveIntensity: windows ? 0.9 : 0,
-              })
-            : new T.MeshStandardMaterial({ color: ring.color ?? 0xffffff });
-          material.fog = false;
-          applyHaze(material.color as T.Color, horizon, ring.radius);
-          return material;
-        });
+        return this.cached(
+          `sky|${id}|${repeat}|${ring.color ?? 0xffffff}|${this.simpleMaterials ? "lamb" : "std"}`,
+          () => {
+            const windows = getWindowTexture();
+            if (windows) windows.wrapS = windows.wrapT = T.RepeatWrapping;
+            const material = this.simpleMaterials
+              ? new T.MeshLambertMaterial({
+                  color: ring.color ?? 0xffffff,
+                  ...(id ? { map: diffuseMap(id, 1) } : {}),
+                  emissive: 0xffffff,
+                  ...(windows ? { emissiveMap: windows } : {}),
+                  emissiveIntensity: windows ? 0.9 : 0,
+                })
+              : id
+                ? pbr(id, 1, {
+                    color: ring.color ?? 0xffffff,
+                    emissive: 0xffffff,
+                    ...(windows ? { emissiveMap: windows } : {}),
+                    emissiveIntensity: windows ? 0.9 : 0,
+                  })
+                : new T.MeshStandardMaterial({ color: ring.color ?? 0xffffff });
+            material.fog = false;
+            applyHaze(material.color as T.Color, horizon, ring.radius);
+            return material;
+          },
+        );
       case "toy-block": {
         const color =
           TOY_COLORS[Math.floor(variant * TOY_COLORS.length) % TOY_COLORS.length];
-        return this.cached(`toy|${id}|${color}`, () => {
-          const material = id
-            ? pbr(id, 1, { color })
-            : new T.MeshStandardMaterial({ color, roughness: 0.4 });
+        return this.cached(`toy|${id}|${color}|${this.simpleMaterials ? "lamb" : "std"}`, () => {
+          const material = this.simpleMaterials
+            ? new T.MeshLambertMaterial(
+                id ? { color, map: diffuseMap(id, 1) } : { color },
+              )
+            : id
+              ? pbr(id, 1, { color })
+              : new T.MeshStandardMaterial({ color, roughness: 0.4 });
           material.fog = false;
           return material;
         });
