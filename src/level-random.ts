@@ -16,7 +16,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "random";
   width: number;
   length: number;
   name: string;
@@ -52,9 +52,12 @@ export function diversityUnrelatedProb(diversity: number): number {
 /**
  * Off-theme pool: every placeable prefab kind. Checkpoint prefabs register
  * as real race gates, so they stay out — a random gate could strand the
- * run off the road network.
+ * run off the road network. Trains stay out too: the 34-long consist spawns
+ * 70 off its crossing, which a blind placement can park across the road.
  */
-export const DIVERSITY_POOL = [...PREFAB_KINDS].filter((k) => k !== "checkpoint");
+export const DIVERSITY_POOL = [...PREFAB_KINDS].filter(
+  (k) => k !== "checkpoint" && k !== "train",
+);
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -251,9 +254,169 @@ const THEMES: Record<string, ThemeDef> = {
     ],
     decorProp: ["supply-crate", "oxygen-tank"],
   },
+  temple: {
+    background: "lost-temple",
+    texture: "brown_mud_leaves_01",
+    color: 16777215,
+    lethal: [{ kind: "boulder", clearance: 40 }],
+    // Boulders trigger within 16 and then roll until damping stops them, so
+    // an on-road boulder migrates onto other legs as an unmapped killer.
+    // Flanking-only at 40+: the weave never closes inside the trigger.
+    blocking: [],
+    decorSolid: [
+      { kind: "temple-pillar", clearance: 12 },
+      { kind: "jungle-arch", clearance: 18 },
+      { kind: "ruin-wall", clearance: 18 },
+      { kind: "idol-head", clearance: 18 },
+      { kind: "vine-gate", clearance: 18 },
+      { kind: "sun-disc", clearance: 12 },
+    ],
+    decorProp: ["torch-post", "idol-totem", "sign", "barrel"],
+  },
+  west: {
+    background: "wild-west",
+    texture: "canyon_sand_01",
+    color: 16777215,
+    lethal: [{ kind: "boulder", clearance: 40 }],
+    // Trains are out: the 34-long consist spawns 70 off the crossing, which
+    // a blind point placement can park across another leg of the S-course.
+    // Boulders flank at 40+, dormant beyond their 16 trigger.
+    blocking: [],
+    decorSolid: [
+      { kind: "canyon-arch", clearance: 18 },
+      { kind: "mine-shaft", clearance: 18 },
+      { kind: "water-tower", clearance: 12 },
+      { kind: "saloon-facade", clearance: 25 },
+      { kind: "gold-cart", clearance: 12 },
+      { kind: "windmill-pump", clearance: 12 },
+    ],
+    decorProp: ["tnt-crate", "wanted-sign", "sign", "barrel"],
+  },
+  bay: {
+    background: "buccaneer-bay",
+    texture: "coast_sand_rocks_02",
+    color: 16777215,
+    lethal: [
+      { kind: "cannon", clearance: 12 },
+      { kind: "kraken-tentacle", clearance: 12 },
+    ],
+    // Snap-cycle krakens weave like dungeon traps; cannons stay flanking,
+    // aimed away from the road so their long-range balls fly harmlessly out.
+    blocking: ["kraken-tentacle"],
+    decorSolid: [
+      { kind: "palm-tree", clearance: 12 },
+      { kind: "pirate-mast", clearance: 12 },
+      { kind: "treasure-chest", clearance: 12 },
+      { kind: "ship-hull", clearance: 40 },
+      { kind: "dock-crane", clearance: 18 },
+      { kind: "skull-rock", clearance: 18 },
+    ],
+    decorProp: ["powder-keg", "ball-stack", "sign", "barrel"],
+  },
+  cloud: {
+    background: "cloud-kingdom",
+    texture: "sky_meadow_01",
+    color: 16777215,
+    lethal: [{ kind: "storm-cloud", clearance: 12 }],
+    // Bolts land inside a 6-radius disc, so the 15 weave clears them with
+    // room to spare; the 40 damage only matters on a direct hit.
+    blocking: ["storm-cloud"],
+    decorSolid: [
+      { kind: "cloud-puff", clearance: 18 },
+      { kind: "rainbow-arch", clearance: 18 },
+      { kind: "floating-rock", clearance: 18 },
+      { kind: "island-keel", clearance: 18 },
+      { kind: "sky-lantern", clearance: 12 },
+      { kind: "zephyr-flag", clearance: 12 },
+    ],
+    decorProp: ["kite", "wind-chime", "sign", "barrel"],
+  },
+  medieval: {
+    background: "medieval-kingdom",
+    texture: "grass_ground",
+    color: 8826986,
+    lethal: [
+      { kind: "catapult", clearance: 12 },
+      { kind: "dragon", clearance: 15 },
+    ],
+    // Dragons weave with road-aligned jets like the carnival theme;
+    // catapults stay flanking, lobbing their stones away from the road.
+    blocking: ["dragon"],
+    decorSolid: [
+      { kind: "castle-wall", clearance: 35 },
+      { kind: "castle-gate", clearance: 18 },
+      { kind: "guard-tower", clearance: 18 },
+      { kind: "drawbridge", clearance: 18 },
+      { kind: "banner-pole", clearance: 12 },
+      { kind: "village-hut", clearance: 18 },
+    ],
+    decorProp: ["quintain", "hay-bale", "sign", "barrel"],
+  },
+  neon: {
+    background: "neon-city",
+    texture: "asphalt_02",
+    color: 4869472,
+    lethal: [{ kind: "laser-grid", clearance: 12 }],
+    // Posts sit fore/aft on the centerline with beams between; the weave
+    // passes outside the posts regardless of the 2s-on/6s cycle.
+    blocking: ["laser-grid"],
+    decorSolid: [
+      { kind: "neon-pylon", clearance: 12 },
+      { kind: "holo-billboard", clearance: 18 },
+      { kind: "rooftop-vent", clearance: 12 },
+      { kind: "sky-bridge", clearance: 18 },
+      { kind: "traffic-signal", clearance: 12 },
+      { kind: "synth-sun", clearance: 18 },
+    ],
+    decorProp: ["holo-sign", "parking-meter", "sign", "barrel"],
+  },
+  sakura: {
+    background: "sakura-springs",
+    texture: "grass_ground",
+    color: 9420650,
+    lethal: [
+      { kind: "leaping-koi", clearance: 12 },
+      { kind: "hanabi-mortar", clearance: 20 },
+      { kind: "torii-slammer", clearance: 12 },
+      { kind: "petal-gust", clearance: 12 },
+    ],
+    // Snap-cycle torii gates weave like dungeon traps; koi patrol parallel
+    // lanes, mortars lob away from the road, gusts only shove.
+    blocking: ["torii-slammer"],
+    decorSolid: [
+      { kind: "sakura-tree", clearance: 12 },
+      { kind: "torii-gate", clearance: 18 },
+      { kind: "stone-lantern", clearance: 12 },
+      { kind: "koi-pond", clearance: 18 },
+      { kind: "bamboo-cluster", clearance: 12 },
+    ],
+    decorProp: ["paper-lantern", "koi-nobori", "sign", "barrel"],
+  },
+  farm: {
+    background: "farm-frenzy",
+    texture: "grass_ground",
+    color: 8042056,
+    lethal: [
+      { kind: "windmill-sweeper", clearance: 18 },
+      { kind: "combine-harvester", clearance: 18 },
+      { kind: "pitchfork-slammer", clearance: 12 },
+      { kind: "farm-tractor", clearance: 18 },
+    ],
+    // Snap-cycle pitchforks weave like dungeon traps; harvesters and
+    // tractors patrol road-parallel lanes, windmill blades reach 11.5.
+    blocking: ["pitchfork-slammer"],
+    decorSolid: [
+      { kind: "red-barn", clearance: 35 },
+      { kind: "corn-row", clearance: 18 },
+      { kind: "farm-fence", clearance: 18 },
+      { kind: "water-tower", clearance: 12 },
+      { kind: "scarecrow", clearance: 12 },
+    ],
+    decorProp: ["hay-bale", "corn-stalk", "milk-churn", "sign", "barrel"],
+  },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),
@@ -400,11 +563,18 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
   // posts and dragon jets align with the road so the weave line stays clear
   // of furniture.
   const EXIT_MARGIN = 45, ENTRY_MARGIN = 25, TRAP_GAP = 25;
-  const blockingCount = Math.round((lethals * params.blockingPercent) / 100);
+  // Themes without road-safe traps (rolling boulders migrate onto other
+  // legs) place everything flanking, ignoring the blocking percentage.
+  const blockingCount = theme.blocking.length
+    ? Math.round((lethals * params.blockingPercent) / 100)
+    : 0;
   const PRESS = new Set([
     "christmas-nutcracker",
     "christmas-ornament-slammer",
     "christmas-sleigh-crusher",
+    "laser-grid",
+    "torii-slammer",
+    "pitchfork-slammer",
   ]);
   const blockingPool = shuffle(theme.blocking);
   const legLens: number[] = [];
@@ -449,6 +619,10 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
     };
     if (PRESS.has(kind) || kind === "dragon")
       prefab.yaw = Math.atan2(-(b.z - a.z), b.x - a.x);
+    else if (kind === "boulder")
+      // Rolls across the road: same numbers as the gantry formula, but here
+      // the +Z aim convention points the roll down the road normal.
+      prefab.yaw = Math.atan2(-(b.z - a.z), b.x - a.x);
     else if (isDungeonKind(kind)) prefab.yaw = rand() * Math.PI * 2;
     prefabs.push(prefab);
   }
@@ -465,7 +639,7 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
     }
     const wild = offTheme();
     const flankKind = wild ?? pick.kind;
-    const flankClearance = wild ? 12 : pick.clearance;
+    const flankClearance = wild ? (GENERATOR_CLEARANCE[wild] ?? 12) : pick.clearance;
     let done = false;
     for (let attempt = 0; attempt < 20 && !done; attempt++) {
       const side = rand() < 0.5 ? -1 : 1;
@@ -478,8 +652,15 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
       if (distToPath(p, path) < Math.max(flankClearance, FLANK_MIN) || !apart(p, 6)) continue;
       placed.push(p);
       const prefab: CustomPrefab = { id: `lethal-${i}`, kind: flankKind, x: p.x, z: p.z };
-      if (flankKind === "lime-chomper" || flankKind === "dragon") {
-        // Long zones/jets face away from the road, never across it.
+      if (
+        flankKind === "lime-chomper" ||
+        flankKind === "dragon" ||
+        flankKind === "cannon" ||
+        flankKind === "catapult" ||
+        flankKind === "hanabi-mortar"
+      ) {
+        // Long zones, jets, and lobbed ordnance face away from the road,
+        // never across it (+Z aim convention, like the lime-chomper).
         const bx = a.x + (b.x - a.x) * t, bz = a.z + (b.z - a.z) * t;
         const ax = p.x - bx, az = p.z - bz;
         const len = Math.hypot(ax, az) || 1;
@@ -487,6 +668,14 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
           flankKind === "dragon"
             ? Math.atan2(az / len, -(ax / len))
             : Math.atan2(ax / len, az / len);
+      } else if (
+        flankKind === "combine-harvester" ||
+        flankKind === "farm-tractor" ||
+        flankKind === "leaping-koi"
+      ) {
+        // Lane patrols run parallel to the road (+X convention), holding
+        // their 32+ lateral offset instead of wandering across the line.
+        prefab.yaw = Math.atan2(-(b.z - a.z), b.x - a.x);
       } else if (isDungeonKind(flankKind)) prefab.yaw = rand() * Math.PI * 2;
       prefabs.push(prefab);
       done = true;

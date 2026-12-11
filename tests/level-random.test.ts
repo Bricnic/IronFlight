@@ -165,6 +165,133 @@ it("uses each theme's own background and prefab pools", () => {
         "oxygen-tank",
       ],
     },
+    temple: {
+      bg: "lost-temple",
+      lethal: ["boulder"],
+      decor: [
+        "temple-pillar",
+        "jungle-arch",
+        "ruin-wall",
+        "idol-head",
+        "vine-gate",
+        "sun-disc",
+        "torch-post",
+        "idol-totem",
+        "sign",
+        "barrel",
+      ],
+    },
+    west: {
+      bg: "wild-west",
+      lethal: ["boulder"],
+      decor: [
+        "canyon-arch",
+        "mine-shaft",
+        "water-tower",
+        "saloon-facade",
+        "gold-cart",
+        "windmill-pump",
+        "tnt-crate",
+        "wanted-sign",
+        "sign",
+        "barrel",
+      ],
+    },
+    bay: {
+      bg: "buccaneer-bay",
+      lethal: ["cannon", "kraken-tentacle"],
+      decor: [
+        "palm-tree",
+        "pirate-mast",
+        "treasure-chest",
+        "ship-hull",
+        "dock-crane",
+        "skull-rock",
+        "powder-keg",
+        "ball-stack",
+        "sign",
+        "barrel",
+      ],
+    },
+    cloud: {
+      bg: "cloud-kingdom",
+      lethal: ["storm-cloud"],
+      decor: [
+        "cloud-puff",
+        "rainbow-arch",
+        "floating-rock",
+        "island-keel",
+        "sky-lantern",
+        "zephyr-flag",
+        "kite",
+        "wind-chime",
+        "sign",
+        "barrel",
+      ],
+    },
+    medieval: {
+      bg: "medieval-kingdom",
+      lethal: ["catapult", "dragon"],
+      decor: [
+        "castle-wall",
+        "castle-gate",
+        "guard-tower",
+        "drawbridge",
+        "banner-pole",
+        "village-hut",
+        "quintain",
+        "hay-bale",
+        "sign",
+        "barrel",
+      ],
+    },
+    neon: {
+      bg: "neon-city",
+      lethal: ["laser-grid"],
+      decor: [
+        "neon-pylon",
+        "holo-billboard",
+        "rooftop-vent",
+        "sky-bridge",
+        "traffic-signal",
+        "synth-sun",
+        "holo-sign",
+        "parking-meter",
+        "sign",
+        "barrel",
+      ],
+    },
+    sakura: {
+      bg: "sakura-springs",
+      lethal: ["leaping-koi", "hanabi-mortar", "torii-slammer", "petal-gust"],
+      decor: [
+        "sakura-tree",
+        "torii-gate",
+        "stone-lantern",
+        "koi-pond",
+        "bamboo-cluster",
+        "paper-lantern",
+        "koi-nobori",
+        "sign",
+        "barrel",
+      ],
+    },
+    farm: {
+      bg: "farm-frenzy",
+      lethal: ["windmill-sweeper", "combine-harvester", "pitchfork-slammer", "farm-tractor"],
+      decor: [
+        "red-barn",
+        "corn-row",
+        "farm-fence",
+        "water-tower",
+        "scarecrow",
+        "hay-bale",
+        "corn-stalk",
+        "milk-churn",
+        "sign",
+        "barrel",
+      ],
+    },
   };
   for (const [theme, want] of Object.entries(expectations)) {
     const level = generateRandomLevel(
@@ -193,6 +320,14 @@ it("uses each theme's own background and prefab pools", () => {
     "cavern-dark",
     "mystic-cave",
     "moon-surface",
+    "lost-temple",
+    "wild-west",
+    "buccaneer-bay",
+    "cloud-kingdom",
+    "medieval-kingdom",
+    "neon-city",
+    "sakura-springs",
+    "farm-frenzy",
   ]).toContain(random.backgroundTemplate);
 });
 
@@ -227,7 +362,7 @@ it("runs space levels at half gravity like the collection", () => {
 });
 
 it("keeps every flanked prefab at its clearance from the path", () => {
-  for (const theme of ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space"] as const) {
+  for (const theme of ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm"] as const) {
     const level = generateRandomLevel(
       { ...defaults(), theme, lethals: 12, decor: 12, name: `Clear ${theme}` },
       3,
@@ -255,11 +390,12 @@ it("keeps every flanked prefab at its clearance from the path", () => {
 });
 
 it("blocks the path with the requested percentage of lethals", () => {
+  // Fixed theme: "random" can roll the flanking-only temple pool (0 blocking).
   for (const [pct, seeds] of [[0, [1]], [40, [1, 2]], [100, [1]]] as const) {
     for (const seed of seeds) {
       const lethals = 10;
       const level = generateRandomLevel(
-        { ...defaults(), blockingPercent: pct, lethals, name: `Block ${pct}-${seed}` },
+        { ...defaults(), theme: "dungeon", blockingPercent: pct, lethals, name: `Block ${pct}-${seed}` },
         seed,
       );
       const path = pathOf(level);
@@ -315,7 +451,7 @@ it("needs at least 30 seconds on the ideal line like the import gate", () => {
 });
 
 it("beats generated levels back to back across every theme", () => {
-  const themes = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "random"] as const;
+  const themes = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "random"] as const;
   themes.forEach((theme, i) => {
     const level = generateRandomLevel(
       { ...defaults(), theme, name: `Streak ${theme}` },
@@ -324,7 +460,7 @@ it("beats generated levels back to back across every theme", () => {
     const elapsed = driveGeneratedLevelToCompletion(level);
     expect(elapsed, `${theme} within limit`).toBeLessThan(level.limit!);
   });
-}, 180000);
+}, 420000);
 
 it("beats the 0% and 100% blocking extremes", () => {
   const open = generateRandomLevel(
@@ -345,6 +481,7 @@ it("maps diversity 1/5/10 to 0%/50%/100% off-theme draws", () => {
   expect(diversityUnrelatedProb(10)).toBe(1);
   expect(DIVERSITY_POOL.length).toBeGreaterThan(50);
   expect(DIVERSITY_POOL).not.toContain("checkpoint");
+  expect(DIVERSITY_POOL).not.toContain("train");
   expect(RANDOM_DEFAULTS.diversity).toBe(1);
 });
 

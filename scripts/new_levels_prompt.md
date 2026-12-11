@@ -24,3 +24,9 @@ This time I want you to pay particular attention to some new constraints:
 
 As you complete each level collection, you should commit and push it to main.
 Fill out new_level_dev_notes.csv with the appropriate fields for each new level collection as you complete it, you can read the existing file contents to understand the format.
+
+When you add a new level collection, also wire it into the editor Randomize generator so theme "random" can roll it:
+* add a theme entry to THEMES plus its key to THEME_KEYS and to the RandomLevelParams theme union in src/level-random.ts (background template, ground texture/color, lethal pool with clearances, blocking subset, decor pools)
+* orient any hazards that aim, roll, patrol, or launch along a heading (cannons, trains, boulders, patrol lanes) relative to the road: flanked hazards must never reach the racing line, and blocking hazards must be survivable via the 15-unit weave in tests/level-random-drive.ts
+* add the theme to the dropdown and the validation list in src/level-editor.ts
+* extend tests/level-random.test.ts (theme expectations, clearance loop, drive streak) and run it: every theme must generate and drive to completion
