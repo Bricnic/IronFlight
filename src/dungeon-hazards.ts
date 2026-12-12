@@ -386,6 +386,42 @@ export const ANCHOR = {
   cruiseHeight: 14,
   sinkDepth: -4,
 } as const;
+/** Prefab liquids an anchor can dunk a hooked truck into. */
+export const ANCHOR_LIQUID_PREFABS = ["water", "shark-pool", "ocean"] as const;
+/** Solid liquids an anchor can dunk a hooked truck into. */
+export const ANCHOR_LIQUID_SOLIDS = ["lava", "slime"] as const;
+
+/**
+ * Nearest liquid center to (x, z) across liquid prefabs and solids, ranked
+ * by center distance. Null when the level holds no liquid at all.
+ */
+export function nearestLiquid(
+  prefabs: readonly { kind: string; x: number; z: number }[],
+  solids: readonly { kind: string; x: number; z: number }[],
+  x: number,
+  z: number,
+): { x: number; z: number } | null {
+  let best: { x: number; z: number } | null = null;
+  let bd = Infinity;
+  for (const pref of prefabs) {
+    if (!(ANCHOR_LIQUID_PREFABS as readonly string[]).includes(pref.kind))
+      continue;
+    const d = Math.hypot(pref.x - x, pref.z - z);
+    if (d < bd) {
+      bd = d;
+      best = { x: pref.x, z: pref.z };
+    }
+  }
+  for (const s of solids) {
+    if (!(ANCHOR_LIQUID_SOLIDS as readonly string[]).includes(s.kind)) continue;
+    const d = Math.hypot(s.x - x, s.z - z);
+    if (d < bd) {
+      bd = d;
+      best = { x: s.x, z: s.z };
+    }
+  }
+  return best;
+}
 /** Departing ship: sails the channel on its checkpoint trigger, then holds. */
 export const SHIP = {
   w: 24,

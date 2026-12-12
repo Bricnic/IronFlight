@@ -8,6 +8,7 @@ import {
   toTrack,
   validateCustomLevel,
   type CustomPrefab,
+  type CustomSolid,
 } from "../src/custom-level";
 import { dungeonHazards, SHIP } from "../src/dungeon-hazards";
 import { buildDungeonModel } from "../src/dungeon-view";
@@ -39,14 +40,18 @@ function fixture(
   name: string,
   prefabs: CustomPrefab[],
   checkpoints = [{ x: 0, z: 40 }],
+  lives?: number,
+  solids: CustomSolid[] = [],
 ) {
   const level = blankLevel(name);
   level.prefabs = prefabs;
   level.checkpoints = checkpoints;
+  level.solids.push(...solids);
   const track = toTrack(validateCustomLevel(level));
   registerCustomTrack(track);
   const sim = new Simulation();
-  sim.startTrack(track.id);
+  if (lives === undefined) sim.startTrack(track.id);
+  else sim.startTrack(track.id, "easy", lives);
   return sim;
 }
 
@@ -229,6 +234,173 @@ it("hooks chain touches and winches full-throttle trucks into the drink", () => 
       sim.step({ throttle: 1 });
     expect(sim.body.translation().x).toBeGreaterThan(startX + 10);
     expect(sim.status).toBe("wrecked");
+  } finally {
+    sim.dispose();
+  }
+});
+
+/** Park on the anchor chain until the hook fires; returns the mechanism. */
+function fireAnchor(sim: Simulation) {
+  const mech = sim.dungeon.mechanisms.find((m) => m.h.kind === "anchor")!;
+  sim.body.setTranslation({ x: 6, y: 2, z: 0 }, true);
+  for (let i = 0; i < 240 && !mech.anchor!.fired; i++) sim.step({ brake: 1 });
+  expect(mech.anchor!.fired).toBe(true);
+  return mech;
+}
+
+const ANCHOR_AT_ORIGIN: CustomPrefab = {
+  id: "a",
+  kind: "anchor",
+  x: 0,
+  z: 0,
+  yaw: Math.PI / 2,
+};
+
+it("dunks hooked trucks into the nearest slime solid", () => {
+  const sim = fixture(
+    "Anchor Slime",
+    [ANCHOR_AT_ORIGIN, { id: "w", kind: "water", x: 80, z: 0 }],
+    [{ x: 0, z: 40 }],
+    undefined,
+    [
+      {
+        id: "slime-1",
+        kind: "slime",
+        x: 36,
+        y: -0.2,
+        z: 10,
+        w: 20,
+        h: 0.5,
+        d: 20,
+        color: 0x4a7a2a,
+      },
+    ],
+  );
+  try {
+    expect(fireAnchor(sim).anchor!.target).toEqual({ x: 36, z: 10 });
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("dunks hooked trucks into the nearest lava solid", () => {
+  const sim = fixture(
+    "Anchor Lava",
+    [ANCHOR_AT_ORIGIN, { id: "w", kind: "water", x: 90, z: 0 }],
+    [{ x: 0, z: 40 }],
+    undefined,
+    [
+      {
+        id: "lava-1",
+        kind: "lava",
+        x: -40,
+        y: -0.2,
+        z: 6,
+        w: 20,
+        h: 0.5,
+        d: 20,
+        color: 0xa82300,
+      },
+    ],
+  );
+  try {
+    expect(fireAnchor(sim).anchor!.target).toEqual({ x: -40, z: 6 });
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("still prefers the closest water when no slime or lava is nearer", () => {
+  const sim = fixture(
+    "Anchor Water",
+    [ANCHOR_AT_ORIGIN, { id: "w", kind: "water", x: 25, z: 0 }],
+    [{ x: 0, z: 40 }],
+    undefined,
+    [
+      {
+        id: "slime-1",
+        kind: "slime",
+        x: 80,
+        y: -0.2,
+        z: 0,
+        w: 20,
+        h: 0.5,
+        d: 20,
+        color: 0x4a7a2a,
+      },
+    ],
+  );
+  try {
+    expect(fireAnchor(sim).anchor!.target).toEqual({ x: 25, z: 0 });
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("carries hooked trucks all the way into lava", () => {
+  const sim = fixture(
+    "Anchor Lava Dunk",
+    [ANCHOR_AT_ORIGIN],
+    [{ x: 0, z: 40 }],
+    undefined,
+    [
+      {
+        id: "lava-1",
+        kind: "lava",
+        x: 48,
+        y: -0.2,
+        z: 26,
+        w: 20,
+        h: 0.5,
+        d: 20,
+        color: 0xa82300,
+      },
+    ],
+  );
+  try {
+    fireAnchor(sim);
+    for (let i = 0; i < 2400 && sim.status === "driving"; i++)
+      sim.step({ throttle: 1 });
+    expect(sim.status).toBe("wrecked");
+    const p = sim.body.translation();
+    expect(Math.abs(p.x - 48)).toBeLessThan(10);
+    expect(Math.abs(p.z - 26)).toBeLessThan(10);
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("releases a hooked truck that loses a life, so the next life starts free", () => {
+  const sim = fixture(
+    "Anchor Release",
+    [ANCHOR_AT_ORIGIN, { id: "w", kind: "water", x: 40, z: 0 }],
+    [{ x: 0, z: 40 }],
+    2,
+  );
+  try {
+    const mech = () =>
+      sim.dungeon.mechanisms.find((m) => m.h.kind === "anchor")!;
+    fireAnchor(sim);
+    const anchorEvents = () =>
+      sim.damageEvents.filter((e) => e.source === "anchor").length;
+    expect(anchorEvents()).toBe(1);
+    sim.damage("chassis-front", 10000);
+    sim.run(4.5);
+    expect(sim.trackRun!.respawns).toBe(1);
+    expect(sim.status).toBe("driving");
+    expect(mech().anchor!.fired).toBe(false);
+    expect(mech().anchor!.ropeLen).toBe(0);
+    const home = mech().body!.translation();
+    expect(home.x).toBeCloseTo(0, 3);
+    expect(home.z).toBeCloseTo(0, 3);
+    const at = sim.body.translation();
+    expect(at.x).toBeCloseTo(0, 0);
+    expect(at.z).toBeCloseTo(-40, 0);
+    for (let i = 0; i < 60; i++) sim.step({});
+    const held = sim.body.translation();
+    expect(held.x).toBeCloseTo(at.x, 0);
+    expect(held.z).toBeCloseTo(at.z, 0);
+    expect(anchorEvents()).toBe(1);
   } finally {
     sim.dispose();
   }

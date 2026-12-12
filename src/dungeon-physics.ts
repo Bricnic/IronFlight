@@ -8,6 +8,7 @@ import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
 import {
   ANCHOR,
+  nearestLiquid,
   BALLOON,
   BIRTHDAY_CANDLE,
   BIRTHDAY_CARD,
@@ -2239,16 +2240,17 @@ export class DungeonPhysics {
       const hw = this.hookWorld(m);
       a.ropeLen =
         Math.hypot(hw.x - head.x, hw.y - head.y, hw.z - head.z) + ANCHOR.slack;
-      let bd = Infinity;
-      for (const pref of s.courseTrack?.custom?.prefabs ?? []) {
-        if (pref.kind !== "water" && pref.kind !== "shark-pool" && pref.kind !== "ocean") continue;
-        const d = Math.hypot(pref.x - m.h.x, pref.z - m.h.z);
-        if (d < bd) {
-          bd = d;
-          a.target = { x: pref.x, z: pref.z };
-        }
-      }
-      if (bd === Infinity) {
+      const dunk =
+        s.courseTrack?.custom &&
+        nearestLiquid(
+          s.courseTrack.custom.prefabs,
+          s.courseTrack.custom.solids,
+          m.h.x,
+          m.h.z,
+        );
+      if (dunk) {
+        a.target = dunk;
+      } else {
         const yaw = m.h.yaw ?? 0;
         a.target = { x: m.h.x + Math.sin(yaw) * 30, z: m.h.z + Math.cos(yaw) * 30 };
       }
@@ -3252,6 +3254,22 @@ export class DungeonPhysics {
         s.fireDamage(part.id, part.hp * 0.01 * DT * candleExposure);
     }
     return launched;
+  }
+  /**
+   * Unhook every anchor and winch it home: a respawned truck starts free,
+   * never dragged by the previous life's rope.
+   */
+  releaseAnchors() {
+    for (const m of this.mechanisms) {
+      if (m.h.kind !== "anchor" || !m.anchor) continue;
+      const a = m.anchor;
+      a.fired = false;
+      a.firedAt = 0;
+      a.hookLocal = { x: 0, y: 0, z: 0 };
+      a.ropeLen = 0;
+      a.target = { x: m.h.x, z: m.h.z };
+      m.body?.setTranslation({ x: m.h.x, y: m.h.y ?? 0, z: m.h.z }, true);
+    }
   }
   snapshot() {
     return {

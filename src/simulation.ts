@@ -2002,6 +2002,7 @@ export class Simulation {
     this.previousPosition.copy(this.body.translation());
     this.previousRotation.copy(this.body.rotation());
     this.status = "driving";
+    this.dungeon.releaseAnchors();
     this.lastRespawnAt = this.time;
     this.repairParts();
     this.inFlames = false;
