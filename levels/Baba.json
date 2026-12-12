@@ -1,0 +1,182 @@
+{
+  "name": "Baba",
+  "mode": "race",
+  "spawn": {
+    "x": 338.08310361626224,
+    "y": 2.1,
+    "z": -213.0170643098758,
+    "yaw": 0
+  },
+  "checkpoints": [
+    {
+      "x": -255.92769218248853,
+      "z": 268.7013007258704
+    }
+  ],
+  "solids": [
+    {
+      "id": "ground",
+      "kind": "ground",
+      "x": 37.203265540571024,
+      "y": -0.2517231466467962,
+      "z": 46.00063286799403,
+      "w": 674.9074574335599,
+      "h": 1.2,
+      "d": 549.1006819550466,
+      "color": 7176572,
+      "texture": "grass_ground"
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "carousel-1",
+      "kind": "carousel",
+      "x": -170.62259532538295,
+      "z": 151.62383911816536,
+      "y": 0,
+      "resizeScale": 3
+    },
+    {
+      "id": "carousel-2",
+      "kind": "carousel",
+      "x": 51.38388259637384,
+      "z": 11.257151363882997,
+      "y": 0,
+      "resizeScale": 5
+    },
+    {
+      "id": "carousel-3",
+      "kind": "carousel",
+      "x": -134.08547642464592,
+      "z": -114.46350531523403,
+      "y": 0,
+      "resizeScale": 3
+    },
+    {
+      "id": "carousel-4",
+      "kind": "carousel",
+      "x": 261.3435134396916,
+      "z": 177.18805182173006,
+      "y": 0,
+      "resizeScale": 3
+    },
+    {
+      "id": "carousel-5",
+      "kind": "carousel",
+      "x": 232.94638589512257,
+      "z": -120.31601219450559,
+      "y": 0,
+      "resizeScale": 3
+    },
+    {
+      "id": "carousel-6",
+      "kind": "carousel",
+      "x": 120.33598104727622,
+      "z": -178.07789003853065,
+      "y": 0,
+      "resizeScale": 1
+    },
+    {
+      "id": "carousel-7",
+      "kind": "carousel",
+      "x": -23.540431817666445,
+      "z": -179.79870967994685,
+      "y": 0,
+      "resizeScale": 1
+    },
+    {
+      "id": "carousel-8",
+      "kind": "carousel",
+      "x": 120.0300308198122,
+      "z": 250.07848218876404,
+      "y": 0,
+      "resizeScale": 1
+    },
+    {
+      "id": "carousel-9",
+      "kind": "carousel",
+      "x": -38.219456742588676,
+      "z": 248.36185390970365,
+      "y": 0,
+      "resizeScale": 1
+    },
+    {
+      "id": "carousel-10",
+      "kind": "carousel",
+      "x": 270.8714942429724,
+      "z": 32.3666255032424,
+      "y": 0,
+      "resizeScale": 1
+    },
+    {
+      "id": "cotton-candy-cart-11",
+      "kind": "cotton-candy-cart",
+      "x": 291.08301898163717,
+      "z": -215.06573137427065,
+      "y": 0,
+      "resizeScale": 4
+    },
+    {
+      "id": "cotton-candy-cart-12",
+      "kind": "cotton-candy-cart",
+      "x": 347.0927452051942,
+      "z": -41.69283676374519,
+      "y": 0,
+      "resizeScale": 4
+    },
+    {
+      "id": "cotton-candy-cart-13",
+      "kind": "cotton-candy-cart",
+      "x": 165.54400830159454,
+      "z": -204.96449258687002,
+      "y": 0,
+      "resizeScale": 4
+    },
+    {
+      "id": "cotton-candy-cart-14",
+      "kind": "cotton-candy-cart",
+      "x": 133.0364960815662,
+      "z": -125.1542075061088,
+      "y": 0,
+      "resizeScale": 4
+    },
+    {
+      "id": "cotton-candy-cart-15",
+      "kind": "cotton-candy-cart",
+      "x": 52.0221309704537,
+      "z": -206.73804614565418,
+      "y": 0,
+      "resizeScale": 4
+    },
+    {
+      "id": "cotton-candy-cart-16",
+      "kind": "cotton-candy-cart",
+      "x": -20.32545039956858,
+      "z": -123.82209021637956,
+      "y": 0,
+      "resizeScale": 4
+    },
+    {
+      "id": "cotton-candy-cart-17",
+      "kind": "cotton-candy-cart",
+      "x": 336.93714756326557,
+      "z": 62.775314838909736,
+      "y": 0,
+      "resizeScale": 4
+    },
+    {
+      "id": "cotton-candy-cart-18",
+      "kind": "cotton-candy-cart",
+      "x": 362.3971258851734,
+      "z": -178.02538353847612,
+      "y": 0,
+      "resizeScale": 4
+    }
+  ],
+  "medals": {
+    "gold": 30,
+    "silver": 45,
+    "bronze": 60
+  },
+  "backgroundTemplate": "pastoral-hills"
+}
