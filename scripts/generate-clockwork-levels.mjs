@@ -144,7 +144,9 @@ function arc(ctx, id, cx, cz, r, a0, a1, w = 16, pieces = 10) {
  * no ground under the gap (ground slabs must leave it open).
  */
 function jumpGap(ctx, id, x, zGap, gap = 14, landLen = 60) {
-  solid(ctx, "ramp", `${id}-lip`, x, 0.45, zGap - 4, 14, 8, {
+  // Farm-tuned lip size: short d=8 lips tip the truck at full speed, so the
+  // lip runs 12 long with its takeoff edge kept exactly at zGap.
+  solid(ctx, "ramp", `${id}-lip`, x, 1.3, zGap - 6, 14, 12, {
     h: 0.5, color: ROAD_TINT, texture: ROAD_TEX, angle: -0.45,
   });
   straight(ctx, `${id}-land`, x, zGap + gap, x, zGap + gap + landLen);
