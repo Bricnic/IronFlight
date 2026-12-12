@@ -16,7 +16,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "random";
   width: number;
   length: number;
   name: string;
@@ -414,9 +414,30 @@ const THEMES: Record<string, ThemeDef> = {
     ],
     decorProp: ["hay-bale", "corn-stalk", "milk-churn", "sign", "barrel"],
   },
+  underwater: {
+    background: "underwater-kingdom",
+    texture: "coast_sand_rocks_02",
+    color: 13624548,
+    lethal: [
+      { kind: "clam-snapper", clearance: 12 },
+      { kind: "eel-arc", clearance: 18 },
+      { kind: "bubble-geyser", clearance: 20 },
+    ],
+    // Snap-cycle clams weave like dungeon traps; eel discs stay flanking
+    // beyond weave reach, geysers lob away from the road.
+    blocking: ["clam-snapper"],
+    decorSolid: [
+      { kind: "coral-formation", clearance: 18 },
+      { kind: "shipwreck-hull", clearance: 40 },
+      { kind: "biolum-plant", clearance: 12 },
+      { kind: "sunken-column", clearance: 12 },
+      { kind: "glass-tunnel", clearance: 18 },
+    ],
+    decorProp: ["pearl-orb", "kelp-bundle", "sign", "barrel"],
+  },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),
@@ -575,6 +596,7 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
     "laser-grid",
     "torii-slammer",
     "pitchfork-slammer",
+    "clam-snapper",
   ]);
   const blockingPool = shuffle(theme.blocking);
   const legLens: number[] = [];
@@ -657,7 +679,8 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
         flankKind === "dragon" ||
         flankKind === "cannon" ||
         flankKind === "catapult" ||
-        flankKind === "hanabi-mortar"
+        flankKind === "hanabi-mortar" ||
+        flankKind === "bubble-geyser"
       ) {
         // Long zones, jets, and lobbed ordnance face away from the road,
         // never across it (+Z aim convention, like the lime-chomper).

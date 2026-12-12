@@ -454,6 +454,37 @@ export function buildPropModel(definition: PropState["definition"]) {
       hoop.rotation.x = Math.PI / 2;
       hoop.position.y = y;
     }
+  } else if (definition.kind === "pearl-orb") {
+    const dish = new T.MeshStandardMaterial({ color: 0xb87a9a, roughness: 0.6 });
+    const cup = mesh(new T.SphereGeometry(0.75, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), dish);
+    cup.rotation.x = Math.PI;
+    cup.position.y = 0.45;
+    mesh(new T.CylinderGeometry(0.3, 0.45, 0.3, 16), dish).position.y = -0.35;
+    mesh(
+      new T.SphereGeometry(0.45, 28, 20),
+      new T.MeshStandardMaterial({ color: 0xf2ede8, roughness: 0.2, metalness: 0.35, emissive: 0x6ac8ff, emissiveIntensity: 0.35 }),
+    ).position.y = 0.35;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      mesh(new T.SphereGeometry(0.09, 10, 8), new T.MeshStandardMaterial({ color: 0xbfe8ff, roughness: 0.2 })).position.set(
+        Math.cos(a) * 0.7, 0.5, Math.sin(a) * 0.7,
+      );
+    }
+  } else if (definition.kind === "kelp-bundle") {
+    const kelp = new T.MeshStandardMaterial({ color: 0x2e7a4a, roughness: 0.75, side: T.DoubleSide });
+    mesh(new T.CylinderGeometry(0.3, 0.4, 0.4, 12), new T.MeshStandardMaterial({ color: 0x5a5e63, roughness: 0.9 })).position.y = -0.7;
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const stalk = mesh(new T.CylinderGeometry(0.06, 0.09, 2.4, 8), kelp);
+      stalk.position.set(Math.cos(a) * 0.22, 0.5, Math.sin(a) * 0.22);
+      stalk.rotation.set(Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18);
+      const blade = mesh(new T.PlaneGeometry(0.4, 1.2), kelp);
+      blade.position.set(Math.cos(a) * 0.45, 1.3 + (i % 2) * 0.4, Math.sin(a) * 0.45);
+      blade.rotation.set(0.4, a, 0.25);
+      mesh(new T.SphereGeometry(0.11, 12, 8), new T.MeshStandardMaterial({ color: 0xc9d46a, roughness: 0.5 })).position.set(
+        Math.cos(a) * 0.3, 1.9, Math.sin(a) * 0.3,
+      );
+    }
   } else {
     const h = definition.kind === "trash" ? 1.3 : 1.4,
       r = definition.kind === "trash" ? 0.48 : 0.5;

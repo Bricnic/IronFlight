@@ -136,6 +136,13 @@ it("steps to the next and previous level with wraparound", () => {
     "Harvest Haul",
     "Silo Summit Sprint",
     "Farm Frenzy Dream",
+    "Coral Causeway",
+    "Electric Eel Alley",
+    "Sunken Palace",
+    "Tidal Trench",
+    "Abyssal Descent",
+    "Leviathan Lair",
+    "Underwater Kingdom Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -379,14 +386,28 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:silo-summit-sprint", -1)).toBe("custom:harvest-haul");
   expect(stepTrackId("custom:silo-summit-sprint", 1)).toBe("custom:farm-frenzy-dream");
   expect(stepTrackId("custom:farm-frenzy-dream", -1)).toBe("custom:silo-summit-sprint");
-  expect(stepTrackId("custom:farm-frenzy-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:farm-frenzy-dream");
+  expect(stepTrackId("custom:farm-frenzy-dream", 1)).toBe("custom:coral-causeway");
+  expect(stepTrackId("custom:coral-causeway", -1)).toBe("custom:farm-frenzy-dream");
+  expect(stepTrackId("custom:coral-causeway", 1)).toBe("custom:electric-eel-alley");
+  expect(stepTrackId("custom:electric-eel-alley", -1)).toBe("custom:coral-causeway");
+  expect(stepTrackId("custom:electric-eel-alley", 1)).toBe("custom:sunken-palace");
+  expect(stepTrackId("custom:sunken-palace", -1)).toBe("custom:electric-eel-alley");
+  expect(stepTrackId("custom:sunken-palace", 1)).toBe("custom:tidal-trench");
+  expect(stepTrackId("custom:tidal-trench", -1)).toBe("custom:sunken-palace");
+  expect(stepTrackId("custom:tidal-trench", 1)).toBe("custom:abyssal-descent");
+  expect(stepTrackId("custom:abyssal-descent", -1)).toBe("custom:tidal-trench");
+  expect(stepTrackId("custom:abyssal-descent", 1)).toBe("custom:leviathan-lair");
+  expect(stepTrackId("custom:leviathan-lair", -1)).toBe("custom:abyssal-descent");
+  expect(stepTrackId("custom:leviathan-lair", 1)).toBe("custom:underwater-kingdom-dream");
+  expect(stepTrackId("custom:underwater-kingdom-dream", -1)).toBe("custom:leviathan-lair");
+  expect(stepTrackId("custom:underwater-kingdom-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:underwater-kingdom-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:farm-frenzy-dream",
+    "custom:underwater-kingdom-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:farm-frenzy-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:underwater-kingdom-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

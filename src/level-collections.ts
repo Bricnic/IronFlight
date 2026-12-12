@@ -18,7 +18,8 @@ export type CollectionId =
   | "medieval-kingdom"
   | "neon-city"
   | "sakura-springs"
-  | "farm-frenzy";
+  | "farm-frenzy"
+  | "underwater-kingdom";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -314,6 +315,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:farm-frenzy-dream",
     ],
     dream: "custom:farm-frenzy-dream",
+  },
+  {
+    id: "underwater-kingdom",
+    name: "Underwater Kingdom",
+    theme:
+      "Sunken palace races with coral gardens, snapping clams, crackling eels and bubble geysers.",
+    art: "/collections/underwater-kingdom.jpg",
+    trackIds: [
+      "custom:coral-causeway",
+      "custom:electric-eel-alley",
+      "custom:sunken-palace",
+      "custom:tidal-trench",
+      "custom:abyssal-descent",
+      "custom:leviathan-lair",
+      "custom:underwater-kingdom-dream",
+    ],
+    dream: "custom:underwater-kingdom-dream",
   },
 ];
 

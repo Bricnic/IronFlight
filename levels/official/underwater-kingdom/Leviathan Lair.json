@@ -1,0 +1,1123 @@
+{
+  "name": "Leviathan Lair",
+  "mode": "race",
+  "spawn": {
+    "x": 0,
+    "y": 2,
+    "z": -20,
+    "yaw": 0
+  },
+  "checkpoints": [
+    {
+      "x": 0,
+      "z": 40
+    },
+    {
+      "x": 0,
+      "z": 90
+    },
+    {
+      "x": 15,
+      "z": 125
+    },
+    {
+      "x": 30,
+      "z": 160
+    },
+    {
+      "x": 30,
+      "z": 210
+    },
+    {
+      "x": 45,
+      "z": 245
+    },
+    {
+      "x": 60,
+      "z": 280
+    },
+    {
+      "x": 60,
+      "z": 330
+    },
+    {
+      "x": 60,
+      "z": 355
+    }
+  ],
+  "solids": [
+    {
+      "id": "g1",
+      "kind": "ground",
+      "x": 0,
+      "y": -0.6,
+      "z": 55,
+      "w": 170,
+      "h": 1.2,
+      "d": 170,
+      "color": 13624548,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "g2",
+      "kind": "ground",
+      "x": 60,
+      "y": -0.6,
+      "z": 195,
+      "w": 170,
+      "h": 1.2,
+      "d": 130,
+      "color": 13624548,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "g3a",
+      "kind": "ground",
+      "x": 60,
+      "y": -0.6,
+      "z": 280,
+      "w": 170,
+      "h": 1.2,
+      "d": 40,
+      "color": 13624548,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "g3b",
+      "kind": "ground",
+      "x": 60,
+      "y": -0.6,
+      "z": 342,
+      "w": 170,
+      "h": 1.2,
+      "d": 76,
+      "color": 13624548,
+      "texture": "coast_sand_rocks_02"
+    },
+    {
+      "id": "r-s1-0",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -21.87,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.21,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s1-1",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": -5.62,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.21,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s1-2",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 10.63,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.21,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s1-3",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 26.88,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.21,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s1-4",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 43.13,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.21,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s1-5",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 59.38,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.21,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s1-6",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 75.63,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.21,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s1-7",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 91.88,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.21,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-t1-0",
+      "kind": "road",
+      "x": 27.65,
+      "y": 0.02,
+      "z": 129.82,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 2.33,
+          "z": -7.82
+        },
+        {
+          "x": 2.32,
+          "z": 8.18
+        },
+        {
+          "x": -3.57,
+          "z": 7.72
+        },
+        {
+          "x": -1.08,
+          "z": -8.09
+        }
+      ]
+    },
+    {
+      "id": "r-t1-1",
+      "kind": "road",
+      "x": 23.02,
+      "y": 0.02,
+      "z": 129.08,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 3.53,
+          "z": -7.36
+        },
+        {
+          "x": 1.01,
+          "z": 8.45
+        },
+        {
+          "x": -4.74,
+          "z": 7.06
+        },
+        {
+          "x": 0.2,
+          "z": -8.16
+        }
+      ]
+    },
+    {
+      "id": "r-t1-2",
+      "kind": "road",
+      "x": 18.55,
+      "y": 0.02,
+      "z": 127.63,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 4.63,
+          "z": -6.71
+        },
+        {
+          "x": -0.32,
+          "z": 8.5
+        },
+        {
+          "x": -5.78,
+          "z": 6.24
+        },
+        {
+          "x": 1.47,
+          "z": -8.02
+        }
+      ]
+    },
+    {
+      "id": "r-t1-3",
+      "kind": "road",
+      "x": 14.37,
+      "y": 0.02,
+      "z": 125.5,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 5.63,
+          "z": -5.91
+        },
+        {
+          "x": -1.65,
+          "z": 8.35
+        },
+        {
+          "x": -6.69,
+          "z": 5.26
+        },
+        {
+          "x": 2.71,
+          "z": -7.7
+        }
+      ]
+    },
+    {
+      "id": "r-t1-4",
+      "kind": "road",
+      "x": 10.58,
+      "y": 0.02,
+      "z": 122.74,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 6.48,
+          "z": -4.95
+        },
+        {
+          "x": -2.93,
+          "z": 7.99
+        },
+        {
+          "x": -7.43,
+          "z": 4.14
+        },
+        {
+          "x": 3.88,
+          "z": -7.18
+        }
+      ]
+    },
+    {
+      "id": "r-t1-5",
+      "kind": "road",
+      "x": 7.26,
+      "y": 0.02,
+      "z": 119.42,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 7.18,
+          "z": -3.88
+        },
+        {
+          "x": -4.14,
+          "z": 7.43
+        },
+        {
+          "x": -7.99,
+          "z": 2.93
+        },
+        {
+          "x": 4.95,
+          "z": -6.48
+        }
+      ]
+    },
+    {
+      "id": "r-t1-6",
+      "kind": "road",
+      "x": 4.5,
+      "y": 0.02,
+      "z": 115.63,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 7.7,
+          "z": -2.71
+        },
+        {
+          "x": -5.26,
+          "z": 6.69
+        },
+        {
+          "x": -8.35,
+          "z": 1.65
+        },
+        {
+          "x": 5.91,
+          "z": -5.63
+        }
+      ]
+    },
+    {
+      "id": "r-t1-7",
+      "kind": "road",
+      "x": 2.37,
+      "y": 0.02,
+      "z": 111.45,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 8.02,
+          "z": -1.47
+        },
+        {
+          "x": -6.24,
+          "z": 5.78
+        },
+        {
+          "x": -8.5,
+          "z": 0.32
+        },
+        {
+          "x": 6.71,
+          "z": -4.63
+        }
+      ]
+    },
+    {
+      "id": "r-t1-8",
+      "kind": "road",
+      "x": 0.92,
+      "y": 0.02,
+      "z": 106.98,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 8.16,
+          "z": -0.2
+        },
+        {
+          "x": -7.06,
+          "z": 4.74
+        },
+        {
+          "x": -8.45,
+          "z": -1.01
+        },
+        {
+          "x": 7.36,
+          "z": -3.53
+        }
+      ]
+    },
+    {
+      "id": "r-t1-9",
+      "kind": "road",
+      "x": 0.18,
+      "y": 0.02,
+      "z": 102.35,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 8.09,
+          "z": 1.08
+        },
+        {
+          "x": -7.72,
+          "z": 3.57
+        },
+        {
+          "x": -8.18,
+          "z": -2.32
+        },
+        {
+          "x": 7.82,
+          "z": -2.33
+        }
+      ]
+    },
+    {
+      "id": "r-s2-0",
+      "kind": "road",
+      "x": 30,
+      "y": 0.02,
+      "z": 138.33,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.63,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s2-1",
+      "kind": "road",
+      "x": 30,
+      "y": 0.02,
+      "z": 155,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.62,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s2-2",
+      "kind": "road",
+      "x": 30,
+      "y": 0.02,
+      "z": 171.67,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.63,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s2-3",
+      "kind": "road",
+      "x": 30,
+      "y": 0.02,
+      "z": 188.33,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.63,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s2-4",
+      "kind": "road",
+      "x": 30,
+      "y": 0.02,
+      "z": 205,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.62,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s2-5",
+      "kind": "road",
+      "x": 30,
+      "y": 0.02,
+      "z": 221.67,
+      "w": 16,
+      "h": 0.06,
+      "d": 16.63,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-t2-0",
+      "kind": "road",
+      "x": 57.65,
+      "y": 0.02,
+      "z": 259.82,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 2.33,
+          "z": -7.82
+        },
+        {
+          "x": 2.32,
+          "z": 8.18
+        },
+        {
+          "x": -3.57,
+          "z": 7.72
+        },
+        {
+          "x": -1.08,
+          "z": -8.09
+        }
+      ]
+    },
+    {
+      "id": "r-t2-1",
+      "kind": "road",
+      "x": 53.02,
+      "y": 0.02,
+      "z": 259.08,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 3.53,
+          "z": -7.36
+        },
+        {
+          "x": 1.01,
+          "z": 8.45
+        },
+        {
+          "x": -4.74,
+          "z": 7.06
+        },
+        {
+          "x": 0.2,
+          "z": -8.16
+        }
+      ]
+    },
+    {
+      "id": "r-t2-2",
+      "kind": "road",
+      "x": 48.55,
+      "y": 0.02,
+      "z": 257.63,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 4.63,
+          "z": -6.71
+        },
+        {
+          "x": -0.32,
+          "z": 8.5
+        },
+        {
+          "x": -5.78,
+          "z": 6.24
+        },
+        {
+          "x": 1.47,
+          "z": -8.02
+        }
+      ]
+    },
+    {
+      "id": "r-t2-3",
+      "kind": "road",
+      "x": 44.37,
+      "y": 0.02,
+      "z": 255.5,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 5.63,
+          "z": -5.91
+        },
+        {
+          "x": -1.65,
+          "z": 8.35
+        },
+        {
+          "x": -6.69,
+          "z": 5.26
+        },
+        {
+          "x": 2.71,
+          "z": -7.7
+        }
+      ]
+    },
+    {
+      "id": "r-t2-4",
+      "kind": "road",
+      "x": 40.58,
+      "y": 0.02,
+      "z": 252.74,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 6.48,
+          "z": -4.95
+        },
+        {
+          "x": -2.93,
+          "z": 7.99
+        },
+        {
+          "x": -7.43,
+          "z": 4.14
+        },
+        {
+          "x": 3.88,
+          "z": -7.18
+        }
+      ]
+    },
+    {
+      "id": "r-t2-5",
+      "kind": "road",
+      "x": 37.26,
+      "y": 0.02,
+      "z": 249.42,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 7.18,
+          "z": -3.88
+        },
+        {
+          "x": -4.14,
+          "z": 7.43
+        },
+        {
+          "x": -7.99,
+          "z": 2.93
+        },
+        {
+          "x": 4.95,
+          "z": -6.48
+        }
+      ]
+    },
+    {
+      "id": "r-t2-6",
+      "kind": "road",
+      "x": 34.5,
+      "y": 0.02,
+      "z": 245.63,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 7.7,
+          "z": -2.71
+        },
+        {
+          "x": -5.26,
+          "z": 6.69
+        },
+        {
+          "x": -8.35,
+          "z": 1.65
+        },
+        {
+          "x": 5.91,
+          "z": -5.63
+        }
+      ]
+    },
+    {
+      "id": "r-t2-7",
+      "kind": "road",
+      "x": 32.37,
+      "y": 0.02,
+      "z": 241.45,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 8.02,
+          "z": -1.47
+        },
+        {
+          "x": -6.24,
+          "z": 5.78
+        },
+        {
+          "x": -8.5,
+          "z": 0.32
+        },
+        {
+          "x": 6.71,
+          "z": -4.63
+        }
+      ]
+    },
+    {
+      "id": "r-t2-8",
+      "kind": "road",
+      "x": 30.92,
+      "y": 0.02,
+      "z": 236.98,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 8.16,
+          "z": -0.2
+        },
+        {
+          "x": -7.06,
+          "z": 4.74
+        },
+        {
+          "x": -8.45,
+          "z": -1.01
+        },
+        {
+          "x": 7.36,
+          "z": -3.53
+        }
+      ]
+    },
+    {
+      "id": "r-t2-9",
+      "kind": "road",
+      "x": 30.18,
+      "y": 0.02,
+      "z": 232.35,
+      "w": 17,
+      "h": 0.06,
+      "d": 4.42,
+      "color": 12113112,
+      "texture": "monastery_stone_floor",
+      "footprint": [
+        {
+          "x": 8.09,
+          "z": 1.08
+        },
+        {
+          "x": -7.72,
+          "z": 3.57
+        },
+        {
+          "x": -8.18,
+          "z": -2.32
+        },
+        {
+          "x": 7.82,
+          "z": -2.33
+        }
+      ]
+    },
+    {
+      "id": "r-s3-0",
+      "kind": "road",
+      "x": 60,
+      "y": 0.02,
+      "z": 266.66,
+      "w": 16,
+      "h": 0.06,
+      "d": 13.29,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s3-1",
+      "kind": "road",
+      "x": 60,
+      "y": 0.02,
+      "z": 280,
+      "w": 16,
+      "h": 0.06,
+      "d": 13.3,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "r-s3-2",
+      "kind": "road",
+      "x": 60,
+      "y": 0.02,
+      "z": 293.34,
+      "w": 16,
+      "h": 0.06,
+      "d": 13.29,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "j1-lip",
+      "kind": "ramp",
+      "x": 60,
+      "y": 0.2,
+      "z": 296,
+      "w": 14,
+      "h": 0.5,
+      "d": 8,
+      "angle": -0.45,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "j1-land-0",
+      "kind": "road",
+      "x": 60,
+      "y": 0.02,
+      "z": 321,
+      "w": 16,
+      "h": 0.06,
+      "d": 13.96,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "j1-land-1",
+      "kind": "road",
+      "x": 60,
+      "y": 0.02,
+      "z": 335,
+      "w": 16,
+      "h": 0.06,
+      "d": 13.96,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "j1-land-2",
+      "kind": "road",
+      "x": 60,
+      "y": 0.02,
+      "z": 349,
+      "w": 16,
+      "h": 0.06,
+      "d": 13.96,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    },
+    {
+      "id": "j1-land-3",
+      "kind": "road",
+      "x": 60,
+      "y": 0.02,
+      "z": 363,
+      "w": 16,
+      "h": 0.06,
+      "d": 13.96,
+      "color": 12113112,
+      "texture": "monastery_stone_floor"
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "gold-star-1",
+      "kind": "gold-star",
+      "x": 70,
+      "z": 345,
+      "y": 2
+    },
+    {
+      "id": "eel-1",
+      "kind": "eel-arc",
+      "x": 14,
+      "z": 50
+    },
+    {
+      "id": "clam-1",
+      "kind": "clam-snapper",
+      "x": 0,
+      "z": 90
+    },
+    {
+      "id": "geyser-1",
+      "kind": "bubble-geyser",
+      "x": 20,
+      "z": 150
+    },
+    {
+      "id": "clam-2",
+      "kind": "clam-snapper",
+      "x": 28,
+      "z": 180
+    },
+    {
+      "id": "geyser-2",
+      "kind": "bubble-geyser",
+      "x": 68,
+      "z": 270
+    },
+    {
+      "id": "clam-3",
+      "kind": "clam-snapper",
+      "x": 56,
+      "z": 340
+    },
+    {
+      "id": "tunnel-1",
+      "kind": "glass-tunnel",
+      "x": 0,
+      "z": 30
+    },
+    {
+      "id": "shipwreck-hull-9",
+      "kind": "shipwreck-hull",
+      "x": -30,
+      "z": 80
+    },
+    {
+      "id": "biolum-plant-10",
+      "kind": "biolum-plant",
+      "x": 90,
+      "z": 220
+    },
+    {
+      "id": "column-1",
+      "kind": "sunken-column",
+      "x": -19,
+      "z": 60
+    },
+    {
+      "id": "biolum-plant-12",
+      "kind": "biolum-plant",
+      "x": 90,
+      "z": 290,
+      "scale": 1.5
+    },
+    {
+      "id": "coral-formation-13",
+      "kind": "coral-formation",
+      "x": -14,
+      "z": 30
+    },
+    {
+      "id": "coral-formation-14",
+      "kind": "coral-formation",
+      "x": 14,
+      "z": 70,
+      "scale": 1.25
+    },
+    {
+      "id": "coral-formation-15",
+      "kind": "coral-formation",
+      "x": 10,
+      "z": 150,
+      "scale": 1.5
+    },
+    {
+      "id": "coral-formation-16",
+      "kind": "coral-formation",
+      "x": 50,
+      "z": 196,
+      "scale": 1.25
+    },
+    {
+      "id": "coral-formation-17",
+      "kind": "coral-formation",
+      "x": 20,
+      "z": 255
+    },
+    {
+      "id": "coral-formation-18",
+      "kind": "coral-formation",
+      "x": 74,
+      "z": 292,
+      "scale": 1.25
+    },
+    {
+      "id": "coral-formation-19",
+      "kind": "coral-formation",
+      "x": 46,
+      "z": 355,
+      "scale": 1.5
+    },
+    {
+      "id": "leviathan-kelp-1",
+      "kind": "kelp-bundle",
+      "x": 1,
+      "z": 50
+    },
+    {
+      "id": "leviathan-kelp-2",
+      "kind": "kelp-bundle",
+      "x": 61,
+      "z": 285
+    },
+    {
+      "id": "leviathan-orb",
+      "kind": "pearl-orb",
+      "x": 66,
+      "z": 345
+    },
+    {
+      "id": "leviathan-sign",
+      "kind": "sign",
+      "x": 24,
+      "z": 156
+    },
+    {
+      "id": "leviathan-barrel",
+      "kind": "barrel",
+      "x": 45,
+      "z": 230
+    }
+  ],
+  "medals": {
+    "gold": 61,
+    "silver": 85,
+    "bronze": 116
+  },
+  "limit": 152,
+  "backgroundTemplate": "underwater-kingdom"
+}

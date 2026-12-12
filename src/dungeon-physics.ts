@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -164,6 +164,15 @@ import {
   harvesterLane,
   TRACTOR,
   tractorLane,
+  CLAM_BED,
+  UW_CORAL,
+  UW_HULL,
+  UW_BIOLUM,
+  UW_COLUMN,
+  UW_TUNNEL,
+  EEL_ARC,
+  BUBBLE_GEYSER,
+  GEYSER_BASE,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -203,6 +212,8 @@ type Mechanism = {
   cannon?: { next: number; balls: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   storm?: { next: number; last: number };
   hanabi?: { next: number; pending: number | null; lastBlast: number };
+  eel?: { next: number; last: number };
+  geyser?: { next: number; pending: number | null; lastBlast: number };
   tractor?: { lastHit: number };
   catapult?: { next: number; last: number; stones: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   pelican?: {
@@ -1100,6 +1111,30 @@ export class DungeonPhysics {
     } else if (h.kind === "farm-tractor") {
       // Patrol lane only: code handles draft boost and contact damage.
       m.tractor = { lastHit: -Infinity };
+    } else if (h.kind === "clam-snapper") {
+      // Snap-strike zone (DUNGEON_STRIKE): bed rocks are solid, the shell is the strike.
+      solid(CLAM_BED.w, CLAM_BED.h, CLAM_BED.d, -CLAM_BED.x, 0);
+      solid(CLAM_BED.w, CLAM_BED.h, CLAM_BED.d, CLAM_BED.x, 0);
+    } else if (h.kind === "eel-arc") {
+      // Radial strike zone only: no static collider, like the storm cells.
+      m.eel = { next: h.delay ?? (h.phase % EEL_ARC.period), last: -Infinity };
+    } else if (h.kind === "bubble-geyser") {
+      solid(GEYSER_BASE.w, GEYSER_BASE.h, GEYSER_BASE.d, 0, 0);
+      m.geyser = { next: h.delay ?? (h.phase % BUBBLE_GEYSER.period), pending: null, lastBlast: -Infinity };
+    } else if (isUnderwaterDecor(h.kind)) {
+      // Bumpable scenery only: underwater decor has no strike entry, so after() never fires.
+      if (h.kind === "coral-formation") {
+        solid(UW_CORAL.w, UW_CORAL.h, UW_CORAL.d, 0, 0);
+      } else if (h.kind === "shipwreck-hull") {
+        solid(UW_HULL.w, UW_HULL.h, UW_HULL.d, 0, 0);
+      } else if (h.kind === "biolum-plant") {
+        solid(UW_BIOLUM.w, UW_BIOLUM.h, UW_BIOLUM.d, 0, 0);
+      } else if (h.kind === "sunken-column") {
+        solid(UW_COLUMN.w, UW_COLUMN.h, UW_COLUMN.d, 0, 0);
+      } else if (h.kind === "glass-tunnel") {
+        solid(UW_TUNNEL.postW, UW_TUNNEL.postH, UW_TUNNEL.postD, -UW_TUNNEL.postX, 0);
+        solid(UW_TUNNEL.postW, UW_TUNNEL.postH, UW_TUNNEL.postD, UW_TUNNEL.postX, 0);
+      }
     } else if (isFarmDecor(h.kind)) {
       // Bumpable scenery only: farm decor has no strike entry, so after() never fires.
       if (h.kind === "red-barn") {
@@ -1203,6 +1238,9 @@ export class DungeonPhysics {
       }
       if (m.h.kind === "storm-cloud" && m.storm) {
         this.fireStorm(m);
+      }
+      if (m.h.kind === "eel-arc" && m.eel) {
+        this.fireEel(m);
       }
       if (m.h.kind === "catapult" && m.catapult) {
         this.fireCatapult(m);
@@ -1781,6 +1819,46 @@ export class DungeonPhysics {
       part: "chassis-front",
       time: s.time,
     });
+  }
+  /** Eel arc: periodic radial discharge, lethal inside its radius. */
+  private fireEel(m: Mechanism) {
+    const s = this.sim;
+    const eel = m.eel!;
+    if (s.status !== "driving") return;
+    if (s.time < eel.next) return;
+    eel.next += EEL_ARC.period;
+    eel.last = s.time;
+    const p = s.body.translation();
+    const dx = p.x - m.h.x, dz = p.z - m.h.z;
+    if (dx * dx + dz * dz > EEL_ARC.radius * EEL_ARC.radius) return;
+    if (Math.abs(p.y - ((m.h.y ?? 0) + 1.5)) > 4) return;
+    m.contacts++;
+    s.damage("chassis-front", EEL_ARC.damage);
+    s.damageEvents.push({
+      source: "eel-arc",
+      part: "chassis-front",
+      time: s.time,
+    });
+  }
+  /** Bubble geyser: vents a timed shell onto its fixed target, lethal burst. */
+  private geyserBlast(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    const shells = m.geyser!;
+    if (s.status !== "driving") return;
+    if (shells.pending === null && s.time >= shells.next) {
+      shells.pending = s.time + BUBBLE_GEYSER.fuse;
+      shells.next += BUBBLE_GEYSER.period;
+    }
+    if (shells.pending === null || s.time < shells.pending) return;
+    shells.pending = null;
+    shells.lastBlast = s.time;
+    const yaw = m.h.yaw ?? 0;
+    const tx = m.h.x + Math.sin(yaw) * BUBBLE_GEYSER.range;
+    const tz = m.h.z + Math.cos(yaw) * BUBBLE_GEYSER.range;
+    if (Math.hypot(p.x - tx, p.z - tz) > BUBBLE_GEYSER.radius) return;
+    m.contacts++;
+    s.damage("chassis-front", 10000);
+    s.damageEvents.push({ source: "bubble-geyser", part: "chassis-front", time: s.time });
   }
   /** Oncoming train: launches once near the crossing, lethal on contact. */
   private rollTrain(m: Mechanism, p: R.Vector) {
@@ -2865,6 +2943,10 @@ export class DungeonPhysics {
         if (m.hanabi) this.hanabiBlast(m, p);
         continue;
       }
+      if (h.kind === "bubble-geyser") {
+        if (m.geyser) this.geyserBlast(m, p);
+        continue;
+      }
       if (h.kind === "petal-gust") {
         this.gustPush(m, p);
         continue;
@@ -3078,6 +3160,8 @@ export class DungeonPhysics {
                               ? koiLeapPose(this.sim.time + (m.h.delay ?? m.h.phase)).active
                               : m.h.kind === "hanabi-mortar"
                                 ? m.hanabi?.pending !== null && m.hanabi?.pending !== undefined
+                              : m.h.kind === "bubble-geyser"
+                                ? m.geyser?.pending !== null && m.geyser?.pending !== undefined
                                 : m.h.kind === "petal-gust"
                                   ? petalGustBlowing(this.sim.time + (m.h.delay ?? m.h.phase))
                                   : snapStriking(this.sim.time + m.h.phase)),

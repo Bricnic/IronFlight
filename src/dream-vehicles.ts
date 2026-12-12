@@ -1668,6 +1668,93 @@ const barnstormer = vehicle(
   },
 );
 
+const abyssDiver = vehicle(
+  "abyss-diver",
+  "Abyss Diver",
+  "A deep-teal submersible pickup with a spinning sonar dome, periscope, porthole doors and a treasure bed. Dive the trench.",
+  [0x1a5a7a, 0xbfe8ff, 0xd8a833, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const teal = finish(0x1a5a7a, 0.4, 0.3);
+    const brass = finish(0xd8a833, 0.35, 0.8);
+    const glass = finish(0x9fd4e8, 0.15, 0.4);
+    const steel = finish(0x9aa0a8, 0.35, 0.8);
+    // Hood: brass diving-helmet emblem with a glass faceplate.
+    k.mesh("hood", new T.SphereGeometry(0.42, 28, 20), [0, 0.72, 1.8], brass);
+    k.mesh("hood", new T.CylinderGeometry(0.26, 0.26, 0.1, 24), [0, 0.72, 2.14], glass)
+      .rotation.x = Math.PI / 2;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      k.mesh("hood", new T.SphereGeometry(0.06, 12, 8),
+        [Math.cos(a) * 0.42, 0.72 + Math.sin(a) * 0.42, 1.8], brass);
+    }
+    // Roof: periscope with a spinning sonar dome facing back.
+    k.bar("roof", [0.45, 1.4, -0.5], [0.45, 2.3, -0.5], 0.09, brass);
+    k.bar("roof", [0.45, 2.3, -0.5], [0.45, 2.3, -0.1], 0.09, brass);
+    k.mesh("roof", new T.BoxGeometry(0.22, 0.22, 0.3), [0.45, 2.3, 0.02], glass);
+    for (const sx of [-1, 1])
+      k.bar("roof", [sx * 0.55 - 0.45, 1.4, -0.9], [sx * 0.3 - 0.45, 2.1, -0.9], 0.05, steel);
+    const sonar = new T.Group();
+    const dome = new T.Mesh(new T.SphereGeometry(0.45, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2), glass);
+    dome.castShadow = dome.receiveShadow = true;
+    sonar.add(dome);
+    for (let i = 0; i < 3; i++) {
+      const fin = new T.Mesh(new T.BoxGeometry(0.06, 0.5, 0.9), brass);
+      fin.position.y = 0.25;
+      const arm = new T.Group();
+      arm.rotation.y = (i / 3) * Math.PI * 2;
+      arm.add(fin);
+      sonar.add(arm);
+    }
+    sonar.traverse((o) => {
+      if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = true;
+    });
+    k.groups.roof.add(sonar);
+    sonar.position.set(-0.45, 2.1, -0.9).sub(k.groups.roof.position);
+    spinnersOf(k.root).push({ node: sonar, base: 0, speed: 1.8, axis: "y" });
+    const beaconMat = new T.MeshStandardMaterial({
+      color: 0xbfe8ff,
+      emissive: 0x4de8ff,
+      emissiveIntensity: 1.6,
+      roughness: 0.4,
+    });
+    k.mesh("roof", new T.SphereGeometry(0.14, 18, 12), [0, 1.52, -0.05], beaconMat);
+    twinklesOf(k.root).push({ mat: beaconMat, phase: 0.7, base: 1.6 });
+    mountedBeacon(k, [0, 1.51, 0.35], 0x4de8ff);
+    // Bed: treasure chest with a pearl hoard and oxygen tanks.
+    k.mesh("bed", new T.BoxGeometry(1.1, 0.6, 0.7), [-0.5, 0.85, -1.85], finish(0x5a4028, 0.8, 0));
+    k.mesh("bed", new T.CylinderGeometry(0.35, 0.35, 1.1, 20, 1, false, 0, Math.PI),
+      [-0.5, 1.15, -1.85], brass).rotation.z = Math.PI / 2;
+    k.mesh("bed", new T.SphereGeometry(0.2, 20, 14), [-0.5, 1.2, -1.85],
+      finish(0xf2ede8, 0.2, 0.35));
+    for (const x of [0.35, 0.75]) {
+      const tank = k.mesh("bed", new T.CapsuleGeometry(0.16, 0.6, 8, 18), [x, 0.95, -1.85], teal);
+      void tank;
+      k.mesh("bed", new T.TorusGeometry(0.16, 0.03, 8, 20), [x, 0.95, -1.85], brass)
+        .rotation.x = 0;
+    }
+    // Doors: brass portholes with glass centers and kelp decals.
+    for (const side of sides) {
+      k.mesh(door(side), new T.TorusGeometry(0.3, 0.07, 12, 28),
+        [side * 1.24, 0.45, -0.2], brass).rotation.y = Math.PI / 2;
+      k.mesh(door(side), new T.CircleGeometry(0.28, 24),
+        [side * 1.245, 0.45, -0.2], glass).rotation.y = side * Math.PI / 2;
+      k.bar(door(side), [side * 1.26, 0.05, 0.7], [side * 1.26, 0.55, 0.7], 0.045,
+        finish(0x2e7a4a, 0.7, 0));
+      k.mesh(door(side), new T.SphereGeometry(0.09, 12, 8), [side * 1.27, 0.62, 0.7],
+        finish(0xc9d46a, 0.5, 0));
+    }
+    // Bumpers: harpoon rack with three brass-tipped shafts.
+    for (const x of [-0.6, 0, 0.6]) {
+      k.bar("bumper-front", [x, 0.2, 2.75], [x, 0.2, 3.3], 0.045, steel);
+      k.mesh("bumper-front", new T.ConeGeometry(0.07, 0.3, 12), [x, 0.2, 3.42], brass)
+        .rotation.x = Math.PI / 2;
+    }
+    k.bar("bumper-front", [-0.6, 0.2, 2.9], [0.6, 0.2, 2.9], 0.05, brass);
+    k.mesh("bumper-front", new T.BoxGeometry(0.5, 0.3, 0.08), [0, 0.28, 2.72], teal);
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -1686,6 +1773,7 @@ export const DREAM_VEHICLES = [
   gridRunner,
   petalDrifter,
   barnstormer,
+  abyssDiver,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

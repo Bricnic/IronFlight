@@ -75,6 +75,8 @@ export const PROP_PREFAB_KINDS = [
   "koi-nobori",
   "corn-stalk",
   "milk-churn",
+  "pearl-orb",
+  "kelp-bundle",
 ] as const;
 export const COMIC_PREFAB_KINDS = [
   "book",
@@ -471,6 +473,28 @@ export type FarmHazardKind = (typeof FARM_HAZARD_KINDS)[number];
 export function isFarmHazard(kind: string): kind is FarmHazardKind {
   return (FARM_HAZARD_KINDS as readonly string[]).includes(kind);
 }
+/** Underwater decor: solid non-lethal sunken scenery. */
+export const UNDERWATER_PREFAB_KINDS = [
+  "coral-formation",
+  "shipwreck-hull",
+  "biolum-plant",
+  "sunken-column",
+  "glass-tunnel",
+] as const;
+export type UnderwaterKind = (typeof UNDERWATER_PREFAB_KINDS)[number];
+export function isUnderwaterDecor(kind: string): kind is UnderwaterKind {
+  return (UNDERWATER_PREFAB_KINDS as readonly string[]).includes(kind);
+}
+/** Underwater hazards: snap-cycle clams, radial eel arcs, lobbed geyser bursts. */
+export const UNDERWATER_HAZARD_KINDS = [
+  "clam-snapper",
+  "eel-arc",
+  "bubble-geyser",
+] as const;
+export type UnderwaterHazardKind = (typeof UNDERWATER_HAZARD_KINDS)[number];
+export function isUnderwaterHazard(kind: string): kind is UnderwaterHazardKind {
+  return (UNDERWATER_HAZARD_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -521,6 +545,8 @@ export const DUNGEON_PREFAB_KINDS = [
   ...SAKURA_HAZARD_KINDS,
   ...FARM_PREFAB_KINDS,
   ...FARM_HAZARD_KINDS,
+  ...UNDERWATER_PREFAB_KINDS,
+  ...UNDERWATER_HAZARD_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;
@@ -1048,14 +1074,17 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         (JAW_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (SAKURA_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (FARM_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
+        (UNDERWATER_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         p?.kind === "hay-bale" ||
         p?.kind === "corn-stalk" ||
         p?.kind === "milk-churn" ||
+        p?.kind === "pearl-orb" ||
+        p?.kind === "kelp-bundle" ||
         p?.kind === "snowman" ||
         p?.kind === "birthday-card" ||
         p?.kind === "bouncy-castle" ||
         p?.kind === "gold-star",
-      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, hay bales, corn stalks, milk churns, snowmen, birthday cards, bouncy castles and gold stars`,
+      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, snowmen, birthday cards, bouncy castles and gold stars`,
     );
     check(
       errors,
@@ -1089,10 +1118,12 @@ export function validateCustomLevel(input: unknown): CustomLevel {
           p?.kind === "petal-gust" ||
           p?.kind === "windmill-sweeper" ||
           p?.kind === "combine-harvester" ||
-          p?.kind === "farm-tractor") &&
+          p?.kind === "farm-tractor" ||
+          p?.kind === "eel-arc" ||
+          p?.kind === "bubble-geyser") &&
           finite(p.delay) &&
           p.delay >= 0),
-      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester or farm-tractor`,
+      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc or bubble-geyser`,
     );
   }
   for (const [i, item] of [spawn, ...solids, ...prefabs, ...checkpoints, ...collectibles, ...demolish, ...rings].entries()) {

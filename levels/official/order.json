@@ -528,5 +528,40 @@
     "file": "/official/farm-frenzy/Farm Frenzy Dream.json",
     "thumbnail": "/tracks/farm-frenzy-dream.png",
     "description": "Tour the sunny farm, earn wings and fly the pasture gorge to the barn finish."
+  },
+  {
+    "file": "/official/underwater-kingdom/Coral Causeway.json",
+    "thumbnail": "/tracks/coral-causeway.png",
+    "description": "Causeway west past coral gardens, a snapping clam and a creek jump to the reef line."
+  },
+  {
+    "file": "/official/underwater-kingdom/Electric Eel Alley.json",
+    "thumbnail": "/tracks/electric-eel-alley.png",
+    "description": "Thread the column slalom west past a crackling eel arc and a timed clam."
+  },
+  {
+    "file": "/official/underwater-kingdom/Sunken Palace.json",
+    "thumbnail": "/tracks/sunken-palace.png",
+    "description": "Run the palace S-curves past brine pools, three killers and a creek jump."
+  },
+  {
+    "file": "/official/underwater-kingdom/Tidal Trench.json",
+    "thumbnail": "/tracks/tidal-trench.png",
+    "description": "Wind the trench chicane past three clams and grab the star over the jump gap."
+  },
+  {
+    "file": "/official/underwater-kingdom/Abyssal Descent.json",
+    "thumbnail": "/tracks/abyssal-descent.png",
+    "description": "Descend over two creek jumps between five blocking deep-sea traps."
+  },
+  {
+    "file": "/official/underwater-kingdom/Leviathan Lair.json",
+    "thumbnail": "/tracks/leviathan-lair.png",
+    "description": "The lair finale: S-curves, six killers, geyser bursts and a trench-gate jump."
+  },
+  {
+    "file": "/official/underwater-kingdom/Underwater Kingdom Dream.json",
+    "thumbnail": "/tracks/underwater-kingdom-dream.png",
+    "description": "Tour the sunken kingdom, earn wings and fly the abyssal trench to the palace finish."
   }
 ]

@@ -1,5 +1,5 @@
 import type { Track } from "./tracks.ts";
-import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind, type FarmHazardKind, type SakuraHazardKind } from "./custom-level.ts";
+import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind, type FarmHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
 export type DungeonKind = (typeof DUNGEON_PREFAB_KINDS)[number];
 export type DungeonHazard = {
   id: string;
@@ -77,7 +77,8 @@ export const DUNGEON_STRIKE: Record<
   | ChristmasLethalKind
   | Extract<BayHazardKind, "kraken-tentacle">
   | Extract<SakuraHazardKind, "torii-slammer">
-  | Extract<FarmHazardKind, "pitchfork-slammer">,
+  | Extract<FarmHazardKind, "pitchfork-slammer">
+  | Extract<UnderwaterHazardKind, "clam-snapper">,
   { radius: number; slam: number }
 > = {
   hands: { radius: 8, slam: 4 },
@@ -104,6 +105,7 @@ export const DUNGEON_STRIKE: Record<
   "kraken-tentacle": { radius: 7, slam: 5 },
   "torii-slammer": { radius: 7, slam: 5 },
   "pitchfork-slammer": { radius: 7, slam: 5 },
+  "clam-snapper": { radius: 7, slam: 5 },
 };
 /** Scrap-bot stomp: moderate timed damage, never instantly lethal. */
 export const ROBOT_STOMP_RADIUS = 6;
@@ -895,4 +897,43 @@ export function tractorLane(shifted: number) {
   const t = ((shifted % TRACTOR.period) + TRACTOR.period) % TRACTOR.period;
   const f = t / TRACTOR.period;
   return (f < 0.5 ? f * 2 - 0.5 : 0.5 - (f - 0.5) * 2) * TRACTOR.span;
+}
+/** Clam-snapper bed rocks; cars drive between them under the snapping shell. */
+export const CLAM_BED = { w: 3, h: 3, d: 6, x: 6.5 } as const;
+export const UW_CORAL = { w: 10, h: 7, d: 10 } as const;
+export const UW_HULL = { w: 22, h: 9, d: 8 } as const;
+export const UW_BIOLUM = { w: 4, h: 6, d: 4 } as const;
+export const UW_COLUMN = { w: 4, h: 14, d: 4 } as const;
+export const UW_TUNNEL = { postW: 2, postH: 9, postD: 16, postX: 6 } as const;
+/**
+ * Eel arc: a lurking moray discharges a radial shock on a fixed period,
+ * lethal inside its radius. Flanked off the drive line like a storm cell.
+ */
+export const EEL_ARC = {
+  period: 6,
+  radius: 6,
+  damage: 10000,
+  /** The arc mesh lingers this long after each discharge. */
+  flash: 0.45,
+} as const;
+/**
+ * Bubble geyser: vents a bursting bubble shell onto a fixed target on a
+ * fixed period; the burst is lethal inside its radius. The shell lands at
+ * the vent position plus range along its aim (yaw 0 aims +Z, like hanabi).
+ */
+export const BUBBLE_GEYSER = {
+  period: 7,
+  /** Shell flight seconds; the target ring pulses while one is airborne. */
+  fuse: 2,
+  range: 14,
+  radius: 5,
+} as const;
+/** Geyser vent furniture, shared by the collider builder and the artist. */
+export const GEYSER_BASE = { w: 2.4, h: 3, d: 2.4 } as const;
+/** Shells currently airborne for phase-shifted time (at most one per vent). */
+export function geyserFlight(shifted: number) {
+  const t = ((shifted % BUBBLE_GEYSER.period) + BUBBLE_GEYSER.period) % BUBBLE_GEYSER.period;
+  // Shells launch at period start and land `fuse` seconds later.
+  if (t >= BUBBLE_GEYSER.fuse) return { flying: false, f: 0 };
+  return { flying: true, f: t / BUBBLE_GEYSER.fuse };
 }
