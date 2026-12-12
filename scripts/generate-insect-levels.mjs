@@ -1,6 +1,8 @@
-// Deterministic generator for the 6 Insect Kingdom race levels (dream excluded).
-// Usage: node scripts/generate-insect-levels.mjs
+// Generator for the 6 Insect Kingdom race levels (dream excluded).
+// Usage: node scripts/generate-insect-levels.mjs [--seed N] [--out DIR]
 // Writes levels/official/insect-kingdom/*.json and prints ideal-line stats.
+// Seed 0 (default) reproduces the shipped layout byte-identically; other seeds
+// apply a seeded mirror/jitter variety pass.
 //
 // Layout rules (per collection brief): every level has at least one turn
 // (no straight-line levels), at least one ramp-gap jump, a gold star offset
@@ -10,8 +12,33 @@
 // for variety; the mirror post-pass preserves driveability exactly.
 import { writeFileSync, mkdirSync } from "node:fs";
 
-const DIR = "levels/official/insect-kingdom";
+const argv = process.argv.slice(2);
+const flag = (name, def) => {
+  const i = argv.indexOf(`--${name}`);
+  return i >= 0 && i + 1 < argv.length ? argv[i + 1] : def;
+};
+let seedArg = flag("seed", "0");
+if (seedArg === "random") seedArg = String((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+const SEED = Number.parseInt(seedArg, 10);
+if (!Number.isInteger(SEED) || SEED < 0) {
+  console.error("Usage: --seed N with N a non-negative integer (or 'random')");
+  process.exit(2);
+}
+const DIR = flag("out", "levels/official/insect-kingdom");
 mkdirSync(DIR, { recursive: true });
+/** Seed 0 keeps the base layout exactly; other seeds vary it deterministically. */
+const VARY = SEED !== 0;
+if (VARY) console.log(`seed ${SEED}: applying variety pass`);
+function mulberry32(a) {
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = mulberry32(SEED);
 
 const round2 = (n) => Math.round(n * 100) / 100;
 const round4 = (n) => Math.round(n * 10000) / 10000;
@@ -56,6 +83,24 @@ function mirrorX(ctx) {
   for (const p of level.prefabs) {
     p.x = round2(-p.x);
     if (p.yaw !== undefined) p.yaw = round4(-p.yaw);
+  }
+}
+
+/** Levels mirrored in the base layout (seed 0); other seeds flip a coin each. */
+const MIRRORED_LEVELS = new Set([2, 4, 6]);
+const LETHAL_KINDS = new Set(["flytrap-snapper", "frog-gulp", "centipede-patrol"]);
+function maybeMirror(ctx, n) {
+  if (VARY ? rand() < 0.5 : MIRRORED_LEVELS.has(n)) mirrorX(ctx);
+}
+/** Road-safe seeded jitter: z shifts keep every lateral clearance intact. */
+function jitterPrefabs(ctx) {
+  if (!VARY) return;
+  for (const p of ctx.level.prefabs) {
+    if (p.kind === "gold-star") continue;
+    const range = LETHAL_KINDS.has(p.kind) ? 2 : 6;
+    p.z = round2(p.z + Math.round((rand() * 2 - 1) * range));
+    if (p.delay !== undefined)
+      p.delay = Math.max(0, round2(p.delay + (rand() * 4 - 2)));
   }
 }
 
@@ -195,6 +240,8 @@ const LANE_Z = Math.PI / 2;
   prefab(ctx, "flower-stalk", -30, 140, { scale: 1.25 });
   grasses(ctx, [[-18, 30], [22, 55], [-18, 125], [18, 165], [70, 210], [130, 170], [180, 208]]);
   smashables(ctx, [[[1, 45], [-1, 105]], [60, 190], [120, 190], [170, 190]], "blitz");
+  maybeMirror(ctx, 1);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Backyard Blitz.json");
 }
 
@@ -230,7 +277,8 @@ const LANE_Z = Math.PI / 2;
   prefab(ctx, "flower-stalk", 12, 100, { scale: 1.5 });
   grasses(ctx, [[-14, 40], [14, 80], [-60, 144], [-120, 176], [-84, 220], [-116, 260], [-84, 340]]);
   smashables(ctx, [[[1, 45], [-99, 215]], [-110, 310], [-60, 160], [-130, 160]], "assault");
-  mirrorX(ctx);
+  maybeMirror(ctx, 2);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Ant Colony Assault.json");
 }
 
@@ -265,6 +313,8 @@ const LANE_Z = Math.PI / 2;
   prefab(ctx, "flower-stalk", -30, 140, { scale: 1.25 });
   grasses(ctx, [[-14, 40], [14, 80], [60, 144], [120, 176], [150, 224], [196, 240], [164, 320]]);
   smashables(ctx, [[[1, 45], [181, 230]], [190, 296], [60, 160], [140, 160]], "leap");
+  maybeMirror(ctx, 3);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Lily Pad Leap.json");
 }
 
@@ -297,7 +347,8 @@ const LANE_Z = Math.PI / 2;
   prefab(ctx, "flower-stalk", -55, 220, { scale: 1.5 });
   grasses(ctx, [[-14, 40], [14, 80], [-44, 150], [-16, 180], [-10, 290], [10, 290], [16, 335]]);
   smashables(ctx, [[[1, 60], [-29, 165]], [6, 310], [0, 250], [-31, 200]], "havoc");
-  mirrorX(ctx);
+  maybeMirror(ctx, 4);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Honeycomb Havoc.json");
 }
 
@@ -333,6 +384,8 @@ const LANE_Z = Math.PI / 2;
   prefab(ctx, "flower-stalk", -100, 290, { scale: 1.25 });
   grasses(ctx, [[-14, 20], [14, 85], [-44, 160], [-16, 200], [-74, 250], [-46, 320], [-82, 362]]);
   smashables(ctx, [[[1, 40], [-61, 285]], [-68, 324], [-30, 180], [-45, 230]], "meadow");
+  maybeMirror(ctx, 5);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Mantis Meadow.json");
 }
 
@@ -367,7 +420,8 @@ const LANE_Z = Math.PI / 2;
   prefab(ctx, "flower-stalk", 90, 290, { scale: 1.5 });
   grasses(ctx, [[-14, 30], [14, 70], [10, 150], [50, 196], [20, 255], [74, 292], [46, 355]]);
   smashables(ctx, [[[1, 50], [61, 285]], [66, 345], [24, 156], [45, 230]], "hollow");
-  mirrorX(ctx);
+  maybeMirror(ctx, 6);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Firefly Hollow.json");
 }
 

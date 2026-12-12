@@ -1,6 +1,10 @@
-// Deterministic generator for the 6 Farm Frenzy race levels (dream excluded).
-// Usage: node scripts/generate-farm-levels.mjs
+// Generator for the 6 Farm Frenzy race levels (dream excluded).
+// Usage: node scripts/generate-farm-levels.mjs [--seed N] [--out DIR]
 // Writes levels/official/farm-frenzy/*.json and prints ideal-line stats.
+// Seed 0 (default) emits this script's base layout; other seeds apply a
+// seeded mirror/jitter variety pass. Note the shipped farm JSONs carry extra
+// hand-tuning past what this script emits, so seed 0 is self-consistent
+// rather than a byte match for the shipped files.
 //
 // Layout rules (per collection brief): every level has at least one turn
 // (no straight-line levels), at least one ramp-gap jump, a gold star offset
@@ -9,8 +13,33 @@
 // half blocking the drive line.
 import { writeFileSync, mkdirSync } from "node:fs";
 
-const DIR = "levels/official/farm-frenzy";
+const argv = process.argv.slice(2);
+const flag = (name, def) => {
+  const i = argv.indexOf(`--${name}`);
+  return i >= 0 && i + 1 < argv.length ? argv[i + 1] : def;
+};
+let seedArg = flag("seed", "0");
+if (seedArg === "random") seedArg = String((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+const SEED = Number.parseInt(seedArg, 10);
+if (!Number.isInteger(SEED) || SEED < 0) {
+  console.error("Usage: --seed N with N a non-negative integer (or 'random')");
+  process.exit(2);
+}
+const DIR = flag("out", "levels/official/farm-frenzy");
 mkdirSync(DIR, { recursive: true });
+/** Seed 0 keeps the base layout exactly; other seeds vary it deterministically. */
+const VARY = SEED !== 0;
+if (VARY) console.log(`seed ${SEED}: applying variety pass`);
+function mulberry32(a) {
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = mulberry32(SEED);
 
 const round2 = (n) => Math.round(n * 100) / 100;
 const round4 = (n) => Math.round(n * 10000) / 10000;
@@ -145,6 +174,49 @@ function bales(ctx, spots) {
   });
 }
 
+/** Mirror a built level in X (negates x, yaw; preserves footprint winding). */
+function mirrorX(ctx) {
+  const level = ctx.level;
+  level.spawn.x = round2(-level.spawn.x);
+  if (level.spawn.yaw !== undefined) level.spawn.yaw = round4(-level.spawn.yaw);
+  for (const c of level.checkpoints) {
+    c.x = round2(-c.x);
+    if (c.yaw !== undefined) c.yaw = round4(-c.yaw);
+  }
+  for (const s of level.solids) {
+    s.x = round2(-s.x);
+    if (s.yaw !== undefined) s.yaw = round4(-s.yaw);
+    if (s.footprint) s.footprint = s.footprint.map((p) => ({ x: round2(-p.x), z: p.z })).reverse();
+  }
+  for (const p of level.prefabs) {
+    p.x = round2(-p.x);
+    if (p.yaw !== undefined) p.yaw = round4(-p.yaw);
+  }
+}
+
+/** Levels mirrored in the base layout (seed 0); other seeds flip a coin each. */
+const MIRRORED_LEVELS = new Set();
+const LETHAL_KINDS = new Set([
+  "pitchfork-slammer",
+  "windmill-sweeper",
+  "combine-harvester",
+  "farm-tractor",
+]);
+function maybeMirror(ctx, n) {
+  if (VARY ? rand() < 0.5 : MIRRORED_LEVELS.has(n)) mirrorX(ctx);
+}
+/** Road-safe seeded jitter: z shifts keep every lateral clearance intact. */
+function jitterPrefabs(ctx) {
+  if (!VARY) return;
+  for (const p of ctx.level.prefabs) {
+    if (p.kind === "gold-star") continue;
+    const range = LETHAL_KINDS.has(p.kind) ? 2 : 6;
+    p.z = round2(p.z + Math.round((rand() * 2 - 1) * range));
+    if (p.delay !== undefined)
+      p.delay = Math.max(0, round2(p.delay + (rand() * 4 - 2)));
+  }
+}
+
 // --- Level 1: Barnyard Dash (L-turn intro, 1 lethal) ---
 {
   const ctx = makeLevel("Barnyard Dash");
@@ -169,6 +241,8 @@ function bales(ctx, spots) {
   prefab(ctx, "scarecrow", -12, 112);
   bales(ctx, [[-14, 30], [14, 55], [-14, 125], [14, 165], [70, 206], [130, 174], [180, 206]]);
   smashables(ctx, [[[1, 45], [-1, 105]], [60, 190], [120, 190], [170, 190]], "barnyard");
+  maybeMirror(ctx, 1);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Barnyard Dash.json");
 }
 
@@ -204,6 +278,8 @@ function bales(ctx, spots) {
   prefab(ctx, "scarecrow", 12, 100);
   bales(ctx, [[-14, 40], [14, 80], [-60, 144], [-120, 176], [-84, 220], [-116, 260], [-84, 340]]);
   smashables(ctx, [[[1, 45], [-99, 215]], [-110, 310], [-60, 160], [-130, 160]], "maze");
+  maybeMirror(ctx, 2);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Corn Maze Chase.json");
 }
 
@@ -238,6 +314,8 @@ function bales(ctx, spots) {
   prefab(ctx, "scarecrow", -12, 100);
   bales(ctx, [[-14, 40], [14, 80], [60, 144], [120, 176], [164, 210], [196, 240], [164, 320]]);
   smashables(ctx, [[[1, 45], [181, 230]], [190, 296], [60, 160], [140, 160]], "mud");
+  maybeMirror(ctx, 3);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Mud Pit Run.json");
 }
 
@@ -270,6 +348,8 @@ function bales(ctx, spots) {
   prefab(ctx, "scarecrow", 12, 250);
   bales(ctx, [[-14, 40], [14, 80], [-44, 150], [-16, 180], [-10, 290], [10, 290], [14, 335]]);
   smashables(ctx, [[[1, 60], [-29, 165]], [6, 310], [0, 250], [-31, 200]], "windmill");
+  maybeMirror(ctx, 4);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Windmill Way.json");
 }
 
@@ -306,6 +386,8 @@ function bales(ctx, spots) {
   prefab(ctx, "scarecrow", -40, 262);
   bales(ctx, [[-14, 20], [14, 85], [-44, 160], [-16, 200], [-74, 250], [-46, 320], [-82, 362]]);
   smashables(ctx, [[[1, 40], [-61, 285]], [-68, 324], [-30, 180], [-45, 230]], "harvest");
+  maybeMirror(ctx, 5);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Harvest Haul.json");
 }
 
@@ -341,6 +423,8 @@ function bales(ctx, spots) {
   prefab(ctx, "scarecrow", 44, 215);
   bales(ctx, [[-14, 30], [14, 70], [16, 150], [44, 190], [20, 255], [74, 292], [46, 355]]);
   smashables(ctx, [[[1, 50], [61, 285]], [66, 345], [24, 156], [45, 230]], "silo");
+  maybeMirror(ctx, 6);
+  jitterPrefabs(ctx);
   finishLevel(ctx, "Silo Summit Sprint.json");
 }
 
