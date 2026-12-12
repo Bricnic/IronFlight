@@ -50,8 +50,8 @@ function goldRun(trackId: string) {
   };
 }
 
-it("covers all 128 official levels in 19 collections with no duplicates", () => {
-  expect(LEVEL_COLLECTIONS).toHaveLength(19);
+it("covers all 135 official levels in 20 collections with no duplicates", () => {
+  expect(LEVEL_COLLECTIONS).toHaveLength(20);
   expect(LEVEL_COLLECTIONS.map((c) => c.name)).toEqual([
     "Sweet Celebrations",
     "Winter Wonderland",
@@ -72,10 +72,11 @@ it("covers all 128 official levels in 19 collections with no duplicates", () => 
     "Farm Frenzy",
     "Underwater Kingdom",
     "Insect Kingdom",
+    "Clockwork Kingdom",
   ]);
   const ids = collectionOrderIds();
-  expect(ids).toHaveLength(128);
-  expect(new Set(ids).size).toBe(128);
+  expect(ids).toHaveLength(135);
+  expect(new Set(ids).size).toBe(135);
   expect(new Set(ids)).toEqual(new Set(officialTracks.map((t) => t.id)));
   for (const track of officialTracks)
     expect(collectionForTrack(track.id)?.trackIds).toContain(track.id);
@@ -89,7 +90,7 @@ it("ships one artwork file per collection", () => {
 });
 
 it("stores every official file level in a collection subfolder", () => {
-  expect(officialFileTracks).toHaveLength(120);
+  expect(officialFileTracks).toHaveLength(127);
   for (const track of officialFileTracks) {
     expect(track.sourceFile?.startsWith("levels/official/")).toBe(true);
     const rel = track.sourceFile!.slice("levels/official/".length);
@@ -216,8 +217,8 @@ it("steps through unlocked levels only, with wraparound", () => {
   const unlocked = new Set(
     LEVEL_COLLECTIONS.flatMap((c) => unlockedIds(c, scores)),
   );
-  // Fresh save: 2 per collection x 19 = 38 unlocked.
-  expect(unlocked.size).toBe(38);
+  // Fresh save: 2 per collection x 20 = 40 unlocked.
+  expect(unlocked.size).toBe(40);
   // Locked tracks are skipped: dungeon (spooky #1, unlocked) next-unlocked
   // is haunted-hollow (spooky #2), not pumpkin-pass (spooky #3, locked).
   expect(stepUnlockedTrackId("custom:dungeon", 1, unlocked)).toBe(
@@ -279,14 +280,18 @@ it("steps through unlocked levels only, with wraparound", () => {
   expect(stepUnlockedTrackId("custom:electric-eel-alley", 1, unlocked)).toBe(
     "custom:backyard-blitz",
   );
-  // Wraparound stays inside the unlocked set: last unlocked
-  // (ant-colony-assault, Insect #2) wraps to the first
-  // (birthday-cake-circuit, Sweet #1).
+  // Collection order: exhausting Insect Kingdom crosses into Clockwork Kingdom.
   expect(stepUnlockedTrackId("custom:ant-colony-assault", 1, unlocked)).toBe(
+    "custom:gearshift",
+  );
+  // Wraparound stays inside the unlocked set: last unlocked
+  // (pendulum-panic, Clockwork #2) wraps to the first
+  // (birthday-cake-circuit, Sweet #1).
+  expect(stepUnlockedTrackId("custom:pendulum-panic", 1, unlocked)).toBe(
     "custom:birthday-cake-circuit",
   );
   let at: string | undefined;
-  for (let i = 0; i < 38; i++) {
+  for (let i = 0; i < 40; i++) {
     at = stepUnlockedTrackId(at, 1, unlocked);
     expect(unlocked.has(at)).toBe(true);
   }

@@ -150,6 +150,13 @@ it("steps to the next and previous level with wraparound", () => {
     "Mantis Meadow",
     "Firefly Hollow",
     "Insect Kingdom Dream",
+    "Gearshift",
+    "Pendulum Panic",
+    "Piston Passage",
+    "Against the Clock",
+    "Midnight Mechanism",
+    "Mainspring Mile",
+    "Clockwork Kingdom Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -421,14 +428,28 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:firefly-hollow", -1)).toBe("custom:mantis-meadow");
   expect(stepTrackId("custom:firefly-hollow", 1)).toBe("custom:insect-kingdom-dream");
   expect(stepTrackId("custom:insect-kingdom-dream", -1)).toBe("custom:firefly-hollow");
-  expect(stepTrackId("custom:insect-kingdom-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:insect-kingdom-dream");
+  expect(stepTrackId("custom:insect-kingdom-dream", 1)).toBe("custom:gearshift");
+  expect(stepTrackId("custom:gearshift", -1)).toBe("custom:insect-kingdom-dream");
+  expect(stepTrackId("custom:gearshift", 1)).toBe("custom:pendulum-panic");
+  expect(stepTrackId("custom:pendulum-panic", -1)).toBe("custom:gearshift");
+  expect(stepTrackId("custom:pendulum-panic", 1)).toBe("custom:piston-passage");
+  expect(stepTrackId("custom:piston-passage", -1)).toBe("custom:pendulum-panic");
+  expect(stepTrackId("custom:piston-passage", 1)).toBe("custom:against-the-clock");
+  expect(stepTrackId("custom:against-the-clock", -1)).toBe("custom:piston-passage");
+  expect(stepTrackId("custom:against-the-clock", 1)).toBe("custom:midnight-mechanism");
+  expect(stepTrackId("custom:midnight-mechanism", -1)).toBe("custom:against-the-clock");
+  expect(stepTrackId("custom:midnight-mechanism", 1)).toBe("custom:mainspring-mile");
+  expect(stepTrackId("custom:mainspring-mile", -1)).toBe("custom:midnight-mechanism");
+  expect(stepTrackId("custom:mainspring-mile", 1)).toBe("custom:clockwork-kingdom-dream");
+  expect(stepTrackId("custom:clockwork-kingdom-dream", -1)).toBe("custom:mainspring-mile");
+  expect(stepTrackId("custom:clockwork-kingdom-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:clockwork-kingdom-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:insect-kingdom-dream",
+    "custom:clockwork-kingdom-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:insect-kingdom-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:clockwork-kingdom-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

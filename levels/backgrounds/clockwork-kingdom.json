@@ -1,0 +1,37 @@
+{
+  "name": "clockwork-kingdom",
+  "sky": { "top": 3426666, "horizon": 15240794 },
+  "fog": { "color": 9078074, "near": 160, "far": 650 },
+  "sun": { "color": 16773848, "intensity": 2.2 },
+  "hemi": { "sky": 12114160, "ground": 5066066, "intensity": 1.4 },
+  "env": 0.7,
+  "shapes": [
+    {
+      "kind": "hill",
+      "texture": "concrete_floor_02",
+      "count": 10,
+      "radius": 360,
+      "y": -8,
+      "size": [50, 95],
+      "seed": 4001
+    },
+    {
+      "kind": "mesa",
+      "texture": "dark_rock_02",
+      "count": 5,
+      "radius": 440,
+      "y": -10,
+      "size": [45, 80],
+      "seed": 4002
+    }
+  ],
+  "clouds": {
+    "count": 14,
+    "y": [110, 190],
+    "radius": [260, 480],
+    "color": 16772826,
+    "opacity": 0.85,
+    "drift": 2,
+    "seed": 4003
+  }
+}

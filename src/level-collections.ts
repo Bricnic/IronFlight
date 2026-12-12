@@ -20,7 +20,8 @@ export type CollectionId =
   | "sakura-springs"
   | "farm-frenzy"
   | "underwater-kingdom"
-  | "insect-kingdom";
+  | "insect-kingdom"
+  | "clockwork-kingdom";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -350,6 +351,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:insect-kingdom-dream",
     ],
     dream: "custom:insect-kingdom-dream",
+  },
+  {
+    id: "clockwork-kingdom",
+    name: "Clockwork Kingdom",
+    theme:
+      "Brass-works races with sweeping pendulums, clockhand rotors and spring launchers under the great dial.",
+    art: "/collections/clockwork-kingdom.jpg",
+    trackIds: [
+      "custom:gearshift",
+      "custom:pendulum-panic",
+      "custom:piston-passage",
+      "custom:against-the-clock",
+      "custom:midnight-mechanism",
+      "custom:mainspring-mile",
+      "custom:clockwork-kingdom-dream",
+    ],
+    dream: "custom:clockwork-kingdom-dream",
   },
 ];
 

@@ -16,7 +16,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "random";
   width: number;
   length: number;
   name: string;
@@ -456,9 +456,30 @@ const THEMES: Record<string, ThemeDef> = {
     ],
     decorProp: ["dew-drop", "pollen-puff", "sign", "barrel"],
   },
+  clockwork: {
+    background: "clockwork-kingdom",
+    texture: "concrete_floor_02",
+    color: 9409118,
+    lethal: [
+      { kind: "pendulum-swinger", clearance: 12 },
+      { kind: "clockhand-sweeper", clearance: 20 },
+      { kind: "spring-launcher", clearance: 20 },
+    ],
+    // Snap-cycle pendulums weave like dungeon traps; clockhand towers stay
+    // flanking beyond weave reach, launchers lob away from the road.
+    blocking: ["pendulum-swinger"],
+    decorSolid: [
+      { kind: "brass-gear", clearance: 14 },
+      { kind: "pendulum-frame", clearance: 12 },
+      { kind: "piston-bank", clearance: 30 },
+      { kind: "clock-face", clearance: 18 },
+      { kind: "copper-pipe", clearance: 12 },
+    ],
+    decorProp: ["loose-cog", "mainspring-coil", "sign", "barrel"],
+  },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),

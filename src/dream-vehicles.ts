@@ -1842,6 +1842,86 @@ const fireflyRoadster = vehicle(
   },
 );
 
+const clockworkCoupe = vehicle(
+  "clockwork-coupe",
+  "Clockwork Coupe",
+  "A brass-and-steel coupe with a gear hood emblem, a roof wind-up key, glowing dial lamps and a crate of spare cogs. Always on time.",
+  [0xc9a24a, 0x8a8fa0, 0xb86a3c, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const brass = finish(0xc9a24a, 0.3, 0.8);
+    const steel = finish(0x8a8fa0, 0.3, 0.85);
+    const copper = finish(0xb86a3c, 0.4, 0.75);
+    const iron = finish(0x3a3f45, 0.6, 0.6);
+    // Hood: toothed gear emblem with hub and winding stems.
+    k.mesh("hood", new T.SphereGeometry(0.42, 28, 20), [0, 0.72, 1.8], brass).scale.set(1.2, 0.7, 1);
+    k.mesh("hood", new T.CylinderGeometry(0.42, 0.42, 0.14, 28), [0, 0.72, 2.2], brass).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const tooth = k.mesh("hood", new T.BoxGeometry(0.14, 0.14, 0.14),
+        [Math.cos(a) * 0.47, 0.72 + Math.sin(a) * 0.47, 2.2], brass);
+      tooth.rotation.z = a;
+    }
+    k.mesh("hood", new T.CylinderGeometry(0.12, 0.12, 0.2, 16), [0, 0.72, 2.2], iron).rotation.x = Math.PI / 2;
+    for (const side of [-1, 1])
+      k.bar("hood", [side * 0.4, 0.72, 1.95], [side * 0.62, 0.72, 2.3], 0.03, copper);
+    // Roof: brass rails with a dial spare and a spinning wind-up key.
+    for (const x of [-0.5, 0.5]) {
+      k.bar("roof", [x - 0.45, 1.45, -1.3], [x - 0.45, 1.45, 0.1], 0.05, brass);
+      k.bar("roof", [x + 0.45, 1.45, -1.3], [x + 0.45, 1.45, 0.1], 0.05, brass);
+    }
+    for (const z of [-1.2, -0.6, 0])
+      k.bar("roof", [-0.95, 1.45, z], [0.95, 1.45, z], 0.05, brass);
+    const dialMat = new T.MeshStandardMaterial({
+      color: 0xf2ede0,
+      emissive: 0xffd24a,
+      emissiveIntensity: 1.2,
+      roughness: 0.4,
+    });
+    k.mesh("roof", new T.CylinderGeometry(0.4, 0.4, 0.1, 28), [-0.45, 1.55, -0.9], dialMat);
+    k.mesh("roof", new T.TorusGeometry(0.4, 0.05, 8, 28), [-0.45, 1.55, -0.9], brass).rotation.x = Math.PI / 2;
+    k.mesh("roof", new T.BoxGeometry(0.06, 0.02, 0.3), [-0.45, 1.61, -0.85], iron);
+    twinklesOf(k.root).push({ mat: dialMat, phase: 0.2, base: 1.2 });
+    mountedBeacon(k, [0, 1.51, 0.35], 0xffd24a);
+    const key = new T.Group();
+    const bow = new T.Mesh(new T.TorusGeometry(0.3, 0.07, 10, 24), steel);
+    bow.castShadow = true;
+    key.add(bow);
+    const grip = new T.Mesh(new T.BoxGeometry(0.12, 0.55, 0.12), steel);
+    grip.castShadow = true;
+    key.add(grip);
+    k.groups.roof.add(key);
+    key.position.set(0.45, 1.95, -0.6).sub(k.groups.roof.position);
+    k.bar("roof", [0.45, 1.45, -0.6], [0.45, 1.95, -0.6], 0.06, steel);
+    spinnersOf(k.root).push({ node: key, base: 0, speed: 1.5, axis: "y" });
+    // Bed: cog crate with spare gears and a coil spring.
+    k.mesh("bed", new T.BoxGeometry(1.5, 0.5, 1), [-0.35, 0.8, -1.85], copper);
+    for (const [dx, dz] of [[-0.7, -2.1], [-0.35, -1.7], [0, -2]] as const) {
+      k.mesh("bed", new T.CylinderGeometry(0.2, 0.2, 0.1, 16), [dx, 1.15, dz], brass).rotation.x = Math.PI / 2;
+      k.bar("bed", [dx, 1.05, dz], [dx, 1.15, dz], 0.03, iron);
+    }
+    for (let i = 0; i < 3; i++)
+      k.mesh("bed", new T.TorusGeometry(0.2, 0.045, 8, 20), [0.7, 0.9 + i * 0.14, -1.85], steel).rotation.x = Math.PI / 2;
+    k.mesh("bed", new T.CylinderGeometry(0.14, 0.18, 1, 14), [0.7, 0.7, -1.85], copper);
+    // Doors: gear decals with glowing dial strips.
+    for (const side of sides) {
+      k.mesh(door(side), new T.CylinderGeometry(0.3, 0.3, 0.08, 20),
+        [side * 1.24, 0.45, -0.2], brass).rotation.z = Math.PI / 2;
+      k.mesh(door(side), new T.BoxGeometry(0.06, 0.14, 0.9),
+        [side * 1.26, 0.15, -0.2], dialMat);
+      k.bar(door(side), [side * 1.26, 0.05, 0.7], [side * 1.26, 0.55, 0.7], 0.045, copper);
+      k.mesh(door(side), new T.SphereGeometry(0.09, 12, 8), [side * 1.27, 0.62, 0.7], brass);
+    }
+    // Bumpers: piston exhaust pipes with a brass crossbar.
+    for (const x of [-0.6, 0, 0.6]) {
+      k.mesh("bumper-front", new T.CylinderGeometry(0.09, 0.11, 0.7, 14), [x, 0.35, 2.68], steel).rotation.x = Math.PI / 2;
+      k.mesh("bumper-front", new T.TorusGeometry(0.1, 0.03, 8, 14), [x, 0.35, 3.03], brass);
+    }
+    k.bar("bumper-front", [-0.6, 0.35, 2.68], [0.6, 0.35, 2.68], 0.05, brass);
+    k.mesh("bumper-front", new T.BoxGeometry(0.5, 0.3, 0.08), [0, 0.62, 2.62], copper);
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -1862,6 +1942,7 @@ export const DREAM_VEHICLES = [
   barnstormer,
   abyssDiver,
   fireflyRoadster,
+  clockworkCoupe,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

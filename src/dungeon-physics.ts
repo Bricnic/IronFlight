@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isInsectDecor, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isInsectDecor, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -182,6 +182,17 @@ import {
   FROG_GULP,
   CENTIPEDE,
   centipedeLane,
+  PENDULUM_BED,
+  CW_GEAR,
+  CW_FRAME,
+  CW_PISTON,
+  CW_FACE,
+  CW_PIPE,
+  CLOCKHAND,
+  clockhandAngle,
+  clockhandBladeDown,
+  SPRING_LAUNCHER,
+  LAUNCHER_BASE,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -225,6 +236,7 @@ type Mechanism = {
   geyser?: { next: number; pending: number | null; lastBlast: number };
   frog?: { next: number; last: number };
   centipede?: { lastHit: number };
+  spring?: { next: number; pending: number | null; lastBlast: number };
   tractor?: { lastHit: number };
   catapult?: { next: number; last: number; stones: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   pelican?: {
@@ -1142,6 +1154,29 @@ export class DungeonPhysics {
     } else if (h.kind === "centipede-patrol") {
       // Patrol lane only: code handles contact damage.
       m.centipede = { lastHit: -Infinity };
+    } else if (h.kind === "pendulum-swinger") {
+      // Snap-strike zone (DUNGEON_STRIKE): gate posts are solid, the bob is the strike.
+      solid(PENDULUM_BED.w, PENDULUM_BED.h, PENDULUM_BED.d, -PENDULUM_BED.x, 0);
+      solid(PENDULUM_BED.w, PENDULUM_BED.h, PENDULUM_BED.d, PENDULUM_BED.x, 0);
+    } else if (h.kind === "clockhand-sweeper") {
+      solid(CLOCKHAND.towerW, CLOCKHAND.towerH, CLOCKHAND.towerW, 0, 0);
+    } else if (h.kind === "spring-launcher") {
+      solid(LAUNCHER_BASE.w, LAUNCHER_BASE.h, LAUNCHER_BASE.d, 0, 0);
+      m.spring = { next: h.delay ?? (h.phase % SPRING_LAUNCHER.period), pending: null, lastBlast: -Infinity };
+    } else if (isClockworkDecor(h.kind)) {
+      // Bumpable scenery only: clockwork decor has no strike entry, so after() never fires.
+      if (h.kind === "brass-gear") {
+        solid(CW_GEAR.w, CW_GEAR.h, CW_GEAR.d, 0, 0);
+      } else if (h.kind === "pendulum-frame") {
+        solid(CW_FRAME.w, CW_FRAME.h, CW_FRAME.d, 0, 0);
+      } else if (h.kind === "piston-bank") {
+        solid(CW_PISTON.w, CW_PISTON.h, CW_PISTON.d, 0, 0);
+      } else if (h.kind === "clock-face") {
+        solid(CW_FACE.postW, CW_FACE.postH, CW_FACE.postD, -CW_FACE.postX, 0);
+        solid(CW_FACE.postW, CW_FACE.postH, CW_FACE.postD, CW_FACE.postX, 0);
+      } else if (h.kind === "copper-pipe") {
+        solid(CW_PIPE.w, CW_PIPE.h, CW_PIPE.d, 0, 0);
+      }
     } else if (isInsectDecor(h.kind)) {
       // Bumpable scenery only: insect decor has no strike entry, so after() never fires.
       if (h.kind === "grass-blade") {
@@ -1936,6 +1971,55 @@ export class DungeonPhysics {
     m.contacts++;
     s.damage("chassis-front", 10000);
     s.damageEvents.push({ source: "bubble-geyser", part: "chassis-front", time: s.time });
+  }
+  /** Clockhand sweeper: hands sweep the road ring, lethal on hand contact. */
+  private clockhandCut(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving") return;
+    const yaw = m.h.yaw ?? 0;
+    const dx = p.x - m.h.x, dz = p.z - m.h.z;
+    // Hand plane faces local +Z: lz is the off-plane distance.
+    const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+    const lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    if (Math.abs(lz) > 3.5) return;
+    const ly = p.y - ((m.h.y ?? 0) + CLOCKHAND.hubY);
+    const r = Math.hypot(lx, ly);
+    if (r < CLOCKHAND.inner || r > CLOCKHAND.reach) return;
+    // Hand tips at rotation.z = angle sit at phi = angle (mod hand count).
+    const angle = clockhandAngle(s.time + (m.h.delay ?? m.h.phase));
+    const truckPhi = Math.atan2(lx, -ly);
+    for (let k = 0; k < CLOCKHAND.blades; k++) {
+      const bladePhi = angle + (k * Math.PI * 2) / CLOCKHAND.blades;
+      const d = Math.atan2(
+        Math.sin(truckPhi - bladePhi),
+        Math.cos(truckPhi - bladePhi),
+      );
+      if (Math.abs(d) > CLOCKHAND.bite) continue;
+      m.contacts++;
+      s.damage("chassis-front", 10000);
+      s.damageEvents.push({ source: "clockhand-sweeper", part: "chassis-front", time: s.time });
+      return;
+    }
+  }
+  /** Spring launcher: lobs a timed cog shell onto its fixed target, lethal burst. */
+  private springBlast(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    const shells = m.spring!;
+    if (s.status !== "driving") return;
+    if (shells.pending === null && s.time >= shells.next) {
+      shells.pending = s.time + SPRING_LAUNCHER.fuse;
+      shells.next += SPRING_LAUNCHER.period;
+    }
+    if (shells.pending === null || s.time < shells.pending) return;
+    shells.pending = null;
+    shells.lastBlast = s.time;
+    const yaw = m.h.yaw ?? 0;
+    const tx = m.h.x + Math.sin(yaw) * SPRING_LAUNCHER.range;
+    const tz = m.h.z + Math.cos(yaw) * SPRING_LAUNCHER.range;
+    if (Math.hypot(p.x - tx, p.z - tz) > SPRING_LAUNCHER.radius) return;
+    m.contacts++;
+    s.damage("chassis-front", 10000);
+    s.damageEvents.push({ source: "spring-launcher", part: "chassis-front", time: s.time });
   }
   /** Oncoming train: launches once near the crossing, lethal on contact. */
   private rollTrain(m: Mechanism, p: R.Vector) {
@@ -3024,12 +3108,20 @@ export class DungeonPhysics {
         if (m.geyser) this.geyserBlast(m, p);
         continue;
       }
+      if (h.kind === "spring-launcher") {
+        if (m.spring) this.springBlast(m, p);
+        continue;
+      }
       if (h.kind === "petal-gust") {
         this.gustPush(m, p);
         continue;
       }
       if (h.kind === "windmill-sweeper") {
         this.sweeperCut(m, p);
+        continue;
+      }
+      if (h.kind === "clockhand-sweeper") {
+        this.clockhandCut(m, p);
         continue;
       }
       if (h.kind === "combine-harvester") {
@@ -3233,6 +3325,8 @@ export class DungeonPhysics {
                             ? false
                             : m.h.kind === "windmill-sweeper"
                               ? sweeperBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
+                            : m.h.kind === "clockhand-sweeper"
+                              ? clockhandBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
                               : m.h.kind === "combine-harvester"
                                 ? true
                                 : m.h.kind === "farm-tractor"
@@ -3243,6 +3337,8 @@ export class DungeonPhysics {
                                 ? m.hanabi?.pending !== null && m.hanabi?.pending !== undefined
                               : m.h.kind === "bubble-geyser"
                                 ? m.geyser?.pending !== null && m.geyser?.pending !== undefined
+                              : m.h.kind === "spring-launcher"
+                                ? m.spring?.pending !== null && m.spring?.pending !== undefined
                               : m.h.kind === "centipede-patrol"
                                 ? true
                                 : m.h.kind === "petal-gust"

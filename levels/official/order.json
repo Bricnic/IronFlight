@@ -598,5 +598,40 @@
     "file": "/official/insect-kingdom/Insect Kingdom Dream.json",
     "thumbnail": "/tracks/insect-kingdom-dream.png",
     "description": "Tour the giant garden, earn wings and fly the flower gap to the hive finish."
+  },
+  {
+    "file": "/official/clockwork-kingdom/Gearshift.json",
+    "thumbnail": "/tracks/gearshift.png",
+    "description": "Shift the L-turn past a sweeping pendulum, jump the gap and thread the clock arch to the gear-tower line."
+  },
+  {
+    "file": "/official/clockwork-kingdom/Pendulum Panic.json",
+    "thumbnail": "/tracks/pendulum-panic.png",
+    "description": "Thread the frame-slot slalom west past the launcher court, then jump to the line."
+  },
+  {
+    "file": "/official/clockwork-kingdom/Piston Passage.json",
+    "thumbnail": "/tracks/piston-passage.png",
+    "description": "Run the brass S-curves past oil pools, three killers and a gap jump."
+  },
+  {
+    "file": "/official/clockwork-kingdom/Against the Clock.json",
+    "thumbnail": "/tracks/against-the-clock.png",
+    "description": "Wind the chicane past three pendulums and grab the star over the jump gap."
+  },
+  {
+    "file": "/official/clockwork-kingdom/Midnight Mechanism.json",
+    "thumbnail": "/tracks/midnight-mechanism.png",
+    "description": "Cross the night works over two gap jumps between five ticking traps."
+  },
+  {
+    "file": "/official/clockwork-kingdom/Mainspring Mile.json",
+    "thumbnail": "/tracks/mainspring-mile.png",
+    "description": "The mile finale: S-curves, six killers, clockhand lanes and a face-gate jump."
+  },
+  {
+    "file": "/official/clockwork-kingdom/Clockwork Kingdom Dream.json",
+    "thumbnail": "/tracks/clockwork-kingdom-dream.png",
+    "description": "Tour the astronomical clockworks, earn wings and fly the gear gap to the dial finish."
   }
 ]

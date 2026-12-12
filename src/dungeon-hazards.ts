@@ -1,5 +1,5 @@
 import type { Track } from "./tracks.ts";
-import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind, type FarmHazardKind, type InsectHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
+import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type ClockworkHazardKind, type DinosaurKind, type FarmHazardKind, type InsectHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
 export type DungeonKind = (typeof DUNGEON_PREFAB_KINDS)[number];
 export type DungeonHazard = {
   id: string;
@@ -79,7 +79,8 @@ export const DUNGEON_STRIKE: Record<
   | Extract<SakuraHazardKind, "torii-slammer">
   | Extract<FarmHazardKind, "pitchfork-slammer">
   | Extract<UnderwaterHazardKind, "clam-snapper">
-  | Extract<InsectHazardKind, "flytrap-snapper">,
+  | Extract<InsectHazardKind, "flytrap-snapper">
+  | Extract<ClockworkHazardKind, "pendulum-swinger">,
   { radius: number; slam: number }
 > = {
   hands: { radius: 8, slam: 4 },
@@ -108,6 +109,7 @@ export const DUNGEON_STRIKE: Record<
   "pitchfork-slammer": { radius: 7, slam: 5 },
   "clam-snapper": { radius: 7, slam: 5 },
   "flytrap-snapper": { radius: 7, slam: 5 },
+  "pendulum-swinger": { radius: 7, slam: 5 },
 };
 /** Scrap-bot stomp: moderate timed damage, never instantly lethal. */
 export const ROBOT_STOMP_RADIUS = 6;
@@ -978,4 +980,62 @@ export function centipedeLane(shifted: number) {
   const t = ((shifted % CENTIPEDE.period) + CENTIPEDE.period) % CENTIPEDE.period;
   const f = t / CENTIPEDE.period;
   return (f < 0.5 ? f * 2 - 0.5 : 0.5 - (f - 0.5) * 2) * CENTIPEDE.span;
+}
+/** Pendulum-swinger gate posts; cars drive between them under the sweeping bob. */
+export const PENDULUM_BED = { w: 3, h: 12, d: 3, x: 6.5 } as const;
+export const CW_GEAR = { w: 6, h: 10, d: 6 } as const;
+export const CW_FRAME = { w: 4, h: 12, d: 4 } as const;
+export const CW_PISTON = { w: 14, h: 8, d: 3 } as const;
+export const CW_FACE = { postW: 2, postH: 12, postD: 16, postX: 6 } as const;
+export const CW_PIPE = { w: 4, h: 14, d: 4 } as const;
+/**
+ * Clockhand sweeper: tower with sweeping clock hands, lethal when a hand
+ * crosses the truck. Hands spin in the local XY plane (facing local +Z,
+ * down-road); yaw 0 faces a +Z road. Hand angle advances 2*PI per period.
+ */
+export const CLOCKHAND = {
+  towerW: 3,
+  towerH: 14,
+  hubY: 12,
+  /** Hand tip radius; the kill annulus spans [inner, reach]. */
+  reach: 11.5,
+  inner: 3,
+  period: 4,
+  /** Half-angle of the hand chord that counts as contact. */
+  bite: 0.4,
+  blades: 2,
+} as const;
+/** Hand angle (radians, 0 = pointing down) for phase-shifted time. */
+export function clockhandAngle(shifted: number) {
+  const t = ((shifted % CLOCKHAND.period) + CLOCKHAND.period) % CLOCKHAND.period;
+  return (t / CLOCKHAND.period) * Math.PI * 2;
+}
+/** True while any hand points near straight down (the road threat pose). */
+export function clockhandBladeDown(shifted: number) {
+  const step = (Math.PI * 2) / CLOCKHAND.blades;
+  let d = clockhandAngle(shifted) % step;
+  if (d > step / 2) d -= step;
+  if (d < -step / 2) d += step;
+  return Math.abs(d) < CLOCKHAND.bite;
+}
+/**
+ * Spring launcher: winds up and lobs a cog shell onto a fixed target on a
+ * fixed period; the burst is lethal inside its radius. The shell lands at
+ * the vent position plus range along its aim (yaw 0 aims +Z, like hanabi).
+ */
+export const SPRING_LAUNCHER = {
+  period: 7,
+  /** Shell flight seconds; the target ring pulses while one is airborne. */
+  fuse: 2,
+  range: 14,
+  radius: 5,
+} as const;
+/** Launcher housing furniture, shared by the collider builder and the artist. */
+export const LAUNCHER_BASE = { w: 2.4, h: 3, d: 2.4 } as const;
+/** Shells currently airborne for phase-shifted time (at most one per vent). */
+export function springFlight(shifted: number) {
+  const t = ((shifted % SPRING_LAUNCHER.period) + SPRING_LAUNCHER.period) % SPRING_LAUNCHER.period;
+  // Shells launch at period start and land `fuse` seconds later.
+  if (t >= SPRING_LAUNCHER.fuse) return { flying: false, f: 0 };
+  return { flying: true, f: t / SPRING_LAUNCHER.fuse };
 }

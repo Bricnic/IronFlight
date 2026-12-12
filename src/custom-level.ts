@@ -79,6 +79,8 @@ export const PROP_PREFAB_KINDS = [
   "kelp-bundle",
   "dew-drop",
   "pollen-puff",
+  "loose-cog",
+  "mainspring-coil",
 ] as const;
 export const COMIC_PREFAB_KINDS = [
   "book",
@@ -519,6 +521,28 @@ export type InsectHazardKind = (typeof INSECT_HAZARD_KINDS)[number];
 export function isInsectHazard(kind: string): kind is InsectHazardKind {
   return (INSECT_HAZARD_KINDS as readonly string[]).includes(kind);
 }
+/** Clockwork decor: solid non-lethal brass-and-copper machine scenery. */
+export const CLOCKWORK_PREFAB_KINDS = [
+  "brass-gear",
+  "pendulum-frame",
+  "piston-bank",
+  "clock-face",
+  "copper-pipe",
+] as const;
+export type ClockworkKind = (typeof CLOCKWORK_PREFAB_KINDS)[number];
+export function isClockworkDecor(kind: string): kind is ClockworkKind {
+  return (CLOCKWORK_PREFAB_KINDS as readonly string[]).includes(kind);
+}
+/** Clockwork hazards: sweeping pendulums, clockhand rotors, spring launchers. */
+export const CLOCKWORK_HAZARD_KINDS = [
+  "pendulum-swinger",
+  "clockhand-sweeper",
+  "spring-launcher",
+] as const;
+export type ClockworkHazardKind = (typeof CLOCKWORK_HAZARD_KINDS)[number];
+export function isClockworkHazard(kind: string): kind is ClockworkHazardKind {
+  return (CLOCKWORK_HAZARD_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -573,6 +597,8 @@ export const DUNGEON_PREFAB_KINDS = [
   ...UNDERWATER_HAZARD_KINDS,
   ...INSECT_PREFAB_KINDS,
   ...INSECT_HAZARD_KINDS,
+  ...CLOCKWORK_PREFAB_KINDS,
+  ...CLOCKWORK_HAZARD_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;
@@ -1102,6 +1128,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         (FARM_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (UNDERWATER_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (INSECT_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
+        (CLOCKWORK_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         p?.kind === "hay-bale" ||
         p?.kind === "corn-stalk" ||
         p?.kind === "milk-churn" ||
@@ -1109,11 +1136,13 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         p?.kind === "kelp-bundle" ||
         p?.kind === "dew-drop" ||
         p?.kind === "pollen-puff" ||
+        p?.kind === "loose-cog" ||
+        p?.kind === "mainspring-coil" ||
         p?.kind === "snowman" ||
         p?.kind === "birthday-card" ||
         p?.kind === "bouncy-castle" ||
         p?.kind === "gold-star",
-      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, snowmen, birthday cards, bouncy castles and gold stars`,
+      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, clockwork decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, loose cogs, mainspring coils, snowmen, birthday cards, bouncy castles and gold stars`,
     );
     check(
       errors,
@@ -1151,10 +1180,12 @@ export function validateCustomLevel(input: unknown): CustomLevel {
           p?.kind === "eel-arc" ||
           p?.kind === "bubble-geyser" ||
           p?.kind === "frog-gulp" ||
-          p?.kind === "centipede-patrol") &&
+          p?.kind === "centipede-patrol" ||
+          p?.kind === "clockhand-sweeper" ||
+          p?.kind === "spring-launcher") &&
           finite(p.delay) &&
           p.delay >= 0),
-      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc, bubble-geyser, frog-gulp or centipede-patrol`,
+      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc, bubble-geyser, frog-gulp, centipede-patrol, clockhand-sweeper or spring-launcher`,
     );
   }
   for (const [i, item] of [spawn, ...solids, ...prefabs, ...checkpoints, ...collectibles, ...demolish, ...rings].entries()) {

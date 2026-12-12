@@ -521,6 +521,45 @@ export function buildPropModel(definition: PropState["definition"]) {
       blade.position.set(Math.cos(a) * 0.4, 0.9 + (i % 2) * 0.3, Math.sin(a) * 0.4);
       blade.rotation.set(0.4, a, 0.25);
     }
+  } else if (definition.kind === "loose-cog") {
+    const brass = new T.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.35, metalness: 0.8 });
+    const dark = new T.MeshStandardMaterial({ color: 0x5a5e63, roughness: 0.6, metalness: 0.6 });
+    mesh(new T.CylinderGeometry(0.3, 0.4, 0.3, 12), dark).position.y = -0.65;
+    const wheel = mesh(new T.CylinderGeometry(0.62, 0.62, 0.22, 24), brass);
+    wheel.rotation.x = Math.PI / 2 - 0.25;
+    wheel.position.y = 0.35;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const tooth = mesh(new T.BoxGeometry(0.16, 0.16, 0.22), brass);
+      tooth.position.set(Math.cos(a) * 0.68, 0.35 + Math.sin(a) * 0.68 * 0.97, Math.sin(a) * 0.17);
+      tooth.rotation.z = a;
+    }
+    const hub = mesh(new T.CylinderGeometry(0.16, 0.16, 0.3, 16), dark);
+    hub.rotation.x = Math.PI / 2 - 0.25;
+    hub.position.y = 0.35;
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
+      const bolt = mesh(new T.SphereGeometry(0.06, 10, 8), dark);
+      bolt.position.set(Math.cos(a) * 0.36, 0.35 + Math.sin(a) * 0.35, 0.14);
+    }
+  } else if (definition.kind === "mainspring-coil") {
+    const steel = new T.MeshStandardMaterial({ color: 0x8a8fa0, roughness: 0.3, metalness: 0.85 });
+    const brass = new T.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.4, metalness: 0.7 });
+    mesh(new T.CylinderGeometry(0.35, 0.45, 0.3, 14), brass).position.y = -0.75;
+    mesh(new T.CylinderGeometry(0.12, 0.12, 2.2, 10), new T.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.5, metalness: 0.7 })).position.y = 0.4;
+    for (let i = 0; i < 7; i++) {
+      const ring = mesh(new T.TorusGeometry(0.42 - i * 0.015, 0.06, 8, 28), steel);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = -0.45 + i * 0.28;
+    }
+    const cap = mesh(new T.CylinderGeometry(0.2, 0.2, 0.18, 14), brass);
+    cap.position.y = 1.6;
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      mesh(new T.SphereGeometry(0.07, 10, 8), steel).position.set(
+        Math.cos(a) * 0.42, 1.1, Math.sin(a) * 0.42,
+      );
+    }
   } else {
     const h = definition.kind === "trash" ? 1.3 : 1.4,
       r = definition.kind === "trash" ? 0.48 : 0.5;
