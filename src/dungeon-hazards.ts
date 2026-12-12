@@ -1,5 +1,5 @@
 import type { Track } from "./tracks.ts";
-import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind, type FarmHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
+import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type DinosaurKind, type FarmHazardKind, type InsectHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
 export type DungeonKind = (typeof DUNGEON_PREFAB_KINDS)[number];
 export type DungeonHazard = {
   id: string;
@@ -78,7 +78,8 @@ export const DUNGEON_STRIKE: Record<
   | Extract<BayHazardKind, "kraken-tentacle">
   | Extract<SakuraHazardKind, "torii-slammer">
   | Extract<FarmHazardKind, "pitchfork-slammer">
-  | Extract<UnderwaterHazardKind, "clam-snapper">,
+  | Extract<UnderwaterHazardKind, "clam-snapper">
+  | Extract<InsectHazardKind, "flytrap-snapper">,
   { radius: number; slam: number }
 > = {
   hands: { radius: 8, slam: 4 },
@@ -106,6 +107,7 @@ export const DUNGEON_STRIKE: Record<
   "torii-slammer": { radius: 7, slam: 5 },
   "pitchfork-slammer": { radius: 7, slam: 5 },
   "clam-snapper": { radius: 7, slam: 5 },
+  "flytrap-snapper": { radius: 7, slam: 5 },
 };
 /** Scrap-bot stomp: moderate timed damage, never instantly lethal. */
 export const ROBOT_STOMP_RADIUS = 6;
@@ -936,4 +938,44 @@ export function geyserFlight(shifted: number) {
   // Shells launch at period start and land `fuse` seconds later.
   if (t >= BUBBLE_GEYSER.fuse) return { flying: false, f: 0 };
   return { flying: true, f: t / BUBBLE_GEYSER.fuse };
+}
+/** Flytrap-snapper soil mounds; cars drive between them under the snapping jaws. */
+export const FLYTRAP_BED = { w: 3, h: 4, d: 6, x: 6.5 } as const;
+export const IN_GRASS = { w: 6, h: 18, d: 6 } as const;
+export const IN_HONEY = { w: 14, h: 8, d: 3 } as const;
+export const IN_FLOWER = { w: 4, h: 22, d: 4 } as const;
+export const IN_TWIG = { w: 4, h: 6, d: 4 } as const;
+export const IN_LILY = { postW: 2, postH: 12, postD: 16, postX: 6 } as const;
+/**
+ * Frog gulp: a lurking bullfrog snaps its tongue out on a fixed period,
+ * lethal inside its radius. Flanked off the drive line like a storm cell.
+ */
+export const FROG_GULP = {
+  period: 6,
+  radius: 6,
+  damage: 10000,
+  /** The tongue mesh lingers this long after each gulp. */
+  flash: 0.45,
+} as const;
+/**
+ * Centipede patrol: a giant centipede crawls a straight lane ping-pong;
+ * touching it costs heavy (non-lethal) damage with a 1s cooldown.
+ * Yaw 0 patrols world X across a +Z road; yaw PI/2 patrols world Z.
+ */
+export const CENTIPEDE = {
+  period: 10,
+  /** Patrol span in local X (from -span/2 to +span/2). */
+  span: 24,
+  /** Contact damage per hit (heavy but survivable). */
+  damage: 60,
+  /** Minimum seconds between contact hits. */
+  cooldown: 1,
+  /** Centipede body half-extents for the contact check. */
+  bodyR: 2.6,
+} as const;
+/** Centipede lane offset for phase-shifted time (triangle ping-pong). */
+export function centipedeLane(shifted: number) {
+  const t = ((shifted % CENTIPEDE.period) + CENTIPEDE.period) % CENTIPEDE.period;
+  const f = t / CENTIPEDE.period;
+  return (f < 0.5 ? f * 2 - 0.5 : 0.5 - (f - 0.5) * 2) * CENTIPEDE.span;
 }

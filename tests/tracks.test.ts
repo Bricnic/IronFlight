@@ -143,6 +143,13 @@ it("steps to the next and previous level with wraparound", () => {
     "Abyssal Descent",
     "Leviathan Lair",
     "Underwater Kingdom Dream",
+    "Backyard Blitz",
+    "Ant Colony Assault",
+    "Lily Pad Leap",
+    "Honeycomb Havoc",
+    "Mantis Meadow",
+    "Firefly Hollow",
+    "Insect Kingdom Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -400,14 +407,28 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:leviathan-lair", -1)).toBe("custom:abyssal-descent");
   expect(stepTrackId("custom:leviathan-lair", 1)).toBe("custom:underwater-kingdom-dream");
   expect(stepTrackId("custom:underwater-kingdom-dream", -1)).toBe("custom:leviathan-lair");
-  expect(stepTrackId("custom:underwater-kingdom-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:underwater-kingdom-dream");
+  expect(stepTrackId("custom:underwater-kingdom-dream", 1)).toBe("custom:backyard-blitz");
+  expect(stepTrackId("custom:backyard-blitz", -1)).toBe("custom:underwater-kingdom-dream");
+  expect(stepTrackId("custom:backyard-blitz", 1)).toBe("custom:ant-colony-assault");
+  expect(stepTrackId("custom:ant-colony-assault", -1)).toBe("custom:backyard-blitz");
+  expect(stepTrackId("custom:ant-colony-assault", 1)).toBe("custom:lily-pad-leap");
+  expect(stepTrackId("custom:lily-pad-leap", -1)).toBe("custom:ant-colony-assault");
+  expect(stepTrackId("custom:lily-pad-leap", 1)).toBe("custom:honeycomb-havoc");
+  expect(stepTrackId("custom:honeycomb-havoc", -1)).toBe("custom:lily-pad-leap");
+  expect(stepTrackId("custom:honeycomb-havoc", 1)).toBe("custom:mantis-meadow");
+  expect(stepTrackId("custom:mantis-meadow", -1)).toBe("custom:honeycomb-havoc");
+  expect(stepTrackId("custom:mantis-meadow", 1)).toBe("custom:firefly-hollow");
+  expect(stepTrackId("custom:firefly-hollow", -1)).toBe("custom:mantis-meadow");
+  expect(stepTrackId("custom:firefly-hollow", 1)).toBe("custom:insect-kingdom-dream");
+  expect(stepTrackId("custom:insect-kingdom-dream", -1)).toBe("custom:firefly-hollow");
+  expect(stepTrackId("custom:insect-kingdom-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:insect-kingdom-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:underwater-kingdom-dream",
+    "custom:insect-kingdom-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:underwater-kingdom-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:insect-kingdom-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

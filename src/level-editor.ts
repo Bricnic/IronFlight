@@ -323,6 +323,7 @@ export function createLevelEditor(
     ["sakura", "Sakura Springs"],
     ["farm", "Farm Frenzy"],
     ["underwater", "Underwater Kingdom"],
+    ["insect", "Insect Kingdom"],
   ])
     randomTheme.append(el("option", { value }, label));
   randomTheme.value = RANDOM_DEFAULTS.theme;
@@ -1412,7 +1413,7 @@ export function createLevelEditor(
     (async () => {
       try {
         const theme = randomTheme.value as RandomLevelParams["theme"];
-        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "random"].includes(theme))
+        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "random"].includes(theme))
           throw new Error("Unknown theme");
         const params = {
           checkpoints: readInt(randomCheckpoints, "Checkpoints", 1, 20),

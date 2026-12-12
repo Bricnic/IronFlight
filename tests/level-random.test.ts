@@ -307,6 +307,21 @@ it("uses each theme's own background and prefab pools", () => {
         "barrel",
       ],
     },
+    insect: {
+      bg: "insect-kingdom",
+      lethal: ["flytrap-snapper", "frog-gulp", "centipede-patrol"],
+      decor: [
+        "grass-blade",
+        "honeycomb-wall",
+        "flower-stalk",
+        "twig-fence",
+        "lily-pad",
+        "dew-drop",
+        "pollen-puff",
+        "sign",
+        "barrel",
+      ],
+    },
   };
   for (const [theme, want] of Object.entries(expectations)) {
     const level = generateRandomLevel(
@@ -344,6 +359,7 @@ it("uses each theme's own background and prefab pools", () => {
     "sakura-springs",
     "farm-frenzy",
     "underwater-kingdom",
+    "insect-kingdom",
   ]).toContain(random.backgroundTemplate);
 });
 
@@ -378,7 +394,7 @@ it("runs space levels at half gravity like the collection", () => {
 });
 
 it("keeps every flanked prefab at its clearance from the path", () => {
-  for (const theme of ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater"] as const) {
+  for (const theme of ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect"] as const) {
     const level = generateRandomLevel(
       { ...defaults(), theme, lethals: 12, decor: 12, name: `Clear ${theme}` },
       3,
@@ -467,7 +483,7 @@ it("needs at least 30 seconds on the ideal line like the import gate", () => {
 });
 
 it("beats generated levels back to back across every theme", () => {
-  const themes = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "random"] as const;
+  const themes = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "random"] as const;
   themes.forEach((theme, i) => {
     const level = generateRandomLevel(
       { ...defaults(), theme, name: `Streak ${theme}` },

@@ -485,6 +485,42 @@ export function buildPropModel(definition: PropState["definition"]) {
         Math.cos(a) * 0.3, 1.9, Math.sin(a) * 0.3,
       );
     }
+  } else if (definition.kind === "dew-drop") {
+    const leaf = new T.MeshStandardMaterial({ color: 0x3f8a2a, roughness: 0.7, side: T.DoubleSide });
+    const pad = mesh(new T.SphereGeometry(0.8, 20, 12), leaf);
+    pad.scale.set(1.2, 0.25, 1);
+    pad.position.y = -0.2;
+    mesh(new T.CylinderGeometry(0.12, 0.2, 0.5, 10), leaf).position.y = -0.55;
+    const drop = mesh(
+      new T.SphereGeometry(0.5, 28, 20),
+      new T.MeshStandardMaterial({ color: 0x9fd4e8, roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.85, emissive: 0x2a7ab8, emissiveIntensity: 0.3 }),
+    );
+    drop.scale.set(1, 1.3, 1);
+    drop.position.y = 0.45;
+    mesh(new T.SphereGeometry(0.12, 12, 8), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1 })).position.set(
+      -0.18, 0.7, 0.3,
+    );
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      mesh(new T.SphereGeometry(0.08, 10, 8), new T.MeshStandardMaterial({ color: 0xbfe8ff, roughness: 0.15 })).position.set(
+        Math.cos(a) * 0.85, -0.05, Math.sin(a) * 0.85,
+      );
+    }
+  } else if (definition.kind === "pollen-puff") {
+    const stem = new T.MeshStandardMaterial({ color: 0x4da63a, roughness: 0.75, side: T.DoubleSide });
+    mesh(new T.CylinderGeometry(0.25, 0.35, 0.4, 12), new T.MeshStandardMaterial({ color: 0x4a3018, roughness: 0.9 })).position.y = -0.7;
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const stalk = mesh(new T.CylinderGeometry(0.05, 0.08, 2.2, 8), stem);
+      stalk.position.set(Math.cos(a) * 0.2, 0.4, Math.sin(a) * 0.2);
+      stalk.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2);
+      mesh(new T.SphereGeometry(0.28, 16, 12), new T.MeshStandardMaterial({ color: 0xe8c53a, roughness: 0.5, emissive: 0xa87818, emissiveIntensity: 0.4 })).position.set(
+        Math.cos(a) * 0.42, 1.5 + (i % 2) * 0.35, Math.sin(a) * 0.42,
+      );
+      const blade = mesh(new T.PlaneGeometry(0.35, 1), stem);
+      blade.position.set(Math.cos(a) * 0.4, 0.9 + (i % 2) * 0.3, Math.sin(a) * 0.4);
+      blade.rotation.set(0.4, a, 0.25);
+    }
   } else {
     const h = definition.kind === "trash" ? 1.3 : 1.4,
       r = definition.kind === "trash" ? 0.48 : 0.5;

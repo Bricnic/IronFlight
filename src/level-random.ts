@@ -16,7 +16,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "random";
   width: number;
   length: number;
   name: string;
@@ -435,9 +435,30 @@ const THEMES: Record<string, ThemeDef> = {
     ],
     decorProp: ["pearl-orb", "kelp-bundle", "sign", "barrel"],
   },
+  insect: {
+    background: "insect-kingdom",
+    texture: "grass_ground",
+    color: 6136388,
+    lethal: [
+      { kind: "flytrap-snapper", clearance: 12 },
+      { kind: "frog-gulp", clearance: 18 },
+      { kind: "centipede-patrol", clearance: 20 },
+    ],
+    // Snap-cycle flytraps weave like dungeon traps; frog discs stay flanking
+    // beyond weave reach, centipedes patrol road-parallel lanes.
+    blocking: ["flytrap-snapper"],
+    decorSolid: [
+      { kind: "grass-blade", clearance: 14 },
+      { kind: "honeycomb-wall", clearance: 30 },
+      { kind: "flower-stalk", clearance: 12 },
+      { kind: "twig-fence", clearance: 12 },
+      { kind: "lily-pad", clearance: 18 },
+    ],
+    decorProp: ["dew-drop", "pollen-puff", "sign", "barrel"],
+  },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),
@@ -597,6 +618,7 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
     "torii-slammer",
     "pitchfork-slammer",
     "clam-snapper",
+    "flytrap-snapper",
   ]);
   const blockingPool = shuffle(theme.blocking);
   const legLens: number[] = [];
@@ -694,6 +716,7 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
       } else if (
         flankKind === "combine-harvester" ||
         flankKind === "farm-tractor" ||
+        flankKind === "centipede-patrol" ||
         flankKind === "leaping-koi"
       ) {
         // Lane patrols run parallel to the road (+X convention), holding

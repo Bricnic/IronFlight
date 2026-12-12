@@ -77,6 +77,8 @@ export const PROP_PREFAB_KINDS = [
   "milk-churn",
   "pearl-orb",
   "kelp-bundle",
+  "dew-drop",
+  "pollen-puff",
 ] as const;
 export const COMIC_PREFAB_KINDS = [
   "book",
@@ -495,6 +497,28 @@ export type UnderwaterHazardKind = (typeof UNDERWATER_HAZARD_KINDS)[number];
 export function isUnderwaterHazard(kind: string): kind is UnderwaterHazardKind {
   return (UNDERWATER_HAZARD_KINDS as readonly string[]).includes(kind);
 }
+/** Insect decor: solid non-lethal garden scenery at ant scale. */
+export const INSECT_PREFAB_KINDS = [
+  "grass-blade",
+  "lily-pad",
+  "honeycomb-wall",
+  "flower-stalk",
+  "twig-fence",
+] as const;
+export type InsectKind = (typeof INSECT_PREFAB_KINDS)[number];
+export function isInsectDecor(kind: string): kind is InsectKind {
+  return (INSECT_PREFAB_KINDS as readonly string[]).includes(kind);
+}
+/** Insect hazards: snap-cycle flytraps, gulping frogs, patrolling centipedes. */
+export const INSECT_HAZARD_KINDS = [
+  "flytrap-snapper",
+  "frog-gulp",
+  "centipede-patrol",
+] as const;
+export type InsectHazardKind = (typeof INSECT_HAZARD_KINDS)[number];
+export function isInsectHazard(kind: string): kind is InsectHazardKind {
+  return (INSECT_HAZARD_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -547,6 +571,8 @@ export const DUNGEON_PREFAB_KINDS = [
   ...FARM_HAZARD_KINDS,
   ...UNDERWATER_PREFAB_KINDS,
   ...UNDERWATER_HAZARD_KINDS,
+  ...INSECT_PREFAB_KINDS,
+  ...INSECT_HAZARD_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;
@@ -1075,16 +1101,19 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         (SAKURA_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (FARM_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (UNDERWATER_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
+        (INSECT_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         p?.kind === "hay-bale" ||
         p?.kind === "corn-stalk" ||
         p?.kind === "milk-churn" ||
         p?.kind === "pearl-orb" ||
         p?.kind === "kelp-bundle" ||
+        p?.kind === "dew-drop" ||
+        p?.kind === "pollen-puff" ||
         p?.kind === "snowman" ||
         p?.kind === "birthday-card" ||
         p?.kind === "bouncy-castle" ||
         p?.kind === "gold-star",
-      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, snowmen, birthday cards, bouncy castles and gold stars`,
+      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, snowmen, birthday cards, bouncy castles and gold stars`,
     );
     check(
       errors,
@@ -1120,10 +1149,12 @@ export function validateCustomLevel(input: unknown): CustomLevel {
           p?.kind === "combine-harvester" ||
           p?.kind === "farm-tractor" ||
           p?.kind === "eel-arc" ||
-          p?.kind === "bubble-geyser") &&
+          p?.kind === "bubble-geyser" ||
+          p?.kind === "frog-gulp" ||
+          p?.kind === "centipede-patrol") &&
           finite(p.delay) &&
           p.delay >= 0),
-      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc or bubble-geyser`,
+      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc, bubble-geyser, frog-gulp or centipede-patrol`,
     );
   }
   for (const [i, item] of [spawn, ...solids, ...prefabs, ...checkpoints, ...collectibles, ...demolish, ...rings].entries()) {

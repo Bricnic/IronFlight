@@ -19,7 +19,8 @@ export type CollectionId =
   | "neon-city"
   | "sakura-springs"
   | "farm-frenzy"
-  | "underwater-kingdom";
+  | "underwater-kingdom"
+  | "insect-kingdom";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -332,6 +333,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:underwater-kingdom-dream",
     ],
     dream: "custom:underwater-kingdom-dream",
+  },
+  {
+    id: "insect-kingdom",
+    name: "Insect Kingdom",
+    theme:
+      "Backyard races at ant scale with towering grass, snapping flytraps, gulping frogs and crawling centipedes.",
+    art: "/collections/insect-kingdom.jpg",
+    trackIds: [
+      "custom:backyard-blitz",
+      "custom:ant-colony-assault",
+      "custom:lily-pad-leap",
+      "custom:honeycomb-havoc",
+      "custom:mantis-meadow",
+      "custom:firefly-hollow",
+      "custom:insect-kingdom-dream",
+    ],
+    dream: "custom:insect-kingdom-dream",
   },
 ];
 

@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isInsectDecor, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -173,6 +173,15 @@ import {
   EEL_ARC,
   BUBBLE_GEYSER,
   GEYSER_BASE,
+  FLYTRAP_BED,
+  IN_GRASS,
+  IN_HONEY,
+  IN_FLOWER,
+  IN_TWIG,
+  IN_LILY,
+  FROG_GULP,
+  CENTIPEDE,
+  centipedeLane,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -214,6 +223,8 @@ type Mechanism = {
   hanabi?: { next: number; pending: number | null; lastBlast: number };
   eel?: { next: number; last: number };
   geyser?: { next: number; pending: number | null; lastBlast: number };
+  frog?: { next: number; last: number };
+  centipede?: { lastHit: number };
   tractor?: { lastHit: number };
   catapult?: { next: number; last: number; stones: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   pelican?: {
@@ -1121,6 +1132,30 @@ export class DungeonPhysics {
     } else if (h.kind === "bubble-geyser") {
       solid(GEYSER_BASE.w, GEYSER_BASE.h, GEYSER_BASE.d, 0, 0);
       m.geyser = { next: h.delay ?? (h.phase % BUBBLE_GEYSER.period), pending: null, lastBlast: -Infinity };
+    } else if (h.kind === "flytrap-snapper") {
+      // Snap-strike zone (DUNGEON_STRIKE): soil mounds are solid, the jaws are the strike.
+      solid(FLYTRAP_BED.w, FLYTRAP_BED.h, FLYTRAP_BED.d, -FLYTRAP_BED.x, 0);
+      solid(FLYTRAP_BED.w, FLYTRAP_BED.h, FLYTRAP_BED.d, FLYTRAP_BED.x, 0);
+    } else if (h.kind === "frog-gulp") {
+      // Radial strike zone only: no static collider, like the storm cells.
+      m.frog = { next: h.delay ?? (h.phase % FROG_GULP.period), last: -Infinity };
+    } else if (h.kind === "centipede-patrol") {
+      // Patrol lane only: code handles contact damage.
+      m.centipede = { lastHit: -Infinity };
+    } else if (isInsectDecor(h.kind)) {
+      // Bumpable scenery only: insect decor has no strike entry, so after() never fires.
+      if (h.kind === "grass-blade") {
+        solid(IN_GRASS.w, IN_GRASS.h, IN_GRASS.d, 0, 0);
+      } else if (h.kind === "honeycomb-wall") {
+        solid(IN_HONEY.w, IN_HONEY.h, IN_HONEY.d, 0, 0);
+      } else if (h.kind === "flower-stalk") {
+        solid(IN_FLOWER.w, IN_FLOWER.h, IN_FLOWER.d, 0, 0);
+      } else if (h.kind === "twig-fence") {
+        solid(IN_TWIG.w, IN_TWIG.h, IN_TWIG.d, 0, 0);
+      } else if (h.kind === "lily-pad") {
+        solid(IN_LILY.postW, IN_LILY.postH, IN_LILY.postD, -IN_LILY.postX, 0);
+        solid(IN_LILY.postW, IN_LILY.postH, IN_LILY.postD, IN_LILY.postX, 0);
+      }
     } else if (isUnderwaterDecor(h.kind)) {
       // Bumpable scenery only: underwater decor has no strike entry, so after() never fires.
       if (h.kind === "coral-formation") {
@@ -1241,6 +1276,9 @@ export class DungeonPhysics {
       }
       if (m.h.kind === "eel-arc" && m.eel) {
         this.fireEel(m);
+      }
+      if (m.h.kind === "frog-gulp" && m.frog) {
+        this.fireFrog(m);
       }
       if (m.h.kind === "catapult" && m.catapult) {
         this.fireCatapult(m);
@@ -1839,6 +1877,45 @@ export class DungeonPhysics {
       part: "chassis-front",
       time: s.time,
     });
+  }
+  /** Frog gulp: periodic tongue snap, lethal inside its radius. */
+  private fireFrog(m: Mechanism) {
+    const s = this.sim;
+    const frog = m.frog!;
+    if (s.status !== "driving") return;
+    if (s.time < frog.next) return;
+    frog.next += FROG_GULP.period;
+    frog.last = s.time;
+    const p = s.body.translation();
+    const dx = p.x - m.h.x, dz = p.z - m.h.z;
+    if (dx * dx + dz * dz > FROG_GULP.radius * FROG_GULP.radius) return;
+    if (Math.abs(p.y - ((m.h.y ?? 0) + 1.5)) > 4) return;
+    m.contacts++;
+    s.damage("chassis-front", FROG_GULP.damage);
+    s.damageEvents.push({
+      source: "frog-gulp",
+      part: "chassis-front",
+      time: s.time,
+    });
+  }
+  /** Centipede patrol: heavy contact damage with cooldown along its lane. */
+  private centipedeCrawl(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving" || !m.centipede) return;
+    const yaw = m.h.yaw ?? 0;
+    const shifted = s.time + (m.h.delay ?? m.h.phase);
+    const lane = centipedeLane(shifted);
+    const wx = m.h.x + lane * Math.cos(yaw);
+    const wz = m.h.z - lane * Math.sin(yaw);
+    const dx = p.x - wx, dz = p.z - wz;
+    if (Math.hypot(dx, dz) < CENTIPEDE.bodyR + 1.2) {
+      if (s.time - m.centipede.lastHit >= CENTIPEDE.cooldown) {
+        m.centipede.lastHit = s.time;
+        m.contacts++;
+        s.damage("chassis-front", CENTIPEDE.damage);
+        s.damageEvents.push({ source: "centipede-patrol", part: "chassis-front", time: s.time });
+      }
+    }
   }
   /** Bubble geyser: vents a timed shell onto its fixed target, lethal burst. */
   private geyserBlast(m: Mechanism, p: R.Vector) {
@@ -2963,6 +3040,10 @@ export class DungeonPhysics {
         this.tractorDraft(m, p);
         continue;
       }
+      if (h.kind === "centipede-patrol") {
+        this.centipedeCrawl(m, p);
+        continue;
+      }
       if (h.kind === "catapult") {
         this.catapultStoneHit(m);
         continue;
@@ -3162,6 +3243,8 @@ export class DungeonPhysics {
                                 ? m.hanabi?.pending !== null && m.hanabi?.pending !== undefined
                               : m.h.kind === "bubble-geyser"
                                 ? m.geyser?.pending !== null && m.geyser?.pending !== undefined
+                              : m.h.kind === "centipede-patrol"
+                                ? true
                                 : m.h.kind === "petal-gust"
                                   ? petalGustBlowing(this.sim.time + (m.h.delay ?? m.h.phase))
                                   : snapStriking(this.sim.time + m.h.phase)),

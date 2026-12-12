@@ -17,7 +17,7 @@ import {
   type DungeonHazard,
 } from "./dungeon-hazards";
 import { dungeonHazards } from "./dungeon-hazards";
-import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isCloudHazard, isDinosaur, isFarmDecor, isFarmHazard, isGauntletMachine, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSakuraDecor, isSakuraHazard, isUnderwaterDecor, isUnderwaterHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
+import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isCloudDecor, isCloudHazard, isDinosaur, isFarmDecor, isFarmHazard, isGauntletMachine, isInsectDecor, isInsectHazard, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSakuraDecor, isSakuraHazard, isUnderwaterDecor, isUnderwaterHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
 import { buildDinosaur, dinosaurAimPitch, poseDinosaur } from "./dinosaur-view";
 import { buildAnchor, buildPelican, buildShip, layAnchorChain, posePelican } from "./shipyard-view";
 import { buildSpider, poseSpider } from "./hollow-view";
@@ -45,7 +45,8 @@ import { buildNeonDecor, buildNeonHazard, poseNeonDecor } from "./neon-view";
 import { buildSakuraDecor, buildSakuraHazard, poseSakuraDecor } from "./sakura-view";
 import { buildFarmDecor, buildFarmHazard, poseFarmDecor } from "./farm-view";
 import { buildUnderwaterDecor, buildUnderwaterHazard, poseUnderwaterDecor } from "./underwater-view";
-import { BUBBLE_GEYSER, CATAPULT, EEL_ARC, HANABI, HARVESTER, LEAPING_KOI, PETAL_GUST, STORM, TRACTOR, TRAIN, harvesterLane, koiLeapPose, laserGridLit, petalGustBlowing, sweeperAngle, tractorLane } from "./dungeon-hazards";
+import { buildInsectDecor, buildInsectHazard, poseInsectDecor } from "./insect-view";
+import { BUBBLE_GEYSER, CATAPULT, CENTIPEDE, EEL_ARC, FROG_GULP, HANABI, HARVESTER, LEAPING_KOI, PETAL_GUST, STORM, TRACTOR, TRAIN, centipedeLane, harvesterLane, koiLeapPose, laserGridLit, petalGustBlowing, sweeperAngle, tractorLane } from "./dungeon-hazards";
 import { buildChristmasDecor } from "./christmas-view";
 import { buildCandyLethal, poseCandyLethal } from "./candy-lethal-view";
 import { buildChristmasLethal, poseChristmasLethal } from "./christmas-lethal-view";
@@ -142,6 +143,9 @@ const labelMessages: Record<string, [string, string]> = {
   "pitchfork-slammer": ["PITCHFORK", "TINES DROP / CROSS WHEN RAISED"],
   "farm-tractor": ["TRACTOR", "DRAFT BEHIND FOR BOOST / DO NOT TOUCH"],
   "clam-snapper": ["CLAM SNAPPER", "SHELL SLAMS / CROSS WHEN OPEN"],
+  "flytrap-snapper": ["FLYTRAP", "JAWS SLAM / CROSS WHEN OPEN"],
+  "frog-gulp": ["FROG GULP", "TONGUE EVERY 6S / KEEP MOVING"],
+  "centipede-patrol": ["CENTIPEDE", "CRAWLS THE LANE / DO NOT TOUCH"],
   "eel-arc": ["EEL ARC", "SHOCK EVERY 6S / KEEP MOVING"],
   "bubble-geyser": ["BUBBLE GEYSER", "BURSTS LAND ON THE RING / CLEAR OUT"],
   spider: ["WEB SPINNER", "STICKY SILK / RUNS YOU DOWN"],
@@ -1122,6 +1126,11 @@ export function buildDungeonModel(h: DungeonHazard): Model {
   } else if (isUnderwaterHazard(h.kind)) {
     model.pivots = buildUnderwaterHazard(root, h.kind);
     root.add(buildDungeonLabel(h, 12));
+  } else if (isInsectDecor(h.kind)) {
+    model.pivots = buildInsectDecor(root, h.kind);
+  } else if (isInsectHazard(h.kind)) {
+    model.pivots = buildInsectHazard(root, h.kind);
+    root.add(buildDungeonLabel(h, 12));
   } else if (isChristmasDecor(h.kind)) {
     model.pivots = buildChristmasDecor(root, h.kind);
   } else if (isChristmasLethal(h.kind)) {
@@ -1569,6 +1578,40 @@ export class DungeonView extends T.Group {
         }
         continue;
       }
+      if (m.h.kind === "flytrap-snapper") {
+        const jaw = m.pivots[0];
+        if (jaw) {
+          // Snap cycle: jaw rides high while open, slams down to shut.
+          const openness = snapOpenness(s.time + m.h.phase);
+          jaw.position.y = 2.6 + openness * 5.4;
+        }
+        continue;
+      }
+      if (m.h.kind === "frog-gulp") {
+        const mech = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id);
+        const tongue = m.pivots[0];
+        if (tongue) {
+          const last = mech?.frog?.last ?? -Infinity;
+          tongue.visible = s.time - last < FROG_GULP.flash;
+        }
+        continue;
+      }
+      if (m.h.kind === "centipede-patrol") {
+        const rig = m.pivots[0];
+        if (rig) {
+          const shifted = s.time + (m.h.delay ?? m.h.phase);
+          rig.position.set(centipedeLane(shifted), 0, 0);
+          const t = ((shifted % CENTIPEDE.period) + CENTIPEDE.period) % CENTIPEDE.period;
+          rig.rotation.y = t / CENTIPEDE.period < 0.5 ? 0 : Math.PI;
+          // Leg ripple: alternating tripod gait, visual nodes only.
+          for (const leg of rig.children) {
+            const n = leg.userData.leg as number | undefined;
+            if (n === undefined) continue;
+            leg.rotation.x = Math.sin(s.time * 9 + n * 1.05) * 0.35;
+          }
+        }
+        continue;
+      }
       if (m.h.kind === "petal-gust") {
         const petals = m.pivots[0];
         if (petals) {
@@ -1876,6 +1919,8 @@ export class DungeonView extends T.Group {
         poseFarmDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isUnderwaterDecor(m.h.kind)) {
         poseUnderwaterDecor(m.h.kind, m.pivots, s.time + m.h.phase);
+      } else if (isInsectDecor(m.h.kind)) {
+        poseInsectDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (m.h.kind === "candle") {
         m.pivots.forEach((f, i) => {
           const base = (f.userData.base as number | undefined) ?? 1;

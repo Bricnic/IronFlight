@@ -1755,6 +1755,93 @@ const abyssDiver = vehicle(
   },
 );
 
+const fireflyRoadster = vehicle(
+  "firefly-roadster",
+  "Firefly Roadster",
+  "A leaf-green garden pickup with a ladybug hood, honeycomb roof rack, glowing firefly lanterns and a flower bed. Light up the backyard.",
+  [0x3f8a2a, 0xe8c53a, 0xd82a2a, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const leaf = finish(0x3f8a2a, 0.4, 0.3);
+    const shell = finish(0xd82a2a, 0.35, 0.4);
+    const honey = finish(0xe8a833, 0.35, 0.5);
+    const twig = finish(0x6a4a28, 0.8, 0);
+    const glass = finish(0x9fd4e8, 0.15, 0.4);
+    // Hood: ladybug-shell emblem with dots and sweeping antennae.
+    k.mesh("hood", new T.SphereGeometry(0.42, 28, 20), [0, 0.72, 1.8], shell).scale.set(1.2, 0.7, 1);
+    k.mesh("hood", new T.SphereGeometry(0.2, 20, 14), [0.5, 0.72, 1.8], finish(0x1a1a1a, 0.5, 0));
+    for (const [dx, dz] of [[-0.2, 0.25], [-0.2, -0.25], [0.15, 0.3], [0.15, -0.3]] as const)
+      k.mesh("hood", new T.SphereGeometry(0.07, 12, 8), [dx, 0.98, 1.8 + dz], finish(0x1a1a1a, 0.5, 0));
+    for (const side of [-1, 1]) {
+      k.bar("hood", [side * 0.45, 0.75, 2], [side * 0.7, 1.05, 2.35], 0.03, twig);
+      k.mesh("hood", new T.SphereGeometry(0.06, 10, 8), [side * 0.7, 1.08, 2.35], honey);
+    }
+    // Roof: honeycomb cargo rack with glowing honey pots.
+    for (const x of [-0.5, 0.5]) {
+      k.bar("roof", [x - 0.45, 1.45, -1.3], [x - 0.45, 1.45, 0.1], 0.05, twig);
+      k.bar("roof", [x + 0.45, 1.45, -1.3], [x + 0.45, 1.45, 0.1], 0.05, twig);
+    }
+    for (const z of [-1.2, -0.6, 0]) {
+      k.bar("roof", [-0.95, 1.45, z], [0.95, 1.45, z], 0.05, twig);
+      k.mesh("roof", new T.CylinderGeometry(0.22, 0.22, 0.3, 6), [-0.45, 1.62, z], honey);
+      k.mesh("roof", new T.CylinderGeometry(0.22, 0.22, 0.3, 6), [0.45, 1.62, z], honey);
+    }
+    const lanternMat = new T.MeshStandardMaterial({
+      color: 0xe8c53a,
+      emissive: 0xd8f24a,
+      emissiveIntensity: 1.6,
+      roughness: 0.4,
+    });
+    for (const x of [-0.45, 0.45])
+      k.mesh("roof", new T.SphereGeometry(0.16, 18, 12), [x, 1.82, -0.6], lanternMat);
+    twinklesOf(k.root).push({ mat: lanternMat, phase: 0.4, base: 1.6 });
+    mountedBeacon(k, [0, 1.51, 0.35], 0xd8f24a);
+    // Spinning dragonfly-wing sunshade over the cab.
+    const shade = new T.Group();
+    const hub = new T.Mesh(new T.SphereGeometry(0.16, 16, 12), twig);
+    hub.castShadow = hub.receiveShadow = true;
+    shade.add(hub);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const wing = new T.Mesh(new T.CircleGeometry(0.55, 20),
+        new T.MeshStandardMaterial({ color: 0xd8ecf2, roughness: 0.2, transparent: true, opacity: 0.6, side: T.DoubleSide }));
+      wing.position.set(Math.cos(a) * 0.65, 0, Math.sin(a) * 0.65);
+      wing.rotation.x = -Math.PI / 2;
+      wing.castShadow = true;
+      shade.add(wing);
+    }
+    k.groups.roof.add(shade);
+    shade.position.set(0, 2.1, -0.6).sub(k.groups.roof.position);
+    k.bar("roof", [0, 1.45, -0.6], [0, 2.1, -0.6], 0.05, twig);
+    spinnersOf(k.root).push({ node: shade, base: 0, speed: 1.5, axis: "y" });
+    // Bed: flower planter with blooms and a dew tank.
+    k.mesh("bed", new T.BoxGeometry(1.5, 0.5, 1), [-0.35, 0.8, -1.85], twig);
+    for (const [dx, dz, c] of [[-0.7, -2.1, 0xe85a9a], [-0.35, -1.7, 0xf2ede0], [0, -2, 0xe87a1d]] as const) {
+      k.bar("bed", [dx, 1.05, dz], [dx, 1.5, dz], 0.04, leaf);
+      k.mesh("bed", new T.SphereGeometry(0.2, 16, 12), [dx, 1.6, dz], finish(c, 0.5, 0));
+    }
+    const tank = k.mesh("bed", new T.CapsuleGeometry(0.22, 0.7, 8, 18), [0.7, 1, -1.85], glass);
+    void tank;
+    k.mesh("bed", new T.TorusGeometry(0.22, 0.04, 8, 20), [0.7, 1, -1.85], honey).rotation.x = 0;
+    // Doors: leaf decals with glowing firefly-abdomen strips.
+    for (const side of sides) {
+      k.mesh(door(side), new T.SphereGeometry(0.32, 20, 12),
+        [side * 1.24, 0.45, -0.2], leaf).scale.set(0.25, 1, 1.4);
+      k.mesh(door(side), new T.BoxGeometry(0.06, 0.14, 0.9),
+        [side * 1.26, 0.15, -0.2], lanternMat);
+      k.bar(door(side), [side * 1.26, 0.05, 0.7], [side * 1.26, 0.55, 0.7], 0.045, leaf);
+      k.mesh(door(side), new T.SphereGeometry(0.09, 12, 8), [side * 1.27, 0.62, 0.7],
+        finish(0xe85a9a, 0.5, 0));
+    }
+    // Bumpers: twig brush-guard with lashed rails.
+    for (const x of [-0.6, 0, 0.6])
+      k.bar("bumper-front", [x, 0.05, 2.75], [x, 0.85, 2.6], 0.05, twig);
+    k.bar("bumper-front", [-0.6, 0.45, 2.68], [0.6, 0.45, 2.68], 0.05, twig);
+    k.bar("bumper-front", [-0.6, 0.85, 2.6], [0.6, 0.85, 2.6], 0.05, twig);
+    k.mesh("bumper-front", new T.BoxGeometry(0.5, 0.3, 0.08), [0, 0.28, 2.72], leaf);
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -1774,6 +1861,7 @@ export const DREAM_VEHICLES = [
   petalDrifter,
   barnstormer,
   abyssDiver,
+  fireflyRoadster,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

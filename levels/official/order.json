@@ -563,5 +563,40 @@
     "file": "/official/underwater-kingdom/Underwater Kingdom Dream.json",
     "thumbnail": "/tracks/underwater-kingdom-dream.png",
     "description": "Tour the sunken kingdom, earn wings and fly the abyssal trench to the palace finish."
+  },
+  {
+    "file": "/official/insect-kingdom/Backyard Blitz.json",
+    "thumbnail": "/tracks/backyard-blitz.png",
+    "description": "Blitz the backyard L-turn past a snapping flytrap and a creek jump to the garden line."
+  },
+  {
+    "file": "/official/insect-kingdom/Ant Colony Assault.json",
+    "thumbnail": "/tracks/ant-colony-assault.png",
+    "description": "Thread the twig-fence slalom west past a gulping frog and a timed flytrap."
+  },
+  {
+    "file": "/official/insect-kingdom/Lily Pad Leap.json",
+    "thumbnail": "/tracks/lily-pad-leap.png",
+    "description": "Run the garden S-curves past dew pools, three killers and a creek jump."
+  },
+  {
+    "file": "/official/insect-kingdom/Honeycomb Havoc.json",
+    "thumbnail": "/tracks/honeycomb-havoc.png",
+    "description": "Wind the honey chicane past three flytraps and grab the star over the jump gap."
+  },
+  {
+    "file": "/official/insect-kingdom/Mantis Meadow.json",
+    "thumbnail": "/tracks/mantis-meadow.png",
+    "description": "Cross the meadow over two creek jumps between five crawling garden traps."
+  },
+  {
+    "file": "/official/insect-kingdom/Firefly Hollow.json",
+    "thumbnail": "/tracks/firefly-hollow.png",
+    "description": "The hollow finale: S-curves, six killers, centipede lanes and a lily-gate jump."
+  },
+  {
+    "file": "/official/insect-kingdom/Insect Kingdom Dream.json",
+    "thumbnail": "/tracks/insect-kingdom-dream.png",
+    "description": "Tour the giant garden, earn wings and fly the flower gap to the hive finish."
   }
 ]
