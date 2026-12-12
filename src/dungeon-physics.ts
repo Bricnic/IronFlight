@@ -3256,19 +3256,76 @@ export class DungeonPhysics {
     return launched;
   }
   /**
-   * Unhook every anchor and winch it home: a respawned truck starts free,
-   * never dragged by the previous life's rope.
+   * Release every latched hazard and re-arm every proximity one-shot: a
+   * respawned truck starts free and re-triggers hazards by approaching.
+   * Patrols, cooldowns, timed debuffs, and checkpoint-triggered voyages
+   * keep running; smashed props stay smashed.
    */
-  releaseAnchors() {
+  resetLatchedHazards() {
     for (const m of this.mechanisms) {
-      if (m.h.kind !== "anchor" || !m.anchor) continue;
       const a = m.anchor;
-      a.fired = false;
-      a.firedAt = 0;
-      a.hookLocal = { x: 0, y: 0, z: 0 };
-      a.ropeLen = 0;
-      a.target = { x: m.h.x, z: m.h.z };
-      m.body?.setTranslation({ x: m.h.x, y: m.h.y ?? 0, z: m.h.z }, true);
+      if (m.h.kind === "anchor" && a) {
+        a.fired = false;
+        a.firedAt = 0;
+        a.hookLocal = { x: 0, y: 0, z: 0 };
+        a.ropeLen = 0;
+        a.target = { x: m.h.x, z: m.h.z };
+        m.body?.setTranslation({ x: m.h.x, y: m.h.y ?? 0, z: m.h.z }, true);
+      }
+      const b = m.balloon;
+      if (m.h.kind === "helium-balloon" && b) {
+        b.hooked = false;
+        b.hookLocal = { x: 0, y: 0, z: 0 };
+        b.partId = "";
+        b.hookY = 0;
+        b.ropeLen = 0;
+        b.popped = false;
+        b.popAt = 0;
+        m.body?.setTranslation(
+          { x: m.h.x, y: (m.h.y ?? 0) + BALLOON.floatHeight, z: m.h.z },
+          true,
+        );
+      }
+      if (m.h.kind === "boulder" && m.body) {
+        m.triggered = false;
+        m.body.setTranslation(
+          { x: m.h.x, y: (m.h.y ?? 0) + BOULDER.radius + 0.1, z: m.h.z },
+          true,
+        );
+        m.body.setRotation(
+          new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), m.h.yaw ?? 0),
+          true,
+        );
+        m.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        m.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      }
+      if (m.h.kind === "train" && m.train && m.body) {
+        m.train.launchedAt = undefined;
+        const yaw = m.h.yaw ?? 0;
+        const dx = Math.cos(yaw), dz = -Math.sin(yaw);
+        m.body.setTranslation(
+          {
+            x: m.h.x - dx * TRAIN.range,
+            y: (m.h.y ?? 0) + TRAIN.height / 2,
+            z: m.h.z - dz * TRAIN.range,
+          },
+          true,
+        );
+      }
+      // Ships keep their voyage: checkpoint progress persists across lives,
+      // so a checkpoint-triggered sailing stays sailed. Resetting here would
+      // pop the hull home only for it to re-sail on the next step.
+      if (m.h.kind === "cave-bat" && m.bat) {
+        m.bat.fled = false;
+        m.bat.fledAt = 0;
+        m.bat.fleeYaw = m.h.yaw ?? 0;
+      }
+      if (m.h.kind === "mailbox" && m.mailbox) {
+        m.mailbox.started = undefined;
+        m.mailbox.exploded = false;
+        m.mailbox.carFrom = { x: 0, y: 0, z: 0 };
+      }
+      if (m.h.kind === "speed-tube" && m.tube) m.tube.inside = false;
     }
   }
   snapshot() {
