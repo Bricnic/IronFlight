@@ -9,8 +9,8 @@ async function newLevel(page: Page, name: string) {
   );
   await page.getByRole("button", { name: "Level editor" }).click();
   await expect(page.locator("#level-editor")).toBeVisible();
-  await page.locator("#editor-name").fill(name);
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill(name);
 }
 async function addPrefab(page: Page, kind: string, x: number, z: number) {
   await page.locator("#editor-prefab-search").fill(kind); await page.locator(`#editor-prefab-picker button[data-kind="${kind}"]`).click();

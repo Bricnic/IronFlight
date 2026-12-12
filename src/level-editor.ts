@@ -1319,7 +1319,8 @@ export function createLevelEditor(
   });
   newButton.addEventListener("click", () => {
     expandedKinds.clear(); expandedGroups.clear();
-    store.openBlank(nameInput.value.trim() || "Untitled");
+    nameInput.value = "Untitled";
+    store.openBlank("Untitled");
     // Fresh levels default to the top level; nesting is opt-in per save,
     // so a previously opened folder must not silently capture them.
     folderInput.value = "";

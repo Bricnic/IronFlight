@@ -25,8 +25,8 @@ async function paintLevel(
   paths: (box: { x: number; y: number; width: number; height: number }) => [number, number][][],
 ) {
   await page.evaluate((n) => window.__game!.customLevels.remove(n).catch(() => {}), name);
-  await page.locator("#editor-name").fill(name);
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill(name);
   await page.locator("#editor-paint-mode").click();
   await expect(page.locator("#editor-paint-layer")).toBeVisible();
   await page.locator("#editor-paint-width").fill(String(brush));

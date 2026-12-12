@@ -23,8 +23,8 @@ async function drawCircle(page: Page, cx: number, cy: number, r: number) {
 test("paint a circular track, materialize, playtest and drive it", async ({ page }) => {
   await openEditor(page);
   await page.evaluate(() => window.__game!.customLevels.remove("e2e-paint-circle").catch(() => {}));
-  await page.locator("#editor-name").fill("e2e-paint-circle");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("e2e-paint-circle");
   try {
     const before = await page.evaluate(() => window.__game!.editor().solids);
     const camBefore = await page.evaluate(() => window.__game!.editor().cameraTarget);

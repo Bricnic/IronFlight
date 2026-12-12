@@ -12,8 +12,8 @@ test("wireframe editor creates, edits and saves", async ({ page }) => {
   await page.evaluate(() =>
     window.__game!.customLevels.remove("e2e-edit").catch(() => {}),
   );
-  await page.locator("#editor-name").fill("e2e-edit");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("e2e-edit");
   await page.locator("#editor-solid-kind").selectOption("barrier");
   await page.locator("#editor-add-solid").click();
   const x = page.locator('#editor-props input[data-prop="x"]');
@@ -213,8 +213,8 @@ test("wireframe editor assigns a texture per primitive", async ({ page }) => {
   await page.evaluate(() =>
     window.__game!.customLevels.remove("e2e-tex").catch(() => {}),
   );
-  await page.locator("#editor-name").fill("e2e-tex");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("e2e-tex");
   await page.locator("#editor-solid-kind").selectOption("barrier");
   await page.locator("#editor-add-solid").click();
   await page
@@ -257,8 +257,8 @@ test("wireframe viewport selects, moves and deselects with the mouse", async ({
   await page.evaluate(() =>
     window.__game!.customLevels.remove("e2e-viewport").catch(() => {}),
   );
-  await page.locator("#editor-name").fill("e2e-viewport");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("e2e-viewport");
   await page.locator("#editor-solid-kind").selectOption("barrier");
   await page.locator("#editor-add-solid").click();
   const probeSel = () =>
@@ -310,8 +310,8 @@ test("wireframe tools pan, sample textures and rotate", async ({ page }) => {
   await page.evaluate(() =>
     window.__game!.customLevels.remove("e2e-tools").catch(() => {}),
   );
-  await page.locator("#editor-name").fill("e2e-tools");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("e2e-tools");
   await page.locator("#editor-solid-kind").selectOption("barrier");
   await page.locator("#editor-add-solid").click();
   const tool = () => page.evaluate(() => window.__game!.editor().tool);
@@ -575,8 +575,8 @@ test("back prompts on unsaved changes", async ({ page }) => {
   );
   await page.getByRole("button", { name: "Level editor" }).click();
   await expect(page.locator("#level-editor")).toBeVisible();
-  await page.locator("#editor-name").fill("e2e-back");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("e2e-back");
   await page.locator("#editor-solid-kind").selectOption("barrier");
   await page.locator("#editor-add-solid").click();
   await expect(page.locator("#editor-status")).toContainText("Unsaved changes");
@@ -597,8 +597,8 @@ test("back prompts on unsaved changes", async ({ page }) => {
   // Save leaves and persists.
   await page.getByRole("button", { name: "Level editor" }).click();
   await expect(page.locator("#level-editor")).toBeVisible();
-  await page.locator("#editor-name").fill("e2e-back");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("e2e-back");
   await page.locator("#editor-solid-kind").selectOption("barrier");
   await page.locator("#editor-add-solid").click();
   await page.locator("#editor-back").click();
@@ -739,8 +739,8 @@ test("checkpoint yaw is always visible, editable and persisted", async ({
     window.__game!.customLevels.remove("e2e-cpyaw").catch(() => {}),
   );
   try {
-    await page.locator("#editor-name").fill("e2e-cpyaw");
     await page.locator("#editor-new").click();
+    await page.locator("#editor-name").fill("e2e-cpyaw");
     // The default checkpoint has no stored yaw: the field shows the heading
     // derived from the path (spawn to checkpoint runs due north).
     await page.locator('li[data-key="checkpoint:0"]').click();

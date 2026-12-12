@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test("solid light controls, gold-star defaults and mixed bulk edits reach preview, disk and gameplay", async ({ page }) => {
   const name = "e2e-solid-lights";
   await page.getByRole("button", { name: "Level editor", exact: true }).click();
-  await page.locator("#editor-name").fill(name); await page.locator("#editor-new").click();
+  await page.locator("#editor-new").click(); await page.locator("#editor-name").fill(name);
   try {
     await page.locator('li[data-key="solid:road-1"] span').click();
     await expect(page.locator('[data-prop="lightLumens"]')).toHaveValue("0");

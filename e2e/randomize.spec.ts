@@ -76,8 +76,8 @@ test("randomize increments the default name when taken", async ({ page }) => {
   await page.evaluate(() =>
     window.__game!.customLevels.remove("New-Level-001").catch(() => {}),
   );
-  await page.locator("#editor-name").fill("New-Level-001");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("New-Level-001");
   await page.locator("#editor-save").click();
   await expect(page.locator("#editor-status")).toContainText("Saved New-Level-001");
   await page.locator("#editor-randomize").click();

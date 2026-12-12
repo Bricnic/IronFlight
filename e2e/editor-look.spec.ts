@@ -44,8 +44,8 @@ test("yaw on a newly supported kind saves to disk", async ({ page }) => {
   await page.evaluate(() =>
     window.__game!.customLevels.remove("e2e-yaw-save").catch(() => {}),
   );
-  await page.locator("#editor-name").fill("e2e-yaw-save");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("e2e-yaw-save");
   await page.locator("#editor-prefab-search").fill("loop");
   await page.locator('#editor-prefab-picker button[data-kind="loop"]').click();
   await page.locator("#editor-add-prefab").click();

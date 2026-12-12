@@ -11,7 +11,7 @@ test("settings start collapsed and prefab light defaults, bulk edits and saves r
   await boot(page);
   await page.getByRole("button", { name: "Level editor", exact: true }).click();
   const name = "e2e-prefab-light";
-  await page.locator("#editor-name").fill(name); await page.locator("#editor-new").click();
+  await page.locator("#editor-new").click(); await page.locator("#editor-name").fill(name);
   try {
     for (const id of ["editor-level-settings", "editor-world-settings"]) await expect(page.locator(`#${id}`)).not.toHaveAttribute("open", "");
     const kinds = [["barrel", 0], ["cave-fairy", 150], ["firefly", 150], ["glow-mushroom", 500], ["birthday-candle", 250]] as const;

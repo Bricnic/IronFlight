@@ -6,8 +6,8 @@ test("checkpoint auto-numbering, explicit numbers, and finish flag", async ({ pa
   await page.goto("/");
   await page.waitForFunction(() => !!window.__game);
   await page.getByRole("button", { name: "Level editor", exact: true }).click();
-  await page.locator("#editor-name").fill(name);
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill(name);
   const row = (i: number) => page.locator(`li[data-key="checkpoint:${i}"] span`);
   const orderField = page.locator('#editor-props input[data-prop="order"]');
   const finishBox = page.locator('#editor-props input[data-prop="finish"]');

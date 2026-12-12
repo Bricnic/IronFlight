@@ -5,7 +5,7 @@ test("resize drags face corners in object space, undoes once, and resizes gamepl
   const name = "e2e-resize";
   await page.goto("/"); await page.waitForFunction(() => !!window.__game);
   await page.getByRole("button", { name: "Level editor", exact: true }).click();
-  await page.locator("#editor-name").fill(name); await page.locator("#editor-new").click();
+  await page.locator("#editor-new").click(); await page.locator("#editor-name").fill(name);
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
   const number = async (key: string, value: number) => { const input = page.locator(`#editor-props [data-prop="${key}"]`); await input.fill(String(value)); await input.dispatchEvent("change"); };

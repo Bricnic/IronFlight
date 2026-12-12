@@ -7,8 +7,8 @@ test("object names sort automatically and survive save/reload for every object k
   await page.goto("/");
   await page.waitForFunction(() => !!window.__game);
   await page.getByRole("button", { name: "Level editor", exact: true }).click();
-  await page.locator("#editor-name").fill(name);
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill(name);
   try {
     await page.locator("#editor-prefab-search").fill("sign"); await page.locator('#editor-prefab-picker button[data-kind="sign"]').click();
     await page.locator("#editor-add-prefab").click();

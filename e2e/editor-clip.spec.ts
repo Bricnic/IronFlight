@@ -6,8 +6,8 @@ async function open(page: Page, name: string) {
   await page.goto("/");
   await page.waitForFunction(() => !!window.__game);
   await page.getByRole("button", { name: "Level editor", exact: true }).click();
-  await page.locator("#editor-name").fill(name);
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill(name);
   // The editor draws on demand. Stop the hidden game's animation loop so
   // SwiftShader spends its time on the editor rather than the covered scene.
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });

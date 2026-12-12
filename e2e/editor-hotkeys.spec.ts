@@ -43,8 +43,8 @@ test("prefab picker groups kinds into four collapsed, searchable sections", asyn
 test("added prefabs land on the ground instead of floating at orbit height", async ({ page }) => {
   await openEditor(page);
   await page.evaluate(() => window.__game!.customLevels.remove("e2e-snap").catch(() => {}));
-  await page.locator("#editor-name").fill("e2e-snap");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("e2e-snap");
   try {
     const target = await page.evaluate(() => window.__game!.editor().cameraTarget);
     expect(target.y, "orbit target above the road").toBeGreaterThan(1);

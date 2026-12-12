@@ -11,8 +11,8 @@ test("editor places a goal ring and a collectible; driving triggers both", async
   );
   await page.getByRole("button", { name: "Level editor" }).click();
   await expect(page.locator("#level-editor")).toBeVisible();
-  await page.locator("#editor-name").fill("e2e-rings");
   await page.locator("#editor-new").click();
+  await page.locator("#editor-name").fill("e2e-rings");
   await page.locator("#editor-add-ring").click();
   await expect(
     page.locator('#editor-objects li[data-key="ring:0"]'),

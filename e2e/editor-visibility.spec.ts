@@ -65,8 +65,8 @@ for (const kind of [...PREFAB_KINDS, "collectible", "wall"] as const) {
     await page
       .getByRole("button", { name: "Level editor", exact: true })
       .click();
-    await page.locator("#editor-name").fill(name);
     await page.locator("#editor-new").click();
+    await page.locator("#editor-name").fill(name);
     try {
       await playtest(page);
       const canvas = page.locator("#viewport canvas");

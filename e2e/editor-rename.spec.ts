@@ -28,8 +28,8 @@ test("saving under a new name renames the file and refuses collisions", async ({
     ]);
   });
   try {
-    await page.locator("#editor-name").fill("e2e-rename-a");
     await page.locator("#editor-new").click();
+    await page.locator("#editor-name").fill("e2e-rename-a");
     await page.locator("#editor-add-solid").click();
     await saveAndSync(page, "e2e-rename-a");
     // Rename and save: the old file goes away, the new one keeps the content.
@@ -51,8 +51,8 @@ test("saving under a new name renames the file and refuses collisions", async ({
     await post;
     await expect(page.locator("#editor-status")).toContainText("Saved e2e-rename-b");
     // Renaming onto another level's name is refused and loses nothing.
-    await page.locator("#editor-name").fill("e2e-rename-c");
     await page.locator("#editor-new").click();
+    await page.locator("#editor-name").fill("e2e-rename-c");
     await saveAndSync(page, "e2e-rename-c");
     await page.locator("#editor-levels").selectOption("e2e-rename-b");
     await expect(page.locator("#editor-status")).toContainText("Opened e2e-rename-b");

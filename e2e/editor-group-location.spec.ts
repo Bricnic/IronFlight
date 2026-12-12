@@ -6,7 +6,7 @@ test("formal groups show their bounding center, translate together and Shift-dra
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") }); await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
   await page.getByRole("button", { name: "Level editor", exact: true }).click();
   const name = "e2e-group-location";
-  await page.locator("#editor-name").fill(name); await page.locator("#editor-new").click();
+  await page.locator("#editor-new").click(); await page.locator("#editor-name").fill(name);
   const field = (key: string) => page.locator(`#editor-props [data-prop="${key}"]`);
   const set = async (key: string, value: number) => { await field(key).fill(String(value)); await field(key).dispatchEvent("change"); };
   const save = async () => { await page.locator("#editor-save").click(); await expect(page.locator("#editor-status")).toContainText(`Saved ${name}`); return page.evaluate(name => window.__game!.customLevels.load(name), name); };

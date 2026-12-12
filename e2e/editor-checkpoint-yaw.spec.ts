@@ -7,7 +7,7 @@ test("checkpoints without saved rotation expose yaw in degrees and retain edits 
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
   await page.getByRole("button", { name: "Level editor", exact: true }).click();
-  await page.locator("#editor-name").fill(name); await page.locator("#editor-new").click();
+  await page.locator("#editor-new").click(); await page.locator("#editor-name").fill(name);
   await page.locator('li[data-key="checkpoint:0"] span').click();
   expect(await page.evaluate(() => window.__game!.editor().selectedObject?.yaw)).toBeUndefined();
   const yaw = page.locator('#editor-props input[data-prop="yaw"]');

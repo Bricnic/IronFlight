@@ -59,8 +59,8 @@ test("editor browses nested levels and saves to the original file", async ({ pag
     expect(saved.name).toBe("Renamed Level");
     expect(saved).not.toHaveProperty("sourcePath");
     await expect(readFile("levels/Renamed Level.json", "utf8")).rejects.toThrow();
-    await page.locator("#editor-name").fill(root);
     await page.locator("#editor-new").click();
+    await page.locator("#editor-name").fill(root);
     await page.locator("#editor-save").click();
     await expect(page.locator("#editor-status")).toContainText(`Saved ${root}`);
     expect(JSON.parse(await readFile(`levels/${root}.json`, "utf8")).name).toBe(root);
