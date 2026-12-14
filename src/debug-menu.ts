@@ -14,6 +14,7 @@ import {
   saveProgressFont,
 } from "./progress-font";
 const GHOSTS_KEY = "iron-flight-graveyard-ghosts";
+const CORRUPTION_KEY = "iron-flight-mailbox-corruption";
 const STORAGE_KEY = "iron-flight-playtest-tuning-v3";
 export async function createDebugMenu(sim: Simulation) {
   if (import.meta.env.DEV) {
@@ -33,6 +34,8 @@ export async function createDebugMenu(sim: Simulation) {
   }
   try {
     sim.ghostsEnabled = localStorage.getItem(GHOSTS_KEY) !== "false";
+    sim.mailboxCorruptionEnabled =
+      localStorage.getItem(CORRUPTION_KEY) === "true";
   } catch {}
   const menu = document.createElement("section");
   menu.id = "debug-menu";
@@ -65,7 +68,7 @@ export async function createDebugMenu(sim: Simulation) {
   };
   const sliderKeys = (Object.keys(labels) as (keyof typeof labels)[])
     .sort((a, b) => labels[a].localeCompare(labels[b]));
-  menu.innerHTML = `<div class="eyebrow">PLAYTEST TUNING <span>\u0060 TO CLOSE</span></div><h2>Make it your own.</h2><p>Live adjustments · saved on this browser</p><p class="debug-level">Level path: <span id="debug-level-path"></span></p><label class="debug-toggle" for="debug-ghosts"><span>Enable graveyard ghosts</span><input id="debug-ghosts" type="checkbox"></label><label for="objective-font-size">Objective font size<output id="objective-font-size-value"></output></label><input id="objective-font-size" type="range" min="1" max="10" step="0.1" value="1.3"><div id="truck-colors" class="truck-colors"></div>${sliderKeys.map((key) => `<label for="tune-${key}">${labels[key]}<output id="value-${key}"></output></label><input id="tune-${key}" type="range" min="${tuningRange(key).min}" max="${tuningRange(key).max}" step="${tuningRange(key).step}" value="${sim.tuning[key]}">`).join("")}<button id="store-defaults">Store as Defaults</button><button id="reset-tuning">Reset tuning</button><p id="tuning-status" role="status" aria-live="polite"></p>`;
+  menu.innerHTML = `<div class="eyebrow">PLAYTEST TUNING <span>\u0060 TO CLOSE</span></div><h2>Make it your own.</h2><p>Live adjustments · saved on this browser</p><p class="debug-level">Level path: <span id="debug-level-path"></span></p><label class="debug-toggle" for="debug-ghosts"><span>Enable graveyard ghosts</span><input id="debug-ghosts" type="checkbox"></label><label class="debug-toggle" for="debug-corruption"><span>Mailbox corruption (tiny truck)</span><input id="debug-corruption" type="checkbox"></label><label for="objective-font-size">Objective font size<output id="objective-font-size-value"></output></label><input id="objective-font-size" type="range" min="1" max="10" step="0.1" value="1.3"><div id="truck-colors" class="truck-colors"></div>${sliderKeys.map((key) => `<label for="tune-${key}">${labels[key]}<output id="value-${key}"></output></label><input id="tune-${key}" type="range" min="${tuningRange(key).min}" max="${tuningRange(key).max}" step="${tuningRange(key).step}" value="${sim.tuning[key]}">`).join("")}<button id="store-defaults">Store as Defaults</button><button id="reset-tuning">Reset tuning</button><p id="tuning-status" role="status" aria-live="polite"></p>`;
   document.getElementById("app")!.append(menu);
   const accessLabel = document.createElement("label");
   accessLabel.className = "debug-toggle";
@@ -84,6 +87,15 @@ export async function createDebugMenu(sim: Simulation) {
   };
   ghostToggle.addEventListener("change", () =>
     setGhostsEnabled(ghostToggle.checked),
+  );
+  const corruptionToggle =
+    menu.querySelector<HTMLInputElement>("#debug-corruption")!;
+  const setCorruptionEnabled = (enabled: boolean) => {
+    sim.mailboxCorruptionEnabled = enabled;
+    sync();
+  };
+  corruptionToggle.addEventListener("change", () =>
+    setCorruptionEnabled(corruptionToggle.checked),
   );
   const fontInput =
     menu.querySelector<HTMLInputElement>("#objective-font-size")!;
@@ -140,6 +152,7 @@ export async function createDebugMenu(sim: Simulation) {
   const sync = () => {
     paintLevelPath();
     ghostToggle.checked = sim.ghostsEnabled;
+    corruptionToggle.checked = sim.mailboxCorruptionEnabled;
     paintFont();
     for (const key of sliderKeys) {
       (menu.querySelector(`#tune-${key}`) as HTMLInputElement).value = String(
@@ -160,6 +173,10 @@ export async function createDebugMenu(sim: Simulation) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(sim.tuning));
       localStorage.setItem(GHOSTS_KEY, String(sim.ghostsEnabled));
+      localStorage.setItem(
+        CORRUPTION_KEY,
+        String(sim.mailboxCorruptionEnabled),
+      );
     } catch {}
   };
   const syncColors = createTruckColorPickers(
@@ -211,6 +228,7 @@ export async function createDebugMenu(sim: Simulation) {
         }
         sim.setTuning(DEFAULT_TUNING);
         setGhostsEnabled(true);
+        setCorruptionEnabled(false);
         setProgressFont(PROGRESS_FONT_DEFAULT);
         status.textContent = "Restored source defaults.";
       } catch (error) {

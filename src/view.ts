@@ -1010,7 +1010,8 @@ export class GameView {
       g.visible = !state.lava || state.lava.progress < 1;
       g.scale
         .copy(state.body ? new T.Vector3(1, 1, 1) : shape)
-        .multiplyScalar(this.simulation.dungeon.mailboxShrink);
+        .multiplyScalar(this.simulation.dungeon.mailboxShrink)
+        .multiplyScalar(this.simulation.mailboxCorrupted ? 0.2 : 1);
       if (state.body) {
         g.position.copy(state.body.translation());
         g.quaternion.copy(state.body.rotation());

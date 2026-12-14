@@ -2688,6 +2688,7 @@ export class DungeonPhysics {
           true,
         );
       });
+      s.mailboxDeathPending = true;
       s.damage("chassis-front", 10000);
       s.damageEvents.push({
         source: "mailbox",

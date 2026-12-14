@@ -178,6 +178,12 @@ export class Simulation {
   fairground!: Fairground;
   ghosts!: GhostSwarm;
   ghostsEnabled = true;
+  /** Debug silly feature: mailbox deaths shrink the respawned truck. */
+  mailboxCorruptionEnabled = false;
+  /** Visual-only 0.2x shrink; cleared by the next natural death. */
+  mailboxCorrupted = false;
+  /** Set when the mailbox kills the truck; consumed at respawn. */
+  mailboxDeathPending = false;
   axes!: AxeArray;
   slide!: SlideSystems;
   props!: Destructibles;
@@ -565,6 +571,8 @@ export class Simulation {
     this.airborneTicks = 0;
     this.landed = false;
     this.status = "driving";
+    this.mailboxCorrupted = false;
+    this.mailboxDeathPending = false;
     this.fireDamageTaken = 0;
     this.smolderDamageTaken = 0;
     this.smolderRemaining = 0;
@@ -2002,6 +2010,9 @@ export class Simulation {
     this.previousPosition.copy(this.body.translation());
     this.previousRotation.copy(this.body.rotation());
     this.status = "driving";
+    this.mailboxCorrupted =
+      this.mailboxCorruptionEnabled && this.mailboxDeathPending;
+    this.mailboxDeathPending = false;
     this.dungeon.resetLatchedHazards();
     this.lastRespawnAt = this.time;
     this.repairParts();
