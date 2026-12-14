@@ -370,6 +370,88 @@ it("carries hooked trucks all the way into lava", () => {
   }
 });
 
+it("dunks hooked trucks fully under a sunken slime pool", () => {
+  // Open pit like Slime Jumps: the lake sits below the driving level with
+  // no ground slab over it, so only the dunk depth decides the outcome.
+  const level = blankLevel("Anchor Sunken Slime");
+  level.prefabs = [ANCHOR_AT_ORIGIN];
+  level.checkpoints = [{ x: 0, z: 40 }];
+  level.solids = level.solids.filter(
+    (s) => s.kind !== "ground" && s.kind !== "road",
+  );
+  level.solids.push(
+    {
+      id: "pad",
+      kind: "ground",
+      x: 0,
+      y: -0.6,
+      z: -10,
+      w: 40,
+      h: 1.2,
+      d: 40,
+      color: 0x6d817c,
+      texture: "grass_ground",
+    },
+    {
+      id: "slime-1",
+      kind: "slime",
+      x: 36,
+      y: -10,
+      z: 10,
+      w: 20,
+      h: 1,
+      d: 20,
+      color: 0x4a7a2a,
+    },
+  );
+  const track = toTrack(validateCustomLevel(level));
+  registerCustomTrack(track);
+  const sim = new Simulation();
+  sim.startTrack(track.id);
+  try {
+    // Slime Jumps geometry: surface at -9.5, absolute -4 would hover above it.
+    expect(fireAnchor(sim).anchor!.dunkY).toBe(-9.5 - 6);
+    let minY = Infinity;
+    for (let i = 0; i < 2400 && sim.status === "driving"; i++) {
+      sim.step({ throttle: 1 });
+      minY = Math.min(minY, sim.body.translation().y);
+    }
+    expect(sim.status).toBe("wrecked");
+    expect(
+      sim.damageEvents.some((e) => e.source === "slime"),
+      "slime makes the kill",
+    ).toBe(true);
+    // Dragged down into contact instead of dangling above the surface.
+    expect(minY).toBeLessThan(-8);
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("dunks surface water just under its kill volume", () => {
+  const sim = fixture("Anchor Water Depth", [
+    ANCHOR_AT_ORIGIN,
+    { id: "w", kind: "water", x: 40, z: 0 },
+  ]);
+  try {
+    expect(fireAnchor(sim).anchor!.dunkY).toBeCloseTo(2.7 - 6, 5);
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("falls back to the classic sink depth with no liquid around", () => {
+  const sim = fixture("Anchor Fallback", [ANCHOR_AT_ORIGIN]);
+  try {
+    const mech = fireAnchor(sim);
+    expect(mech.anchor!.target.x).toBe(30);
+    expect(mech.anchor!.target.z).toBeCloseTo(0, 5);
+    expect(mech.anchor!.dunkY).toBe(-4);
+  } finally {
+    sim.dispose();
+  }
+});
+
 it("releases a hooked truck that loses a life, so the next life starts free", () => {
   const sim = fixture(
     "Anchor Release",

@@ -257,6 +257,7 @@ type Mechanism = {
     hookLocal: { x: number; y: number; z: number };
     ropeLen: number;
     target: { x: number; z: number };
+    dunkY: number;
     sensors: R.Collider[];
   };
   ship?: { departedAt?: number; sailed?: number };
@@ -629,6 +630,7 @@ export class DungeonPhysics {
         hookLocal: { x: 0, y: 0, z: 0 },
         ropeLen: 0,
         target: { x: h.x, z: h.z },
+        dunkY: ANCHOR.sinkDepth,
         sensors,
       };
     } else if (h.kind === "spider") {
@@ -1383,11 +1385,11 @@ export class DungeonPhysics {
           y =
             baseY +
             ANCHOR.cruiseHeight +
-            (ANCHOR.sinkDepth - ANCHOR.cruiseHeight) * k * k;
+            (a.dunkY - baseY - ANCHOR.cruiseHeight) * k * k;
         } else {
           x = a.target.x;
           z = a.target.z;
-          y = ANCHOR.sinkDepth;
+          y = a.dunkY;
         }
         m.body.setNextKinematicTranslation({ x, y, z });
         continue;
@@ -2249,10 +2251,12 @@ export class DungeonPhysics {
           m.h.z,
         );
       if (dunk) {
-        a.target = dunk;
+        a.target = { x: dunk.x, z: dunk.z };
+        a.dunkY = dunk.surfaceY - ANCHOR.submerge;
       } else {
         const yaw = m.h.yaw ?? 0;
         a.target = { x: m.h.x + Math.sin(yaw) * 30, z: m.h.z + Math.cos(yaw) * 30 };
+        a.dunkY = ANCHOR.sinkDepth;
       }
       m.contacts++;
       s.damage("chassis-front", 5);
@@ -3270,6 +3274,7 @@ export class DungeonPhysics {
         a.hookLocal = { x: 0, y: 0, z: 0 };
         a.ropeLen = 0;
         a.target = { x: m.h.x, z: m.h.z };
+        a.dunkY = ANCHOR.sinkDepth;
         m.body?.setTranslation({ x: m.h.x, y: m.h.y ?? 0, z: m.h.z }, true);
       }
       const b = m.balloon;
