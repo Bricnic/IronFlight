@@ -134,6 +134,8 @@ export function robotLaserFiring(shifted: number) {
 export const CAGE = { w: 3, h: 4, d: 3 } as const;
 /** Prickly-pear mound with saguaros; solid but never lethal, like candy decor. */
 export const CACTI_PATCH = { w: 6, h: 2.5, d: 6 } as const;
+/** Toybox road flames: drive-through burn patch, 40% of max integrity per second. */
+export const ROAD_FLAMES = { radius: 5, dy: 3, dps: 0.4 } as const;
 /** Seesaw deck: cars board the low entry end and rock it to drive off. Travels local +z. */
 export const ROCKER = {
   w: 14, h: 0.6, d: 26, pivotY: 1.85, maxTilt: 0.16, restTilt: -0.16, rate: 1.0,

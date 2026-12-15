@@ -157,6 +157,7 @@ it("steps to the next and previous level with wraparound", () => {
     "Midnight Mechanism",
     "Mainspring Mile",
     "Clockwork Kingdom Dream",
+    "Bogglegook",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -442,14 +443,16 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:mainspring-mile", -1)).toBe("custom:midnight-mechanism");
   expect(stepTrackId("custom:mainspring-mile", 1)).toBe("custom:clockwork-kingdom-dream");
   expect(stepTrackId("custom:clockwork-kingdom-dream", -1)).toBe("custom:mainspring-mile");
-  expect(stepTrackId("custom:clockwork-kingdom-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:clockwork-kingdom-dream");
+  expect(stepTrackId("custom:clockwork-kingdom-dream", 1)).toBe("custom:bogglegook");
+  expect(stepTrackId("custom:bogglegook", -1)).toBe("custom:clockwork-kingdom-dream");
+  expect(stepTrackId("custom:bogglegook", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:bogglegook");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:clockwork-kingdom-dream",
+    "custom:bogglegook",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:clockwork-kingdom-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:bogglegook");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

@@ -560,6 +560,26 @@ export function buildPropModel(definition: PropState["definition"]) {
         Math.cos(a) * 0.42, 1.1, Math.sin(a) * 0.42,
       );
     }
+  } else if (definition.kind === "wall-piece") {
+    // Toy-brick wall panel: studs along the top edge, color cycled by id so
+    // long walls read as mixed bricks. Matches the 3x3x0.6 collider.
+    const palette = [0xd23b3b, 0x2f6fd6, 0xf2c200, 0x35a852];
+    const hash = [...definition.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const brick = new T.MeshStandardMaterial({
+      color: palette[hash % palette.length],
+      roughness: 0.45,
+      metalness: 0.05,
+    });
+    mesh(new T.BoxGeometry(3, 3, 0.6), brick);
+    for (const x of [-1, 0, 1]) {
+      const stud = mesh(new T.CylinderGeometry(0.28, 0.28, 0.3, 16), brick);
+      stud.position.set(x, 1.65, 0);
+    }
+    const stripe = mesh(
+      new T.BoxGeometry(3.02, 0.3, 0.62),
+      new T.MeshStandardMaterial({ color: 0xf4f1e6, roughness: 0.5 }),
+    );
+    stripe.position.y = -0.8;
   } else {
     const h = definition.kind === "trash" ? 1.3 : 1.4,
       r = definition.kind === "trash" ? 0.48 : 0.5;

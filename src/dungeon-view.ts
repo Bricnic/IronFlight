@@ -124,6 +124,7 @@ const labelMessages: Record<string, [string, string]> = {
   scissors: ["GIANT SNIP", "TIMED BLADES / DRIVE BETWEEN"],
   clippers: ["CRUSH CLIP", "TIMED JAWS / DRIVE BETWEEN"],
   cup: ["SQUISH CUP", "TIMED SQUASH / DRIVE BETWEEN"],
+  "road-flames": ["ROAD FLAMES", "BURNING PITCH / DRIVE THROUGH FAST"],
   clip: ["BAG CLIP", "LETHAL SNAP / CROSS WHEN FLAT"],
   flagpole: ["FLAG POLE", "RIDE UP / KNOCK THE FLAG"],
   robot: ["SCRAP BOT", "SWEEPING LASER / TIME THE STOMP"],
@@ -1031,6 +1032,41 @@ function buildCandleModel(h: DungeonHazard, root: T.Group): T.Group[] {
   void h;
   return flames;
 }
+function buildRoadFlamesModel(h: DungeonHazard, root: T.Group): T.Group[] {
+  const scorch = standard(0x1c1512, 0, 0.95);
+  const ember = new T.MeshStandardMaterial({
+    color: 0xff5a1a,
+    emissive: 0xff4400,
+    emissiveIntensity: 2,
+    roughness: 0.6,
+  });
+  const strip = new T.Mesh(new T.BoxGeometry(9, 0.2, 9), scorch);
+  strip.position.y = 0.1;
+  strip.receiveShadow = true;
+  root.add(strip);
+  for (const [ex, ez] of [[-3, -3], [3, -3], [-3, 3], [3, 3], [0, 0]] as const) {
+    const coal = new T.Mesh(new T.BoxGeometry(1.2, 0.3, 1.2), ember);
+    coal.position.set(ex, 0.25, ez);
+    root.add(coal);
+  }
+  const flames: T.Group[] = [];
+  const spots: [number, number, number][] = [
+    [-3, -3, 1.4], [3, -3, 1.1], [0, 0, 1.6], [-3, 3, 1.1], [3, 3, 1.4],
+  ];
+  for (const [i, [sx, sz, s]] of spots.entries()) {
+    const flame = buildCandleFlame(0.5 * s, 1.6 * s);
+    flame.position.set(sx, 0.3 + 0.8 * s, sz);
+    flame.userData.base = 0.9 + i * 0.06;
+    root.add(flame);
+    flames.push(flame);
+  }
+  const origin = new T.Object3D();
+  origin.name = "prefab-light-origin";
+  origin.position.set(0, 2.5, 0);
+  root.add(origin);
+  void h;
+  return flames;
+}
 export function buildDungeonModel(h: DungeonHazard): Model {
   const root = new T.Group();
   root.name = h.id;
@@ -1066,6 +1102,9 @@ export function buildDungeonModel(h: DungeonHazard): Model {
     root.add(buildDungeonLabel(h, 5));
   } else if (h.kind === "candle") {
     model.pivots = buildCandleModel(h, root);
+  } else if (h.kind === "road-flames") {
+    model.pivots = buildRoadFlamesModel(h, root);
+    root.add(buildDungeonLabel(h, 6));
   } else if (h.kind === "lime-chomper") {
     model.pivots = [buildLimeChomper(root)];
     root.add(buildDungeonLabel(h, 21));
@@ -1974,7 +2013,7 @@ export class DungeonView extends T.Group {
         poseInsectDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isClockworkDecor(m.h.kind)) {
         poseClockworkDecor(m.h.kind, m.pivots, s.time + m.h.phase);
-      } else if (m.h.kind === "candle") {
+      } else if (m.h.kind === "candle" || m.h.kind === "road-flames") {
         m.pivots.forEach((f, i) => {
           const base = (f.userData.base as number | undefined) ?? 1;
           const w =

@@ -48,7 +48,8 @@ export type PropKind =
   | "dew-drop"
   | "pollen-puff"
   | "loose-cog"
-  | "mainspring-coil";
+  | "mainspring-coil"
+  | "wall-piece";
 export type PropDefinition = {
   id: string;
   kind: PropKind;
@@ -135,6 +136,7 @@ export function propHeight(kind: string) {
   if (kind === "pollen-puff") return 0.9;
   if (kind === "loose-cog") return 0.6;
   if (kind === "mainspring-coil") return 0.9;
+  if (kind === "wall-piece") return 1.5;
   return 0.7;
 }
 export class Destructibles {
@@ -438,6 +440,15 @@ export class Destructibles {
             body,
           ),
         );
+      else if (kind === "wall-piece")
+        colliders.push(
+          world.createCollider(
+            RAPIER.ColliderDesc.cuboid(1.5, 1.5, 0.3)
+              .setMass(40)
+              .setFriction(0.6),
+            body,
+          ),
+        );
       else
         colliders.push(
           world.createCollider(
@@ -628,7 +639,8 @@ export class Destructibles {
             prop.definition.kind === "dew-drop" ||
             prop.definition.kind === "pollen-puff" ||
             prop.definition.kind === "loose-cog" ||
-            prop.definition.kind === "mainspring-coil") &&
+            prop.definition.kind === "mainspring-coil" ||
+            prop.definition.kind === "wall-piece") &&
           !prop.broken &&
           closing > 2.5
         ) {

@@ -50,6 +50,7 @@ import {
   robotLaserFiring,
   CAGE,
   CACTI_PATCH,
+  ROAD_FLAMES,
   ROCKER,
   BOULDER,
   BAT,
@@ -3257,6 +3258,24 @@ export class DungeonPhysics {
       s.inFlames = true;
       for (const part of s.partDefs)
         s.fireDamage(part.id, part.hp * 0.01 * DT * candleExposure);
+    }
+    // Toybox road flames: drive-through burn patches at 40%/s.
+    let flameExposure = 0;
+    for (const m of this.mechanisms) {
+      if (m.h.kind !== "road-flames") continue;
+      if (Math.abs(p.y - ((m.h.y ?? 0) + 1)) > ROAD_FLAMES.dy) continue;
+      const fdx = p.x - m.h.x,
+        fdz = p.z - m.h.z;
+      if (fdx * fdx + fdz * fdz < ROAD_FLAMES.radius * ROAD_FLAMES.radius)
+        flameExposure++;
+    }
+    if (flameExposure > 0) {
+      s.inFlames = true;
+      for (const part of s.partDefs)
+        s.fireDamage(
+          part.id,
+          part.hp * ROAD_FLAMES.dps * DT * flameExposure,
+        );
     }
     return launched;
   }

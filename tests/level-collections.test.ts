@@ -50,7 +50,7 @@ function goldRun(trackId: string) {
   };
 }
 
-it("covers all 135 official levels in 20 collections with no duplicates", () => {
+it("covers all 136 official levels in 20 collections with no duplicates", () => {
   expect(LEVEL_COLLECTIONS).toHaveLength(20);
   expect(LEVEL_COLLECTIONS.map((c) => c.name)).toEqual([
     "Sweet Celebrations",
@@ -75,8 +75,8 @@ it("covers all 135 official levels in 20 collections with no duplicates", () => 
     "Clockwork Kingdom",
   ]);
   const ids = collectionOrderIds();
-  expect(ids).toHaveLength(135);
-  expect(new Set(ids).size).toBe(135);
+  expect(ids).toHaveLength(136);
+  expect(new Set(ids).size).toBe(136);
   expect(new Set(ids)).toEqual(new Set(officialTracks.map((t) => t.id)));
   for (const track of officialTracks)
     expect(collectionForTrack(track.id)?.trackIds).toContain(track.id);
@@ -90,7 +90,7 @@ it("ships one artwork file per collection", () => {
 });
 
 it("stores every official file level in a collection subfolder", () => {
-  expect(officialFileTracks).toHaveLength(127);
+  expect(officialFileTracks).toHaveLength(128);
   for (const track of officialFileTracks) {
     expect(track.sourceFile?.startsWith("levels/official/")).toBe(true);
     const rel = track.sourceFile!.slice("levels/official/".length);

@@ -633,5 +633,10 @@
     "file": "/official/clockwork-kingdom/Clockwork Kingdom Dream.json",
     "thumbnail": "/tracks/clockwork-kingdom-dream.png",
     "description": "Tour the astronomical clockworks, earn wings and fly the gear gap to the dial finish."
+  },
+  {
+    "file": "/official/toybox-adventures/Bogglegook.json",
+    "thumbnail": "/tracks/bogglegook.png",
+    "description": "Smash the brick wall, circle the chomp dinosaur's jaws, jump the cacti and sprint the flame road to the finish."
   }
 ]

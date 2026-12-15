@@ -118,6 +118,12 @@
                                 "sha256":  "DCF7B636F84DE5751244CEEDA60351937D9DCDA87F7C09353A82F4C287D160B2",
                                 "levelFile":  "Screwball Run.json",
                                 "notes":  "Line of toy cars is the start. Clear tube is a 1.5x speed tube; white pom at its end is a giant snowball (snowman-like). Black/white striped road is an automated teeter-totter over a killer mailbox pit. Blue pegboard is the screwfield; finish sits right after the final screwfield."
+                            },
+                            {
+                                "filename":  "a55e2734-cb5e-4c80-ae95-972134b60d41.jpg",
+                                "sha256":  "9470B7CD8BE7E5AA90FBB698C4253B4178FF973B089AF77F0BB3601B8A41021C",
+                                "levelFile":  "Bogglegook.json",
+                                "notes":  "Toy car on tissue is the start. White strip is a wall of individually destructible toy-brick panels. Orange loop is the elevated ring around the chomp spinosaurus with ramps up and down. Kicker jumps the cactus blockade; gold star hides in the side cactus cluster. Blue pegboard is the screw-field; orange ramp is the elevated flame road (40%/s burn) to the finish. Wooden floor is lava; rainbow tiles are the road."
                             }
                         ]
 }

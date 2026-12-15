@@ -304,6 +304,7 @@ const PHYSICS_EXEMPT = new Map<string, string>([
   ["combine-harvester", "CODE: patrol lane axis computed in the yawed frame (dungeon-physics harvesterHit); lethal touch is radial"],
   ["farm-tractor", "CODE: patrol lane, draft box and boost evaluated in the yawed frame (dungeon-physics tractorDraft); contact is radial"],
   ["centipede-patrol", "CODE: patrol lane axis computed in the yawed frame (dungeon-physics centipedeCrawl); contact is radial"],
+  ["road-flames", "NO_COLLIDERS: radial burn zone; model carries yaw"],
 ]);
 
 it("every prefab kind rotates its physics with yaw", () => {

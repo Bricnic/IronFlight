@@ -81,6 +81,7 @@ export const PROP_PREFAB_KINDS = [
   "pollen-puff",
   "loose-cog",
   "mainspring-coil",
+  "wall-piece",
 ] as const;
 export const COMIC_PREFAB_KINDS = [
   "book",
@@ -559,6 +560,7 @@ export const DUNGEON_PREFAB_KINDS = [
   "cacti-patch",
   "rocker",
   "boulder",
+  "road-flames",
   ...SHIPYARD_PREFAB_KINDS,
   ...MYSTIC_PREFAB_KINDS,
   ...HOLLOW_PREFAB_KINDS,
@@ -700,6 +702,7 @@ const DANGEROUS_PREFAB_KINDS = new Set<string>([
   "bumper-arena",
   "bumper-arena-xl",
   "anchor",
+  "road-flames",
 ]);
 
 const DESTRUCTIBLE_PREFAB_KINDS = new Set<string>([
@@ -1138,11 +1141,12 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         p?.kind === "pollen-puff" ||
         p?.kind === "loose-cog" ||
         p?.kind === "mainspring-coil" ||
+        p?.kind === "wall-piece" ||
         p?.kind === "snowman" ||
         p?.kind === "birthday-card" ||
         p?.kind === "bouncy-castle" ||
         p?.kind === "gold-star",
-      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, clockwork decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, loose cogs, mainspring coils, snowmen, birthday cards, bouncy castles and gold stars`,
+      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, clockwork decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, loose cogs, mainspring coils, wall pieces, snowmen, birthday cards, bouncy castles and gold stars`,
     );
     check(
       errors,
