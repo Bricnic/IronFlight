@@ -1,5 +1,5 @@
 import type { Track } from "./tracks.ts";
-import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type ClockworkHazardKind, type DinosaurKind, type FarmHazardKind, type InsectHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
+import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type ClockworkHazardKind, type DinosaurKind, type FarmHazardKind, type InsectHazardKind, type KitchenHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
 export type DungeonKind = (typeof DUNGEON_PREFAB_KINDS)[number];
 export type DungeonHazard = {
   id: string;
@@ -80,7 +80,8 @@ export const DUNGEON_STRIKE: Record<
   | Extract<FarmHazardKind, "pitchfork-slammer">
   | Extract<UnderwaterHazardKind, "clam-snapper">
   | Extract<InsectHazardKind, "flytrap-snapper">
-  | Extract<ClockworkHazardKind, "pendulum-swinger">,
+  | Extract<ClockworkHazardKind, "pendulum-swinger">
+  | Extract<KitchenHazardKind, "rolling-pin">,
   { radius: number; slam: number }
 > = {
   hands: { radius: 8, slam: 4 },
@@ -110,6 +111,7 @@ export const DUNGEON_STRIKE: Record<
   "clam-snapper": { radius: 7, slam: 5 },
   "flytrap-snapper": { radius: 7, slam: 5 },
   "pendulum-swinger": { radius: 7, slam: 5 },
+  "rolling-pin": { radius: 7, slam: 5 },
 };
 /** Scrap-bot stomp: moderate timed damage, never instantly lethal. */
 export const ROBOT_STOMP_RADIUS = 6;
@@ -1081,4 +1083,62 @@ export function springFlight(shifted: number) {
   // Shells launch at period start and land `fuse` seconds later.
   if (t >= SPRING_LAUNCHER.fuse) return { flying: false, f: 0 };
   return { flying: true, f: t / SPRING_LAUNCHER.fuse };
+}
+/** Rolling-pin gate posts; cars drive between them under the sweeping pin. */
+export const ROLLING_BED = { w: 3, h: 12, d: 3, x: 6.5 } as const;
+export const KT_POT = { w: 8, h: 9, d: 8 } as const;
+export const KT_IRON = { w: 10, h: 7, d: 8 } as const;
+export const KT_MEATBALL = { w: 6, h: 6, d: 6 } as const;
+export const KT_CEREAL = { w: 7, h: 12, d: 4 } as const;
+export const KT_SPOON = { w: 4, h: 13, d: 4 } as const;
+/**
+ * Mixer blade: stand mixer with spinning beaters, lethal when a blade
+ * crosses the truck. Blades spin in the local XY plane (facing local +Z,
+ * down-road); yaw 0 faces a +Z road. Blade angle advances 2*PI per period.
+ */
+export const MIXER = {
+  towerW: 3,
+  towerH: 14,
+  hubY: 12,
+  /** Blade tip radius; the kill annulus spans [inner, reach]. */
+  reach: 11.5,
+  inner: 3,
+  period: 4,
+  /** Half-angle of the blade chord that counts as contact. */
+  bite: 0.4,
+  blades: 2,
+} as const;
+/** Blade angle (radians, 0 = pointing down) for phase-shifted time. */
+export function mixerAngle(shifted: number) {
+  const t = ((shifted % MIXER.period) + MIXER.period) % MIXER.period;
+  return (t / MIXER.period) * Math.PI * 2;
+}
+/** True while any blade points near straight down (the road threat pose). */
+export function mixerBladeDown(shifted: number) {
+  const step = (Math.PI * 2) / MIXER.blades;
+  let d = mixerAngle(shifted) % step;
+  if (d > step / 2) d -= step;
+  if (d < -step / 2) d += step;
+  return Math.abs(d) < MIXER.bite;
+}
+/**
+ * Toaster launcher: pops up and launches a toast slice onto a fixed target
+ * on a fixed period; the burst is lethal inside its radius. The toast lands
+ * at the toaster position plus range along its aim (yaw 0 aims +Z, like hanabi).
+ */
+export const TOASTER_LAUNCHER = {
+  period: 7,
+  /** Toast flight seconds; the target ring pulses while one is airborne. */
+  fuse: 2,
+  range: 14,
+  radius: 5,
+} as const;
+/** Toaster housing furniture, shared by the collider builder and the artist. */
+export const TOASTER_BASE = { w: 2.4, h: 3, d: 2.4 } as const;
+/** Toasts currently airborne for phase-shifted time (at most one per vent). */
+export function toasterFlight(shifted: number) {
+  const t = ((shifted % TOASTER_LAUNCHER.period) + TOASTER_LAUNCHER.period) % TOASTER_LAUNCHER.period;
+  // Toasts launch at period start and land `fuse` seconds later.
+  if (t >= TOASTER_LAUNCHER.fuse) return { flying: false, f: 0 };
+  return { flying: true, f: t / TOASTER_LAUNCHER.fuse };
 }

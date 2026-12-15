@@ -21,7 +21,8 @@ export type CollectionId =
   | "farm-frenzy"
   | "underwater-kingdom"
   | "insect-kingdom"
-  | "clockwork-kingdom";
+  | "clockwork-kingdom"
+  | "kitchen-catastrophe";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -369,6 +370,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:clockwork-kingdom-dream",
     ],
     dream: "custom:clockwork-kingdom-dream",
+  },
+  {
+    id: "kitchen-catastrophe",
+    name: "Kitchen Catastrophe",
+    theme:
+      "Countertop races past rolling pins, mixer blades and launching toasters in a chaotic oversized kitchen.",
+    art: "/collections/kitchen-catastrophe.jpg",
+    trackIds: [
+      "custom:countertop-chaos",
+      "custom:blender-bend",
+      "custom:sink-or-swim",
+      "custom:toaster-takeoff",
+      "custom:stovetop-sprint",
+      "custom:the-final-course",
+      "custom:kitchen-catastrophe-dream",
+    ],
+    dream: "custom:kitchen-catastrophe-dream",
   },
 ];
 

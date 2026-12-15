@@ -17,7 +17,7 @@ import {
   type DungeonHazard,
 } from "./dungeon-hazards";
 import { dungeonHazards } from "./dungeon-hazards";
-import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isClockworkHazard, isCloudDecor, isCloudHazard, isDinosaur, isFarmDecor, isFarmHazard, isGauntletMachine, isInsectDecor, isInsectHazard, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSakuraDecor, isSakuraHazard, isUnderwaterDecor, isUnderwaterHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
+import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isClockworkHazard, isKitchenDecor, isKitchenHazard, isCloudDecor, isCloudHazard, isDinosaur, isFarmDecor, isFarmHazard, isGauntletMachine, isInsectDecor, isInsectHazard, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSakuraDecor, isSakuraHazard, isUnderwaterDecor, isUnderwaterHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
 import { buildDinosaur, dinosaurAimPitch, poseDinosaur } from "./dinosaur-view";
 import { buildAnchor, buildPelican, buildShip, layAnchorChain, posePelican } from "./shipyard-view";
 import { buildSpider, poseSpider } from "./hollow-view";
@@ -47,7 +47,8 @@ import { buildFarmDecor, buildFarmHazard, poseFarmDecor } from "./farm-view";
 import { buildUnderwaterDecor, buildUnderwaterHazard, poseUnderwaterDecor } from "./underwater-view";
 import { buildInsectDecor, buildInsectHazard, poseInsectDecor } from "./insect-view";
 import { buildClockworkDecor, buildClockworkHazard, poseClockworkDecor } from "./clockwork-view";
-import { BUBBLE_GEYSER, CATAPULT, CENTIPEDE, EEL_ARC, FROG_GULP, HANABI, HARVESTER, LEAPING_KOI, PETAL_GUST, SPRING_LAUNCHER, STORM, TRACTOR, TRAIN, centipedeLane, clockhandAngle, harvesterLane, koiLeapPose, laserGridLit, petalGustBlowing, sweeperAngle, tractorLane } from "./dungeon-hazards";
+import { buildKitchenDecor, buildKitchenHazard, poseKitchenDecor } from "./kitchen-view";
+import { BUBBLE_GEYSER, CATAPULT, CENTIPEDE, EEL_ARC, FROG_GULP, HANABI, HARVESTER, LEAPING_KOI, PETAL_GUST, SPRING_LAUNCHER, STORM, TOASTER_LAUNCHER, TRACTOR, TRAIN, centipedeLane, clockhandAngle, harvesterLane, koiLeapPose, laserGridLit, mixerAngle, petalGustBlowing, sweeperAngle, tractorLane } from "./dungeon-hazards";
 import { buildChristmasDecor } from "./christmas-view";
 import { buildCandyLethal, poseCandyLethal } from "./candy-lethal-view";
 import { buildChristmasLethal, poseChristmasLethal } from "./christmas-lethal-view";
@@ -151,6 +152,9 @@ const labelMessages: Record<string, [string, string]> = {
   "pendulum-swinger": ["PENDULUM", "BOB SWEEPS / CROSS WHEN ASIDE"],
   "clockhand-sweeper": ["CLOCKHAND", "HANDS SWEEP / CROSS BETWEEN SWINGS"],
   "spring-launcher": ["SPRING LAUNCHER", "COGS LAND ON THE RING / CLEAR OUT"],
+  "rolling-pin": ["ROLLING PIN", "PIN SWEEPS / CROSS WHEN ASIDE"],
+  "mixer-blade": ["MIXER BLADE", "BEATERS SWEEP / CROSS BETWEEN SWINGS"],
+  "toaster-launcher": ["TOASTER LAUNCHER", "TOAST LANDS ON THE RING / CLEAR OUT"],
   "eel-arc": ["EEL ARC", "SHOCK EVERY 6S / KEEP MOVING"],
   "bubble-geyser": ["BUBBLE GEYSER", "BURSTS LAND ON THE RING / CLEAR OUT"],
   spider: ["WEB SPINNER", "STICKY SILK / RUNS YOU DOWN"],
@@ -1179,6 +1183,11 @@ export function buildDungeonModel(h: DungeonHazard): Model {
   } else if (isClockworkHazard(h.kind)) {
     model.pivots = buildClockworkHazard(root, h.kind);
     root.add(buildDungeonLabel(h, 12));
+  } else if (isKitchenDecor(h.kind)) {
+    model.pivots = buildKitchenDecor(root, h.kind);
+  } else if (isKitchenHazard(h.kind)) {
+    model.pivots = buildKitchenHazard(root, h.kind);
+    root.add(buildDungeonLabel(h, 12));
   } else if (isChristmasDecor(h.kind)) {
     model.pivots = buildChristmasDecor(root, h.kind);
   } else if (isChristmasLethal(h.kind)) {
@@ -1702,6 +1711,48 @@ export class DungeonView extends T.Group {
         }
         continue;
       }
+      if (m.h.kind === "rolling-pin") {
+        const swing = m.pivots[0];
+        if (swing) {
+          // Snap cycle: pin rolls aside while open, sweeps center to strike.
+          const openness = snapOpenness(s.time + m.h.phase);
+          swing.rotation.z = openness * 0.95;
+        }
+        continue;
+      }
+      if (m.h.kind === "mixer-blade") {
+        const rotor = m.pivots[0];
+        if (rotor) {
+          const shifted = s.time + (m.h.delay ?? m.h.phase);
+          rotor.rotation.z = mixerAngle(shifted);
+        }
+        continue;
+      }
+      if (m.h.kind === "toaster-launcher") {
+        const mech = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id);
+        const toast = m.pivots[0];
+        if (toast) {
+          // Stateful like the geyser shell: flies from launch to landing.
+          const pending = mech?.toaster?.pending;
+          const flying = pending !== null && pending !== undefined && s.time < pending;
+          toast.visible = flying;
+          if (flying) {
+            const f = 1 - (pending - s.time) / TOASTER_LAUNCHER.fuse;
+            toast.position.set(0, 3 + Math.sin(f * Math.PI) * 16, f * TOASTER_LAUNCHER.range);
+          }
+        }
+        const flash = m.pivots[1];
+        if (flash) {
+          const last = mech?.toaster?.lastBlast ?? -Infinity;
+          const since = s.time - last;
+          flash.visible = since < 0.45;
+          if (flash.visible) {
+            const grow = 0.5 + (since / 0.45) * 0.8;
+            flash.scale.set(grow, grow * 0.7, grow);
+          }
+        }
+        continue;
+      }
       if (m.h.kind === "petal-gust") {
         const petals = m.pivots[0];
         if (petals) {
@@ -2013,6 +2064,8 @@ export class DungeonView extends T.Group {
         poseInsectDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isClockworkDecor(m.h.kind)) {
         poseClockworkDecor(m.h.kind, m.pivots, s.time + m.h.phase);
+      } else if (isKitchenDecor(m.h.kind)) {
+        poseKitchenDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (m.h.kind === "candle" || m.h.kind === "road-flames") {
         m.pivots.forEach((f, i) => {
           const base = (f.userData.base as number | undefined) ?? 1;

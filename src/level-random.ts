@@ -16,7 +16,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "random";
   width: number;
   length: number;
   name: string;
@@ -477,9 +477,30 @@ const THEMES: Record<string, ThemeDef> = {
     ],
     decorProp: ["loose-cog", "mainspring-coil", "sign", "barrel"],
   },
+  kitchen: {
+    background: "kitchen-catastrophe",
+    texture: "marble_01",
+    color: 14208960,
+    lethal: [
+      { kind: "rolling-pin", clearance: 12 },
+      { kind: "mixer-blade", clearance: 20 },
+      { kind: "toaster-launcher", clearance: 20 },
+    ],
+    // Snap-cycle pins weave like dungeon traps; mixer towers stay
+    // flanking beyond weave reach, toasters launch away from the road.
+    blocking: ["rolling-pin"],
+    decorSolid: [
+      { kind: "boiling-pot", clearance: 14 },
+      { kind: "waffle-iron", clearance: 16 },
+      { kind: "meatball", clearance: 12 },
+      { kind: "cereal-box", clearance: 16 },
+      { kind: "soup-spoon", clearance: 12 },
+    ],
+    decorProp: ["cookie-crumb", "sugar-cube", "sign", "barrel"],
+  },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),

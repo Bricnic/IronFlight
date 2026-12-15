@@ -158,6 +158,13 @@ it("steps to the next and previous level with wraparound", () => {
     "Mainspring Mile",
     "Clockwork Kingdom Dream",
     "Bogglegook",
+    "Countertop Chaos",
+    "Blender Bend",
+    "Sink or Swim",
+    "Toaster Takeoff",
+    "Stovetop Sprint",
+    "The Final Course",
+    "Kitchen Catastrophe Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -445,14 +452,28 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:clockwork-kingdom-dream", -1)).toBe("custom:mainspring-mile");
   expect(stepTrackId("custom:clockwork-kingdom-dream", 1)).toBe("custom:bogglegook");
   expect(stepTrackId("custom:bogglegook", -1)).toBe("custom:clockwork-kingdom-dream");
-  expect(stepTrackId("custom:bogglegook", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:bogglegook");
+  expect(stepTrackId("custom:bogglegook", 1)).toBe("custom:countertop-chaos");
+  expect(stepTrackId("custom:countertop-chaos", -1)).toBe("custom:bogglegook");
+  expect(stepTrackId("custom:countertop-chaos", 1)).toBe("custom:blender-bend");
+  expect(stepTrackId("custom:blender-bend", -1)).toBe("custom:countertop-chaos");
+  expect(stepTrackId("custom:blender-bend", 1)).toBe("custom:sink-or-swim");
+  expect(stepTrackId("custom:sink-or-swim", -1)).toBe("custom:blender-bend");
+  expect(stepTrackId("custom:sink-or-swim", 1)).toBe("custom:toaster-takeoff");
+  expect(stepTrackId("custom:toaster-takeoff", -1)).toBe("custom:sink-or-swim");
+  expect(stepTrackId("custom:toaster-takeoff", 1)).toBe("custom:stovetop-sprint");
+  expect(stepTrackId("custom:stovetop-sprint", -1)).toBe("custom:toaster-takeoff");
+  expect(stepTrackId("custom:stovetop-sprint", 1)).toBe("custom:the-final-course");
+  expect(stepTrackId("custom:the-final-course", -1)).toBe("custom:stovetop-sprint");
+  expect(stepTrackId("custom:the-final-course", 1)).toBe("custom:kitchen-catastrophe-dream");
+  expect(stepTrackId("custom:kitchen-catastrophe-dream", -1)).toBe("custom:the-final-course");
+  expect(stepTrackId("custom:kitchen-catastrophe-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:kitchen-catastrophe-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:bogglegook",
+    "custom:kitchen-catastrophe-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:bogglegook");
+  expect(stepTrackId(undefined, -1)).toBe("custom:kitchen-catastrophe-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

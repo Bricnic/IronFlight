@@ -49,7 +49,9 @@ export type PropKind =
   | "pollen-puff"
   | "loose-cog"
   | "mainspring-coil"
-  | "wall-piece";
+  | "wall-piece"
+  | "cookie-crumb"
+  | "sugar-cube";
 export type PropDefinition = {
   id: string;
   kind: PropKind;
@@ -137,6 +139,8 @@ export function propHeight(kind: string) {
   if (kind === "loose-cog") return 0.6;
   if (kind === "mainspring-coil") return 0.9;
   if (kind === "wall-piece") return 1.5;
+  if (kind === "cookie-crumb") return 0.6;
+  if (kind === "sugar-cube") return 0.9;
   return 0.7;
 }
 export class Destructibles {
@@ -411,7 +415,7 @@ export class Destructibles {
             body,
           ),
         );
-      else if (kind === "wanted-sign" || kind === "kite" || kind === "holo-sign" || kind === "koi-nobori" || kind === "corn-stalk" || kind === "kelp-bundle" || kind === "pollen-puff" || kind === "mainspring-coil")
+      else if (kind === "wanted-sign" || kind === "kite" || kind === "holo-sign" || kind === "koi-nobori" || kind === "corn-stalk" || kind === "kelp-bundle" || kind === "pollen-puff" || kind === "mainspring-coil" || kind === "sugar-cube")
         colliders.push(
           world.createCollider(
             RAPIER.ColliderDesc.cuboid(0.8, 1.0, 0.15)
@@ -420,7 +424,7 @@ export class Destructibles {
             body,
           ),
         );
-      else if (kind === "torch-post" || kind === "wind-chime" || kind === "parking-meter" || kind === "paper-lantern" || kind === "milk-churn" || kind === "pearl-orb" || kind === "dew-drop" || kind === "loose-cog")
+      else if (kind === "torch-post" || kind === "wind-chime" || kind === "parking-meter" || kind === "paper-lantern" || kind === "milk-churn" || kind === "pearl-orb" || kind === "dew-drop" || kind === "loose-cog" || kind === "cookie-crumb")
         colliders.push(
           world.createCollider(
             RAPIER.ColliderDesc.cylinder(1.0, 0.25)
@@ -640,7 +644,9 @@ export class Destructibles {
             prop.definition.kind === "pollen-puff" ||
             prop.definition.kind === "loose-cog" ||
             prop.definition.kind === "mainspring-coil" ||
-            prop.definition.kind === "wall-piece") &&
+            prop.definition.kind === "wall-piece" ||
+            prop.definition.kind === "cookie-crumb" ||
+            prop.definition.kind === "sugar-cube") &&
           !prop.broken &&
           closing > 2.5
         ) {
@@ -834,7 +840,11 @@ export class Destructibles {
                                                                 ? [0xc9a24a, 0x8a6a2a, 0x5a5e63, 0x3a2818][i]
                                                                 : prop.definition.kind === "mainspring-coil"
                                                                   ? [0x8a8fa0, 0x4a6a8a, 0x2a3a4a, 0xc9a24a][i]
-                                                                  : [0x9aa0a3, 0x7d8487, 0x8f979b, 0x6e7477][i],
+                                                                  : prop.definition.kind === "cookie-crumb"
+                                                                    ? [0x8a5a2a, 0x5a3a1a, 0x2a1a10, 0xc98a4a][i]
+                                                                    : prop.definition.kind === "sugar-cube"
+                                                                      ? [0xf2f2f2, 0xd8dce5, 0xffffff, 0xb8bec8][i]
+                                                                      : [0x9aa0a3, 0x7d8487, 0x8f979b, 0x6e7477][i],
       });
     }
   }

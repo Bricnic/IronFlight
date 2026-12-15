@@ -638,5 +638,40 @@
     "file": "/official/toybox-adventures/Bogglegook.json",
     "thumbnail": "/tracks/bogglegook.png",
     "description": "Smash the brick wall, circle the chomp dinosaur's jaws, jump the cacti and sprint the flame road to the finish."
+  },
+  {
+    "file": "/official/kitchen-catastrophe/Countertop Chaos.json",
+    "thumbnail": "/tracks/countertop-chaos.png",
+    "description": "Race the L-turn past a sweeping rolling pin, jump the gap and thread the spoon arch to the cereal-box line."
+  },
+  {
+    "file": "/official/kitchen-catastrophe/Blender Bend.json",
+    "thumbnail": "/tracks/blender-bend.png",
+    "description": "Run the S-curves under the shelf tunnel past the toaster court, then jump to the line."
+  },
+  {
+    "file": "/official/kitchen-catastrophe/Sink or Swim.json",
+    "thumbnail": "/tracks/sink-or-swim.png",
+    "description": "Thread the oil twins, brave the mixer and pin, then jump the gap to the swim finish."
+  },
+  {
+    "file": "/official/kitchen-catastrophe/Toaster Takeoff.json",
+    "thumbnail": "/tracks/toaster-takeoff.png",
+    "description": "Wind the chicane past pins and mixers, grab the star over the jump gap and climb to the shelf deck."
+  },
+  {
+    "file": "/official/kitchen-catastrophe/Stovetop Sprint.json",
+    "thumbnail": "/tracks/stovetop-sprint.png",
+    "description": "Sprint the hot zigzag over two gap jumps between five kitchen killers."
+  },
+  {
+    "file": "/official/kitchen-catastrophe/The Final Course.json",
+    "thumbnail": "/tracks/the-final-course.png",
+    "description": "The spiral finale: jump early, round the east leg and thread six killers back to the pass."
+  },
+  {
+    "file": "/official/kitchen-catastrophe/Kitchen Catastrophe Dream.json",
+    "thumbnail": "/tracks/kitchen-catastrophe-dream.png",
+    "description": "Tour the giant countertops, earn wings and fly the floating-ingredient gap to the shelf finish."
   }
 ]

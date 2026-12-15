@@ -580,6 +580,36 @@ export function buildPropModel(definition: PropState["definition"]) {
       new T.MeshStandardMaterial({ color: 0xf4f1e6, roughness: 0.5 }),
     );
     stripe.position.y = -0.8;
+  } else if (definition.kind === "cookie-crumb") {
+    const dough = new T.MeshStandardMaterial({ color: 0xc98a4a, roughness: 0.7 });
+    const chip = new T.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.5 });
+    const cookie = mesh(new T.CylinderGeometry(0.55, 0.6, 0.28, 18), dough);
+    cookie.rotation.x = 0.2;
+    cookie.position.y = 0.1;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      mesh(new T.SphereGeometry(0.09, 10, 8), chip).position.set(
+        Math.cos(a) * 0.35, 0.26, Math.sin(a) * 0.35,
+      );
+    }
+    mesh(new T.SphereGeometry(0.16, 10, 8), dough).position.set(0.7, -0.5, 0.3);
+    mesh(new T.SphereGeometry(0.12, 10, 8), dough).position.set(-0.6, -0.55, -0.2);
+  } else if (definition.kind === "sugar-cube") {
+    const sugar = new T.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.85 });
+    const sparkle = new T.MeshStandardMaterial({
+      color: 0xffffff, roughness: 0.2, metalness: 0.1,
+      emissive: 0xd8ecff, emissiveIntensity: 0.5,
+    });
+    mesh(new T.BoxGeometry(0.9, 0.9, 0.9), sugar).position.y = 0.2;
+    mesh(new T.BoxGeometry(0.92, 0.15, 0.92), sparkle).position.y = 0.55;
+    mesh(new T.BoxGeometry(0.5, 0.5, 0.5), sugar).position.set(0.65, -0.45, 0.4);
+    mesh(new T.BoxGeometry(0.35, 0.35, 0.35), sugar).position.set(-0.6, -0.55, -0.3);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
+      mesh(new T.SphereGeometry(0.06, 8, 6), sparkle).position.set(
+        Math.cos(a) * 0.3, 0.68, Math.sin(a) * 0.3,
+      );
+    }
   } else {
     const h = definition.kind === "trash" ? 1.3 : 1.4,
       r = definition.kind === "trash" ? 0.48 : 0.5;

@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isInsectDecor, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isKitchenDecor, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isInsectDecor, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -195,6 +195,17 @@ import {
   clockhandBladeDown,
   SPRING_LAUNCHER,
   LAUNCHER_BASE,
+  ROLLING_BED,
+  KT_POT,
+  KT_IRON,
+  KT_MEATBALL,
+  KT_CEREAL,
+  KT_SPOON,
+  MIXER,
+  mixerAngle,
+  mixerBladeDown,
+  TOASTER_LAUNCHER,
+  TOASTER_BASE,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -239,6 +250,7 @@ type Mechanism = {
   frog?: { next: number; last: number };
   centipede?: { lastHit: number };
   spring?: { next: number; pending: number | null; lastBlast: number };
+  toaster?: { next: number; pending: number | null; lastBlast: number };
   tractor?: { lastHit: number };
   catapult?: { next: number; last: number; stones: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   pelican?: {
@@ -1167,6 +1179,28 @@ export class DungeonPhysics {
     } else if (h.kind === "spring-launcher") {
       solid(LAUNCHER_BASE.w, LAUNCHER_BASE.h, LAUNCHER_BASE.d, 0, 0);
       m.spring = { next: h.delay ?? (h.phase % SPRING_LAUNCHER.period), pending: null, lastBlast: -Infinity };
+    } else if (h.kind === "rolling-pin") {
+      // Snap-strike zone (DUNGEON_STRIKE): counter blocks are solid, the pin is the strike.
+      solid(ROLLING_BED.w, ROLLING_BED.h, ROLLING_BED.d, -ROLLING_BED.x, 0);
+      solid(ROLLING_BED.w, ROLLING_BED.h, ROLLING_BED.d, ROLLING_BED.x, 0);
+    } else if (h.kind === "mixer-blade") {
+      solid(MIXER.towerW, MIXER.towerH, MIXER.towerW, 0, 0);
+    } else if (h.kind === "toaster-launcher") {
+      solid(TOASTER_BASE.w, TOASTER_BASE.h, TOASTER_BASE.d, 0, 0);
+      m.toaster = { next: h.delay ?? (h.phase % TOASTER_LAUNCHER.period), pending: null, lastBlast: -Infinity };
+    } else if (isKitchenDecor(h.kind)) {
+      // Bumpable scenery only: kitchen decor has no strike entry, so after() never fires.
+      if (h.kind === "boiling-pot") {
+        solid(KT_POT.w, KT_POT.h, KT_POT.d, 0, 0);
+      } else if (h.kind === "waffle-iron") {
+        solid(KT_IRON.w, KT_IRON.h, KT_IRON.d, 0, 0);
+      } else if (h.kind === "meatball") {
+        solid(KT_MEATBALL.w, KT_MEATBALL.h, KT_MEATBALL.d, 0, 0);
+      } else if (h.kind === "cereal-box") {
+        solid(KT_CEREAL.w, KT_CEREAL.h, KT_CEREAL.d, 0, 0);
+      } else if (h.kind === "soup-spoon") {
+        solid(KT_SPOON.w, KT_SPOON.h, KT_SPOON.d, 0, 0);
+      }
     } else if (isClockworkDecor(h.kind)) {
       // Bumpable scenery only: clockwork decor has no strike entry, so after() never fires.
       if (h.kind === "brass-gear") {
@@ -2004,6 +2038,55 @@ export class DungeonPhysics {
       s.damageEvents.push({ source: "clockhand-sweeper", part: "chassis-front", time: s.time });
       return;
     }
+  }
+  /** Mixer blade: beaters sweep the road ring, lethal on blade contact. */
+  private mixerCut(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving") return;
+    const yaw = m.h.yaw ?? 0;
+    const dx = p.x - m.h.x, dz = p.z - m.h.z;
+    // Blade plane faces local +Z: lz is the off-plane distance.
+    const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+    const lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    if (Math.abs(lz) > 3.5) return;
+    const ly = p.y - ((m.h.y ?? 0) + MIXER.hubY);
+    const r = Math.hypot(lx, ly);
+    if (r < MIXER.inner || r > MIXER.reach) return;
+    // Blade tips at rotation.z = angle sit at phi = angle (mod blade count).
+    const angle = mixerAngle(s.time + (m.h.delay ?? m.h.phase));
+    const truckPhi = Math.atan2(lx, -ly);
+    for (let k = 0; k < MIXER.blades; k++) {
+      const bladePhi = angle + (k * Math.PI * 2) / MIXER.blades;
+      const d = Math.atan2(
+        Math.sin(truckPhi - bladePhi),
+        Math.cos(truckPhi - bladePhi),
+      );
+      if (Math.abs(d) > MIXER.bite) continue;
+      m.contacts++;
+      s.damage("chassis-front", 10000);
+      s.damageEvents.push({ source: "mixer-blade", part: "chassis-front", time: s.time });
+      return;
+    }
+  }
+  /** Toaster launcher: launches a timed toast slice onto its fixed target, lethal burst. */
+  private toasterBlast(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    const shells = m.toaster!;
+    if (s.status !== "driving") return;
+    if (shells.pending === null && s.time >= shells.next) {
+      shells.pending = s.time + TOASTER_LAUNCHER.fuse;
+      shells.next += TOASTER_LAUNCHER.period;
+    }
+    if (shells.pending === null || s.time < shells.pending) return;
+    shells.pending = null;
+    shells.lastBlast = s.time;
+    const yaw = m.h.yaw ?? 0;
+    const tx = m.h.x + Math.sin(yaw) * TOASTER_LAUNCHER.range;
+    const tz = m.h.z + Math.cos(yaw) * TOASTER_LAUNCHER.range;
+    if (Math.hypot(p.x - tx, p.z - tz) > TOASTER_LAUNCHER.radius) return;
+    m.contacts++;
+    s.damage("chassis-front", 10000);
+    s.damageEvents.push({ source: "toaster-launcher", part: "chassis-front", time: s.time });
   }
   /** Spring launcher: lobs a timed cog shell onto its fixed target, lethal burst. */
   private springBlast(m: Mechanism, p: R.Vector) {
@@ -3120,6 +3203,10 @@ export class DungeonPhysics {
         if (m.spring) this.springBlast(m, p);
         continue;
       }
+      if (h.kind === "toaster-launcher") {
+        if (m.toaster) this.toasterBlast(m, p);
+        continue;
+      }
       if (h.kind === "petal-gust") {
         this.gustPush(m, p);
         continue;
@@ -3130,6 +3217,10 @@ export class DungeonPhysics {
       }
       if (h.kind === "clockhand-sweeper") {
         this.clockhandCut(m, p);
+        continue;
+      }
+      if (h.kind === "mixer-blade") {
+        this.mixerCut(m, p);
         continue;
       }
       if (h.kind === "combine-harvester") {
@@ -3427,6 +3518,8 @@ export class DungeonPhysics {
                               ? sweeperBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
                             : m.h.kind === "clockhand-sweeper"
                               ? clockhandBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
+                            : m.h.kind === "mixer-blade"
+                              ? mixerBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
                               : m.h.kind === "combine-harvester"
                                 ? true
                                 : m.h.kind === "farm-tractor"
@@ -3439,6 +3532,8 @@ export class DungeonPhysics {
                                 ? m.geyser?.pending !== null && m.geyser?.pending !== undefined
                               : m.h.kind === "spring-launcher"
                                 ? m.spring?.pending !== null && m.spring?.pending !== undefined
+                              : m.h.kind === "toaster-launcher"
+                                ? m.toaster?.pending !== null && m.toaster?.pending !== undefined
                               : m.h.kind === "centipede-patrol"
                                 ? true
                                 : m.h.kind === "petal-gust"
