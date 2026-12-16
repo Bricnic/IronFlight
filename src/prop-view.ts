@@ -610,6 +610,42 @@ export function buildPropModel(definition: PropState["definition"]) {
         Math.cos(a) * 0.3, 0.68, Math.sin(a) * 0.3,
       );
     }
+  } else if (definition.kind === "data-chip") {
+    const die = new T.MeshStandardMaterial({ color: 0x101418, roughness: 0.4, metalness: 0.5 });
+    const pin = new T.MeshStandardMaterial({ color: 0xd8a428, roughness: 0.3, metalness: 0.85 });
+    const glow = new T.MeshStandardMaterial({
+      color: 0x39f26a, roughness: 0.3, emissive: 0x39f26a, emissiveIntensity: 1.4,
+    });
+    mesh(new T.BoxGeometry(0.9, 0.25, 0.9), die).position.y = 0.1;
+    mesh(new T.BoxGeometry(0.4, 0.28, 0.4), glow).position.y = 0.12;
+    for (const side of [-1, 1])
+      for (let i = 0; i < 4; i++) {
+        mesh(new T.BoxGeometry(0.12, 0.12, 0.3), pin).position.set(
+          side * 0.5, 0.02, -0.3 + i * 0.2,
+        );
+        mesh(new T.BoxGeometry(0.3, 0.12, 0.12), pin).position.set(
+          -0.3 + i * 0.2, 0.02, side * 0.5,
+        );
+      }
+    mesh(new T.SphereGeometry(0.14, 10, 8), die).position.set(0.6, -0.5, 0.3);
+    mesh(new T.SphereGeometry(0.1, 10, 8), die).position.set(-0.55, -0.55, -0.25);
+  } else if (definition.kind === "pixel-cube") {
+    const voxel = new T.MeshStandardMaterial({
+      color: 0x22d8ff, roughness: 0.35, emissive: 0x22d8ff, emissiveIntensity: 0.9,
+    });
+    const glitch = new T.MeshStandardMaterial({
+      color: 0xff2ad8, roughness: 0.35, emissive: 0xff2ad8, emissiveIntensity: 0.9,
+    });
+    mesh(new T.BoxGeometry(0.9, 0.9, 0.9), voxel).position.y = 0.2;
+    mesh(new T.BoxGeometry(0.92, 0.2, 0.92), glitch).position.y = 0.55;
+    mesh(new T.BoxGeometry(0.45, 0.45, 0.45), glitch).position.set(0.65, -0.45, 0.4);
+    mesh(new T.BoxGeometry(0.3, 0.3, 0.3), voxel).position.set(-0.6, -0.55, -0.3);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
+      mesh(new T.BoxGeometry(0.12, 0.12, 0.12), i % 2 ? voxel : glitch).position.set(
+        Math.cos(a) * 0.62, 0.2, Math.sin(a) * 0.62,
+      );
+    }
   } else {
     const h = definition.kind === "trash" ? 1.3 : 1.4,
       r = definition.kind === "trash" ? 0.48 : 0.5;

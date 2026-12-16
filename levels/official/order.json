@@ -673,5 +673,40 @@
     "file": "/official/kitchen-catastrophe/Kitchen Catastrophe Dream.json",
     "thumbnail": "/tracks/kitchen-catastrophe-dream.png",
     "description": "Tour the giant countertops, earn wings and fly the floating-ingredient gap to the shelf finish."
+  },
+  {
+    "file": "/official/digital-dimension/Circuit Breaker.json",
+    "thumbnail": "/tracks/circuit-breaker.png",
+    "description": "Race the L-turn past a sweeping firewall gate, jump the void gap and run the trace to the pylon line."
+  },
+  {
+    "file": "/official/digital-dimension/Memory Leak.json",
+    "thumbnail": "/tracks/memory-leak.png",
+    "description": "Run the S-curves under the data tunnel past the mortar court, then jump to the line."
+  },
+  {
+    "file": "/official/digital-dimension/Firewall Frenzy.json",
+    "thumbnail": "/tracks/firewall-frenzy.png",
+    "description": "Thread the glitch twins, brave the sweeper and gate, then jump the gap to the frenzy finish."
+  },
+  {
+    "file": "/official/digital-dimension/Corrupted Sector.json",
+    "thumbnail": "/tracks/corrupted-sector.png",
+    "description": "Wind the chicane past gates and sweepers, grab the star over the jump gap and climb to the rack deck."
+  },
+  {
+    "file": "/official/digital-dimension/Fatal Exception.json",
+    "thumbnail": "/tracks/fatal-exception.png",
+    "description": "Sprint the glitching zigzag over two gap jumps between five digital killers."
+  },
+  {
+    "file": "/official/digital-dimension/Kernel Panic.json",
+    "thumbnail": "/tracks/kernel-panic.png",
+    "description": "The spiral finale: jump early, round the west leg and thread six killers back to the core."
+  },
+  {
+    "file": "/official/digital-dimension/Digital Dimension Dream.json",
+    "thumbnail": "/tracks/digital-dimension-dream.png",
+    "description": "Tour the giant circuit board, earn wings and fly the floating-data gap to the cyberspace finish."
   }
 ]

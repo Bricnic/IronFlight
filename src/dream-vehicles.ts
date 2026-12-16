@@ -1995,6 +1995,71 @@ const turboToaster = vehicle(
   },
 );
 
+const dataRunner = vehicle(
+  "data-runner",
+  "Data Runner",
+  "A circuit-board street machine with glowing traces, a server-rack bed, a spinning drive platter and a holographic roof fin. Overclocks everything.",
+  [0x0a5a2a, 0x22d8ff, 0xff2ad8, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const pcb = finish(0x0a5a2a, 0.45, 0.3);
+    const dark = finish(0x14161c, 0.5, 0.6);
+    const cyan = new T.MeshStandardMaterial({
+      color: 0x22d8ff, emissive: 0x22d8ff, emissiveIntensity: 1.4, roughness: 0.4,
+    });
+    const magenta = new T.MeshStandardMaterial({
+      color: 0xff2ad8, emissive: 0xff2ad8, emissiveIntensity: 1.4, roughness: 0.4,
+    });
+    // Hood: server faceplate with glowing vents and a sensor dish.
+    k.mesh("hood", new T.BoxGeometry(1.7, 0.3, 1.3), [0, 0.72, 1.8], dark);
+    for (const sx of [-0.45, 0.45]) {
+      k.mesh("hood", new T.BoxGeometry(0.55, 0.12, 0.95), [sx, 0.88, 1.8], cyan);
+      k.mesh("hood", new T.BoxGeometry(0.61, 0.06, 1.0), [sx, 0.86, 1.8], dark);
+    }
+    k.mesh("hood", new T.CylinderGeometry(0.45, 0.55, 0.25, 28), [0, 0.95, 1.8], pcb);
+    k.mesh("hood", new T.SphereGeometry(0.3, 20, 14), [0, 1.12, 1.8], magenta);
+    // Roof: spinning drive platter on a mast with a holographic fin.
+    k.mesh("roof", new T.CylinderGeometry(0.12, 0.16, 0.9, 16), [0, 1.85, -0.6], dark);
+    k.mesh("roof", new T.CylinderGeometry(0.7, 0.7, 0.1, 36), [0, 2.32, -0.6], cyan);
+    const platter = new T.Group();
+    const arm = new T.Mesh(new T.BoxGeometry(0.1, 0.06, 1.1), dark);
+    arm.castShadow = true;
+    platter.add(arm);
+    k.groups.roof.add(platter);
+    platter.position.set(0, 2.4, -0.6).sub(k.groups.roof.position);
+    spinnersOf(k.root).push({ node: platter, base: 0, speed: 2.5, axis: "y" });
+    k.mesh("roof", new T.BoxGeometry(0.12, 0.9, 1.2), [0, 1.9, -1.7], magenta);
+    k.mesh("roof", new T.BoxGeometry(0.2, 0.14, 1.3), [0, 1.42, -1.7], dark);
+    twinklesOf(k.root).push({ mat: magenta, phase: 0.4, base: 1.4 });
+    mountedBeacon(k, [0.8, 1.6, -2.2], 0x22d8ff);
+    // Bed: server rack with drive bays and blinking LEDs.
+    k.mesh("bed", new T.BoxGeometry(1.9, 1.1, 0.9), [0, 1.05, -2.1], dark);
+    for (let i = 0; i < 3; i++) {
+      k.mesh("bed", new T.BoxGeometry(1.6, 0.22, 0.1), [0, 0.75 + i * 0.32, -1.62], pcb);
+      k.mesh("bed", new T.SphereGeometry(0.06, 10, 8), [-0.6 + i * 0.6, 0.75 + i * 0.32, -1.55],
+        i % 2 ? cyan : magenta);
+    }
+    k.mesh("bed", new T.BoxGeometry(2.0, 0.14, 1.0), [0, 1.68, -2.1], cyan);
+    for (const side of [-1, 1])
+      k.bar("bed", [side * 0.85, 0.55, -2.1], [side * 0.85, 1.68, -2.1], 0.06, dark);
+    // Doors: circuit-trace inlays with glowing vias.
+    for (const side of sides) {
+      k.mesh(door(side), new T.BoxGeometry(0.08, 0.5, 1.2),
+        [side * 1.24, 0.45, -0.2], pcb);
+      k.mesh(door(side), new T.BoxGeometry(0.06, 0.1, 1.0),
+        [side * 1.27, 0.45, -0.2], cyan);
+      for (const vz of [-0.5, -0.2, 0.1])
+        k.mesh(door(side), new T.SphereGeometry(0.07, 10, 8), [side * 1.28, 0.52, vz], magenta);
+      k.bar(door(side), [side * 1.26, 0.05, 0.7], [side * 1.26, 0.55, 0.7], 0.045, dark);
+    }
+    // Bumpers: crash bars with neon underglow strips.
+    for (const x of [-0.6, 0.6])
+      k.mesh("bumper-front", new T.BoxGeometry(0.4, 0.5, 0.25), [x, 0.35, 2.68], dark);
+    k.bar("bumper-front", [-0.6, 0.35, 2.68], [0.6, 0.35, 2.68], 0.05, cyan);
+    k.mesh("bumper-front", new T.BoxGeometry(1.4, 0.12, 0.08), [0, 0.14, 2.68], magenta);
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2017,6 +2082,7 @@ export const DREAM_VEHICLES = [
   fireflyRoadster,
   clockworkCoupe,
   turboToaster,
+  dataRunner,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

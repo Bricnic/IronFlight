@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isKitchenDecor, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isInsectDecor, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isDigitalDecor, isKitchenDecor, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isInsectDecor, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -206,6 +206,17 @@ import {
   mixerBladeDown,
   TOASTER_LAUNCHER,
   TOASTER_BASE,
+  FIREWALL_GATE,
+  DG_RACK,
+  DG_CAPACITOR,
+  DG_PYLON,
+  DG_COIL,
+  DG_OBELISK,
+  ANTIVIRUS,
+  antivirusAngle,
+  antivirusBladeDown,
+  GLITCH_LAUNCHER,
+  GLITCH_BASE,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -251,6 +262,7 @@ type Mechanism = {
   centipede?: { lastHit: number };
   spring?: { next: number; pending: number | null; lastBlast: number };
   toaster?: { next: number; pending: number | null; lastBlast: number };
+  glitch?: { next: number; pending: number | null; lastBlast: number };
   tractor?: { lastHit: number };
   catapult?: { next: number; last: number; stones: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   pelican?: {
@@ -1188,6 +1200,28 @@ export class DungeonPhysics {
     } else if (h.kind === "toaster-launcher") {
       solid(TOASTER_BASE.w, TOASTER_BASE.h, TOASTER_BASE.d, 0, 0);
       m.toaster = { next: h.delay ?? (h.phase % TOASTER_LAUNCHER.period), pending: null, lastBlast: -Infinity };
+    } else if (h.kind === "firewall-gate") {
+      // Snap-strike zone (DUNGEON_STRIKE): gate posts are solid, the firewall is the strike.
+      solid(FIREWALL_GATE.w, FIREWALL_GATE.h, FIREWALL_GATE.d, -FIREWALL_GATE.x, 0);
+      solid(FIREWALL_GATE.w, FIREWALL_GATE.h, FIREWALL_GATE.d, FIREWALL_GATE.x, 0);
+    } else if (h.kind === "antivirus-sweeper") {
+      solid(ANTIVIRUS.towerW, ANTIVIRUS.towerH, ANTIVIRUS.towerW, 0, 0);
+    } else if (h.kind === "glitch-mortar") {
+      solid(GLITCH_BASE.w, GLITCH_BASE.h, GLITCH_BASE.d, 0, 0);
+      m.glitch = { next: h.delay ?? (h.phase % GLITCH_LAUNCHER.period), pending: null, lastBlast: -Infinity };
+    } else if (isDigitalDecor(h.kind)) {
+      // Bumpable scenery only: digital decor has no strike entry, so after() never fires.
+      if (h.kind === "server-rack") {
+        solid(DG_RACK.w, DG_RACK.h, DG_RACK.d, 0, 0);
+      } else if (h.kind === "capacitor-bank") {
+        solid(DG_CAPACITOR.w, DG_CAPACITOR.h, DG_CAPACITOR.d, 0, 0);
+      } else if (h.kind === "chip-pylon") {
+        solid(DG_PYLON.w, DG_PYLON.h, DG_PYLON.d, 0, 0);
+      } else if (h.kind === "fiber-coil") {
+        solid(DG_COIL.w, DG_COIL.h, DG_COIL.d, 0, 0);
+      } else if (h.kind === "pixel-obelisk") {
+        solid(DG_OBELISK.w, DG_OBELISK.h, DG_OBELISK.d, 0, 0);
+      }
     } else if (isKitchenDecor(h.kind)) {
       // Bumpable scenery only: kitchen decor has no strike entry, so after() never fires.
       if (h.kind === "boiling-pot") {
@@ -2087,6 +2121,55 @@ export class DungeonPhysics {
     m.contacts++;
     s.damage("chassis-front", 10000);
     s.damageEvents.push({ source: "toaster-launcher", part: "chassis-front", time: s.time });
+  }
+  /** Antivirus sweeper: sensor arms sweep the road ring, lethal on arm contact. */
+  private antivirusCut(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving") return;
+    const yaw = m.h.yaw ?? 0;
+    const dx = p.x - m.h.x, dz = p.z - m.h.z;
+    // Arm plane faces local +Z: lz is the off-plane distance.
+    const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+    const lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    if (Math.abs(lz) > 3.5) return;
+    const ly = p.y - ((m.h.y ?? 0) + ANTIVIRUS.hubY);
+    const r = Math.hypot(lx, ly);
+    if (r < ANTIVIRUS.inner || r > ANTIVIRUS.reach) return;
+    // Arm tips at rotation.z = angle sit at phi = angle (mod arm count).
+    const angle = antivirusAngle(s.time + (m.h.delay ?? m.h.phase));
+    const truckPhi = Math.atan2(lx, -ly);
+    for (let k = 0; k < ANTIVIRUS.blades; k++) {
+      const bladePhi = angle + (k * Math.PI * 2) / ANTIVIRUS.blades;
+      const d = Math.atan2(
+        Math.sin(truckPhi - bladePhi),
+        Math.cos(truckPhi - bladePhi),
+      );
+      if (Math.abs(d) > ANTIVIRUS.bite) continue;
+      m.contacts++;
+      s.damage("chassis-front", 10000);
+      s.damageEvents.push({ source: "antivirus-sweeper", part: "chassis-front", time: s.time });
+      return;
+    }
+  }
+  /** Glitch mortar: launches a timed glitch packet onto its fixed target, lethal burst. */
+  private glitchBlast(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    const shells = m.glitch!;
+    if (s.status !== "driving") return;
+    if (shells.pending === null && s.time >= shells.next) {
+      shells.pending = s.time + GLITCH_LAUNCHER.fuse;
+      shells.next += GLITCH_LAUNCHER.period;
+    }
+    if (shells.pending === null || s.time < shells.pending) return;
+    shells.pending = null;
+    shells.lastBlast = s.time;
+    const yaw = m.h.yaw ?? 0;
+    const tx = m.h.x + Math.sin(yaw) * GLITCH_LAUNCHER.range;
+    const tz = m.h.z + Math.cos(yaw) * GLITCH_LAUNCHER.range;
+    if (Math.hypot(p.x - tx, p.z - tz) > GLITCH_LAUNCHER.radius) return;
+    m.contacts++;
+    s.damage("chassis-front", 10000);
+    s.damageEvents.push({ source: "glitch-mortar", part: "chassis-front", time: s.time });
   }
   /** Spring launcher: lobs a timed cog shell onto its fixed target, lethal burst. */
   private springBlast(m: Mechanism, p: R.Vector) {
@@ -3207,6 +3290,10 @@ export class DungeonPhysics {
         if (m.toaster) this.toasterBlast(m, p);
         continue;
       }
+      if (h.kind === "glitch-mortar") {
+        if (m.glitch) this.glitchBlast(m, p);
+        continue;
+      }
       if (h.kind === "petal-gust") {
         this.gustPush(m, p);
         continue;
@@ -3221,6 +3308,10 @@ export class DungeonPhysics {
       }
       if (h.kind === "mixer-blade") {
         this.mixerCut(m, p);
+        continue;
+      }
+      if (h.kind === "antivirus-sweeper") {
+        this.antivirusCut(m, p);
         continue;
       }
       if (h.kind === "combine-harvester") {
@@ -3520,6 +3611,8 @@ export class DungeonPhysics {
                               ? clockhandBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
                             : m.h.kind === "mixer-blade"
                               ? mixerBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
+                            : m.h.kind === "antivirus-sweeper"
+                              ? antivirusBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
                               : m.h.kind === "combine-harvester"
                                 ? true
                                 : m.h.kind === "farm-tractor"
@@ -3534,6 +3627,8 @@ export class DungeonPhysics {
                                 ? m.spring?.pending !== null && m.spring?.pending !== undefined
                               : m.h.kind === "toaster-launcher"
                                 ? m.toaster?.pending !== null && m.toaster?.pending !== undefined
+                              : m.h.kind === "glitch-mortar"
+                                ? m.glitch?.pending !== null && m.glitch?.pending !== undefined
                               : m.h.kind === "centipede-patrol"
                                 ? true
                                 : m.h.kind === "petal-gust"

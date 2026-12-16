@@ -50,8 +50,8 @@ function goldRun(trackId: string) {
   };
 }
 
-it("covers all 143 official levels in 21 collections with no duplicates", () => {
-  expect(LEVEL_COLLECTIONS).toHaveLength(21);
+it("covers all 150 official levels in 22 collections with no duplicates", () => {
+  expect(LEVEL_COLLECTIONS).toHaveLength(22);
   expect(LEVEL_COLLECTIONS.map((c) => c.name)).toEqual([
     "Sweet Celebrations",
     "Winter Wonderland",
@@ -74,10 +74,11 @@ it("covers all 143 official levels in 21 collections with no duplicates", () => 
     "Insect Kingdom",
     "Clockwork Kingdom",
     "Kitchen Catastrophe",
+    "Digital Dimension",
   ]);
   const ids = collectionOrderIds();
-  expect(ids).toHaveLength(143);
-  expect(new Set(ids).size).toBe(143);
+  expect(ids).toHaveLength(150);
+  expect(new Set(ids).size).toBe(150);
   expect(new Set(ids)).toEqual(new Set(officialTracks.map((t) => t.id)));
   for (const track of officialTracks)
     expect(collectionForTrack(track.id)?.trackIds).toContain(track.id);
@@ -91,7 +92,7 @@ it("ships one artwork file per collection", () => {
 });
 
 it("stores every official file level in a collection subfolder", () => {
-  expect(officialFileTracks).toHaveLength(135);
+  expect(officialFileTracks).toHaveLength(142);
   for (const track of officialFileTracks) {
     expect(track.sourceFile?.startsWith("levels/official/")).toBe(true);
     const rel = track.sourceFile!.slice("levels/official/".length);
@@ -218,8 +219,8 @@ it("steps through unlocked levels only, with wraparound", () => {
   const unlocked = new Set(
     LEVEL_COLLECTIONS.flatMap((c) => unlockedIds(c, scores)),
   );
-  // Fresh save: 2 per collection x 21 = 42 unlocked.
-  expect(unlocked.size).toBe(42);
+  // Fresh save: 2 per collection x 22 = 44 unlocked.
+  expect(unlocked.size).toBe(44);
   // Locked tracks are skipped: dungeon (spooky #1, unlocked) next-unlocked
   // is haunted-hollow (spooky #2), not pumpkin-pass (spooky #3, locked).
   expect(stepUnlockedTrackId("custom:dungeon", 1, unlocked)).toBe(
@@ -289,14 +290,18 @@ it("steps through unlocked levels only, with wraparound", () => {
   expect(stepUnlockedTrackId("custom:pendulum-panic", 1, unlocked)).toBe(
     "custom:countertop-chaos",
   );
-  // Wraparound stays inside the unlocked set: last unlocked
-  // (blender-bend, Kitchen #2) wraps to the first
-  // (birthday-cake-circuit, Sweet #1).
+  // Collection order: exhausting Kitchen Catastrophe crosses into Digital Dimension.
   expect(stepUnlockedTrackId("custom:blender-bend", 1, unlocked)).toBe(
+    "custom:circuit-breaker",
+  );
+  // Wraparound stays inside the unlocked set: last unlocked
+  // (memory-leak, Digital #2) wraps to the first
+  // (birthday-cake-circuit, Sweet #1).
+  expect(stepUnlockedTrackId("custom:memory-leak", 1, unlocked)).toBe(
     "custom:birthday-cake-circuit",
   );
   let at: string | undefined;
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 44; i++) {
     at = stepUnlockedTrackId(at, 1, unlocked);
     expect(unlocked.has(at)).toBe(true);
   }

@@ -1,5 +1,5 @@
 import type { Track } from "./tracks.ts";
-import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type ClockworkHazardKind, type DinosaurKind, type FarmHazardKind, type InsectHazardKind, type KitchenHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
+import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type ClockworkHazardKind, type DigitalHazardKind, type DinosaurKind, type FarmHazardKind, type InsectHazardKind, type KitchenHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
 export type DungeonKind = (typeof DUNGEON_PREFAB_KINDS)[number];
 export type DungeonHazard = {
   id: string;
@@ -81,7 +81,8 @@ export const DUNGEON_STRIKE: Record<
   | Extract<UnderwaterHazardKind, "clam-snapper">
   | Extract<InsectHazardKind, "flytrap-snapper">
   | Extract<ClockworkHazardKind, "pendulum-swinger">
-  | Extract<KitchenHazardKind, "rolling-pin">,
+  | Extract<KitchenHazardKind, "rolling-pin">
+  | Extract<DigitalHazardKind, "firewall-gate">,
   { radius: number; slam: number }
 > = {
   hands: { radius: 8, slam: 4 },
@@ -112,6 +113,7 @@ export const DUNGEON_STRIKE: Record<
   "flytrap-snapper": { radius: 7, slam: 5 },
   "pendulum-swinger": { radius: 7, slam: 5 },
   "rolling-pin": { radius: 7, slam: 5 },
+  "firewall-gate": { radius: 7, slam: 5 },
 };
 /** Scrap-bot stomp: moderate timed damage, never instantly lethal. */
 export const ROBOT_STOMP_RADIUS = 6;
@@ -1141,4 +1143,62 @@ export function toasterFlight(shifted: number) {
   // Toasts launch at period start and land `fuse` seconds later.
   if (t >= TOASTER_LAUNCHER.fuse) return { flying: false, f: 0 };
   return { flying: true, f: t / TOASTER_LAUNCHER.fuse };
+}
+/** Firewall-gate posts; cars drive between them under the sweeping firewall. */
+export const FIREWALL_GATE = { w: 3, h: 12, d: 3, x: 6.5 } as const;
+export const DG_RACK = { w: 8, h: 10, d: 6 } as const;
+export const DG_CAPACITOR = { w: 8, h: 9, d: 8 } as const;
+export const DG_PYLON = { w: 6, h: 14, d: 6 } as const;
+export const DG_COIL = { w: 9, h: 6, d: 9 } as const;
+export const DG_OBELISK = { w: 5, h: 13, d: 5 } as const;
+/**
+ * Antivirus sweeper: a scanner tower with spinning sensor arms, lethal when
+ * an arm crosses the truck. Arms spin in the local XY plane (facing local
+ * +Z, down-road); yaw 0 faces a +Z road. Arm angle advances 2*PI per period.
+ */
+export const ANTIVIRUS = {
+  towerW: 3,
+  towerH: 14,
+  hubY: 12,
+  /** Arm tip radius; the kill annulus spans [inner, reach]. */
+  reach: 11.5,
+  inner: 3,
+  period: 4,
+  /** Half-angle of the arm chord that counts as contact. */
+  bite: 0.4,
+  blades: 2,
+} as const;
+/** Arm angle (radians, 0 = pointing down) for phase-shifted time. */
+export function antivirusAngle(shifted: number) {
+  const t = ((shifted % ANTIVIRUS.period) + ANTIVIRUS.period) % ANTIVIRUS.period;
+  return (t / ANTIVIRUS.period) * Math.PI * 2;
+}
+/** True while any arm points near straight down (the road threat pose). */
+export function antivirusBladeDown(shifted: number) {
+  const step = (Math.PI * 2) / ANTIVIRUS.blades;
+  let d = antivirusAngle(shifted) % step;
+  if (d > step / 2) d -= step;
+  if (d < -step / 2) d += step;
+  return Math.abs(d) < ANTIVIRUS.bite;
+}
+/**
+ * Glitch mortar: compiles and launches a glitch packet onto a fixed target
+ * on a fixed period; the burst is lethal inside its radius. The packet lands
+ * at the mortar position plus range along its aim (yaw 0 aims +Z, like hanabi).
+ */
+export const GLITCH_LAUNCHER = {
+  period: 7,
+  /** Packet flight seconds; the target ring pulses while one is airborne. */
+  fuse: 2,
+  range: 14,
+  radius: 5,
+} as const;
+/** Mortar housing furniture, shared by the collider builder and the artist. */
+export const GLITCH_BASE = { w: 2.4, h: 3, d: 2.4 } as const;
+/** Packets currently airborne for phase-shifted time (at most one per vent). */
+export function glitchFlight(shifted: number) {
+  const t = ((shifted % GLITCH_LAUNCHER.period) + GLITCH_LAUNCHER.period) % GLITCH_LAUNCHER.period;
+  // Packets launch at period start and land `fuse` seconds later.
+  if (t >= GLITCH_LAUNCHER.fuse) return { flying: false, f: 0 };
+  return { flying: true, f: t / GLITCH_LAUNCHER.fuse };
 }

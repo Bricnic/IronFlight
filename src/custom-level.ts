@@ -84,6 +84,8 @@ export const PROP_PREFAB_KINDS = [
   "wall-piece",
   "cookie-crumb",
   "sugar-cube",
+  "data-chip",
+  "pixel-cube",
 ] as const;
 export const COMIC_PREFAB_KINDS = [
   "book",
@@ -568,6 +570,28 @@ export type KitchenHazardKind = (typeof KITCHEN_HAZARD_KINDS)[number];
 export function isKitchenHazard(kind: string): kind is KitchenHazardKind {
   return (KITCHEN_HAZARD_KINDS as readonly string[]).includes(kind);
 }
+/** Digital decor: solid non-lethal server racks, capacitors and chip scenery. */
+export const DIGITAL_PREFAB_KINDS = [
+  "server-rack",
+  "capacitor-bank",
+  "chip-pylon",
+  "fiber-coil",
+  "pixel-obelisk",
+] as const;
+export type DigitalKind = (typeof DIGITAL_PREFAB_KINDS)[number];
+export function isDigitalDecor(kind: string): kind is DigitalKind {
+  return (DIGITAL_PREFAB_KINDS as readonly string[]).includes(kind);
+}
+/** Digital hazards: firewall gates, antivirus sweepers, glitch mortars. */
+export const DIGITAL_HAZARD_KINDS = [
+  "firewall-gate",
+  "antivirus-sweeper",
+  "glitch-mortar",
+] as const;
+export type DigitalHazardKind = (typeof DIGITAL_HAZARD_KINDS)[number];
+export function isDigitalHazard(kind: string): kind is DigitalHazardKind {
+  return (DIGITAL_HAZARD_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -627,6 +651,8 @@ export const DUNGEON_PREFAB_KINDS = [
   ...CLOCKWORK_HAZARD_KINDS,
   ...KITCHEN_PREFAB_KINDS,
   ...KITCHEN_HAZARD_KINDS,
+  ...DIGITAL_PREFAB_KINDS,
+  ...DIGITAL_HAZARD_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;
@@ -1159,6 +1185,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         (INSECT_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (CLOCKWORK_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (KITCHEN_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
+        (DIGITAL_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         p?.kind === "hay-bale" ||
         p?.kind === "corn-stalk" ||
         p?.kind === "milk-churn" ||
@@ -1171,11 +1198,13 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         p?.kind === "wall-piece" ||
         p?.kind === "cookie-crumb" ||
         p?.kind === "sugar-cube" ||
+        p?.kind === "data-chip" ||
+        p?.kind === "pixel-cube" ||
         p?.kind === "snowman" ||
         p?.kind === "birthday-card" ||
         p?.kind === "bouncy-castle" ||
         p?.kind === "gold-star",
-      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, clockwork decor, kitchen decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, loose cogs, mainspring coils, wall pieces, cookie crumbs, sugar cubes, snowmen, birthday cards, bouncy castles and gold stars`,
+      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, clockwork decor, kitchen decor, digital decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, loose cogs, mainspring coils, wall pieces, cookie crumbs, sugar cubes, data chips, pixel cubes, snowmen, birthday cards, bouncy castles and gold stars`,
     );
     check(
       errors,
@@ -1217,10 +1246,12 @@ export function validateCustomLevel(input: unknown): CustomLevel {
           p?.kind === "clockhand-sweeper" ||
           p?.kind === "spring-launcher" ||
           p?.kind === "mixer-blade" ||
-          p?.kind === "toaster-launcher") &&
+          p?.kind === "toaster-launcher" ||
+          p?.kind === "antivirus-sweeper" ||
+          p?.kind === "glitch-mortar") &&
           finite(p.delay) &&
           p.delay >= 0),
-      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc, bubble-geyser, frog-gulp, centipede-patrol, clockhand-sweeper, spring-launcher, mixer-blade or toaster-launcher`,
+      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc, bubble-geyser, frog-gulp, centipede-patrol, clockhand-sweeper, spring-launcher, mixer-blade, toaster-launcher, antivirus-sweeper or glitch-mortar`,
     );
   }
   for (const [i, item] of [spawn, ...solids, ...prefabs, ...checkpoints, ...collectibles, ...demolish, ...rings].entries()) {

@@ -16,7 +16,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "random";
   width: number;
   length: number;
   name: string;
@@ -498,9 +498,30 @@ const THEMES: Record<string, ThemeDef> = {
     ],
     decorProp: ["cookie-crumb", "sugar-cube", "sign", "barrel"],
   },
+  digital: {
+    background: "digital-dimension",
+    texture: "station_deck_01",
+    color: 1184274,
+    lethal: [
+      { kind: "firewall-gate", clearance: 12 },
+      { kind: "antivirus-sweeper", clearance: 20 },
+      { kind: "glitch-mortar", clearance: 20 },
+    ],
+    // Snap-cycle gates weave like dungeon traps; sweeper towers stay
+    // flanking beyond weave reach, mortars launch away from the road.
+    blocking: ["firewall-gate"],
+    decorSolid: [
+      { kind: "server-rack", clearance: 14 },
+      { kind: "capacitor-bank", clearance: 14 },
+      { kind: "chip-pylon", clearance: 12 },
+      { kind: "fiber-coil", clearance: 16 },
+      { kind: "pixel-obelisk", clearance: 12 },
+    ],
+    decorProp: ["data-chip", "pixel-cube", "sign", "barrel"],
+  },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),

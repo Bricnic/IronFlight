@@ -165,6 +165,13 @@ it("steps to the next and previous level with wraparound", () => {
     "Stovetop Sprint",
     "The Final Course",
     "Kitchen Catastrophe Dream",
+    "Circuit Breaker",
+    "Memory Leak",
+    "Firewall Frenzy",
+    "Corrupted Sector",
+    "Fatal Exception",
+    "Kernel Panic",
+    "Digital Dimension Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -466,14 +473,28 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:the-final-course", -1)).toBe("custom:stovetop-sprint");
   expect(stepTrackId("custom:the-final-course", 1)).toBe("custom:kitchen-catastrophe-dream");
   expect(stepTrackId("custom:kitchen-catastrophe-dream", -1)).toBe("custom:the-final-course");
-  expect(stepTrackId("custom:kitchen-catastrophe-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:kitchen-catastrophe-dream");
+  expect(stepTrackId("custom:kitchen-catastrophe-dream", 1)).toBe("custom:circuit-breaker");
+  expect(stepTrackId("custom:circuit-breaker", -1)).toBe("custom:kitchen-catastrophe-dream");
+  expect(stepTrackId("custom:circuit-breaker", 1)).toBe("custom:memory-leak");
+  expect(stepTrackId("custom:memory-leak", -1)).toBe("custom:circuit-breaker");
+  expect(stepTrackId("custom:memory-leak", 1)).toBe("custom:firewall-frenzy");
+  expect(stepTrackId("custom:firewall-frenzy", -1)).toBe("custom:memory-leak");
+  expect(stepTrackId("custom:firewall-frenzy", 1)).toBe("custom:corrupted-sector");
+  expect(stepTrackId("custom:corrupted-sector", -1)).toBe("custom:firewall-frenzy");
+  expect(stepTrackId("custom:corrupted-sector", 1)).toBe("custom:fatal-exception");
+  expect(stepTrackId("custom:fatal-exception", -1)).toBe("custom:corrupted-sector");
+  expect(stepTrackId("custom:fatal-exception", 1)).toBe("custom:kernel-panic");
+  expect(stepTrackId("custom:kernel-panic", -1)).toBe("custom:fatal-exception");
+  expect(stepTrackId("custom:kernel-panic", 1)).toBe("custom:digital-dimension-dream");
+  expect(stepTrackId("custom:digital-dimension-dream", -1)).toBe("custom:kernel-panic");
+  expect(stepTrackId("custom:digital-dimension-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:digital-dimension-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:kitchen-catastrophe-dream",
+    "custom:digital-dimension-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:kitchen-catastrophe-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:digital-dimension-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

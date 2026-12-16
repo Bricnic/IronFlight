@@ -1,0 +1,37 @@
+{
+  "name": "digital-dimension",
+  "sky": { "top": 657930, "horizon": 1124943 },
+  "fog": { "color": 1321505, "near": 160, "far": 650 },
+  "sun": { "color": 2250227, "intensity": 2.2 },
+  "hemi": { "sky": 2250227, "ground": 395807, "intensity": 1.4 },
+  "env": 0.7,
+  "shapes": [
+    {
+      "kind": "hill",
+      "texture": "station_deck_01",
+      "count": 10,
+      "radius": 360,
+      "y": -8,
+      "size": [50, 95],
+      "seed": 4201
+    },
+    {
+      "kind": "mesa",
+      "texture": "neon_asphalt_01",
+      "count": 5,
+      "radius": 440,
+      "y": -10,
+      "size": [45, 80],
+      "seed": 4202
+    }
+  ],
+  "clouds": {
+    "count": 14,
+    "y": [110, 190],
+    "radius": [260, 480],
+    "color": 2250227,
+    "opacity": 0.85,
+    "drift": 2,
+    "seed": 4203
+  }
+}

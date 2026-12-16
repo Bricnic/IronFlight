@@ -22,7 +22,8 @@ export type CollectionId =
   | "underwater-kingdom"
   | "insect-kingdom"
   | "clockwork-kingdom"
-  | "kitchen-catastrophe";
+  | "kitchen-catastrophe"
+  | "digital-dimension";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -387,6 +388,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:kitchen-catastrophe-dream",
     ],
     dream: "custom:kitchen-catastrophe-dream",
+  },
+  {
+    id: "digital-dimension",
+    name: "Digital Dimension",
+    theme:
+      "Races inside a malfunctioning computer past firewall gates, antivirus sweepers and glitching mortars.",
+    art: "/collections/digital-dimension.jpg",
+    trackIds: [
+      "custom:circuit-breaker",
+      "custom:memory-leak",
+      "custom:firewall-frenzy",
+      "custom:corrupted-sector",
+      "custom:fatal-exception",
+      "custom:kernel-panic",
+      "custom:digital-dimension-dream",
+    ],
+    dream: "custom:digital-dimension-dream",
   },
 ];
 
