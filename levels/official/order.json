@@ -708,5 +708,40 @@
     "file": "/official/digital-dimension/Digital Dimension Dream.json",
     "thumbnail": "/tracks/digital-dimension-dream.png",
     "description": "Tour the giant circuit board, earn wings and fly the floating-data gap to the cyberspace finish."
+  },
+  {
+    "file": "/official/egyptian-empire/Pharaohs Freeway.json",
+    "thumbnail": "/tracks/pharaohs-freeway.png",
+    "description": "Race the L-turn past a crushing slab gate, jump the void gap and run the stones to the obelisk line."
+  },
+  {
+    "file": "/official/egyptian-empire/Scarab Sprint.json",
+    "thumbnail": "/tracks/scarab-sprint.png",
+    "description": "Run the S-curves under the tomb tunnel past the scarab court, then jump to the line."
+  },
+  {
+    "file": "/official/egyptian-empire/Pyramid Panic.json",
+    "thumbnail": "/tracks/pyramid-panic.png",
+    "description": "Thread the quicksand twins, brave the anubis and crusher, then jump the gap to the panic finish."
+  },
+  {
+    "file": "/official/egyptian-empire/Curse of Anubis.json",
+    "thumbnail": "/tracks/curse-of-anubis.png",
+    "description": "Wind the chicane past crushers and jackals, grab the star over the jump gap and climb to the pyramid deck."
+  },
+  {
+    "file": "/official/egyptian-empire/Tomb of the Sun.json",
+    "thumbnail": "/tracks/tomb-of-the-sun.png",
+    "description": "Sprint the golden zigzag over two gap jumps between five tomb killers."
+  },
+  {
+    "file": "/official/egyptian-empire/Sphinx Sprint.json",
+    "thumbnail": "/tracks/sphinx-sprint.png",
+    "description": "The spiral finale: jump early, round the east leg and thread six killers back to the tomb."
+  },
+  {
+    "file": "/official/egyptian-empire/Egyptian Empire Dream.json",
+    "thumbnail": "/tracks/egyptian-empire-dream.png",
+    "description": "Tour the giant desert ruins, earn wings and fly the floating pyramid gap to the sunset finish."
   }
 ]

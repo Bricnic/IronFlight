@@ -86,6 +86,8 @@ export const PROP_PREFAB_KINDS = [
   "sugar-cube",
   "data-chip",
   "pixel-cube",
+  "canopic-jar",
+  "scarab-idol",
 ] as const;
 export const COMIC_PREFAB_KINDS = [
   "book",
@@ -592,6 +594,28 @@ export type DigitalHazardKind = (typeof DIGITAL_HAZARD_KINDS)[number];
 export function isDigitalHazard(kind: string): kind is DigitalHazardKind {
   return (DIGITAL_HAZARD_KINDS as readonly string[]).includes(kind);
 }
+/** Egyptian decor: solid non-lethal columns, obelisks and tomb scenery. */
+export const EGYPT_PREFAB_KINDS = [
+  "sandstone-column",
+  "sun-obelisk",
+  "pharaoh-statue",
+  "desert-palm",
+  "sarcophagus",
+] as const;
+export type EgyptKind = (typeof EGYPT_PREFAB_KINDS)[number];
+export function isEgyptDecor(kind: string): kind is EgyptKind {
+  return (EGYPT_PREFAB_KINDS as readonly string[]).includes(kind);
+}
+/** Egyptian hazards: anubis sweepers, sandstone crushers, scarab mortars. */
+export const EGYPT_HAZARD_KINDS = [
+  "anubis-sweeper",
+  "sandstone-crusher",
+  "scarab-mortar",
+] as const;
+export type EgyptHazardKind = (typeof EGYPT_HAZARD_KINDS)[number];
+export function isEgyptHazard(kind: string): kind is EgyptHazardKind {
+  return (EGYPT_HAZARD_KINDS as readonly string[]).includes(kind);
+}
 export const DUNGEON_PREFAB_KINDS = [
   "hands",
   "scissors",
@@ -653,6 +677,8 @@ export const DUNGEON_PREFAB_KINDS = [
   ...KITCHEN_HAZARD_KINDS,
   ...DIGITAL_PREFAB_KINDS,
   ...DIGITAL_HAZARD_KINDS,
+  ...EGYPT_PREFAB_KINDS,
+  ...EGYPT_HAZARD_KINDS,
 ] as const;
 /** Gold-star collectible: a spinning chrome star worth permanent garage glory. */
 export const DREAM_PREFAB_KINDS = ["wings"] as const;
@@ -1186,6 +1212,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         (CLOCKWORK_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (KITCHEN_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (DIGITAL_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
+        (EGYPT_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         p?.kind === "hay-bale" ||
         p?.kind === "corn-stalk" ||
         p?.kind === "milk-churn" ||
@@ -1200,11 +1227,13 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         p?.kind === "sugar-cube" ||
         p?.kind === "data-chip" ||
         p?.kind === "pixel-cube" ||
+        p?.kind === "canopic-jar" ||
+        p?.kind === "scarab-idol" ||
         p?.kind === "snowman" ||
         p?.kind === "birthday-card" ||
         p?.kind === "bouncy-castle" ||
         p?.kind === "gold-star",
-      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, clockwork decor, kitchen decor, digital decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, loose cogs, mainspring coils, wall pieces, cookie crumbs, sugar cubes, data chips, pixel cubes, snowmen, birthday cards, bouncy castles and gold stars`,
+      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, clockwork decor, kitchen decor, digital decor, egyptian decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, loose cogs, mainspring coils, wall pieces, cookie crumbs, sugar cubes, data chips, pixel cubes, canopic jars, scarab idols, snowmen, birthday cards, bouncy castles and gold stars`,
     );
     check(
       errors,
@@ -1248,10 +1277,12 @@ export function validateCustomLevel(input: unknown): CustomLevel {
           p?.kind === "mixer-blade" ||
           p?.kind === "toaster-launcher" ||
           p?.kind === "antivirus-sweeper" ||
-          p?.kind === "glitch-mortar") &&
+          p?.kind === "glitch-mortar" ||
+          p?.kind === "anubis-sweeper" ||
+          p?.kind === "scarab-mortar") &&
           finite(p.delay) &&
           p.delay >= 0),
-      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc, bubble-geyser, frog-gulp, centipede-patrol, clockhand-sweeper, spring-launcher, mixer-blade, toaster-launcher, antivirus-sweeper or glitch-mortar`,
+      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc, bubble-geyser, frog-gulp, centipede-patrol, clockhand-sweeper, spring-launcher, mixer-blade, toaster-launcher, antivirus-sweeper, glitch-mortar, anubis-sweeper or scarab-mortar`,
     );
   }
   for (const [i, item] of [spawn, ...solids, ...prefabs, ...checkpoints, ...collectibles, ...demolish, ...rings].entries()) {

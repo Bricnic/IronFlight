@@ -2,7 +2,7 @@ import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
-import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isDigitalDecor, isKitchenDecor, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isInsectDecor, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
+import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isDigitalDecor, isEgyptDecor, isKitchenDecor, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isInsectDecor, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
 import { GauntletPhysics } from "./gauntlet-physics";
 import { SCREW_FIELD_SIZE } from "./gauntlet-timing";
 import { MUSHROOM } from "./mushroom-shape";
@@ -217,6 +217,17 @@ import {
   antivirusBladeDown,
   GLITCH_LAUNCHER,
   GLITCH_BASE,
+  SANDSTONE_CRUSHER,
+  EG_COLUMN,
+  EG_OBELISK,
+  EG_STATUE,
+  EG_PALM,
+  EG_SARCOPHAGUS,
+  ANUBIS,
+  anubisAngle,
+  anubisBladeDown,
+  SCARAB_LAUNCHER,
+  SCARAB_BASE,
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
@@ -263,6 +274,7 @@ type Mechanism = {
   spring?: { next: number; pending: number | null; lastBlast: number };
   toaster?: { next: number; pending: number | null; lastBlast: number };
   glitch?: { next: number; pending: number | null; lastBlast: number };
+  scarab?: { next: number; pending: number | null; lastBlast: number };
   tractor?: { lastHit: number };
   catapult?: { next: number; last: number; stones: { body: R.RigidBody; collider: R.Collider; until: number }[] };
   pelican?: {
@@ -1209,6 +1221,28 @@ export class DungeonPhysics {
     } else if (h.kind === "glitch-mortar") {
       solid(GLITCH_BASE.w, GLITCH_BASE.h, GLITCH_BASE.d, 0, 0);
       m.glitch = { next: h.delay ?? (h.phase % GLITCH_LAUNCHER.period), pending: null, lastBlast: -Infinity };
+    } else if (h.kind === "sandstone-crusher") {
+      // Snap-strike zone (DUNGEON_STRIKE): gate jambs are solid, the slab is the strike.
+      solid(SANDSTONE_CRUSHER.w, SANDSTONE_CRUSHER.h, SANDSTONE_CRUSHER.d, -SANDSTONE_CRUSHER.x, 0);
+      solid(SANDSTONE_CRUSHER.w, SANDSTONE_CRUSHER.h, SANDSTONE_CRUSHER.d, SANDSTONE_CRUSHER.x, 0);
+    } else if (h.kind === "anubis-sweeper") {
+      solid(ANUBIS.towerW, ANUBIS.towerH, ANUBIS.towerW, 0, 0);
+    } else if (h.kind === "scarab-mortar") {
+      solid(SCARAB_BASE.w, SCARAB_BASE.h, SCARAB_BASE.d, 0, 0);
+      m.scarab = { next: h.delay ?? (h.phase % SCARAB_LAUNCHER.period), pending: null, lastBlast: -Infinity };
+    } else if (isEgyptDecor(h.kind)) {
+      // Bumpable scenery only: egyptian decor has no strike entry, so after() never fires.
+      if (h.kind === "sandstone-column") {
+        solid(EG_COLUMN.w, EG_COLUMN.h, EG_COLUMN.d, 0, 0);
+      } else if (h.kind === "sun-obelisk") {
+        solid(EG_OBELISK.w, EG_OBELISK.h, EG_OBELISK.d, 0, 0);
+      } else if (h.kind === "pharaoh-statue") {
+        solid(EG_STATUE.w, EG_STATUE.h, EG_STATUE.d, 0, 0);
+      } else if (h.kind === "desert-palm") {
+        solid(EG_PALM.w, EG_PALM.h, EG_PALM.d, 0, 0);
+      } else if (h.kind === "sarcophagus") {
+        solid(EG_SARCOPHAGUS.w, EG_SARCOPHAGUS.h, EG_SARCOPHAGUS.d, 0, 0);
+      }
     } else if (isDigitalDecor(h.kind)) {
       // Bumpable scenery only: digital decor has no strike entry, so after() never fires.
       if (h.kind === "server-rack") {
@@ -2170,6 +2204,55 @@ export class DungeonPhysics {
     m.contacts++;
     s.damage("chassis-front", 10000);
     s.damageEvents.push({ source: "glitch-mortar", part: "chassis-front", time: s.time });
+  }
+  /** Anubis sweeper: khopesh blades sweep the road ring, lethal on blade contact. */
+  private anubisCut(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    if (s.status !== "driving") return;
+    const yaw = m.h.yaw ?? 0;
+    const dx = p.x - m.h.x, dz = p.z - m.h.z;
+    // Blade plane faces local +Z: lz is the off-plane distance.
+    const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+    const lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    if (Math.abs(lz) > 3.5) return;
+    const ly = p.y - ((m.h.y ?? 0) + ANUBIS.hubY);
+    const r = Math.hypot(lx, ly);
+    if (r < ANUBIS.inner || r > ANUBIS.reach) return;
+    // Blade tips at rotation.z = angle sit at phi = angle (mod blade count).
+    const angle = anubisAngle(s.time + (m.h.delay ?? m.h.phase));
+    const truckPhi = Math.atan2(lx, -ly);
+    for (let k = 0; k < ANUBIS.blades; k++) {
+      const bladePhi = angle + (k * Math.PI * 2) / ANUBIS.blades;
+      const d = Math.atan2(
+        Math.sin(truckPhi - bladePhi),
+        Math.cos(truckPhi - bladePhi),
+      );
+      if (Math.abs(d) > ANUBIS.bite) continue;
+      m.contacts++;
+      s.damage("chassis-front", 10000);
+      s.damageEvents.push({ source: "anubis-sweeper", part: "chassis-front", time: s.time });
+      return;
+    }
+  }
+  /** Scarab mortar: hurls a timed scarab swarm onto its fixed target, lethal burst. */
+  private scarabBlast(m: Mechanism, p: R.Vector) {
+    const s = this.sim;
+    const shells = m.scarab!;
+    if (s.status !== "driving") return;
+    if (shells.pending === null && s.time >= shells.next) {
+      shells.pending = s.time + SCARAB_LAUNCHER.fuse;
+      shells.next += SCARAB_LAUNCHER.period;
+    }
+    if (shells.pending === null || s.time < shells.pending) return;
+    shells.pending = null;
+    shells.lastBlast = s.time;
+    const yaw = m.h.yaw ?? 0;
+    const tx = m.h.x + Math.sin(yaw) * SCARAB_LAUNCHER.range;
+    const tz = m.h.z + Math.cos(yaw) * SCARAB_LAUNCHER.range;
+    if (Math.hypot(p.x - tx, p.z - tz) > SCARAB_LAUNCHER.radius) return;
+    m.contacts++;
+    s.damage("chassis-front", 10000);
+    s.damageEvents.push({ source: "scarab-mortar", part: "chassis-front", time: s.time });
   }
   /** Spring launcher: lobs a timed cog shell onto its fixed target, lethal burst. */
   private springBlast(m: Mechanism, p: R.Vector) {
@@ -3294,6 +3377,10 @@ export class DungeonPhysics {
         if (m.glitch) this.glitchBlast(m, p);
         continue;
       }
+      if (h.kind === "scarab-mortar") {
+        if (m.scarab) this.scarabBlast(m, p);
+        continue;
+      }
       if (h.kind === "petal-gust") {
         this.gustPush(m, p);
         continue;
@@ -3312,6 +3399,10 @@ export class DungeonPhysics {
       }
       if (h.kind === "antivirus-sweeper") {
         this.antivirusCut(m, p);
+        continue;
+      }
+      if (h.kind === "anubis-sweeper") {
+        this.anubisCut(m, p);
         continue;
       }
       if (h.kind === "combine-harvester") {
@@ -3613,6 +3704,8 @@ export class DungeonPhysics {
                               ? mixerBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
                             : m.h.kind === "antivirus-sweeper"
                               ? antivirusBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
+                            : m.h.kind === "anubis-sweeper"
+                              ? anubisBladeDown(this.sim.time + (m.h.delay ?? m.h.phase))
                               : m.h.kind === "combine-harvester"
                                 ? true
                                 : m.h.kind === "farm-tractor"
@@ -3629,6 +3722,8 @@ export class DungeonPhysics {
                                 ? m.toaster?.pending !== null && m.toaster?.pending !== undefined
                               : m.h.kind === "glitch-mortar"
                                 ? m.glitch?.pending !== null && m.glitch?.pending !== undefined
+                              : m.h.kind === "scarab-mortar"
+                                ? m.scarab?.pending !== null && m.scarab?.pending !== undefined
                               : m.h.kind === "centipede-patrol"
                                 ? true
                                 : m.h.kind === "petal-gust"

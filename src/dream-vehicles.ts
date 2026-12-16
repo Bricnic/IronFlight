@@ -2060,6 +2060,71 @@ const dataRunner = vehicle(
   },
 );
 
+const sunChariot = vehicle(
+  "sun-chariot",
+  "Sun Chariot",
+  "A gilded pharaoh's war-chariot with a sphinx prow, a spinning sun disc, a treasure-laden bed and hieroglyph door inlays. Rides like buried treasure.",
+  [0xd8a428, 0x1c4ae8, 0x8a5a2a, 1, 8],
+  (k) => {
+    coachwork(k, 1.4, -0.85);
+    const gold = finish(0xd8a428, 0.35, 0.8);
+    const bronze = finish(0x8a5a2a, 0.45, 0.7);
+    const lapis = new T.MeshStandardMaterial({
+      color: 0x1c4ae8, emissive: 0x1c4ae8, emissiveIntensity: 0.8, roughness: 0.4,
+    });
+    const sun = new T.MeshStandardMaterial({
+      color: 0xffc83a, emissive: 0xffc83a, emissiveIntensity: 1.4, roughness: 0.4,
+    });
+    // Hood: sphinx prow with a sun disc and gilded claws.
+    k.mesh("hood", new T.BoxGeometry(1.7, 0.3, 1.3), [0, 0.72, 1.8], bronze);
+    for (const sx of [-0.45, 0.45]) {
+      k.mesh("hood", new T.BoxGeometry(0.55, 0.12, 0.95), [sx, 0.88, 1.8], gold);
+      k.mesh("hood", new T.BoxGeometry(0.61, 0.06, 1.0), [sx, 0.86, 1.8], bronze);
+    }
+    k.mesh("hood", new T.CylinderGeometry(0.45, 0.55, 0.25, 28), [0, 0.95, 1.8], gold);
+    k.mesh("hood", new T.SphereGeometry(0.3, 20, 14), [0, 1.12, 1.8], sun);
+    // Roof: obelisk fin on a mast with a spinning sun disc.
+    k.mesh("roof", new T.CylinderGeometry(0.12, 0.16, 0.9, 16), [0, 1.85, -0.6], bronze);
+    k.mesh("roof", new T.CylinderGeometry(0.7, 0.7, 0.1, 36), [0, 2.32, -0.6], sun);
+    const disc = new T.Group();
+    const cross = new T.Mesh(new T.BoxGeometry(0.1, 0.06, 1.1), bronze);
+    cross.castShadow = true;
+    disc.add(cross);
+    k.groups.roof.add(disc);
+    disc.position.set(0, 2.4, -0.6).sub(k.groups.roof.position);
+    spinnersOf(k.root).push({ node: disc, base: 0, speed: 2.5, axis: "y" });
+    k.mesh("roof", new T.CylinderGeometry(0.25, 0.4, 1.2, 4), [0, 1.9, -1.7], gold);
+    k.mesh("roof", new T.BoxGeometry(0.2, 0.14, 1.3), [0, 1.42, -1.7], bronze);
+    twinklesOf(k.root).push({ mat: sun, phase: 0.4, base: 1.4 });
+    mountedBeacon(k, [0.8, 1.6, -2.2], 0xffc83a);
+    // Bed: treasure chest with amphora jars and gold ingots.
+    k.mesh("bed", new T.BoxGeometry(1.9, 1.1, 0.9), [0, 1.05, -2.1], bronze);
+    for (let i = 0; i < 3; i++) {
+      k.mesh("bed", new T.BoxGeometry(1.6, 0.22, 0.1), [0, 0.75 + i * 0.32, -1.62], gold);
+      k.mesh("bed", new T.SphereGeometry(0.06, 10, 8), [-0.6 + i * 0.6, 0.75 + i * 0.32, -1.55],
+        i % 2 ? lapis : sun);
+    }
+    k.mesh("bed", new T.BoxGeometry(2.0, 0.14, 1.0), [0, 1.68, -2.1], gold);
+    for (const side of [-1, 1])
+      k.bar("bed", [side * 0.85, 0.55, -2.1], [side * 0.85, 1.68, -2.1], 0.06, bronze);
+    // Doors: hieroglyph cartouches with gold seals.
+    for (const side of sides) {
+      k.mesh(door(side), new T.BoxGeometry(0.08, 0.5, 1.2),
+        [side * 1.24, 0.45, -0.2], lapis);
+      k.mesh(door(side), new T.BoxGeometry(0.06, 0.1, 1.0),
+        [side * 1.27, 0.45, -0.2], gold);
+      for (const vz of [-0.5, -0.2, 0.1])
+        k.mesh(door(side), new T.SphereGeometry(0.07, 10, 8), [side * 1.28, 0.52, vz], sun);
+      k.bar(door(side), [side * 1.26, 0.05, 0.7], [side * 1.26, 0.55, 0.7], 0.045, bronze);
+    }
+    // Bumpers: battering ram with a scarab boss.
+    for (const x of [-0.6, 0.6])
+      k.mesh("bumper-front", new T.BoxGeometry(0.4, 0.5, 0.25), [x, 0.35, 2.68], bronze);
+    k.bar("bumper-front", [-0.6, 0.35, 2.68], [0.6, 0.35, 2.68], 0.05, gold);
+    k.mesh("bumper-front", new T.SphereGeometry(0.28, 16, 12), [0, 0.35, 2.72], lapis);
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2083,6 +2148,7 @@ export const DREAM_VEHICLES = [
   clockworkCoupe,
   turboToaster,
   dataRunner,
+  sunChariot,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

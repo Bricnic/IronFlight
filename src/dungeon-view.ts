@@ -17,7 +17,7 @@ import {
   type DungeonHazard,
 } from "./dungeon-hazards";
 import { dungeonHazards } from "./dungeon-hazards";
-import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isClockworkHazard, isDigitalDecor, isDigitalHazard, isKitchenDecor, isKitchenHazard, isCloudDecor, isCloudHazard, isDinosaur, isFarmDecor, isFarmHazard, isGauntletMachine, isInsectDecor, isInsectHazard, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSakuraDecor, isSakuraHazard, isUnderwaterDecor, isUnderwaterHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
+import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isClockworkHazard, isDigitalDecor, isDigitalHazard, isEgyptDecor, isEgyptHazard, isKitchenDecor, isKitchenHazard, isCloudDecor, isCloudHazard, isDinosaur, isFarmDecor, isFarmHazard, isGauntletMachine, isInsectDecor, isInsectHazard, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSakuraDecor, isSakuraHazard, isUnderwaterDecor, isUnderwaterHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
 import { buildDinosaur, dinosaurAimPitch, poseDinosaur } from "./dinosaur-view";
 import { buildAnchor, buildPelican, buildShip, layAnchorChain, posePelican } from "./shipyard-view";
 import { buildSpider, poseSpider } from "./hollow-view";
@@ -49,7 +49,8 @@ import { buildInsectDecor, buildInsectHazard, poseInsectDecor } from "./insect-v
 import { buildClockworkDecor, buildClockworkHazard, poseClockworkDecor } from "./clockwork-view";
 import { buildKitchenDecor, buildKitchenHazard, poseKitchenDecor } from "./kitchen-view";
 import { buildDigitalDecor, buildDigitalHazard, poseDigitalDecor } from "./digital-view";
-import { BUBBLE_GEYSER, CATAPULT, CENTIPEDE, EEL_ARC, FROG_GULP, GLITCH_LAUNCHER, HANABI, HARVESTER, LEAPING_KOI, PETAL_GUST, SPRING_LAUNCHER, STORM, TOASTER_LAUNCHER, TRACTOR, TRAIN, antivirusAngle, centipedeLane, clockhandAngle, harvesterLane, koiLeapPose, laserGridLit, mixerAngle, petalGustBlowing, sweeperAngle, tractorLane } from "./dungeon-hazards";
+import { buildEgyptDecor, buildEgyptHazard, poseEgyptDecor } from "./egypt-view";
+import { BUBBLE_GEYSER, CATAPULT, CENTIPEDE, EEL_ARC, FROG_GULP, GLITCH_LAUNCHER, HANABI, HARVESTER, LEAPING_KOI, PETAL_GUST, SCARAB_LAUNCHER, SPRING_LAUNCHER, STORM, TOASTER_LAUNCHER, TRACTOR, TRAIN, anubisAngle, antivirusAngle, centipedeLane, clockhandAngle, harvesterLane, koiLeapPose, laserGridLit, mixerAngle, petalGustBlowing, sweeperAngle, tractorLane } from "./dungeon-hazards";
 import { buildChristmasDecor } from "./christmas-view";
 import { buildCandyLethal, poseCandyLethal } from "./candy-lethal-view";
 import { buildChristmasLethal, poseChristmasLethal } from "./christmas-lethal-view";
@@ -159,6 +160,9 @@ const labelMessages: Record<string, [string, string]> = {
   "firewall-gate": ["FIREWALL GATE", "FIREWALL SWEEPS / CROSS WHEN ASIDE"],
   "antivirus-sweeper": ["ANTIVIRUS SWEEPER", "SENSORS SWEEP / CROSS BETWEEN SWINGS"],
   "glitch-mortar": ["GLITCH MORTAR", "PACKETS LAND ON THE RING / CLEAR OUT"],
+  "sandstone-crusher": ["SANDSTONE CRUSHER", "SLAB SLAMS / CROSS WHEN RAISED"],
+  "anubis-sweeper": ["ANUBIS SWEEPER", "KHOPESH SWEEPS / CROSS BETWEEN SWINGS"],
+  "scarab-mortar": ["SCARAB MORTAR", "SWARMS LAND ON THE RING / CLEAR OUT"],
   "eel-arc": ["EEL ARC", "SHOCK EVERY 6S / KEEP MOVING"],
   "bubble-geyser": ["BUBBLE GEYSER", "BURSTS LAND ON THE RING / CLEAR OUT"],
   spider: ["WEB SPINNER", "STICKY SILK / RUNS YOU DOWN"],
@@ -1197,6 +1201,11 @@ export function buildDungeonModel(h: DungeonHazard): Model {
   } else if (isDigitalHazard(h.kind)) {
     model.pivots = buildDigitalHazard(root, h.kind);
     root.add(buildDungeonLabel(h, 12));
+  } else if (isEgyptDecor(h.kind)) {
+    model.pivots = buildEgyptDecor(root, h.kind);
+  } else if (isEgyptHazard(h.kind)) {
+    model.pivots = buildEgyptHazard(root, h.kind);
+    root.add(buildDungeonLabel(h, 12));
   } else if (isChristmasDecor(h.kind)) {
     model.pivots = buildChristmasDecor(root, h.kind);
   } else if (isChristmasLethal(h.kind)) {
@@ -1779,6 +1788,48 @@ export class DungeonView extends T.Group {
         }
         continue;
       }
+      if (m.h.kind === "sandstone-crusher") {
+        const swing = m.pivots[0];
+        if (swing) {
+          // Snap cycle: slab hoists while open, slams center to strike.
+          const openness = snapOpenness(s.time + m.h.phase);
+          swing.rotation.z = openness * 0.95;
+        }
+        continue;
+      }
+      if (m.h.kind === "anubis-sweeper") {
+        const rotor = m.pivots[0];
+        if (rotor) {
+          const shifted = s.time + (m.h.delay ?? m.h.phase);
+          rotor.rotation.z = anubisAngle(shifted);
+        }
+        continue;
+      }
+      if (m.h.kind === "scarab-mortar") {
+        const mech = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id);
+        const swarm = m.pivots[0];
+        if (swarm) {
+          // Stateful like the glitch packet: flies from launch to landing.
+          const pending = mech?.scarab?.pending;
+          const flying = pending !== null && pending !== undefined && s.time < pending;
+          swarm.visible = flying;
+          if (flying) {
+            const f = 1 - (pending - s.time) / SCARAB_LAUNCHER.fuse;
+            swarm.position.set(0, 3 + Math.sin(f * Math.PI) * 16, f * SCARAB_LAUNCHER.range);
+          }
+        }
+        const flash = m.pivots[1];
+        if (flash) {
+          const last = mech?.scarab?.lastBlast ?? -Infinity;
+          const since = s.time - last;
+          flash.visible = since < 0.45;
+          if (flash.visible) {
+            const grow = 0.5 + (since / 0.45) * 0.8;
+            flash.scale.set(grow, grow * 0.7, grow);
+          }
+        }
+        continue;
+      }
       if (m.h.kind === "toaster-launcher") {
         const mech = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id);
         const toast = m.pivots[0];
@@ -2119,6 +2170,8 @@ export class DungeonView extends T.Group {
         poseKitchenDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isDigitalDecor(m.h.kind)) {
         poseDigitalDecor(m.h.kind, m.pivots, s.time + m.h.phase);
+      } else if (isEgyptDecor(m.h.kind)) {
+        poseEgyptDecor(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (m.h.kind === "candle" || m.h.kind === "road-flames") {
         m.pivots.forEach((f, i) => {
           const base = (f.userData.base as number | undefined) ?? 1;

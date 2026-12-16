@@ -23,7 +23,8 @@ export type CollectionId =
   | "insect-kingdom"
   | "clockwork-kingdom"
   | "kitchen-catastrophe"
-  | "digital-dimension";
+  | "digital-dimension"
+  | "egyptian-empire";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -405,6 +406,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:digital-dimension-dream",
     ],
     dream: "custom:digital-dimension-dream",
+  },
+  {
+    id: "egyptian-empire",
+    name: "Egyptian Empire",
+    theme:
+      "Races through a golden desert empire past crushing slabs, anubis sweepers and scarab mortars.",
+    art: "/collections/egyptian-empire.jpg",
+    trackIds: [
+      "custom:pharaohs-freeway",
+      "custom:scarab-sprint",
+      "custom:pyramid-panic",
+      "custom:curse-of-anubis",
+      "custom:tomb-of-the-sun",
+      "custom:sphinx-sprint",
+      "custom:egyptian-empire-dream",
+    ],
+    dream: "custom:egyptian-empire-dream",
   },
 ];
 

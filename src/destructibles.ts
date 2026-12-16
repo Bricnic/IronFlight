@@ -53,7 +53,9 @@ export type PropKind =
   | "cookie-crumb"
   | "sugar-cube"
   | "data-chip"
-  | "pixel-cube";
+  | "pixel-cube"
+  | "canopic-jar"
+  | "scarab-idol";
 export type PropDefinition = {
   id: string;
   kind: PropKind;
@@ -145,6 +147,8 @@ export function propHeight(kind: string) {
   if (kind === "sugar-cube") return 0.9;
   if (kind === "data-chip") return 0.6;
   if (kind === "pixel-cube") return 0.9;
+  if (kind === "canopic-jar") return 1.1;
+  if (kind === "scarab-idol") return 0.7;
   return 0.7;
 }
 export class Destructibles {
@@ -419,7 +423,7 @@ export class Destructibles {
             body,
           ),
         );
-      else if (kind === "wanted-sign" || kind === "kite" || kind === "holo-sign" || kind === "koi-nobori" || kind === "corn-stalk" || kind === "kelp-bundle" || kind === "pollen-puff" || kind === "mainspring-coil" || kind === "sugar-cube" || kind === "pixel-cube")
+      else if (kind === "wanted-sign" || kind === "kite" || kind === "holo-sign" || kind === "koi-nobori" || kind === "corn-stalk" || kind === "kelp-bundle" || kind === "pollen-puff" || kind === "mainspring-coil" || kind === "sugar-cube" || kind === "pixel-cube" || kind === "canopic-jar")
         colliders.push(
           world.createCollider(
             RAPIER.ColliderDesc.cuboid(0.8, 1.0, 0.15)
@@ -428,7 +432,7 @@ export class Destructibles {
             body,
           ),
         );
-      else if (kind === "torch-post" || kind === "wind-chime" || kind === "parking-meter" || kind === "paper-lantern" || kind === "milk-churn" || kind === "pearl-orb" || kind === "dew-drop" || kind === "loose-cog" || kind === "cookie-crumb" || kind === "data-chip")
+      else if (kind === "torch-post" || kind === "wind-chime" || kind === "parking-meter" || kind === "paper-lantern" || kind === "milk-churn" || kind === "pearl-orb" || kind === "dew-drop" || kind === "loose-cog" || kind === "cookie-crumb" || kind === "data-chip" || kind === "scarab-idol")
         colliders.push(
           world.createCollider(
             RAPIER.ColliderDesc.cylinder(1.0, 0.25)
@@ -652,7 +656,9 @@ export class Destructibles {
             prop.definition.kind === "cookie-crumb" ||
             prop.definition.kind === "sugar-cube" ||
             prop.definition.kind === "data-chip" ||
-            prop.definition.kind === "pixel-cube") &&
+            prop.definition.kind === "pixel-cube" ||
+            prop.definition.kind === "canopic-jar" ||
+            prop.definition.kind === "scarab-idol") &&
           !prop.broken &&
           closing > 2.5
         ) {
@@ -854,6 +860,10 @@ export class Destructibles {
                                                                         ? [0x101418, 0x39f26a, 0xd8a428, 0x0a5a2a][i]
                                                                         : prop.definition.kind === "pixel-cube"
                                                                           ? [0x22d8ff, 0xff2ad8, 0x39f26a, 0xe8ecf2][i]
+                                                                          : prop.definition.kind === "canopic-jar"
+                                                                            ? [0xd8b878, 0xa8824e, 0x1c4ae8, 0xe8dcc0][i]
+                                                                            : prop.definition.kind === "scarab-idol"
+                                                                              ? [0x1a8a5a, 0xd8a428, 0x0a4a32, 0x8a5a2a][i]
                                                                       : [0x9aa0a3, 0x7d8487, 0x8f979b, 0x6e7477][i],
       });
     }

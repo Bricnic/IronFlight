@@ -1,5 +1,5 @@
 import type { Track } from "./tracks.ts";
-import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type ClockworkHazardKind, type DigitalHazardKind, type DinosaurKind, type FarmHazardKind, type InsectHazardKind, type KitchenHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
+import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type ClockworkHazardKind, type DigitalHazardKind, type DinosaurKind, type EgyptHazardKind, type FarmHazardKind, type InsectHazardKind, type KitchenHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
 export type DungeonKind = (typeof DUNGEON_PREFAB_KINDS)[number];
 export type DungeonHazard = {
   id: string;
@@ -82,7 +82,8 @@ export const DUNGEON_STRIKE: Record<
   | Extract<InsectHazardKind, "flytrap-snapper">
   | Extract<ClockworkHazardKind, "pendulum-swinger">
   | Extract<KitchenHazardKind, "rolling-pin">
-  | Extract<DigitalHazardKind, "firewall-gate">,
+  | Extract<DigitalHazardKind, "firewall-gate">
+  | Extract<EgyptHazardKind, "sandstone-crusher">,
   { radius: number; slam: number }
 > = {
   hands: { radius: 8, slam: 4 },
@@ -114,6 +115,7 @@ export const DUNGEON_STRIKE: Record<
   "pendulum-swinger": { radius: 7, slam: 5 },
   "rolling-pin": { radius: 7, slam: 5 },
   "firewall-gate": { radius: 7, slam: 5 },
+  "sandstone-crusher": { radius: 7, slam: 5 },
 };
 /** Scrap-bot stomp: moderate timed damage, never instantly lethal. */
 export const ROBOT_STOMP_RADIUS = 6;
@@ -1201,4 +1203,62 @@ export function glitchFlight(shifted: number) {
   // Packets launch at period start and land `fuse` seconds later.
   if (t >= GLITCH_LAUNCHER.fuse) return { flying: false, f: 0 };
   return { flying: true, f: t / GLITCH_LAUNCHER.fuse };
+}
+/** Sandstone-crusher jambs; cars drive between them under the crushing slab. */
+export const SANDSTONE_CRUSHER = { w: 3, h: 12, d: 3, x: 6.5 } as const;
+export const EG_COLUMN = { w: 6, h: 14, d: 6 } as const;
+export const EG_OBELISK = { w: 5, h: 15, d: 5 } as const;
+export const EG_STATUE = { w: 8, h: 13, d: 7 } as const;
+export const EG_PALM = { w: 6, h: 13, d: 6 } as const;
+export const EG_SARCOPHAGUS = { w: 5, h: 5, d: 10 } as const;
+/**
+ * Anubis sweeper: a jackal statue with sweeping khopesh arms, lethal when
+ * a blade crosses the truck. Arms spin in the local XY plane (facing local
+ * +Z, down-road); yaw 0 faces a +Z road. Arm angle advances 2*PI per period.
+ */
+export const ANUBIS = {
+  towerW: 3,
+  towerH: 14,
+  hubY: 12,
+  /** Blade tip radius; the kill annulus spans [inner, reach]. */
+  reach: 11.5,
+  inner: 3,
+  period: 4,
+  /** Half-angle of the blade chord that counts as contact. */
+  bite: 0.4,
+  blades: 2,
+} as const;
+/** Blade angle (radians, 0 = pointing down) for phase-shifted time. */
+export function anubisAngle(shifted: number) {
+  const t = ((shifted % ANUBIS.period) + ANUBIS.period) % ANUBIS.period;
+  return (t / ANUBIS.period) * Math.PI * 2;
+}
+/** True while any blade points near straight down (the road threat pose). */
+export function anubisBladeDown(shifted: number) {
+  const step = (Math.PI * 2) / ANUBIS.blades;
+  let d = anubisAngle(shifted) % step;
+  if (d > step / 2) d -= step;
+  if (d < -step / 2) d += step;
+  return Math.abs(d) < ANUBIS.bite;
+}
+/**
+ * Scarab mortar: hurls a live scarab swarm onto a fixed target on a fixed
+ * period; the burst is lethal inside its radius. The swarm lands at the
+ * mortar position plus range along its aim (yaw 0 aims +Z, like hanabi).
+ */
+export const SCARAB_LAUNCHER = {
+  period: 7,
+  /** Swarm flight seconds; the target ring pulses while one is airborne. */
+  fuse: 2,
+  range: 14,
+  radius: 5,
+} as const;
+/** Mortar housing furniture, shared by the collider builder and the artist. */
+export const SCARAB_BASE = { w: 2.4, h: 3, d: 2.4 } as const;
+/** Swarms currently airborne for phase-shifted time (at most one per vent). */
+export function scarabFlight(shifted: number) {
+  const t = ((shifted % SCARAB_LAUNCHER.period) + SCARAB_LAUNCHER.period) % SCARAB_LAUNCHER.period;
+  // Swarms launch at period start and land `fuse` seconds later.
+  if (t >= SCARAB_LAUNCHER.fuse) return { flying: false, f: 0 };
+  return { flying: true, f: t / SCARAB_LAUNCHER.fuse };
 }

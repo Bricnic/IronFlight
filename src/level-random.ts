@@ -16,7 +16,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "egypt" | "random";
   width: number;
   length: number;
   name: string;
@@ -519,9 +519,30 @@ const THEMES: Record<string, ThemeDef> = {
     ],
     decorProp: ["data-chip", "pixel-cube", "sign", "barrel"],
   },
+  egypt: {
+    background: "egyptian-empire",
+    texture: "canyon_sand_01",
+    color: 13146200,
+    lethal: [
+      { kind: "sandstone-crusher", clearance: 12 },
+      { kind: "anubis-sweeper", clearance: 20 },
+      { kind: "scarab-mortar", clearance: 20 },
+    ],
+    // Snap-cycle crushers weave like dungeon traps; anubis statues stay
+    // flanking beyond weave reach, mortars hurl away from the road.
+    blocking: ["sandstone-crusher"],
+    decorSolid: [
+      { kind: "sandstone-column", clearance: 14 },
+      { kind: "sun-obelisk", clearance: 12 },
+      { kind: "pharaoh-statue", clearance: 14 },
+      { kind: "desert-palm", clearance: 16 },
+      { kind: "sarcophagus", clearance: 12 },
+    ],
+    decorProp: ["canopic-jar", "scarab-idol", "sign", "barrel"],
+  },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),

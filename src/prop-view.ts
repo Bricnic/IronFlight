@@ -646,6 +646,52 @@ export function buildPropModel(definition: PropState["definition"]) {
         Math.cos(a) * 0.62, 0.2, Math.sin(a) * 0.62,
       );
     }
+  } else if (definition.kind === "canopic-jar") {
+    const clay = new T.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.7 });
+    const dark = new T.MeshStandardMaterial({ color: 0xa8824e, roughness: 0.75 });
+    const lapis = new T.MeshStandardMaterial({ color: 0x1c4ae8, roughness: 0.5 });
+    const gold = new T.MeshStandardMaterial({ color: 0xd8a428, roughness: 0.35, metalness: 0.8 });
+    mesh(new T.CylinderGeometry(0.55, 0.4, 1.1, 20), clay).position.y = 0.1;
+    mesh(new T.CylinderGeometry(0.62, 0.62, 0.18, 20), dark).position.y = -0.35;
+    mesh(new T.CylinderGeometry(0.45, 0.55, 0.25, 20), dark).position.y = 0.75;
+    mesh(new T.SphereGeometry(0.42, 20, 14), clay).position.y = 1.05;
+    mesh(new T.BoxGeometry(0.5, 0.3, 0.1), lapis).position.set(0, 1.05, 0.36);
+    const bandHigh = mesh(new T.TorusGeometry(0.56, 0.07, 10, 28), gold);
+    bandHigh.position.y = 0.35;
+    bandHigh.rotation.x = Math.PI / 2;
+    const bandLow = mesh(new T.TorusGeometry(0.5, 0.06, 10, 28), gold);
+    bandLow.position.y = -0.1;
+    bandLow.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
+      mesh(new T.SphereGeometry(0.12, 12, 8), lapis).position.set(
+        Math.cos(a) * 0.56, 0.0, Math.sin(a) * 0.56,
+      );
+    }
+    mesh(new T.SphereGeometry(0.16, 12, 8), clay).position.set(0.7, -0.5, 0.3);
+    mesh(new T.SphereGeometry(0.12, 12, 8), clay).position.set(-0.65, -0.55, -0.25);
+  } else if (definition.kind === "scarab-idol") {
+    const shell = new T.MeshStandardMaterial({ color: 0x1a8a5a, roughness: 0.35, metalness: 0.6 });
+    const gold = new T.MeshStandardMaterial({ color: 0xd8a428, roughness: 0.3, metalness: 0.85 });
+    const dark = new T.MeshStandardMaterial({ color: 0x0a4a32, roughness: 0.5 });
+    mesh(new T.BoxGeometry(1.1, 0.25, 1.1), dark).position.y = -0.35;
+    const body = mesh(new T.SphereGeometry(0.5, 20, 14), shell);
+    body.position.y = 0.15;
+    body.scale.set(1, 0.7, 1.3);
+    mesh(new T.SphereGeometry(0.24, 16, 12), shell).position.set(0, 0.1, 0.7);
+    for (const side of [-1, 1]) {
+      const wing = mesh(new T.BoxGeometry(0.1, 0.35, 0.9), gold);
+      wing.position.set(side * 0.5, 0.3, 0);
+      wing.rotation.z = side * 0.5;
+      for (let l = 0; l < 3; l++) {
+        const leg = mesh(new T.CylinderGeometry(0.05, 0.07, 0.6, 8), dark);
+        leg.position.set(side * 0.6, -0.1, -0.3 + l * 0.3);
+        leg.rotation.z = side * 0.9;
+      }
+    }
+    mesh(new T.SphereGeometry(0.16, 14, 10), gold).position.set(0, 0.55, -0.2);
+    mesh(new T.SphereGeometry(0.1, 10, 8), shell).position.set(0.55, -0.45, 0.35);
+    mesh(new T.SphereGeometry(0.08, 10, 8), gold).position.set(-0.5, -0.5, -0.3);
   } else {
     const h = definition.kind === "trash" ? 1.3 : 1.4,
       r = definition.kind === "trash" ? 0.48 : 0.5;

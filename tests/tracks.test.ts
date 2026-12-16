@@ -172,6 +172,13 @@ it("steps to the next and previous level with wraparound", () => {
     "Fatal Exception",
     "Kernel Panic",
     "Digital Dimension Dream",
+    "Pharaohs Freeway",
+    "Scarab Sprint",
+    "Pyramid Panic",
+    "Curse of Anubis",
+    "Tomb of the Sun",
+    "Sphinx Sprint",
+    "Egyptian Empire Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -487,14 +494,28 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:kernel-panic", -1)).toBe("custom:fatal-exception");
   expect(stepTrackId("custom:kernel-panic", 1)).toBe("custom:digital-dimension-dream");
   expect(stepTrackId("custom:digital-dimension-dream", -1)).toBe("custom:kernel-panic");
-  expect(stepTrackId("custom:digital-dimension-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:digital-dimension-dream");
+  expect(stepTrackId("custom:digital-dimension-dream", 1)).toBe("custom:pharaohs-freeway");
+  expect(stepTrackId("custom:pharaohs-freeway", -1)).toBe("custom:digital-dimension-dream");
+  expect(stepTrackId("custom:pharaohs-freeway", 1)).toBe("custom:scarab-sprint");
+  expect(stepTrackId("custom:scarab-sprint", -1)).toBe("custom:pharaohs-freeway");
+  expect(stepTrackId("custom:scarab-sprint", 1)).toBe("custom:pyramid-panic");
+  expect(stepTrackId("custom:pyramid-panic", -1)).toBe("custom:scarab-sprint");
+  expect(stepTrackId("custom:pyramid-panic", 1)).toBe("custom:curse-of-anubis");
+  expect(stepTrackId("custom:curse-of-anubis", -1)).toBe("custom:pyramid-panic");
+  expect(stepTrackId("custom:curse-of-anubis", 1)).toBe("custom:tomb-of-the-sun");
+  expect(stepTrackId("custom:tomb-of-the-sun", -1)).toBe("custom:curse-of-anubis");
+  expect(stepTrackId("custom:tomb-of-the-sun", 1)).toBe("custom:sphinx-sprint");
+  expect(stepTrackId("custom:sphinx-sprint", -1)).toBe("custom:tomb-of-the-sun");
+  expect(stepTrackId("custom:sphinx-sprint", 1)).toBe("custom:egyptian-empire-dream");
+  expect(stepTrackId("custom:egyptian-empire-dream", -1)).toBe("custom:sphinx-sprint");
+  expect(stepTrackId("custom:egyptian-empire-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:egyptian-empire-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:digital-dimension-dream",
+    "custom:egyptian-empire-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:digital-dimension-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:egyptian-empire-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);
