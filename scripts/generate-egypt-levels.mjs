@@ -280,7 +280,7 @@ function obelisks(ctx, spots) {
   prefab(ctx, "sandstone-column", 30, 145, { scale: 1.25 });
   obelisks(ctx, [[18, 30], [-22, 60], [18, 130], [-18, 170], [-70, 214], [-130, 174], [-180, 212]]);
   smashables(ctx, [[[-1, 45], [1, 110]], [-60, 194], [-120, 194], [-170, 194]], "freeway");
-  pyramid(ctx, "pyr-freeway", -130, 170);
+  pyramid(ctx, "pyr-freeway", -132, 152, 30);
   maybeMirror(ctx, 1);
   jitterPrefabs(ctx);
   finishLevel(ctx, "Pharaohs Freeway.json");
