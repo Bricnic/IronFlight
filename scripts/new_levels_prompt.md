@@ -1,46 +1,48 @@
 Draw up a plan to implement these new level collections:
-1. Underwater Kingdom
-An underwater civilization featuring enormous coral formations, sunken palaces, shipwrecks, bioluminescent plants and giant sea creatures.
+1. Kitchen Catastrophe
+A chaotic oversized kitchen where everyday appliances become industrial-scale hazards. Similar in spirit to Toybox Adventures, but with a completely different prop and hazard library.
 
 Unique mechanics and hazards:
-- Underwater currents that push vehicles sideways.
-- Giant clams that snap shut.
-- Electric eels that temporarily disable acceleration.
-- Bubble geysers that launch vehicles upward.
-- Glass tunnels that crack and collapse.
-Potential levels: Coral Causeway, Electric Eel Alley, Sunken Palace, Abyssal Descent, Leviathan's Lair.
+- Giant rolling pins.
+- Spinning mixer blades.
+- Toasters that launch the vehicle.
+- Boiling pots with damaging steam.
+- Slippery spilled oil.
+- Opening and closing waffle irons.
+- Giant bouncing meatballs.
+Potential levels: Countertop Chaos, Blender Bend, Sink or Swim, Toaster Takeoff, The Final Course.
 
-Dream level: Fly through an illuminated underwater metropolis surrounded by enormous whales.
+Dream level: Fly between countertops, kitchen shelves and enormous floating ingredients.
 
-2. Insect Kingdom
+2. Digital Dimension
 
-The vehicle has been shrunk to the size of an ant. Ordinary garden objects become enormous environmental features, with blades of grass towering above the truck.
-
-Unique mechanics and hazards:
-- Giant ants carrying movable obstacles.
-- Frogs that attempt to swallow the vehicle.
-- Rolling droplets of water.
-- Venus flytraps that snap shut.
-- Spiderwebs that trap and slow the vehicle.
-- Centipedes that travel across the course.
-Potential levels: Backyard Blitz, Ant Colony Assault, Lily Pad Leap, Honeycomb Havoc, Mantis Meadow.
-
-Dream level: Fly between enormous flowers, alongside butterflies and dragonflies.
-
-3. Clockwork Kingdom
-
-A brass-and-copper mechanical universe built inside an enormous clock, with interconnected cogs, pendulums, pistons and winding mechanisms.
+A world inside a malfunctioning computer, populated by electronic components, corrupted software and digital creatures. More abstract than Neon City.
 
 Unique mechanics and hazards:
-- Rotating gears that double as driving surfaces.
-- Enormous swinging pendulums.
-- Conveyor belts moving in opposing directions.
-- Clock hands that sweep vehicles off platforms.
-- Moving bridges that periodically align.
-- Spring-loaded launchers.
-Potential levels: Gearshift, Pendulum Panic, Piston Passage, Against the Clock, Midnight Mechanism.
+- Glitch zones that reverse steering controls.
+- Teleportation portals.
+- Roads that periodically disappear.
+- Electricity traveling along circuit traces.
+- Antivirus programs that pursue the vehicle.
+- Pixelated objects that disintegrate on impact.
+Potential levels: Circuit Breaker, Memory Leak, Firewall Frenzy, Corrupted Sector, Fatal Exception.
 
-Dream level: Fly through the inner workings of an enormous astronomical clock as its gears rotate around you.
+Dream level: Fly through a surreal digital landscape that gradually transforms from a circuit board into abstract cyberspace.
+
+3. Egyptian Empire
+
+A golden desert civilization with pyramids, enormous statues, underground tombs, obelisks and the Nile. More monumental and architectural than Lost Temple Expedition.
+
+Unique mechanics and hazards:
+- Scarab swarms that pursue the vehicle.
+- Giant Anubis statues that swing their weapons.
+- Rising and falling sandstone walls.
+- Sandstorms that obscure visibility.
+- Collapsing pyramid chambers.
+- Sarcophagi that release pursuing mummies.
+Potential levels: Pharaoh's Freeway, Scarab Sprint, Pyramid Panic, Curse of Anubis, Tomb of the Sun.
+
+Dream level: Fly between pyramids at sunset, through colossal golden rings suspended above the Nile.
 
 --
 
@@ -63,6 +65,7 @@ This time I want you to pay particular attention to some new constraints:
 * every level should require at least one jump, and each collection should have at least one level that requires two jumps to beat it
 * the gold star should NOT be directly on the main path. In each new level, put it out of the way a little bit- such as on top of a prefab that requires a jump to reach, or behind a destructible prefab.
 * to increase variety, don't make every prefab exactly scale = 1, for instance some prefabs could be scale 1.25, 1.5 etc.
+* the 'shape' of each level (meaning path from start to finish) should NOT be near-identical clones of previous levels. If you've relied on a script that results in very similar levels, add some variety such as going underground, going up a mountain, taking a spiral downwards etc. Aim to have quite unique and varied level design throughout.
 
 As you complete each level collection, you should commit and push it to main.
 Fill out new_level_dev_notes.csv with the appropriate fields for each new level collection as you complete it, you can read the existing file contents to understand the format.
