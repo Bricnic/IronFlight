@@ -143,10 +143,11 @@ try {
             shot === "star" ? 21 : 0,
             -(shot === "star" ? 7 : 0),
           );
-          if (shot !== "star") {
+          // Reacquire the shoulder camera after teleporting down the course.
+          if (s.scripts.nightmare) {
             s.scripts.nightmare.reset();
             s.run(0.05);
-            s.run(+shot.slice(4));
+            if (shot !== "star") s.run(+shot.slice(4));
           }
         } else if (shot.startsWith("train")) {
           const p = l.prefabs.find((p) => p.kind === "mine-train");
