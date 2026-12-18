@@ -54,6 +54,7 @@ try {
           s.setVehicle(vid);
           view.resetTruck();
         }
+        window.__captureFreeze = false;
         s.weather.night = false;
         s.startTrack(t.id);
         s.run(0.6);
@@ -73,9 +74,28 @@ try {
           );
           s.previousPosition.copy(s.body.translation());
         }
-        if (shot.startsWith("brim")) {
-          for (let j = 0; j < 155; j++) {
-            s.step({ throttle: 1, steer: j > 123 ? 0.62 : 0 });
+        if (shot.startsWith("brimskid")) {
+          for (let j = 0; j < 225; j++)
+            s.step({
+              throttle: 1,
+              steer: j < 120 ? 0 : j < 172 ? 0.86 : -0.85,
+            });
+          const points = s.skidStrokes.flatMap((stroke) => stroke.points);
+          if (!points.length) throw Error("No skid marks");
+          const center = points
+            .reduce((o, p) => o.add(p), new T.Vector3())
+            .divideScalar(points.length);
+          s.time += Number(shot.slice(8));
+          window.__captureFreeze = true;
+          view.camera.position.copy(center).add(new T.Vector3(2, 21, -8));
+          view.camera.lookAt(center);
+        } else if (shot.startsWith("brim")) {
+          for (let j = 0; j < (shot === "brimturn" ? 255 : 155); j++) {
+            s.step({
+              throttle: 1,
+              steer:
+                j > 123 ? (shot === "brimturn" ? (j < 190 ? 1 : -1) : 0.62) : 0,
+            });
             view.embers.update(
               s,
               new T.Vector3().copy(s.body.translation()),
