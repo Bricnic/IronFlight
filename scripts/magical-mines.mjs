@@ -692,6 +692,84 @@ for (const [
       nextArch += 115;
     }
   }
+  // Five seconds along the stock truck's clean line. Each marker records
+  // the last gate number, lane id and horizontal offset from the lane center
+  // along its heading. Keep the last sector playable, including the star.
+  const shortcuts = [
+    [
+      [1, 9, -11.42],
+      [2, 24, 13.28],
+      [4, 59, -38.17],
+    ],
+    [
+      [2, 16, 4.89],
+      [4, 55, 2.49],
+      [6, 86, 2.54],
+    ],
+    [
+      [2, 28, -70.59],
+      [4, 62, -6.77],
+      [7, 117, -70],
+    ],
+    [
+      [1, 10, -3.54],
+      [5, 69, 8.61],
+      [8, 126, 0.28],
+    ],
+    [
+      [2, 27, 8.6],
+      [5, 84, 6.83],
+      [8, 140, 7.13],
+      [10, 178, -1.35],
+    ],
+    [
+      [2, 16, 4.6],
+      [5, 70, 0.04],
+      [8, 121, -2.02],
+      [11, 174, 7.33],
+    ],
+    [
+      [1, 9, 6.72],
+      [4, 65, 2.49],
+      [8, 137, -5.66],
+      [12, 210, 6.84],
+    ],
+    [
+      [2, 17, 0.76],
+      [5, 65, -3.85],
+      [8, 116, 0.41],
+    ],
+  ][n];
+  for (const [gate, lane, along] of shortcuts) {
+    const segment = pieces[lane];
+    const dist = segment.d / 2 + along;
+    const exit = checkpoints[gate];
+    const destination = "Gate " + (gate + 1);
+    if (segment.gap || exit.finish || dist < 0 || dist > segment.d)
+      throw Error("Invalid shortcut in " + name);
+    prefabs.push(
+      {
+        id: "shortcut-" + gate,
+        name: "Shortcut after gate " + gate,
+        kind: "magic-portal",
+        x: segment.x + sin(segment.yaw) * dist,
+        y: segment.y + (segment.dy * dist) / segment.d,
+        z: segment.z + cos(segment.yaw) * dist,
+        yaw: segment.yaw,
+        angle: -Math.atan2(segment.dy, segment.d),
+        destination,
+      },
+      {
+        id: "landing-" + gate,
+        name: destination,
+        kind: "magic-portal-exit",
+        x: exit.x,
+        y: exit.y - 2,
+        z: exit.z,
+        yaw: exit.yaw,
+      },
+    );
+  }
   const level = {
     name,
     mode: "race",
