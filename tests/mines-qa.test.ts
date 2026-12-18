@@ -58,7 +58,22 @@ it("ships eight descents with clipped turns, full-width jumps and staggered haza
       .find((s) => s.startsWith(t.name + ":"));
     expect(hint).toContain(left > 0 ? "on the left" : "on the right");
     const shafts = l.solids.filter((s) => s.script === "shaft.ts");
-    for (const s of shafts) expect(l.fallY).toBeLessThan(s.y - s.h / 2);
+    for (const s of shafts) {
+      const bottom = s.y - s.h / 2;
+      expect(l.fallY).toBeLessThan(bottom);
+      const walls = l.solids.filter(
+        (w) => w.id.startsWith(s.id + "-") && w.kind === "barrier",
+      );
+      expect(walls).toHaveLength(4);
+      for (const wall of walls) {
+        const lowerLip =
+          s.id.startsWith("chasm-") && wall.id.endsWith("-end-1");
+        expect(wall.y - wall.h / 2).toBeLessThan(bottom);
+        expect(wall.y + wall.h / 2).toBeGreaterThan(
+          s.y + s.h / 2 + 3 - 1.2 - (lowerLip ? 5.2 : 0),
+        );
+      }
+    }
     const gaps = shafts.filter((s) => s.id.startsWith("chasm-"));
     expect(gaps.length).toBeGreaterThanOrEqual(1);
     jumps.push(gaps.length);
@@ -70,7 +85,7 @@ it("ships eight descents with clipped turns, full-width jumps and staggered haza
     const lights = l.prefabs.filter((p) => p.kind === "mine-torch");
     expect(lights.length % 2).toBe(0);
     expect(prefabLightSettings(lights[0]).lumens / (4 * Math.PI)).toBeCloseTo(
-      50000,
+      15000,
     );
     // Track the midpoints of opposing sconces through both curves and slopes.
     let prev;

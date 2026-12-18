@@ -10,6 +10,7 @@ export type Burst = {
   y: number;
   z: number;
   at: number;
+  yaw: number;
   kind: string;
 };
 type Bug = {
@@ -70,7 +71,14 @@ export class MineHazards {
     s.body.setLinvel({ ...s.body.linvel(), y }, true);
   }
   private burst(p: CustomPrefab, s: Simulation) {
-    this.bursts.push({ x: p.x, y: p.y ?? 0, z: p.z, at: s.time, kind: p.kind });
+    this.bursts.push({
+      yaw: p.yaw ?? 0,
+      x: p.x,
+      y: p.y ?? 0,
+      z: p.z,
+      at: s.time,
+      kind: p.kind,
+    });
   }
   step(s: Simulation) {
     if (!this.hazards.length) return;

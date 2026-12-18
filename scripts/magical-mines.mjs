@@ -153,28 +153,33 @@ for (const [
     });
   }
   function shaft(id, off, d, w, depth, drop) {
+    // Tuck the lining into the 1.2-unit deck and into the rock floor.
+    // Stagger the inner faces slightly so the outer track wall never shimmers.
+    const bottom = -drop - 0.25;
     box(id + "-floor", "ground", off, d, -drop - 1, w, depth, 2, "mine_rock");
     for (const side of [-1, 1]) {
+      const rim = -0.95;
+      const lip = id.startsWith("chasm-") && side > 0 ? rim - 5.2 : rim;
       box(
         id + "-rim-" + side,
         "barrier",
-        off + side * (w / 2 + 0.51),
+        off + side * (w / 2 + 0.46),
         d,
-        -drop / 2 - 1,
+        (bottom + rim) / 2,
         1,
-        depth,
-        drop - 2,
+        depth + 0.4,
+        rim - bottom,
         "mine_gold",
       );
       box(
         id + "-end-" + side,
         "barrier",
         off,
-        d + side * (depth / 2 + 0.51),
-        -drop / 2 - 1,
+        d + side * (depth / 2 + 0.46),
+        (bottom + lip) / 2,
         w,
         1,
-        drop - 2,
+        lip - bottom,
         "mine_rock",
       );
     }
@@ -270,7 +275,11 @@ for (const [
         );
         box("pit-back", "barrier", 0, 99, -57, 32, 2, 76, "mine_gems");
         advance(96, -67, true);
-      } else checkpoints.push({ ...at(0, -20, 2), finish: true });
+      } else {
+        checkpoints.push({ ...at(0, -20, 2), finish: true });
+        if (chase)
+          box("terminus", "barrier", 0, -1, 10, 30, 2, 24, "mine_gems");
+      }
       break;
     }
     if (jump) {
@@ -353,12 +362,13 @@ for (const [
           11,
           "mine_rock",
         );
-      else if (hazard === "millipede-wall")
-        prop(hazard, side * 14, len * 0.54, height(len * 0.54) - 2, {
+      else if (hazard === "millipede-wall") {
+        // At scale 1.25 the cracked face sits 1.5 units forward of its pivot.
+        prop(hazard, side * 16.44, len * 0.54, height(len * 0.54) - 2, {
           yaw: yaw - (side * PI) / 2,
           scale: 1.25,
         });
-      else if (hazard === "boulder")
+      } else if (hazard === "boulder")
         prop(hazard, side * 8, len * 0.5, height(len * 0.5), {
           yaw: yaw - (side * PI) / 2,
         });
@@ -385,6 +395,8 @@ for (const [
         );
       }
       advance(len, dy);
+      if (hazard === "millipede-wall")
+        pieces.at(-1).breach = { side, center: len * 0.54 };
       advance(68);
     }
     if (i % 2 === n % 2 || i === 0) checkpoints.push(at(0, -32, 2));
@@ -506,6 +518,40 @@ for (const [
           0xc5a377,
         );
       }
+      if (p.breach?.side === side) {
+        // Recess with a real back wall. The cavity stays sealed after the face breaks.
+        const { center } = p.breach;
+        const cut = 13 * 1.25;
+        const lintel = (dy * center) / d - 2 + 9 * 1.25;
+        const wall = (tag, from, to, low, high, inner = 15, outer = 19) =>
+          box(
+            "wall-" + k + "-" + side + "-" + tag,
+            "barrier",
+            (side * (inner + outer)) / 2,
+            (from + to) / 2,
+            (low + high) / 2,
+            outer - inner,
+            to - from,
+            high - low,
+            tex,
+          );
+        wall("before", 0, center - cut / 2, base, top);
+        wall("after", center + cut / 2, d, base, top);
+        wall("lintel", center - cut / 2, center + cut / 2, lintel, top);
+        wall("back", center - cut / 2, center + cut / 2, base, lintel, 18, 19);
+        box(
+          "sill-" + k,
+          "ground",
+          side * 16.5,
+          center,
+          lintel - 11.25,
+          3,
+          cut,
+          1,
+          "mine_rock",
+        );
+        continue;
+      }
       slab(
         "wall-" + k + "-" + side,
         "barrier",
@@ -521,24 +567,33 @@ for (const [
     if (tunnel && !gap && d > 10) {
       for (const dir of [-1, 1]) {
         const pitch = -Math.atan2(dy, d);
-        for (const h of [1.05, 1.53]) {
-          box(
-            "pipe-" + k + "-" + dir + "-" + h,
-            "support",
-            dir * 14.73,
-            d / 2,
-            dy / 2 + h,
-            0.32,
-            hypot(d, dy) - 0.06,
-            0.25,
-            undefined,
-            {
-              angle: pitch,
-              enableHitbox: false,
-              color: h > 1.1 ? 0xb38246 : 0x422b27,
-            },
-          );
-        }
+        const center = p.breach?.side === dir ? p.breach.center : null;
+        const runs =
+          center === null
+            ? [[0, d]]
+            : [
+                [0, center - 8.125],
+                [center + 8.125, d],
+              ];
+        for (const [start, end] of runs)
+          for (const h of [1.05, 1.53]) {
+            box(
+              "pipe-" + k + "-" + dir + "-" + h + (start ? "-after" : ""),
+              "support",
+              dir * 14.73,
+              (start + end) / 2,
+              (dy * (start + end)) / (2 * d) + h,
+              0.32,
+              (hypot(d, dy) * (end - start)) / d - 0.06,
+              0.25,
+              undefined,
+              {
+                angle: pitch,
+                enableHitbox: false,
+                color: h > 1.1 ? 0xb38246 : 0x422b27,
+              },
+            );
+          }
         if (d > 48) {
           for (let dist = 17; dist < d; dist += 33) {
             prop(
@@ -573,9 +628,17 @@ for (const [
       const dist = nextTorch - p.station;
       if (tunnel)
         for (const side of [-1, 1])
-          prop("mine-torch", side * 14.5, dist, 4 + (dist * dy) / d, {
-            yaw: yaw - (side * PI) / 2,
-          });
+          prop(
+            "mine-torch",
+            side * 14.5,
+            dist,
+            p.breach?.side === side && Math.abs(dist - p.breach.center) < 9
+              ? 10.4 + (p.breach.center * dy) / d
+              : 4 + (dist * dy) / d,
+            {
+              yaw: yaw - (side * PI) / 2,
+            },
+          );
       nextTorch += 20;
     }
     while (nextVein < p.station + d) {
@@ -603,7 +666,13 @@ for (const [
             );
         }
       }
-      if (!gap && w === 30 && nextVein > 38 && dy !== 4.1)
+      if (
+        !gap &&
+        w === 30 &&
+        nextVein > 38 &&
+        dy !== 4.1 &&
+        !(p.breach?.side === side && Math.abs(dist - p.breach.center) < 11)
+      )
         prop("ore-cluster", side * 13.9, dist, (dy * dist) / d - 0.2, {
           scale: 1.25 + 0.42 * sin(nextVein * 0.24),
           yaw: yaw + nextVein,
@@ -612,7 +681,13 @@ for (const [
     }
     while (nextArch < p.station + d) {
       const dist = nextArch - p.station;
-      if (tunnel && !gap && dist > 6 && dist < d - 6)
+      if (
+        tunnel &&
+        !gap &&
+        dist > 6 &&
+        dist < d - 6 &&
+        (!p.breach || Math.abs(dist - p.breach.center) > 10)
+      )
         prop("mine-arch", 0, dist, (dy * dist) / d);
       nextArch += 115;
     }

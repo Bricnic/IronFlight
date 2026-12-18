@@ -5,8 +5,8 @@ const DEFAULTS: Record<
   string,
   { lumens: number; color: number; height: number }
 > = {
-  // 50,000 lux at one unit (isotropic power = 4 pi times intensity).
-  "mine-torch": { lumens: 4 * Math.PI * 50000, color: 0xff973e, height: 1.37 },
+  // 15,000 lux at one unit (isotropic power = 4 pi times intensity).
+  "mine-torch": { lumens: 4 * Math.PI * 15000, color: 0xff973e, height: 1.37 },
   "cave-fairy": { lumens: 150, color: 0xff6fe0, height: 0 },
   firefly: { lumens: 150, color: 0xffd23b, height: 0 },
   "glow-mushroom": { lumens: 500, color: 0x4ff5e0, height: 2.6 },

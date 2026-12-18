@@ -119,7 +119,10 @@ try {
           const p = l.solids.find((p) => p.script === "shaft.ts");
           place({ ...p, y: p.y + p.h / 2 - 3 }, p.yaw);
           s.run(1.65);
-        } else if (shot === "bug") {
+        } else if (shot === "rim") {
+          const p = l.solids.find((p) => p.id === "quarry-1");
+          place({ ...p, y: p.y + p.h / 2 + 3 }, p.yaw, 19);
+        } else if (shot === "bug" || shot === "breach" || shot === "wall") {
           const p = l.prefabs.find((p) => p.kind === "millipede-wall");
           const road = l.solids
             .filter((r) => r.kind === "road" || r.kind === "ramp")
@@ -131,10 +134,10 @@ try {
           place(
             { ...p, y: p.y + 4 },
             road.yaw,
-            17,
-            Math.sin(p.yaw - road.yaw) * 14,
+            shot === "wall" ? 30 : 17,
+            Math.sin(p.yaw - road.yaw) * 16.44,
           );
-          s.run(0.42);
+          s.run(shot === "wall" ? 0.1 : shot === "breach" ? 0.24 : 0.5);
         } else if (shot.startsWith("star")) {
           const p = l.prefabs.find((p) => p.kind === "gold-star");
           place(
@@ -170,7 +173,7 @@ try {
       },
       [+index, shot],
     );
-    await page.waitForTimeout(550);
+    await page.waitForTimeout(shot === "rim" ? 3300 : 900);
     await page.evaluate(() => window.view.render(true));
     await page.screenshot({
       path: dir + "/" + id + "-" + shot + ".png",

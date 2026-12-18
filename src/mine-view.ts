@@ -224,6 +224,7 @@ export class MineView extends T.Group {
       }
     for (const b of s.mines.bursts) {
       let g = this.blasts.get(b);
+      const breach = b.kind === "millipede-wall";
       const big = b.kind === "nitro-barrel",
         blast = big || b.kind === "tnt-pile";
       if (!g) {
@@ -231,7 +232,11 @@ export class MineView extends T.Group {
         this.add(g);
         this.blasts.set(b, g);
         g.position.set(b.x, b.y + 1, b.z);
-        for (let i = 0; i < (blast ? 88 : 51); i++) {
+        if (breach) {
+          g.rotation.y = b.yaw;
+          g.position.y = b.y + 5;
+        }
+        for (let i = 0; i < (breach ? 6 : blast ? 88 : 51); i++) {
           if (blast)
             g.add(
               i % 2 === 0
@@ -254,6 +259,22 @@ export class MineView extends T.Group {
       g.children.forEach((m, i) => {
         if (m instanceof T.PointLight) {
           m.intensity = 1800 * Math.max(0, 1 - a * 2);
+          return;
+        }
+        if (breach) {
+          // Six chunks fan out from different points across the cracked face.
+          const side = (i % 3) - 1;
+          const row = Math.floor(i / 3);
+          const vy = 3 + row * 3 + Math.sin(i * 4) * 2;
+          m.position.set(
+            side * (3.1 + a * 6) + row - 0.5,
+            2.7 * row - 0.9 + a * (vy - 10 * a),
+            1.5 + (10 + ((i * 7) % 5)) * a,
+          );
+          m.rotation.set(i + a * (5 + i), 0.7 * i - 3 * a, 6 * a);
+          m.scale
+            .set(1.07, 0.75 + 0.09 * (i % 3), 0.86)
+            .multiplyScalar(Math.min(1, Math.max(0, (1.35 - a) * 4)));
           return;
         }
         const spark = blast && i % 2;
