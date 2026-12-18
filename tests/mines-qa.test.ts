@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeAll, expect, it } from "vitest";
 import { officialFileTracks } from "../src/official-levels";
 import { registerCustomTrack } from "../src/custom-level";
@@ -47,6 +48,15 @@ it("ships eight descents with clipped turns, full-width jumps and staggered haza
     const stars = l.prefabs.filter((p) => p.kind === "gold-star");
     expect(stars).toHaveLength(1);
     expect(offset(stars[0])).toBeCloseTo(9, 2);
+    const star = stars[0],
+      lane = lanes.at(-1)!;
+    const left =
+      (star.x - lane.x) * Math.cos(lane.yaw ?? 0) -
+      (star.z - lane.z) * Math.sin(lane.yaw ?? 0);
+    const hint = readFileSync("secret_hints.txt", "utf8")
+      .split("\n")
+      .find((s) => s.startsWith(t.name + ":"));
+    expect(hint).toContain(left > 0 ? "on the left" : "on the right");
     const shafts = l.solids.filter((s) => s.script === "shaft.ts");
     for (const s of shafts) expect(l.fallY).toBeLessThan(s.y - s.h / 2);
     const gaps = shafts.filter((s) => s.id.startsWith("chasm-"));

@@ -74,7 +74,7 @@ export class Nightmare {
     this.turn = wrap((road.yaw ?? 0) - this.yaw);
     this.yaw += this.turn * 0.18;
     const f = forward(this.yaw),
-      right = new Vector3(f.z, 0, -f.x);
+      left = new Vector3(f.z, 0, -f.x);
     const v = new Vector3().copy(s.body.linvel());
     const e = new Euler().setFromQuaternion(
       new Quaternion().copy(s.body.rotation()),
@@ -90,7 +90,7 @@ export class Nightmare {
     const next = f
       .clone()
       .multiplyScalar(speed)
-      .addScaledVector(right, this.lateral);
+      .addScaledVector(left, this.lateral);
     next.y = v.y;
     s.body.setLinvel(next, true);
     if (this.last) {
@@ -107,8 +107,8 @@ export class Nightmare {
     this.last = car;
     this.head.copy(car).addScaledVector(f, -this.distance);
     // Keep the shoulder camera and the creature inside the gallery on lateral dodges.
-    const offset = (car.x - road.x) * right.x + (car.z - road.z) * right.z;
-    this.head.addScaledVector(right, -offset * 0.68);
+    const offset = (car.x - road.x) * left.x + (car.z - road.z) * left.z;
+    this.head.addScaledVector(left, -offset * 0.68);
     this.head.y -= 1.85;
     const pursuer = this.scene.prefab("Pursuer");
     const caught =

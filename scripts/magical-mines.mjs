@@ -68,7 +68,7 @@ const scores = [
     180,
     [0, -31, 17, 56, 20, -19, -54, -13, 37, -9, -61, -26, 26, 67, 19, -32, -7],
     [4, 12],
-    "Strafe past rolling boulders. Reach the Sunstone on the right to destroy your pursuer.",
+    "Strafe past rolling boulders. Reach the Sunstone on the left to destroy your pursuer.",
   ],
 ];
 const { sin, cos, tan, PI, hypot } = Math;
@@ -196,7 +196,8 @@ for (const [
     const span = length - (i === 0 ? 35 : 0);
     const jump = jumps.includes(i);
     if (last) {
-      const starSide = chase ? 1 : side;
+      // Looking down local +Z in the chase camera, +X is screen left.
+      const starSide = [1, -1, 1, -1, 1, -1, -1, 1][n];
       advance(20);
       const cache = [72, 51, 84, 38, 63, 91, 48, 52][n];
       prop("gold-star", starSide * 9, cache, 2, { name: "Sunstone" });

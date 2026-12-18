@@ -9,7 +9,7 @@ export function modeLabel(track: Track) {
   return track.legacy ? "STUNT RACE" : "CHECKPOINT RACE";
 }
 export function objectiveCopy(track: Track) {
-  if(track.id==="custom:magical-mines-nightmare")return "Strafe left and right. Collect the star on the right to destroy the centipede.";
+  if(track.id==="custom:magical-mines-nightmare")return "Strafe left and right. Collect the star on the left to destroy the centipede.";
   if (track.mode === "arena")
     return track.collectibles.length &&
       track.collectibles.every((p) => p.kind === "chest")
