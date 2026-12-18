@@ -396,7 +396,7 @@ export function createLevelSelect(
       else if (unlockedNames.length > 1)
         lines.push(`New tracks unlocked: ${unlockedNames.join(", ")}!`);
       if (unlockedCarName)
-        lines.push(`New dream car unlocked: ${unlockedCarName}!`);
+        lines.push(`New ${unlockedCarName==="Brimstone"?"Nightmare":"dream"} car unlocked: ${unlockedCarName}!`);
       if (lines.length) {
         unlock.hidden = false;
         unlock.textContent = lines.join(" ");

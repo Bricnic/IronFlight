@@ -743,5 +743,45 @@
     "file": "/official/egyptian-empire/Egyptian Empire Dream.json",
     "thumbnail": "/tracks/egyptian-empire-dream.png",
     "description": "Tour the giant desert ruins, earn wings and fly the floating pyramid gap to the sunset finish."
+  },
+  {
+    "file": "/official/magical-mines/Claim Jumper.json",
+    "thumbnail": "/tracks/claim-jumper.png",
+    "description": "Dodge open shafts in the quarry and board the freight lift."
+  },
+  {
+    "file": "/official/magical-mines/Gilded Fault.json",
+    "thumbnail": "/tracks/gilded-fault.png",
+    "description": "Follow the gold seam through torchlit terraces and mole beds."
+  },
+  {
+    "file": "/official/magical-mines/Burrow Bend.json",
+    "thumbnail": "/tracks/burrow-bend.png",
+    "description": "Vault two broken galleries and outrun the burrowers."
+  },
+  {
+    "file": "/official/magical-mines/Amethyst Drift.json",
+    "thumbnail": "/tracks/amethyst-drift.png",
+    "description": "Thread the violet galleries as the walls split open."
+  },
+  {
+    "file": "/official/magical-mines/Powder Keg.json",
+    "thumbnail": "/tracks/powder-keg.png",
+    "description": "Read the skull signs and weave between powder stores."
+  },
+  {
+    "file": "/official/magical-mines/The Long Drop.json",
+    "thumbnail": "/tracks/the-long-drop.png",
+    "description": "Climb the shelves, then plunge past three abandoned shafts."
+  },
+  {
+    "file": "/official/magical-mines/Heart of the Mountain.json",
+    "thumbnail": "/tracks/heart-of-the-mountain.png",
+    "description": "Race through the deepest crystal vaults and escape the swarm."
+  },
+  {
+    "file": "/official/magical-mines/Magical Mines Nightmare.json",
+    "thumbnail": "/tracks/magical-mines-nightmare.png",
+    "description": "Strafe past rolling boulders. Reach the Sunstone on the right to destroy your pursuer."
   }
 ]

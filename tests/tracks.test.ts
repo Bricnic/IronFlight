@@ -179,6 +179,14 @@ it("steps to the next and previous level with wraparound", () => {
     "Tomb of the Sun",
     "Sphinx Sprint",
     "Egyptian Empire Dream",
+    "Claim Jumper",
+    "Gilded Fault",
+    "Burrow Bend",
+    "Amethyst Drift",
+    "Powder Keg",
+    "The Long Drop",
+    "Heart of the Mountain",
+    "Magical Mines Nightmare",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -508,14 +516,30 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:sphinx-sprint", -1)).toBe("custom:tomb-of-the-sun");
   expect(stepTrackId("custom:sphinx-sprint", 1)).toBe("custom:egyptian-empire-dream");
   expect(stepTrackId("custom:egyptian-empire-dream", -1)).toBe("custom:sphinx-sprint");
-  expect(stepTrackId("custom:egyptian-empire-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:egyptian-empire-dream");
+  expect(stepTrackId("custom:egyptian-empire-dream", 1)).toBe("custom:claim-jumper");
+  expect(stepTrackId("custom:claim-jumper", -1)).toBe("custom:egyptian-empire-dream");
+  expect(stepTrackId("custom:claim-jumper", 1)).toBe("custom:gilded-fault");
+  expect(stepTrackId("custom:gilded-fault", -1)).toBe("custom:claim-jumper");
+  expect(stepTrackId("custom:gilded-fault", 1)).toBe("custom:burrow-bend");
+  expect(stepTrackId("custom:burrow-bend", -1)).toBe("custom:gilded-fault");
+  expect(stepTrackId("custom:burrow-bend", 1)).toBe("custom:amethyst-drift");
+  expect(stepTrackId("custom:amethyst-drift", -1)).toBe("custom:burrow-bend");
+  expect(stepTrackId("custom:amethyst-drift", 1)).toBe("custom:powder-keg");
+  expect(stepTrackId("custom:powder-keg", -1)).toBe("custom:amethyst-drift");
+  expect(stepTrackId("custom:powder-keg", 1)).toBe("custom:the-long-drop");
+  expect(stepTrackId("custom:the-long-drop", -1)).toBe("custom:powder-keg");
+  expect(stepTrackId("custom:the-long-drop", 1)).toBe("custom:heart-of-the-mountain");
+  expect(stepTrackId("custom:heart-of-the-mountain", -1)).toBe("custom:the-long-drop");
+  expect(stepTrackId("custom:heart-of-the-mountain", 1)).toBe("custom:magical-mines-nightmare");
+  expect(stepTrackId("custom:magical-mines-nightmare", -1)).toBe("custom:heart-of-the-mountain");
+  expect(stepTrackId("custom:magical-mines-nightmare", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:magical-mines-nightmare");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:egyptian-empire-dream",
+    "custom:magical-mines-nightmare",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:egyptian-empire-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:magical-mines-nightmare");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

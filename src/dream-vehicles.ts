@@ -2125,6 +2125,53 @@ const sunChariot = vehicle(
   },
 );
 
+const brimstone = vehicle(
+  "brimstone", "Brimstone",
+  "A horned devil truck with molten exhausts and tire tracks that cool into black rubber.",
+  [0xbf0b22,0xff6725,0x231321,0.85,9],
+  (k)=>{
+    coachwork(k,1.42,-.96);
+    const obsidian=finish(0x210f1c,.27,.66),bone=finish(0xffce89,.36,.25);
+    const lava=new T.MeshStandardMaterial({color:0xff2700,emissive:0xff1400,emissiveIntensity:2});
+    for(const side of sides){
+      // Taper the horns along a curved spine and keep each root on the roof.
+      const spine=new T.CatmullRomCurve3([[.68,1.38,0],[.93,1.62,-.09],[1.24,1.99,-.17],[1.29,2.27,-.34],[1.12,2.68,-.61]].map(([x,y,z])=>new T.Vector3(x*side,y,z)));
+      const horn=new T.TubeGeometry(spine,40,1,28,false);
+      const pos=horn.attributes.position;
+      for(let i=0;i<=40;i++){
+        const center=spine.getPointAt(i/40);
+        for(let j=0;j<=28;j++){
+          const idx=i*29+j;
+          const vertex=new T.Vector3().fromBufferAttribute(pos,idx).sub(center).multiplyScalar(.29*(1-i/41)).add(center);
+          pos.setXYZ(idx,vertex.x,vertex.y,vertex.z);
+        }
+      }
+      horn.computeVertexNormals();
+      k.mesh("roof",horn,[0,0,0],bone);
+      k.oval("roof",[.34,.18,.34],[side*.68,1.46,0],obsidian);
+      k.panel("hood",[.84,.14,.19],[side*.61,.43,2.64],lava).rotation.z=side*.29;
+      k.panel("hood",[.92,.21,.23],[side*.61,.62,2.65],obsidian).rotation.z=side*.29;
+      k.panel("hood",[.19,.075,1.85],[side*.35,.65,1.69],obsidian);
+      k.panel(door(side),[.08,.16,1.87],[side*1.225,.26,-.17],lava).rotation.x=.13;
+      for(let i=0;i<3;i++){
+        k.panel(door(side),[.09,.56,.15],[side*1.25,.29,i*.28-.55],obsidian).rotation.x=-.44;
+      }
+      k.bar("bed",[side*.73,.41,-1.52],[side*1,.95,-2.42],.12,obsidian);
+      for(let i=0;i<2;i++){
+        const x=side*(.52+i*.54);
+        k.bar("bed",[x,.47,-1.51],[x,.48,-2.89],.25,obsidian);
+        k.bar("bed",[x,.48,-2.9],[x,.48,-2.94],.188,lava);
+      }
+      const fin=k.panel("bed",[.13,.62,.96],[side*1.33,1.03,-2.22],k.paint);
+      fin.rotation.x=.36;
+    }
+    for(let i=-3;i<=3;i++)k.mesh("bumper-front",new T.ConeGeometry(.115,.32,24),[i*.218,.27,2.82],bone).rotation.z=Math.PI;
+    k.panel("bed",[2.64,.14,.57],[0,1.05,-2.35],obsidian).rotation.x=.16;
+    k.panel("bed",[2.42,.07,.08],[0,1.075,-2.63],lava);
+    for(let i=-1;i<=1;i++)k.mesh("roof",new T.ConeGeometry(.14,.43,24),[i*.32,1.65,-.48],obsidian).rotation.x=-.48;
+  },
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2149,6 +2196,7 @@ export const DREAM_VEHICLES = [
   turboToaster,
   dataRunner,
   sunChariot,
+  brimstone,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

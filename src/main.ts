@@ -577,7 +577,7 @@ async function boot() {
   function showDreamCarBanner(carName: string) {
     const banner = $("checkpoint-banner");
     const delta = $("checkpoint-delta");
-    banner.querySelector("strong")!.textContent = "DREAM CAR UNLOCKED!";
+    banner.querySelector("strong")!.textContent = carName === "Brimstone" ? "NIGHTMARE CAR UNLOCKED!" : "DREAM CAR UNLOCKED!";
     banner.classList.add("gold");
     banner.hidden = false;
     bannerFiredAt = sim.time;
@@ -589,13 +589,13 @@ async function boot() {
     delta.className = "dream";
     fireConfetti({ colors: GOLD_CONFETTI, count: CONFETTI_COUNT * 6 });
     if (view.renderer.xr.isPresenting)
-      view.xrHud.flash("DREAM CAR UNLOCKED!", carName, sim.time + 2.5);
+      view.xrHud.flash(carName === "Brimstone" ? "NIGHTMARE CAR UNLOCKED!" : "DREAM CAR UNLOCKED!", carName, sim.time + 2.5);
   }
   function showStarBanner(dreamName?: string) {
     const banner = $("checkpoint-banner");
     const delta = $("checkpoint-delta");
     banner.querySelector("strong")!.textContent = dreamName
-      ? "DREAM LEVEL UNLOCKED!"
+      ? dreamName.endsWith("Nightmare") ? "NIGHTMARE UNLOCKED!" : "DREAM LEVEL UNLOCKED!"
       : "GOLD STAR!";
     banner.classList.add("gold");
     banner.hidden = false;
@@ -616,7 +616,7 @@ async function boot() {
     });
     if (view.renderer.xr.isPresenting)
       view.xrHud.flash(
-        dreamName ? "DREAM UNLOCKED!" : "GOLD STAR!",
+        dreamName ? dreamName.endsWith("Nightmare") ? "NIGHTMARE UNLOCKED!" : "DREAM UNLOCKED!" : "GOLD STAR!",
         dreamName ?? "",
         sim.time + 2.5,
       );

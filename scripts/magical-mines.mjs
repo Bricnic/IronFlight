@@ -1,0 +1,602 @@
+// Original heading scores. Each bearing holds through a gallery and blends
+// into the next over a polygonal arc. All dimensions are in game units.
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+const scores = [
+  [
+    "Claim Jumper",
+    120,
+    [0, 38, 78, 51, -9, -62, -28, 17, 69, 41, 5],
+    [3],
+    "Dodge open shafts in the quarry and board the freight lift.",
+  ],
+  [
+    "Gilded Fault",
+    150,
+    [0, -36, -82, -124, -61, 8, 55, 91, 46, 7, -49, -14, 48, 85],
+    [5],
+    "Follow the gold seam through torchlit terraces and mole beds.",
+  ],
+  [
+    "Burrow Bend",
+    180,
+    [0, 43, 91, 130, 84, 22, 63, 114, 62, 0, -58, -87, -32, 7, -42, -96, -58],
+    [2, 12],
+    "Vault two broken galleries and outrun the burrowers.",
+  ],
+  [
+    "Amethyst Drift",
+    210,
+    [
+      0, -58, -18, 33, -12, -76, -111, -68, -6, 53, 114, 81, 25, -28, 20, 77,
+      115, 148, 82, 29,
+    ],
+    [9],
+    "Thread the violet galleries as the walls split open.",
+  ],
+  [
+    "Powder Keg",
+    240,
+    [
+      0, 39, -22, -84, -39, 24, -35, -96, -141, -78, -13, 35, 81, 24, -35, -1,
+      63, 110, 54, -3, 51, 103, 64,
+    ],
+    [6, 15],
+    "Read the skull signs and weave between powder stores.",
+  ],
+  [
+    "The Long Drop",
+    270,
+    [
+      0, -32, 23, 73, 132, 87, 48, 9, 57, 103, 153, 102, 61, 23, -26, -69, -20,
+      31, -21, -76, -121, -69, -28, 27, 78, 31,
+    ],
+    [4, 18, 23],
+    "Climb the shelves, then plunge past three abandoned shafts.",
+  ],
+  [
+    "Heart of the Mountain",
+    300,
+    [
+      0, 54, 101, 60, -7, -61, -113, -57, -8, 29, -20, -75, -126, -81, -24, 35,
+      94, 130, 77, 14, -51, -9, 50, 113, 76, 21, 62, 121, 65,
+    ],
+    [5, 14, 24],
+    "Race through the deepest crystal vaults and escape the swarm.",
+  ],
+  [
+    "Magical Mines Nightmare",
+    180,
+    [0, -31, 17, 56, 20, -19, -54, -13, 37, -9, -61, -26, 26, 67, 19, -32, -7],
+    [4, 12],
+    "Strafe past rolling boulders. Reach the Sunstone on the right to destroy your pursuer.",
+  ],
+];
+const { sin, cos, tan, PI, hypot } = Math;
+const out = "levels/official/magical-mines",
+  orderFile = "levels/official/order.json";
+mkdirSync(out, { recursive: true });
+const order = JSON.parse(readFileSync(orderFile)).filter(
+  (o) => !o.file.includes("/magical-mines/"),
+);
+const distances = [3567, 4698, 5619, 6550, 7478, 8406, 9340, 5636];
+const slug = (name) => name.toLowerCase().replaceAll(" ", "-");
+for (const [
+  n,
+  [name, target, bearings, jumps, description],
+] of scores.entries()) {
+  const day = n === 0,
+    chase = n === 7;
+  const solids = [],
+    prefabs = [],
+    checkpoints = [],
+    pieces = [];
+  const lengths = bearings.map((_, i) => 1 + 0.13 * sin(i * 3.79 + n * 1.4));
+  const arc = bearings
+    .slice(1)
+    .map((a, i) => Math.max(72, Math.abs(a - bearings[i]) * 2.35));
+  const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+  const unit = (distances[n] - sum(arc)) / sum(lengths);
+  let x = 0,
+    y = 0,
+    z = -35,
+    yaw = 0,
+    station = 0;
+  function at(offset, along, up = 0) {
+    return {
+      x: x + cos(yaw) * offset + sin(yaw) * along,
+      y: y + up,
+      z: z + cos(yaw) * along - sin(yaw) * offset,
+      yaw,
+    };
+  }
+  function prop(kind, off, d, h = 0, extra = {}) {
+    prefabs.push({
+      id: kind + "-" + prefabs.length,
+      kind,
+      ...at(off, d, h),
+      ...extra,
+    });
+  }
+  function box(id, kind, off, d, h, w, depth, height, texture, extra = {}) {
+    solids.push({
+      id,
+      kind,
+      ...at(off, d, h),
+      w,
+      d: depth,
+      h: height,
+      color: 0xffffff,
+      texture,
+      ...extra,
+    });
+  }
+  function trigger(id, script, off, d, h, w, depth, height) {
+    box(id, "trigger", off, d, h, w, depth, height, undefined, {
+      script,
+      invisible: true,
+      enableHitbox: false,
+    });
+  }
+  function shaft(id, off, d, w, depth, drop) {
+    box(id + "-floor", "ground", off, d, -drop - 1, w, depth, 2, "mine_rock");
+    for (const side of [-1, 1]) {
+      box(
+        id + "-rim-" + side,
+        "barrier",
+        off + side * (w / 2 + 0.51),
+        d,
+        -drop / 2 - 1,
+        1,
+        depth,
+        drop - 2,
+        "mine_gold",
+      );
+      box(
+        id + "-end-" + side,
+        "barrier",
+        off,
+        d + side * (depth / 2 + 0.51),
+        -drop / 2 - 1,
+        w,
+        1,
+        drop - 2,
+        "mine_rock",
+      );
+    }
+    trigger(
+      id,
+      "shaft.ts",
+      off,
+      d,
+      -drop / 2 - 1.5,
+      w - 0.3,
+      depth - 0.3,
+      drop - 3,
+    );
+  }
+  function advance(d, dy = 0, gap = false, w = 30, off = 0) {
+    pieces.push({ x, y, z, yaw, d, dy, w, off, gap, station });
+    x += sin(yaw) * d;
+    z += cos(yaw) * d;
+    y += dy;
+    station += d;
+  }
+  if (chase) {
+    trigger("Pursuit", "nightmare.ts", 0, 35, 3, 30, 10, 12);
+    prop("nightmare-centipede", 0, 9, 0, { name: "Pursuer", scale: 3 });
+  }
+  for (let i = 0; i < bearings.length; i++) {
+    const last = i === bearings.length - 1;
+    yaw = (bearings[i] * PI) / 180;
+    const length = lengths[i] * unit;
+    const side = (i + n) % 2 === 0 ? 1 : -1,
+      sc = [1, 1.25, 1.5, 1.12][(i + n) % 4];
+    if (!day || last) prop("mine-arch", 0, 13);
+    if (i === 0) advance(35);
+    const span = length - (i === 0 ? 35 : 0);
+    const jump = jumps.includes(i);
+    if (last) {
+      const starSide = chase ? 1 : side;
+      advance(20);
+      const cache = [72, 51, 84, 38, 63, 91, 48, 52][n];
+      prop("gold-star", starSide * 9, cache, 2, { name: "Sunstone" });
+      if (!chase)
+        prop("warning-sign", starSide * 9, cache - 10, 0, { scale: 1.25 });
+      prop("ore-cluster", starSide * 13, cache + 5, 0, { scale: 1.4 });
+      advance(span - 20 - (day ? 18 : 0));
+      if (day) {
+        trigger("Board", "mine-train.ts", 0, 0, 3, 30, 5, 10);
+        prop("mine-train", 0, 0, 0, { name: "Lift" });
+        prop("mine-arch", 0, -37);
+        checkpoints.push({ ...at(0, 95, -65), finish: true });
+        const angle = Math.atan2(67, 95),
+          trackLength = hypot(67, 95);
+        for (const side of [-1, 1]) {
+          box(
+            "rail-" + side,
+            "support",
+            side * 2.68,
+            47.5,
+            -36.25,
+            0.34,
+            trackLength,
+            0.4,
+            undefined,
+            { angle, color: 0x9d9183 },
+          );
+        }
+        for (let tie = 0; tie < 33; tie++)
+          box(
+            "tie-" + tie,
+            "support",
+            0,
+            tie * 3,
+            -3.23 - (tie * 3 * 67) / 95,
+            7,
+            0.58,
+            0.31,
+            "bark_brown_01",
+            { angle },
+          );
+        box(
+          "pit-bed",
+          "ground",
+          0,
+          48,
+          -39.6,
+          30,
+          trackLength + 2,
+          2,
+          "mine_rock",
+          { angle },
+        );
+        box("pit-back", "barrier", 0, 99, -57, 32, 2, 76, "mine_gems");
+        advance(96, -67, true);
+      } else checkpoints.push({ ...at(0, -20, 2), finish: true });
+      break;
+    }
+    if (jump) {
+      advance(span * 0.37);
+      prop("warning-sign", -12, 5);
+      prop("warning-sign", 12, 5);
+      // High-contrast takeoff markers sit above the ramp and have no collision.
+      for (const dir of [-1, 1])
+        for (let j = 0; j < 6; j++) {
+          const dist = 7 + j * 4.8;
+          box(
+            "launch-" + i + "-" + dir + "-" + j,
+            "support",
+            dir * 11,
+            dist,
+            (dist * 4.1) / 36 + 0.055,
+            1.85,
+            2.7,
+            0.07,
+            undefined,
+            {
+              color: j % 2 ? 0xffba30 : 0x19121a,
+              angle: -Math.atan2(4.1, 36),
+              enableHitbox: false,
+            },
+          );
+        }
+      advance(36, 4.1);
+      shaft("chasm-" + i, 0, 6, 30, 12, 85);
+      advance(12, -5.2, true);
+      advance(span * 0.63 - 48);
+    } else if (day && [1, 4, 7, 9].includes(i)) {
+      advance(span * 0.42);
+      const opening = i % 2 ? 18 : 11;
+      shaft(
+        "quarry-" + i,
+        side * (15 - opening / 2),
+        14,
+        opening,
+        28,
+        i % 2 ? 87 : 16,
+      );
+      prop("warning-sign", side * 8, -15);
+      advance(28, 0, false, 30 - opening, (-side * opening) / 2);
+      advance(span * 0.58 - 28);
+    } else {
+      const climb = (i + 2 * n) % 5 === 2;
+      const dy = (climb ? 0.065 : day ? -0.105 : -0.135) * (span - 88);
+      const type = chase
+        ? [
+            "nitro-barrel",
+            "mine-rubble",
+            "boulder",
+            "rock",
+            "skull",
+            "tnt-pile",
+          ][i % 6]
+        : [
+            "nitro-barrel",
+            "mole-hole",
+            "tnt-pile",
+            "mine-rubble",
+            "millipede-wall",
+            "nitro-barrel",
+            "tnt-pile",
+          ][(i + n * 2) % 7];
+      const hazard = day && type === "millipede-wall" ? "tnt-pile" : type;
+      advance(20);
+      const len = span - 88;
+      const height = (d) => (dy * d) / len;
+      if (hazard === "rock")
+        box(
+          "block-" + i,
+          "barrier",
+          side * 3,
+          len * 0.5,
+          height(len * 0.5) + 4,
+          14,
+          6,
+          11,
+          "mine_rock",
+        );
+      else if (hazard === "millipede-wall")
+        prop(hazard, side * 14, len * 0.54, height(len * 0.54) - 2, {
+          yaw: yaw - (side * PI) / 2,
+          scale: 1.25,
+        });
+      else if (hazard === "boulder")
+        prop(hazard, side * 8, len * 0.5, height(len * 0.5), {
+          yaw: yaw - (side * PI) / 2,
+        });
+      else {
+        if (["nitro-barrel", "tnt-pile"].includes(hazard)) {
+          prop(
+            "warning-sign",
+            side * 10,
+            len * 0.5 - 32,
+            height(len * 0.5 - 32),
+          );
+          if (hazard === "nitro-barrel" || i % 2 === 0)
+            prop(hazard, side * 12, len * 0.5, height(len * 0.5), {
+              scale: 1.25,
+              angle: -Math.atan2(dy, len),
+            });
+        }
+        prop(
+          hazard,
+          side * 1.2,
+          len * 0.5,
+          height(len * 0.5),
+          hazard === "skull" ? {} : { scale: sc, angle: -Math.atan2(dy, len) },
+        );
+      }
+      advance(len, dy);
+      advance(68);
+    }
+    if (i % 2 === n % 2 || i === 0) checkpoints.push(at(0, -32, 2));
+    const delta = ((bearings[i + 1] - bearings[i]) * PI) / 180,
+      steps = Math.ceil(arc[i] / 22);
+    for (let j = 0; j < steps; j++) {
+      yaw =
+        ((bearings[i] + ((bearings[i + 1] - bearings[i]) * (j + 0.5)) / steps) *
+          PI) /
+        180;
+      advance(arc[i] / steps);
+    }
+  }
+  const finishY = checkpoints.at(-1).y;
+  // Clip both ends to the common angle bisector, including the wall offsets.
+  let nextTorch = 10,
+    nextVein = 30,
+    nextArch = 100;
+  for (const [k, p] of pieces.entries()) {
+    ({ x, y, z, yaw } = p);
+    const { d, dy, off, w, gap } = p;
+    const a = tan((yaw - (pieces[k - 1]?.yaw ?? yaw)) / 2);
+    const b = tan(((pieces[k + 1]?.yaw ?? yaw) - yaw) / 2);
+    function slab(
+      id,
+      kind,
+      c,
+      width,
+      bottom,
+      h,
+      texture,
+      slope = 0,
+      color = 0xffffff,
+    ) {
+      const depth = hypot(d, slope),
+        angle = -Math.atan2(slope, d);
+      const loc = at(
+        c,
+        d / 2 - (h / 2) * sin(angle),
+        bottom + (h / 2) * (1 - cos(angle)),
+      );
+      const edge = (sign, end) => ({
+        x: (sign * width) / 2,
+        z: end
+          ? depth / 2 - (c + (sign * width) / 2) * b
+          : -depth / 2 + (c + (sign * width) / 2) * a,
+      });
+      solids.push({
+        id,
+        kind,
+        ...loc,
+        w: width,
+        h,
+        d: depth,
+        color,
+        texture,
+        angle,
+        ...(a || b
+          ? {
+              footprint: [
+                edge(-1, false),
+                edge(1, false),
+                edge(1, true),
+                edge(-1, true),
+              ],
+            }
+          : {}),
+      });
+    }
+    if (!gap)
+      slab(
+        "lane-" + k,
+        dy > 0 ? "ramp" : "road",
+        off,
+        w,
+        dy / 2 - 0.6,
+        1.2,
+        day ? "mine_dirt" : "mine_rock",
+        dy,
+        day ? 0xffebcf : 0xb3a6a1,
+      );
+    const tunnel = !day || k >= pieces.length - 3;
+    for (const side of [-1, 1]) {
+      const tex = ["mine_dirt", "mine_rock", "mine_gold", "mine_gems"][
+        (Math.floor(p.station / 210) + n + (side === 1 ? 1 : 0)) % 4
+      ];
+      const top = tunnel ? Math.max(0, dy) + 23 : Math.max(0, dy) + 1.3;
+      const base = Math.min(0, dy) - 3;
+      if (!tunnel) {
+        slab(
+          "bank-" + k + "-" + side,
+          "ground",
+          side * 52,
+          70,
+          dy / 2 - 2.9,
+          5,
+          "mine_dirt",
+          dy,
+          0xc5a377,
+        );
+      }
+      slab(
+        "wall-" + k + "-" + side,
+        "barrier",
+        side * (tunnel ? 16 : 17),
+        tunnel ? 2 : 4,
+        (top + base) / 2,
+        top - base,
+        tunnel ? tex : "mine_dirt",
+      );
+    }
+    // Flanking timbers, cable runs and stalactites break up the gallery silhouette.
+    if (tunnel && !gap && d > 10) {
+      for (const dir of [-1, 1]) {
+        const pitch = -Math.atan2(dy, d);
+        for (const h of [1.05, 1.53]) {
+          box(
+            "pipe-" + k + "-" + dir + "-" + h,
+            "support",
+            dir * 14.73,
+            d / 2,
+            dy / 2 + h,
+            0.32,
+            hypot(d, dy) - 0.06,
+            0.25,
+            undefined,
+            {
+              angle: pitch,
+              enableHitbox: false,
+              color: h > 1.1 ? 0xb38246 : 0x422b27,
+            },
+          );
+        }
+        if (d > 48) {
+          for (let dist = 17; dist < d; dist += 33) {
+            prop(
+              "ore-cluster",
+              dir * (11.5 + sin(k + dist)),
+              dist,
+              22 + (dy * dist) / d,
+              {
+                scale: 1 + 0.6 * Math.cos(k * 2 + dist),
+                angle: PI,
+                yaw: yaw + dist,
+              },
+            );
+          }
+        }
+      }
+    }
+    if (tunnel)
+      slab(
+        "vault-" + k,
+        "support",
+        0,
+        34,
+        dy / 2 + 23,
+        2.2,
+        "mine_rock",
+        dy,
+        0x827499,
+      );
+    while (nextTorch < p.station + d) {
+      const dist = nextTorch - p.station;
+      if (tunnel)
+        for (const side of [-1, 1])
+          prop("mine-torch", side * 14.5, dist, 4 + (dist * dy) / d, {
+            yaw: yaw - (side * PI) / 2,
+          });
+      nextTorch += 20;
+    }
+    while (nextVein < p.station + d) {
+      const dist = nextVein - p.station,
+        side = sin(nextVein) > 0.1 ? 1 : -1;
+      if (!tunnel) {
+        for (const dir of [-1, 1])
+          prop(
+            "ore-cluster",
+            dir * (24 + 4 * cos(nextVein)),
+            dist,
+            (dy * dist) / d - 1.3,
+            { scale: 3.8 + 1.45 * sin(k + dir), yaw: yaw + k },
+          );
+      }
+      if (!gap && w === 30 && nextVein > 38)
+        prop("ore-cluster", side * 13.9, dist, (dy * dist) / d - 0.2, {
+          scale: 1.25 + 0.42 * sin(nextVein * 0.24),
+          yaw: yaw + nextVein,
+        });
+      nextVein += 47 + (k % 4) * 6;
+    }
+    while (nextArch < p.station + d) {
+      const dist = nextArch - p.station;
+      if (tunnel && !gap && dist > 6 && dist < d - 6)
+        prop("mine-arch", 0, dist, (dy * dist) / d);
+      nextArch += 115;
+    }
+  }
+  const level = {
+    name,
+    mode: "race",
+    backgroundTemplate: day ? "pastoral-hills" : "magical-mines",
+    forceNight: !day,
+    underground: !day,
+    fallY: Math.min(...solids.map((s) => s.y - s.h / 2)) - 12,
+    spawn: { x: 0, y: 2.1, z: 0, yaw: 0 },
+    checkpoints,
+    solids,
+    prefabs,
+    medals: {
+      gold: Math.ceil(target * 1.12),
+      silver: Math.ceil(target * 1.33),
+      bronze: Math.ceil(target * 1.65),
+    },
+  };
+  const json = JSON.stringify(level, (_, v) =>
+    typeof v === "number" ? +v.toFixed(6) : v,
+  );
+  writeFileSync(out + "/" + name + ".json", json + "\n");
+  order.push({
+    file: "/official/magical-mines/" + name + ".json",
+    thumbnail: "/tracks/" + slug(name) + ".png",
+    description,
+  });
+  console.log(
+    name,
+    Math.round(station),
+    Math.round(finishY),
+    solids.length,
+    prefabs.length,
+  );
+}
+writeFileSync(orderFile, JSON.stringify(order, null, 2) + "\n");

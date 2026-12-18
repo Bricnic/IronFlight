@@ -24,7 +24,8 @@ export type CollectionId =
   | "clockwork-kingdom"
   | "kitchen-catastrophe"
   | "digital-dimension"
-  | "egyptian-empire";
+  | "egyptian-empire"
+  | "magical-mines";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -423,6 +424,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:egyptian-empire-dream",
     ],
     dream: "custom:egyptian-empire-dream",
+  },
+  {
+    id: "magical-mines",
+    name: "Magical Mines",
+    theme: "Ride the lift into torchlit gold seams, leap broken shafts and escape the centipede.",
+    art: "/collections/magical-mines.jpg",
+    trackIds: [
+      "custom:claim-jumper",
+      "custom:gilded-fault",
+      "custom:burrow-bend",
+      "custom:amethyst-drift",
+      "custom:powder-keg",
+      "custom:the-long-drop",
+      "custom:heart-of-the-mountain",
+      "custom:magical-mines-nightmare",
+    ],
+    dream: "custom:magical-mines-nightmare",
   },
 ];
 

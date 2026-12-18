@@ -50,8 +50,8 @@ function goldRun(trackId: string) {
   };
 }
 
-it("covers all 157 official levels in 23 collections with no duplicates", () => {
-  expect(LEVEL_COLLECTIONS).toHaveLength(23);
+it("covers all 165 official levels in 24 collections with no duplicates", () => {
+  expect(LEVEL_COLLECTIONS).toHaveLength(24);
   expect(LEVEL_COLLECTIONS.map((c) => c.name)).toEqual([
     "Sweet Celebrations",
     "Winter Wonderland",
@@ -76,10 +76,11 @@ it("covers all 157 official levels in 23 collections with no duplicates", () => 
     "Kitchen Catastrophe",
     "Digital Dimension",
     "Egyptian Empire",
+    "Magical Mines",
   ]);
   const ids = collectionOrderIds();
-  expect(ids).toHaveLength(157);
-  expect(new Set(ids).size).toBe(157);
+  expect(ids).toHaveLength(165);
+  expect(new Set(ids).size).toBe(165);
   expect(new Set(ids)).toEqual(new Set(officialTracks.map((t) => t.id)));
   for (const track of officialTracks)
     expect(collectionForTrack(track.id)?.trackIds).toContain(track.id);
@@ -93,7 +94,7 @@ it("ships one artwork file per collection", () => {
 });
 
 it("stores every official file level in a collection subfolder", () => {
-  expect(officialFileTracks).toHaveLength(149);
+  expect(officialFileTracks).toHaveLength(157);
   for (const track of officialFileTracks) {
     expect(track.sourceFile?.startsWith("levels/official/")).toBe(true);
     const rel = track.sourceFile!.slice("levels/official/".length);
@@ -201,7 +202,7 @@ it("pins every declared dream level last in its collection", () => {
   for (const c of LEVEL_COLLECTIONS) {
     if (!c.dream) continue;
     expect(c.trackIds.at(-1)).toBe(c.dream);
-    expect(getTrack(c.dream).name).toBe(`${c.name} Dream`);
+    expect(getTrack(c.dream).name).toBe(c.id==="magical-mines"?"Magical Mines Nightmare":`${c.name} Dream`);
   }
 });
 
@@ -220,8 +221,8 @@ it("steps through unlocked levels only, with wraparound", () => {
   const unlocked = new Set(
     LEVEL_COLLECTIONS.flatMap((c) => unlockedIds(c, scores)),
   );
-  // Fresh save: 2 per collection x 23 = 46 unlocked.
-  expect(unlocked.size).toBe(46);
+  // Fresh save: 2 per collection x 24 = 48 unlocked.
+  expect(unlocked.size).toBe(48);
   // Locked tracks are skipped: dungeon (spooky #1, unlocked) next-unlocked
   // is haunted-hollow (spooky #2), not pumpkin-pass (spooky #3, locked).
   expect(stepUnlockedTrackId("custom:dungeon", 1, unlocked)).toBe(
@@ -299,14 +300,15 @@ it("steps through unlocked levels only, with wraparound", () => {
   expect(stepUnlockedTrackId("custom:memory-leak", 1, unlocked)).toBe(
     "custom:pharaohs-freeway",
   );
+  expect(stepUnlockedTrackId("custom:scarab-sprint", 1, unlocked)).toBe("custom:claim-jumper");
   // Wraparound stays inside the unlocked set: last unlocked
-  // (scarab-sprint, Egypt #2) wraps to the first
+  // (Gilded Fault, Magical Mines #2) wraps to the first
   // (birthday-cake-circuit, Sweet #1).
-  expect(stepUnlockedTrackId("custom:scarab-sprint", 1, unlocked)).toBe(
+  expect(stepUnlockedTrackId("custom:gilded-fault", 1, unlocked)).toBe(
     "custom:birthday-cake-circuit",
   );
   let at: string | undefined;
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 48; i++) {
     at = stepUnlockedTrackId(at, 1, unlocked);
     expect(unlocked.has(at)).toBe(true);
   }

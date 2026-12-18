@@ -2,12 +2,14 @@ import type { Track } from "./tracks";
 import type { Medal, TrackRun } from "./track-run";
 type RunSnapshot = ReturnType<TrackRun["snapshot"]>;
 export function modeLabel(track: Track) {
+  if(track.id==="custom:magical-mines-nightmare")return "Nightmare";
   if (track.mode === "arena") return `${track.limit}s COLLECTION`;
   if (track.mode === "demolition") return "DEMOLITION";
   if (track.controls === "strafe") return "SLIDE RUN";
   return track.legacy ? "STUNT RACE" : "CHECKPOINT RACE";
 }
 export function objectiveCopy(track: Track) {
+  if(track.id==="custom:magical-mines-nightmare")return "Strafe left and right. Collect the star on the right to destroy the centipede.";
   if (track.mode === "arena")
     return track.collectibles.length &&
       track.collectibles.every((p) => p.kind === "chest")

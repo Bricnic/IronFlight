@@ -1,3 +1,4 @@
+import { BrimstoneTrail } from "./brimstone";
 import { MineView } from "./mine-view";
 import { setObjectHelpVisibility, objectHelpStats } from "./object-help";
 import { activeCustomization, applyCustomization } from "./customizations";
@@ -70,6 +71,7 @@ export class GameView {
   private burningCoals = new BurningCoalsView();
   private fragileIce = new FragileIceView();
   private comic = new ComicView();
+  private embers=new BrimstoneTrail();
   private mineView = new MineView();
   private dungeon = new DungeonView();
   private prefabLights = new PrefabLights();
@@ -144,6 +146,7 @@ export class GameView {
       this.comic,
       this.resizedPrefabs,
       this.dungeon,
+      this.embers,
       this.mineView,
       this.prefabLights,
       this.fairground,
@@ -961,7 +964,8 @@ export class GameView {
       root.y,
     );
     this.loop.update(s.time);
-    this.skids.update(s.skidStrokes);
+    this.skids.update(s.skidStrokes,s.time);
+    this.embers.update(s,root,q);
     this.fire.update(
       s,
       s.parts.get("chassis-front")?.body

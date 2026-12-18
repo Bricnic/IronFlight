@@ -281,7 +281,7 @@ export class Simulation {
   steeringAngle = 0;
   boostTicks = 0;
   hammerPhase = 0;
-  skidStrokes: { wheel: number; points: Vector3[] }[] = [];
+  skidStrokes: { wheel: number; points: Vector3[]; heat?:number[] }[] = [];
   private activeSkids = new Map<number, number>();
   loopApex = false;
   loopCompleted = false;
@@ -1591,12 +1591,14 @@ export class Simulation {
       if (index === undefined) {
         index = this.skidStrokes.length;
         this.activeSkids.set(i, index);
-        this.skidStrokes.push({ wheel: i, points: [] });
+        this.skidStrokes.push({ wheel: i, points: [], ...(this.vehicleId==="brimstone" && {heat:[]}) });
       }
       const points = this.skidStrokes[index].points;
       const p = new Vector3().copy(point).add(new Vector3(0, 0.025, 0));
-      if (!points.length || points[points.length - 1].distanceTo(p) > 0.16)
+      if (!points.length || points[points.length - 1].distanceTo(p) > 0.16) {
         points.push(p);
+        this.skidStrokes[index].heat?.push(this.time);
+      }
     }
   }
   private resolveLanding(incoming: Vector3, impact: number) {
