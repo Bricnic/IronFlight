@@ -160,6 +160,12 @@ export class MineView extends T.Group {
         Math.abs(p.x - pos.x) < 225 &&
         Math.abs(p.z - pos.z) < 225 &&
         !s.mines.broken.has(p.id);
+      if (p.kind === "magic-portal" || p.kind === "magic-portal-exit") {
+        model.visible &&= s.magicPortals;
+        if (model.visible)
+          model.getObjectByName("portal-orbit")!.rotation.z =
+            t * (p.kind === "magic-portal" ? 1.35 : -1.35);
+      }
       if (p.kind === "nightmare-centipede" && nm) {
         model.visible = !nm.done && nm.cinematic < 3.24;
         model.position.copy(nm.head);

@@ -680,6 +680,12 @@ export class EditorStore {
         }
       }
     }
+    if ("name" in patch && current.kind === "prefab" && current.item.kind === "magic-portal-exit") {
+      const exit = current.item;
+      for (const entry of this.level.prefabs)
+        if (entry.kind === "magic-portal" && entry.destination === (exit.name || exit.id))
+          entry.destination = typeof patch.name === "string" && patch.name || exit.id;
+    }
     Object.assign(current.item, patch);
     if (
       (typeof patch.x === "number" || typeof patch.z === "number" || "order" in patch) &&

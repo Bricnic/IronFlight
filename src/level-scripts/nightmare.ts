@@ -35,6 +35,14 @@ export class Nightmare {
     this.distance = 26;
     this.lateral = 0;
   }
+  relocate(car: Vector3, yaw: number) {
+    // Reacquire the road on the next step without changing the pursuit gap.
+    this.last = undefined;
+    this.lateral = 0;
+    this.yaw = yaw;
+    this.head.copy(car).addScaledVector(forward(yaw), -this.distance);
+    this.head.y -= 1.85;
+  }
   drive(s: Simulation, input: Input): Input {
     if (this.frozen) return {};
     if (this.done || !this.roads.length || s.status !== "driving") return input;

@@ -83,3 +83,45 @@ test("Advanced keeps triggers and resizable hurtboxes out of Preview", async ({
   await field("invisible").check();
   expect((await probe()).prefabs.some((o) => o.id === p.id)).toBe(false);
 });
+
+test("Magic portals default off, save the toggle and link the editor to a named exit or random", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.__game);
+  await page.keyboard.press("Backquote");
+  const toggle = page.getByRole("checkbox", { name: "Magic portals" });
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await page.reload();
+  await page.waitForFunction(() => !!window.__game);
+  await page.keyboard.press("Backquote");
+  await expect(toggle).toBeChecked();
+  await page.getByRole("button", { name: "Reset tuning", exact: true }).click();
+  await expect(toggle).not.toBeChecked();
+  await page.keyboard.press("Backquote");
+  await page.getByRole("button", { name: "Level editor", exact: true }).click();
+  await page.locator("#editor-name").fill("Portal links");
+  await page.locator("#editor-new").click();
+  const add = async (kind: string) => {
+    await page.locator("#editor-prefab-search").fill(kind);
+    await page
+      .locator('#editor-prefab-picker button[data-kind="' + kind + '"]')
+      .click();
+    await page.locator("#editor-add-prefab").click();
+  };
+  await add("magic-portal-exit");
+  const name = page.locator('#editor-props [data-prop="name"]');
+  await name.fill("Gate A");
+  await name.dispatchEvent("change");
+  await add("magic-portal");
+  const dest = page.getByRole("combobox", { name: "Portal destination" });
+  await expect(dest).toHaveValue("random");
+  await dest.selectOption("Gate A");
+  const selected = () =>
+    page.evaluate(() => window.__game!.editor().selectedObject!.destination);
+  expect(await selected()).toBe("Gate A");
+  await dest.selectOption("random");
+  expect(await selected()).toBe("random");
+});

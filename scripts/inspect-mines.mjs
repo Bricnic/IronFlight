@@ -74,7 +74,19 @@ try {
           );
           s.previousPosition.copy(s.body.translation());
         }
-        if (shot.startsWith("brimskid")) {
+        s.magicPortals = shot.startsWith("portal");
+        if (s.magicPortals) {
+          const p = l.prefabs.find(
+            (p) =>
+              p.kind ===
+              (shot === "portal-exit" ? "magic-portal-exit" : "magic-portal"),
+          );
+          place(p, p.yaw, 22);
+          if (s.scripts.nightmare) {
+            s.scripts.nightmare.reset();
+            s.run(0.03);
+          }
+        } else if (shot.startsWith("brimskid")) {
           for (let j = 0; j < 225; j++)
             s.step({
               throttle: 1,

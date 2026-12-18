@@ -1,5 +1,6 @@
 import { CAR_SOLVER, PASS_THROUGH_CAR, allowsDamage } from "./contacts";
 import { LevelScripts } from "./level-scripts";
+import { MagicPortals } from "./magic-portals";
 import { MineHazards } from "./mine-hazards";
 import { ComicPhysics } from "./comic-physics";
 import { solidContainsXZ, twiceArea } from "./solid-clip";
@@ -180,6 +181,7 @@ export class Simulation {
   guidedPipe!: GuidedPipe;
   fairground!: Fairground;
   ghosts!: GhostSwarm;
+  magicPortals = false;
   ghostsEnabled = true;
   /** Debug silly feature: mailbox deaths shrink the respawned truck. */
   mailboxCorruptionEnabled = false;
@@ -189,6 +191,7 @@ export class Simulation {
   mailboxDeathPending = false;
   axes!: AxeArray;
   scripts!: LevelScripts;
+  portals!: MagicPortals;
   mines!: MineHazards;
   slide!: SlideSystems;
   props!: Destructibles;
@@ -708,6 +711,7 @@ export class Simulation {
     this.ghosts = new GhostSwarm(prefabSim);
     this.axes = new AxeArray(prefabSim);
     this.scripts = new LevelScripts(this.courseTrack?.custom);
+    this.portals = new MagicPortals(this.courseTrack?.custom);
     this.mines = new MineHazards(this.courseTrack?.custom);
     this.slide = new SlideSystems(prefabSim);
     const resizedGroups = new Map<number, import("./custom-level").CustomPrefab[]>();
@@ -1483,6 +1487,7 @@ export class Simulation {
       }
     }
     this.mines.step(this);
+    if (this.magicPortals && this.portals.step(this)) this.activeSkids.clear();
     this.trackRun?.step(
       DT,
       this.previousPosition,

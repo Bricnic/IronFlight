@@ -13,6 +13,7 @@ import {
   loadProgressFont,
   saveProgressFont,
 } from "./progress-font";
+const PORTALS_KEY = "iron-flight-magic-portals";
 const GHOSTS_KEY = "iron-flight-graveyard-ghosts";
 const CORRUPTION_KEY = "iron-flight-mailbox-corruption";
 const STORAGE_KEY = "iron-flight-playtest-tuning-v3";
@@ -33,6 +34,7 @@ export async function createDebugMenu(sim: Simulation) {
     } catch {}
   }
   try {
+    sim.magicPortals = localStorage.getItem(PORTALS_KEY) === "true";
     sim.ghostsEnabled = localStorage.getItem(GHOSTS_KEY) !== "false";
     sim.mailboxCorruptionEnabled =
       localStorage.getItem(CORRUPTION_KEY) === "true";
@@ -80,6 +82,16 @@ export async function createDebugMenu(sim: Simulation) {
   accessToggle.addEventListener("change", () =>
     setAllowLockedContent(accessToggle.checked),
   );
+  const portalLabel = document.createElement("label");
+  portalLabel.className = "debug-toggle";
+  portalLabel.htmlFor = "debug-magic-portals";
+  portalLabel.innerHTML = '<span>Magic portals</span><input id="debug-magic-portals" type="checkbox">';
+  accessLabel.after(portalLabel);
+  const portalToggle = portalLabel.querySelector("input")!;
+  portalToggle.onchange = () => {
+    sim.magicPortals = portalToggle.checked;
+    sync();
+  };
   const ghostToggle = menu.querySelector<HTMLInputElement>("#debug-ghosts")!;
   const setGhostsEnabled = (enabled: boolean) => {
     sim.ghostsEnabled = enabled;
@@ -151,6 +163,7 @@ export async function createDebugMenu(sim: Simulation) {
   };
   const sync = () => {
     paintLevelPath();
+    portalToggle.checked = sim.magicPortals;
     ghostToggle.checked = sim.ghostsEnabled;
     corruptionToggle.checked = sim.mailboxCorruptionEnabled;
     paintFont();
@@ -172,6 +185,7 @@ export async function createDebugMenu(sim: Simulation) {
     syncColors(sim.tuning);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(sim.tuning));
+      localStorage.setItem(PORTALS_KEY, String(sim.magicPortals));
       localStorage.setItem(GHOSTS_KEY, String(sim.ghostsEnabled));
       localStorage.setItem(
         CORRUPTION_KEY,
@@ -227,6 +241,7 @@ export async function createDebugMenu(sim: Simulation) {
           replaceDefaults(await response.json());
         }
         sim.setTuning(DEFAULT_TUNING);
+        sim.magicPortals = false;
         setGhostsEnabled(true);
         setCorruptionEnabled(false);
         setProgressFont(PROGRESS_FONT_DEFAULT);

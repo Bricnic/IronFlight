@@ -941,6 +941,20 @@ export function createLevelEditor(
     objectName.placeholder = "Automatic name";
     objectName.addEventListener("change", () => store.renameSelected(objectName.value));
     objectNameRow.append(objectName); props.append(objectNameRow);
+    if (current.kind === "prefab" && item.kind === "magic-portal") {
+      const row = el("label", { class: "prop-row" }, "Destination ");
+      const dest = el("select", { "data-prop": "destination", "aria-label": "Portal destination" });
+      dest.append(el("option", { value: "random" }, "random"));
+      for (const exit of level.prefabs.filter(p => p.kind === "magic-portal-exit")) {
+        const name = exit.name || exit.id;
+        dest.append(el("option", { value: name }, name));
+      }
+      dest.value = current.item.destination ?? "random";
+      dest.onchange = () => store.updateSelected({ destination: dest.value });
+      row.append(dest);
+      props.append(row);
+      props.append(el("p", { class: "prop-hint" }, "Enable Magic portals in the debug menu to drive through. Random chooses any exit."));
+    }
     for (const key of ["x", "y", "z"]) {
       // Optional heights have their own field below, even when already set.
       if (

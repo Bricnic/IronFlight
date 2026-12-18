@@ -8,6 +8,8 @@ export const mineKinds = [
   "mine-torch",
   "ore-cluster",
   "mine-train",
+  "magic-portal",
+  "magic-portal-exit",
   "mine-arch",
   "quarry-bluff",
   "nightmare-centipede",
@@ -866,6 +868,8 @@ export interface CustomSolid extends ContactSettings {
   pianoKey?: number;
 }
 export interface CustomPrefab extends ContactSettings {
+  /** Name of a magic-portal-exit. Omit or use "random" to sample all exits. */
+  destination?: string;
   showHurtbox?: boolean;
   hurtX?: number;
   hurtY?: number;
@@ -1194,7 +1198,16 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     prefabs.map((p) => p?.id),
     "prefab",
   );
+  const exits = new Set<string>();
+  for (const p of prefabs) if (p?.kind === "magic-portal-exit") {
+    const key = p.name || p.id;
+    check(errors, key !== "random" && !exits.has(key), "Portal exits need unique names other than random");
+    exits.add(key);
+  }
   for (const [i, p] of prefabs.entries()) {
+    if (p?.destination !== undefined)
+      check(errors, p.kind === "magic-portal" && (p.destination === "random" || exits.has(p.destination)),
+        `Unknown portal destination on ${p.id}`);
     check(
       errors,
       (PREFAB_KINDS as readonly string[]).includes(p?.kind),

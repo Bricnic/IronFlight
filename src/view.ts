@@ -109,6 +109,7 @@ export class GameView {
   appliedPaint = { fills: 0, dabs: 0 };
   private labFloor = new T.Group();
   private snapCamera = true;
+  private lastPortalUse = -Infinity;
   private hazards = new T.Group();
   private arena = new T.Group();
   private course = new T.Group();
@@ -1074,6 +1075,10 @@ export class GameView {
       elapsed = Math.max(0, renderTime - this.lastCameraTime);
     this.lastCameraTime = renderTime;
     const debris = s.parts.get("chassis-front")?.body;
+    if (this.lastPortalUse !== s.portals.lastUse) {
+      this.lastPortalUse = s.portals.lastUse;
+      this.snapCamera = true;
+    }
     const presenting = this.renderer.xr.isPresenting;
     const follow = presenting ? this.xrChase : this.chase;
     // QA overhead shots freeze the chase camera via window.__captureFreeze.

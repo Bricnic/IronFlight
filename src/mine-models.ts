@@ -100,7 +100,55 @@ export function mineModel(kind: string, lightColor?: number) {
     box(0, y - 0.52, z, 0.115, 0.33, 0.17, ivory);
     ball(0, y - 0.21, z - 0.127, 0.069, 0.1, 0.04, black);
   }
-  if (kind === "tnt-pile") {
+  if (kind === "magic-portal" || kind === "magic-portal-exit") {
+    const exit = kind === "magic-portal-exit";
+    const glow = new T.MeshBasicMaterial({ color: exit ? 0xffc75a : 0x46fff7 });
+    const crystal = paint(exit ? 0xff6f22 : 0x6935ff, 0.22, 1.5);
+    const orbit = new T.Group();
+    orbit.name = "portal-orbit";
+    orbit.position.y = 4.6;
+    root.add(orbit);
+    const jewels = tools(orbit);
+    for (const [radius, thickness, material] of [
+      [6.34, 0.32, iron],
+      [6.55, 0.13, brass],
+      [6.03, 0.115, glow],
+      [5.76, 0.055, crystal],
+    ] as const)
+      mesh(new T.TorusGeometry(radius, thickness, 12, 96), material, 0, 4.6, 0);
+    for (let i = 0; i < 18; i++) {
+      const theta = (2 * pi * i) / 18;
+      const stone = jewels.mesh(
+        new T.OctahedronGeometry(0.55, 1),
+        i % 3 ? crystal : glow,
+        6.37 * Math.cos(theta),
+        6.37 * Math.sin(theta),
+        0,
+      );
+      stone.scale.set(i % 3 ? 0.92 : 1.64, 0.66, 0.96);
+      stone.rotation.z = theta;
+    }
+    // Tapering spiral trails leave the road and traffic ahead visible.
+    for (let arm = 0; arm < 3; arm++)
+      for (let i = 0; i < 17; i++) {
+        const theta = (arm * 2 * pi) / 3 + i * 0.103;
+        const r = 5.64 - i * 0.088;
+        const size = 0.135 - i * 0.006;
+        const mote = jewels.mesh(
+          new T.IcosahedronGeometry(size),
+          i % 2 ? glow : crystal,
+          r * Math.cos(theta),
+          r * Math.sin(theta),
+          -0.1,
+        );
+        mote.scale.y = 1.62;
+        mote.rotation.z = theta;
+      }
+    for (const sign of [-1, 1]) {
+      box(sign * 5.22, 0.52, 0, 1.65, 1.06, 1.95, iron);
+      box(sign * 5.22, 0.64, 0, 1.77, 0.18, 2.02, glow);
+    }
+  } else if (kind === "tnt-pile") {
     for (let layer = 0; layer < 3; layer++)
       for (let j = 0; j < 4 - layer; j++) {
         const x = (j - (3 - layer) / 2) * 0.91,

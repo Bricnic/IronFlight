@@ -247,6 +247,8 @@ const VIEW_EXEMPT = new Map<string, string>([
  */
 const PHYSICS_EXEMPT = new Map<string, string>([
   ["quarry-bluff", "NO_COLLIDERS: rock backdrop beyond the quarry walls"],
+  ["magic-portal", "CODE: the aperture sweep rotates into local space (magic-portals.test.ts)"],
+  ["magic-portal-exit", "CODE: turns the car and its velocity to face exit yaw (magic-portals.test.ts)"],
   ["mine-torch", "NO_COLLIDERS: decorative light"],
   ["mine-arch", "NO_COLLIDERS: timber mounted outside the road"],
   ["ore-cluster", "NO_COLLIDERS: decorative mineral formation"],
