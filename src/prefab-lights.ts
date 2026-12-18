@@ -2,6 +2,8 @@ import * as T from "three";
 import { prefabY, type CustomPrefab, type CustomSolid } from "./custom-level";
 
 const DEFAULTS: Record<string, { lumens: number; color: number; height: number }> = {
+  // 50,000 lux at one unit (isotropic power = 4 pi times intensity).
+  "mine-torch": {lumens: 4*Math.PI*50000, color:0xff973e,height:1.37},
   "cave-fairy": { lumens: 150, color: 0xff6fe0, height: 0 },
   firefly: { lumens: 150, color: 0xffd23b, height: 0 },
   "glow-mushroom": { lumens: 500, color: 0x4ff5e0, height: 2.6 },
@@ -34,7 +36,9 @@ export class PrefabLights extends T.Group {
     const sources = objects.flatMap(({ object: p, kind }) => {
       if(p.invisible) return [];
       const settings = prefabLightSettings(p); if (settings.lumens <= 0) return [];
-      const anchor = anchorFor?.(p.id, kind);
+      const torch=p.kind==="mine-torch";
+      if(torch && ((p.x-focus.x)**2+(p.z-focus.z)**2)>85**2)return [];
+      const anchor = torch ? undefined : anchorFor?.(p.id, kind);
       if (anchor && !anchor.visible) return [];
       const origin = kind === "prefab" ? anchor?.getObjectByName("prefab-light-origin") : undefined;
       const height = kind === "solid" ? (p as CustomSolid).h / 2 + 0.15 : settings.height;
@@ -42,7 +46,8 @@ export class PrefabLights extends T.Group {
         ? anchor.localToWorld(new T.Vector3(0, height, 0))
         : kind === "solid" ? new T.Vector3(0, height, 0).applyEuler(new T.Euler(p.angle ?? 0, p.yaw ?? 0, p.roll ?? 0, "YXZ")).add(new T.Vector3(p.x, p.y, p.z))
         : new T.Vector3(p.x, prefabY(p as CustomPrefab) + height * ((p as CustomPrefab).resizeScale ?? 1), p.z);
-      return [{ id: p.id, position, ...settings }];
+      if(torch) position.add(new T.Vector3(Math.sin(p.yaw??0)*.83,0,Math.cos(p.yaw??0)*.83));
+      return [{ id: p.id, position, torch, ...settings }];
     }).sort((a, b) => a.position.distanceToSquared(focus) - b.position.distanceToSquared(focus)).slice(0, PrefabLights.capacity);
     while (this.pool.length < sources.length) {
       const light = new T.PointLight(0xffffff, 0, 40, 2);
@@ -53,7 +58,8 @@ export class PrefabLights extends T.Group {
       if (!source) return;
       light.userData.prefabId = source.id;
       light.position.copy(source.position); light.color.setHex(source.color); light.power = source.lumens;
-      light.distance = Math.max(12, Math.min(80, Math.sqrt(source.lumens) * 2));
+      light.decay=source.torch?4.4:2;
+      light.distance = source.torch?30:Math.max(12, Math.min(80, Math.sqrt(source.lumens) * 2));
     });
   }
   inspect() {

@@ -1,3 +1,5 @@
+import { mineModel } from "./mine-models";
+import { isMine } from "./custom-level";
 import * as T from "three";
 import { COMIC_PREFAB_KINDS, DUNGEON_PREFAB_KINDS, PROP_PREFAB_KINDS, blankLevel, prefabY, toTrack, type CustomPrefab } from "./custom-level";
 import { buildDungeonModel } from "./dungeon-view";
@@ -23,7 +25,9 @@ export function buildEditorPrefab(p: CustomPrefab, preview: boolean): T.Group {
   root.userData.pick = { kind: "prefab", id: p.id };
   root.userData.locked = !!p.locked;
   const local = { ...p, x: 0, y: 0, z: 0, yaw: 0, angle: 0, roll: 0 };
-  if ((DUNGEON_PREFAB_KINDS as readonly string[]).includes(p.kind)) {
+  if (isMine(p.kind)) {
+    const mine=mineModel(p.kind); mine.scale.setScalar(p.scale??1); root.add(mine);
+  } else if ((DUNGEON_PREFAB_KINDS as readonly string[]).includes(p.kind)) {
     root.add(buildDungeonModel({ ...local, kind: p.kind as DungeonKind, phase: 0 }).root);
   } else if ((COMIC_PREFAB_KINDS as readonly string[]).includes(p.kind)) {
     root.add(buildComicModel({ ...local, kind: p.kind as ComicKind, phase: 0 }).root);

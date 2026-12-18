@@ -16,6 +16,7 @@ export class Nightmare {
   private distance = 26;
   private last?: Vector3;
   private lateral = 0;
+  private missed = false;
   private turn = 0;
   yaw = 0;
   head = new Vector3();
@@ -30,6 +31,8 @@ export class Nightmare {
     this.yaw = this.roads[0]?.yaw ?? 0;
   }
   reset() {
+    this.missed = false;
+    this.index = 0;
     this.last = undefined;
     this.distance = 26;
     this.lateral = 0;
@@ -38,6 +41,26 @@ export class Nightmare {
     if (this.frozen) return {};
     if (this.done || !this.roads.length || s.status !== "driving") return input;
     const car = new Vector3().copy(s.body.translation());
+    if (!this.last) {
+      // Reacquire the nearest lane on checkpoint respawn or editor play-here.
+      let best = Infinity;
+      for (const [i, r] of this.roads.entries()) {
+        const f = forward(r.yaw ?? 0),
+          dx = car.x - r.x,
+          dz = car.z - r.z;
+        const along = dx * f.x + dz * f.z;
+        const err = Math.hypot(
+          dx * f.z - dz * f.x,
+          Math.max(0, Math.abs(along) - (r.d * Math.cos(r.angle ?? 0)) / 2),
+          car.y - r.y + along * Math.tan(r.angle ?? 0) - 2.5,
+        );
+        if (err < best) {
+          this.index = i;
+          best = err;
+        }
+      }
+      this.yaw = this.roads[this.index].yaw ?? 0;
+    }
     let road = this.roads[this.index];
     while (this.index + 1 < this.roads.length) {
       const u = forward(road.yaw ?? 0);
@@ -75,12 +98,17 @@ export class Nightmare {
       // Gain on the car when a rock wall, rubble or a crash costs it speed.
       this.distance = Math.min(
         26,
-        this.distance + advance - Math.max(min * 0.96, speed * 0.94) * DT,
+        this.distance +
+          advance -
+          (this.missed ? speed + 23 : Math.max(min * 0.96, speed * 0.94)) * DT,
       );
-      if (this.distance <= 4) s.applyHazardDamage("nightmare-centipede", 1);
+      if (this.distance <= 9) s.applyHazardDamage("nightmare-centipede", 1);
     }
     this.last = car;
     this.head.copy(car).addScaledVector(f, -this.distance);
+    // Keep the shoulder camera and the creature inside the gallery on lateral dodges.
+    const offset = (car.x - road.x) * right.x + (car.z - road.z) * right.z;
+    this.head.addScaledVector(right, -offset * 0.68);
     this.head.y -= 1.85;
     const target = this.scene.prefab("Sunstone");
     if (target) {
@@ -94,7 +122,7 @@ export class Nightmare {
         car.distanceTo(this.star) < 25
       ) {
         // The star is the only way to break the pursuit.
-        s.applyHazardDamage("nightmare-centipede", 1);
+        this.missed = true;
       }
     }
     return { throttle: Math.max(0, input.throttle ?? 0) };
@@ -117,9 +145,9 @@ export class Nightmare {
     if (!this.frozen) {
       cam.position
         .copy(this.head)
-        .addScaledVector(f, -8)
-        .addScaledVector(side, 3)
-        .addScaledVector(up, 12);
+        .addScaledVector(f, -4)
+        .addScaledVector(side, -5)
+        .addScaledVector(up, 15.6);
       cam.lookAt(car.clone().addScaledVector(f, 12));
       return;
     }
@@ -131,11 +159,12 @@ export class Nightmare {
       .clone()
       .lerp(
         this.head.clone().addScaledVector(up, 4),
-        wide * Math.min(1, 0.55 + Math.max(0, t - 3.6) * 0.38),
+        wide * Math.min(1, 0.4 + Math.max(0, t - 3.35) * 0.57),
       );
+    const settle = Math.min(1, Math.max(0, (t - 3.35) / 1.1));
     const offset = side
-      .multiplyScalar(4 + wide * 9)
-      .addScaledVector(f, 16 - zoom * 11 + wide * 10)
+      .multiplyScalar(-4 - wide * 11 + settle * 7)
+      .addScaledVector(f, 16 - zoom * 11 + wide * 15 - settle * 8)
       .addScaledVector(up, 2 + wide * 4);
     cam.position.copy(target).add(offset);
     cam.lookAt(target);

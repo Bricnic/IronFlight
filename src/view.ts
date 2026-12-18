@@ -1,3 +1,4 @@
+import { MineView } from "./mine-view";
 import { setObjectHelpVisibility, objectHelpStats } from "./object-help";
 import { activeCustomization, applyCustomization } from "./customizations";
 import { ComicView } from "./comic-view";
@@ -69,6 +70,7 @@ export class GameView {
   private burningCoals = new BurningCoalsView();
   private fragileIce = new FragileIceView();
   private comic = new ComicView();
+  private mineView = new MineView();
   private dungeon = new DungeonView();
   private prefabLights = new PrefabLights();
   private fairground = new FairgroundView();
@@ -142,6 +144,7 @@ export class GameView {
       this.comic,
       this.resizedPrefabs,
       this.dungeon,
+      this.mineView,
       this.prefabLights,
       this.fairground,
       this.nitro,
@@ -878,6 +881,7 @@ export class GameView {
     this.officialCourse.update(basePrefabs, this.camera);
     this.comic.update(basePrefabs);
     this.dungeon.update(basePrefabs);
+    this.mineView.update(s);
     this.fairground.update(basePrefabs);
     this.resizedPrefabs.update(s, this.camera);
     this.nitro.visible = s.activeComic.effect === "nitro";

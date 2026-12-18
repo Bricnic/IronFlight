@@ -5,7 +5,6 @@ import { type CustomPrefab, type CustomLevel } from "./custom-level";
 import { touches } from "./contacts";
 import { solidContainsXZ } from "./solid-clip";
 
-
 export type Burst = {
   x: number;
   y: number;
@@ -75,6 +74,13 @@ export class MineHazards {
         dist = Math.hypot(car.x - p.x, car.y - y, car.z - p.z);
       const hit = p.enableHitbox !== false,
         hurt = p.enableHurtbox !== false;
+      if (
+        p.kind === "mole-hole" &&
+        dist < 120 &&
+        moleRise(s.time, p) > 0 &&
+        moleRise(s.time - DT, p) === 0
+      )
+        this.burst(p, s);
       if (p.kind === "millipede-wall") {
         if (dist < 29 && (hit || hurt)) {
           this.broken.add(p.id);
@@ -140,12 +146,18 @@ export class MineHazards {
       }
       if (b.coast < 0) {
         b.yaw = Math.atan2(car.x - v.x, car.z - v.z);
-        v.y += Math.min(0.1, Math.max(-0.1, car.y - 1 - v.y));
+        v.y += Math.min(0.1, Math.max(-0.1, car.y - 1.85 - v.y));
         if (touches({ ...b.source, x: v.x, z: v.z, y: v.y, yaw: b.yaw }, car)) {
           if (b.source.enableHurtbox !== false)
             s.applyHazardDamage("millipede", 0.33, "random");
-          if (b.source.enableHitbox !== false)
-            this.knock(s, { ...b.source, x: v.x, z: v.z, yaw: b.yaw }, 12);
+          if (b.source.enableHitbox !== false) {
+            const q = s.body.rotation();
+            const carYaw = Math.atan2(
+              2 * (q.x * q.z + q.w * q.y),
+              1 - 2 * (q.x * q.x + q.y * q.y),
+            );
+            this.knock(s, { ...b.source, x: v.x, z: v.z, yaw: carYaw }, 12);
+          }
           b.coast = 0;
         } else if (b.age >= 4) b.dig = 0;
       } else {

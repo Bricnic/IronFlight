@@ -1214,7 +1214,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     );
     check(
       errors,
-      p?.angle === undefined ||
+      p?.angle === undefined || isMine(p?.kind) ||
         (PROP_PREFAB_KINDS as readonly string[]).includes(p?.kind),
       `prefab ${p?.id ?? i} pitch is only supported on prop kinds`,
     );
@@ -1225,7 +1225,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     );
     check(
       errors,
-      p?.roll === undefined ||
+      p?.roll === undefined || isMine(p?.kind) ||
         (PROP_PREFAB_KINDS as readonly string[]).includes(p?.kind),
       `prefab ${p?.id ?? i} roll is only supported on prop kinds`,
     );

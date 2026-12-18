@@ -1,0 +1,238 @@
+import * as T from "three";
+import type { Simulation } from "./simulation";
+import { isMine, type CustomPrefab } from "./custom-level";
+import { mineModel } from "./mine-models";
+import { moleRise, type Burst } from "./mine-hazards";
+import { buildGoldStar } from "./course-view";
+import { sunstone } from "./level-scripts/sunstone";
+
+const dark = new T.MeshStandardMaterial({ color: 0x120f18, roughness: 1 });
+const orb = (color: number) =>
+  new T.MeshBasicMaterial({
+    color,
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  });
+const u = new T.Vector3(0, 1, 0);
+
+const models = new Map<string, T.Group>();
+function clone(kind: string) {
+  let template = models.get(kind);
+  if (!template) {
+    template = mineModel(kind);
+    models.set(kind, template);
+  }
+  return template.clone();
+}
+type Entry = { p: CustomPrefab; model: T.Group };
+export class MineView extends T.Group {
+  private source?: Simulation["mines"];
+  private entries: Entry[] = [];
+  private swarm = new Map<object, T.Group>();
+  private blasts = new Map<Burst, T.Group>();
+  private star?: T.Group;
+  private fill = new T.PointLight(0x91bbff, 0, 29);
+  private glow = new T.PointLight(0xffdb73, 0, 37);
+  private beam = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 24), orb(0xffec8c));
+  private flash = new T.Mesh(new T.SphereGeometry(1, 32, 24), orb(0xffbe4e));
+  private chunks = new T.InstancedMesh(
+    new T.DodecahedronGeometry(1, 1),
+    dark,
+    94,
+  );
+  private fade = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { amount: { value: 0 } },
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: "void main(){gl_Position=vec4(position.xy,0.,1.);}",
+      fragmentShader:
+        "uniform float amount;void main(){gl_FragColor=vec4(0.,0.,0.,amount);}",
+    }),
+  );
+  private pebble = new T.DodecahedronGeometry(1, 1);
+  private dust = new T.MeshStandardMaterial({ color: 0x925537 });
+  private sphere = new T.SphereGeometry(1, 22, 14);
+  private materials = [orb(0xff6514), orb(0x47ff47), orb(0xffce89)];
+  private init(s: Simulation) {
+    this.clear();
+    this.entries = [];
+    this.blasts.clear();
+    this.swarm.clear();
+    this.source = s.mines;
+    for (const p of s.courseTrack?.custom?.prefabs ?? []) {
+      if (!isMine(p.kind) || p.invisible) continue;
+      const model = clone(p.kind);
+      model.name = p.id;
+      model.position.set(p.x, p.y ?? 0, p.z);
+      model.scale.setScalar((p.scale ?? 1) * (p.resizeScale ?? 1));
+      model.rotation.set(p.angle ?? 0, p.yaw ?? 0, p.roll ?? 0, "YXZ");
+      this.entries.push({ p, model });
+      this.add(model);
+    }
+    this.visible =
+      this.entries.length > 0 ||
+      !!s.courseTrack?.custom?.solids.some((s) => s.script);
+    if (!this.visible) return;
+    this.star ??= buildGoldStar(1);
+    this.fade.frustumCulled = false;
+    this.fade.renderOrder = 9999;
+    this.chunks.frustumCulled = false;
+    this.add(
+      this.star,
+      this.fill,
+      this.glow,
+      this.beam,
+      this.chunks,
+      this.flash,
+      this.fade,
+    );
+  }
+  private crawl(model: T.Group, t: number) {
+    for (let i = 0; i < model.children.length; i++) {
+      const segment = model.children[i];
+      segment.position.x = Math.sin(i * 0.62 - t * 6) * i * 0.082;
+      segment.rotation.z = 0.085 * Math.sin(t * 14 - i * 0.83);
+      segment.rotation.y = 0.14 * Math.cos(i * 0.61 - t * 6);
+    }
+  }
+  update(s: Simulation) {
+    if (this.source !== s.mines) this.init(s);
+    if (!this.visible) return;
+    const pos = s.body.translation(),
+      train = s.scripts.train,
+      nm = s.scripts.nightmare;
+    const t = s.time;
+    this.fill.position.set(pos.x, pos.y + 5, pos.z);
+    this.fill.intensity = s.weather.night ? 105 : 0;
+    if (nm?.frozen) {
+      this.fill.position.copy(nm.head).addScaledVector(u, 10);
+      this.fill.intensity = 420;
+    }
+    for (const { p, model } of this.entries) {
+      model.visible =
+        Math.abs(p.x - pos.x) < 225 &&
+        Math.abs(p.z - pos.z) < 225 &&
+        !s.mines.broken.has(p.id);
+      if (p.kind === "nightmare-centipede" && nm) {
+        model.visible = !nm.done && nm.cinematic < 3.24;
+        model.position.copy(nm.head);
+        model.rotation.y = nm.yaw;
+        this.crawl(model, t);
+      }
+      if (
+        p.kind === "mine-arch" &&
+        nm &&
+        !nm.done &&
+        Math.hypot(model.position.x - nm.head.x, model.position.z - nm.head.z) <
+          16
+      )
+        model.visible = false;
+      if (!model.visible) continue;
+      if (p.kind === "mine-train" && train) {
+        model.position.copy(train.position);
+        model.rotation.x = train.pitch;
+      }
+      if (p.kind === "mine-torch") {
+        const flame = model.getObjectByName("flame")!;
+        flame.scale.y =
+          1 + 0.17 * Math.sin(t * 13 + p.x) + 0.11 * Math.cos(t * 21 + p.z);
+        flame.rotation.z = 0.12 * Math.sin(t * 10 + p.z);
+      }
+      if (p.kind === "mole-hole") {
+        const mole = model.getObjectByName("mole")!,
+          rise = moleRise(t, p);
+        mole.visible = rise > 0;
+        mole.position.y = (rise - 1) * 3.1;
+      }
+    }
+    for (const [key, model] of this.swarm)
+      if (!s.mines.bugs.some((b) => b === key)) {
+        this.remove(model);
+        this.swarm.delete(key);
+      }
+    for (const b of s.mines.bugs) {
+      let model = this.swarm.get(b);
+      if (!model) {
+        model = clone("millipede");
+        this.swarm.set(b, model);
+        this.add(model);
+      }
+      model.position.copy(b.position);
+      model.rotation.set(
+        b.dig < 0 ? 0 : Math.min(1.2, b.dig * 4),
+        b.yaw,
+        0,
+        "YXZ",
+      );
+      model.scale.setScalar(
+        Math.min(1, b.age * 4) * Math.max(0, 1 - Math.max(0,b.dig) * 1.8),
+      );
+      this.crawl(model, t);
+    }
+    for (const [b, g] of this.blasts)
+      if (!s.mines.bursts.includes(b)) {
+        this.remove(g);
+        this.blasts.delete(b);
+      }
+    for (const b of s.mines.bursts) {
+      let g = this.blasts.get(b);
+      const big = b.kind === "nitro-barrel",
+        blast = big || b.kind === "tnt-pile";
+      if (!g) {
+        g = new T.Group();
+        this.add(g);
+        this.blasts.set(b, g);
+        g.position.set(b.x, b.y + 1, b.z);
+        for (let i = 0; i < (blast ? 56 : 25); i++) {
+          g.add(
+            new T.Mesh(
+              blast && i % 4 ? this.sphere : this.pebble,
+              blast ? this.materials[big ? 1 : i % 3 ? 0 : 2] : this.dust,
+            ),
+          );
+        }
+        if (blast) g.add(new T.PointLight(big ? 0x44ff33 : 0xff7221, 1200, 28));
+      }
+      const a = t - b.at;
+      g.children.forEach((m, i) => {
+        if (m instanceof T.PointLight) {
+          m.intensity = 1800 * Math.max(0, 1 - a * 2);
+          return;
+        }
+        const r = (big ? 22 : blast ? 13 : 7) * a * (0.23 + (i % 11) / 12);
+        m.position.set(
+          Math.cos(i * 2.4) * r,
+          a * (6 + (i % 12)) - 11 * a * a,
+          Math.sin(i * 2.4) * r,
+        );
+        m.rotation.set(a * i, 0.7 * i, 5 * a);
+        m.scale.setScalar(
+          (big ? 3 : blast ? 1.6 : 0.39) *
+            (0.5 + (i % 7) * 0.11) *
+            Math.max(0, 1 - a / 0.98),
+        );
+      });
+    }
+    this.fade.visible =
+      !!train && train.fade > 0 && s.trackRun?.status === "running";
+    this.fade.material.uniforms.amount.value = train?.fade ?? 0;
+    this.star!.visible =
+      this.beam.visible =
+      this.flash.visible =
+      this.chunks.visible =
+      this.glow.visible =
+        false;
+    if (nm?.frozen)
+      sunstone(nm, {
+        star: this.star!,
+        glow: this.glow,
+        beam: this.beam,
+        flash: this.flash,
+        chunks: this.chunks,
+      });
+  }
+}

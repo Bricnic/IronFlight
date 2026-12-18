@@ -9,12 +9,14 @@ export class MineTrain {
   fade = 0;
   position = new Vector3();
   yaw = 0;
+  pitch = 0;
   constructor(private scene: Triggers) {}
   advance(s: Simulation) {
     const train = this.scene.prefab("Lift"),
       end = s.trackRun?.track.checkpoints.at(-1);
     if (!train || !end) return false;
     this.elapsed += DT;
+    s.weather.night = true;
     const t = Math.min(1, this.elapsed / 6);
     this.fade = Math.min(1, Math.max(0, (this.elapsed - 4.7) / 0.9));
     const from = new Vector3(train.x, train.y ?? 0, train.z);
@@ -25,14 +27,24 @@ export class MineTrain {
       0.3,
     );
     this.position.lerpVectors(from, target, t * t);
+    this.pitch =
+      Math.min(1, t * 6) *
+      Math.atan2(
+        from.y - target.y,
+        Math.hypot(from.x - target.x, from.z - target.z),
+      );
     s.previousPosition.copy(s.body.translation());
     s.previousRotation.copy(s.body.rotation());
     s.body.setTranslation(
-      this.position.clone().add(new Vector3(0, 1.15, 0)),
+      this.position.clone().add(new Vector3(0, 2.01 / Math.cos(this.pitch), 0)),
       true,
     );
     s.body.setRotation(
-      new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), this.yaw),
+      new Quaternion()
+        .setFromAxisAngle(new Vector3(0, 1, 0), this.yaw)
+        .multiply(
+          new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), this.pitch),
+        ),
       true,
     );
     s.body.setLinvel(new Vector3(), true);
@@ -47,7 +59,7 @@ export class MineTrain {
       .copy(this.position)
       .addScaledVector(f, -13)
       .addScaledVector(new Vector3(f.z, 0, -f.x), 6);
-    cam.position.y += 8;
+    cam.position.y += 10 + 8 * Math.sin(this.pitch);
     cam.lookAt(this.position.clone().addScaledVector(f, 4));
   }
 }
