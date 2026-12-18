@@ -16,7 +16,6 @@ export class Nightmare {
   private distance = 26;
   private last?: Vector3;
   private lateral = 0;
-  private missed = false;
   private turn = 0;
   yaw = 0;
   head = new Vector3();
@@ -31,7 +30,6 @@ export class Nightmare {
     this.yaw = this.roads[0]?.yaw ?? 0;
   }
   reset() {
-    this.missed = false;
     this.index = 0;
     this.last = undefined;
     this.distance = 26;
@@ -87,6 +85,25 @@ export class Nightmare {
     const min = 30 / 3.6;
     const speed = Math.max(min, v.dot(f));
     this.lateral += ((input.steer ?? 0) * 12 - this.lateral) * 0.1;
+    const target = this.scene.prefab("Sunstone");
+    if (target) {
+      this.star.set(target.x, target.y ?? 2, target.z);
+      // Guide the last stretch into the pickup even at full opposite strafe.
+      // The normal pickup sweep still banks it and starts the cinematic.
+      const delta = this.star.clone().sub(car);
+      const ahead = delta.dot(f);
+      if (
+        ahead >= 0 &&
+        ahead <= 60 &&
+        Math.abs(delta.dot(left)) < 30 &&
+        Math.abs(delta.y) < 15
+      ) {
+        this.lateral = Math.max(
+          -16,
+          Math.min(16, (delta.dot(left) * speed) / Math.max(8, ahead - 6)),
+        );
+      }
+    }
     const next = f
       .clone()
       .multiplyScalar(speed)
@@ -95,14 +112,11 @@ export class Nightmare {
     s.body.setLinvel(next, true);
     if (this.last) {
       const advance = car.clone().sub(this.last).dot(f);
-      // Gain on the car when a rock wall, rubble or a crash costs it speed.
-      this.distance = Math.min(
-        26,
-        this.distance +
-          advance -
-          (this.missed ? speed + 23 : Math.max(min * 0.96, speed * 0.94)) * DT,
-      );
-      this.distance = Math.max(1, this.distance);
+      // Forward progress, not lateral strafing or a spinning wheel against
+      // a wall, sets the pace. At speed the gap can reopen up to 26 units.
+      const pace = advance / DT;
+      const change = pace < 40 / 3.6 ? -10 / 3.6 : pace * 0.06;
+      this.distance = Math.min(26, Math.max(1, this.distance + change * DT));
     }
     this.last = car;
     this.head.copy(car).addScaledVector(f, -this.distance);
@@ -110,6 +124,25 @@ export class Nightmare {
     const offset = (car.x - road.x) * left.x + (car.z - road.z) * left.z;
     this.head.addScaledVector(left, -offset * 0.68);
     this.head.y -= 1.85;
+    if (target && s.trackRun) {
+      // A late entry, jump or impact can bypass the normal pickup sphere.
+      // Treat the Sunstone plane as a full-width pickup on the final approach.
+      const delta = car.clone().sub(this.star);
+      const past = delta.dot(f);
+      if (
+        past >= 0 &&
+        past < 4 &&
+        Math.abs(delta.dot(left)) <= 30 &&
+        Math.abs(delta.y) <= 18
+      )
+        s.trackRun.stars.add(target.id);
+      if (s.trackRun.stars.has(target.id)) {
+        this.cinematic = 0;
+        s.previousPosition.copy(car);
+        s.previousRotation.copy(s.body.rotation());
+        return {};
+      }
+    }
     const pursuer = this.scene.prefab("Pursuer");
     const caught =
       pursuer && customHurtbox(pursuer)
@@ -127,21 +160,6 @@ export class Nightmare {
     if (caught && pursuer?.enableHurtbox !== false) {
       s.applyHazardDamage("nightmare-centipede", 1);
       return {};
-    }
-    const target = this.scene.prefab("Sunstone");
-    if (target) {
-      this.star.set(target.x, target.y ?? 2, target.z);
-      if (s.trackRun?.stars.has(target.id)) {
-        this.cinematic = 0;
-        s.previousPosition.copy(car);
-        s.previousRotation.copy(s.body.rotation());
-      } else if (
-        car.clone().sub(this.star).dot(f) > 6 &&
-        car.distanceTo(this.star) < 25
-      ) {
-        // The star is the only way to break the pursuit.
-        this.missed = true;
-      }
     }
     return { throttle: Math.max(0, input.throttle ?? 0) };
   }

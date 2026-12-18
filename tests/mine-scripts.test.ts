@@ -87,19 +87,44 @@ it("locks yaw, freezes during the beam, then releases steering", () => {
   expect(Math.abs(s.body.rotation().y)).toBeGreaterThan(0.02);
 });
 
-it("keeps the pursuer lethal if the star is missed", () => {
+it("forces the Sunstone pickup even when steering away at speed", () => {
   const l = setup("nightmare.ts");
   l.prefabs = [
-    { id: "star", name: "Sunstone", kind: "gold-star", x: 10, y: 2, z: -12 },
+    { id: "star", name: "Sunstone", kind: "gold-star", x: 10, y: 2, z: 18 },
   ];
   const s = start(l);
+  s.run(5, { throttle: 1, steer: -1 });
+  expect(s.trackRun?.stars.has("star")).toBe(true);
+  expect(s.body.translation().x).toBeGreaterThan(7);
+  expect(s.scripts.nightmare?.frozen).toBe(true);
+  expect(s.status).toBe("driving");
+  s.dispose();
+});
+it("closes at ten mph under forty and eventually catches a coasting car", () => {
+  const s = start(setup("nightmare.ts"));
+  const gap = () => s.body.translation().z - s.scripts.nightmare!.head.z;
   s.run(1);
   expect(s.body.linvel().z * 3.6).toBeGreaterThan(29);
-  s.run(5);
+  const startGap = gap();
+  s.run(2);
+  expect(((startGap - gap()) * 3.6) / 2).toBeCloseTo(10, 1);
+  s.run(3);
+  expect(s.status).toBe("driving");
+  s.run(0.5);
   expect(s.status).toBe("wrecked");
   expect(s.damageEvents.some((e) => e.source === "nightmare-centipede")).toBe(
     true,
   );
+  s.dispose();
+});
+it("recovers but caps the gap when the driver accelerates", () => {
+  const s = start(setup("nightmare.ts"));
+  s.run(2);
+  s.run(8, { throttle: 1 });
+  const gap = s.body.translation().z - s.scripts.nightmare!.head.z;
+  expect(gap).toBeGreaterThan(25.9);
+  expect(gap).toBeLessThan(26.4);
+  s.dispose();
 });
 it("rearms the same shaft on a new life", () => {
   const l = setup("shaft.ts");
