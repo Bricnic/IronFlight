@@ -155,3 +155,22 @@ it("holds the Nightmare boulders on slopes and releases them across the lane", (
   expect(v.x * Math.sin(a) + v.z * Math.cos(a)).toBeGreaterThan(17);
   s.dispose();
 });
+
+it("gives a Nitro wreck room to rise six truck heights inside a gallery", () => {
+  const t = courses[1];
+  registerCustomTrack(t);
+  const s = new Simulation();
+  s.startTrack(t.id);
+  const p = t.custom!.prefabs.filter((p) => p.kind === "nitro-barrel")[1];
+  s.body.setTranslation({ x: p.x, y: p.y! + 2, z: p.z }, true);
+  s.step();
+  const front = s.parts.get("chassis-front")!.body!;
+  const initial = front.translation().y;
+  let highest = initial;
+  for (let i = 0; i < 3 / DT; i++) {
+    s.step();
+    highest = Math.max(highest, front.translation().y);
+  }
+  s.dispose();
+  expect((highest - initial) / 3.81).toBeCloseTo(6, 0);
+}, 30000);

@@ -97,6 +97,7 @@ for (const [
     [0x9ea5ad, 0xff822e, 0x36f2d3],
     [0xb1909d, 0xff833c, 0xff4183],
   ][n];
+  const blastStations = [];
   const solids = [],
     prefabs = [],
     checkpoints = [],
@@ -373,6 +374,11 @@ for (const [
           yaw: yaw - (side * PI) / 2,
         });
       else {
+        if (
+          !day &&
+          (hazard === "nitro-barrel" || (chase && hazard === "tnt-pile"))
+        )
+          blastStations.push(station + len * 0.5);
         if (["nitro-barrel", "tnt-pile"].includes(hazard)) {
           prop(
             "warning-sign",
@@ -415,6 +421,7 @@ for (const [
   let nextTorch = 10,
     nextVein = 30,
     nextArch = 100;
+  let previousVault = 23;
   for (const [k, p] of pieces.entries()) {
     ({ x, y, z, yaw } = p);
     const { d, dy, off, w, gap } = p;
@@ -479,6 +486,19 @@ for (const [
         floor,
       );
     const tunnel = !day || k >= pieces.length - 3;
+    // Give the wreck and chase camera headroom through the rising arc
+    // and the next stretch of downhill travel. Seal the changes of height.
+    const vault = blastStations.some(
+      (s) => p.station + d > s - 24 && p.station < s + 110,
+    )
+      ? 39
+      : 23;
+    if (k && vault !== previousVault)
+      box("vault-step-" + k, "support", 0, 0, 31, 34, 0.85, 17, "mine_rock", {
+        yaw: yaw - Math.atan(a),
+        color: 0x827499,
+      });
+    previousVault = vault;
     if (day && k === pieces.length - 3) {
       // The track disappears into the hillside through a timber-framed adit.
       for (const dir of [-1, 1]) {
@@ -503,7 +523,7 @@ for (const [
       const tex = ["mine_dirt", "mine_rock", "mine_gold", "mine_gems"][
         (Math.floor(p.station / 210) + n + (side === 1 ? 1 : 0)) % 4
       ];
-      const top = tunnel ? Math.max(0, dy) + 23 : Math.max(0, dy) + 1.3;
+      const top = tunnel ? Math.max(0, dy) + vault : Math.max(0, dy) + 1.3;
       const base = Math.min(0, dy) - 3;
       if (!tunnel) {
         slab(
@@ -601,7 +621,7 @@ for (const [
               dir * (11.5 + sin(k + dist)),
               dist,
               // Keep each inverted crystal's base just under the tilted roof.
-              21.84 + (dy * dist) / d,
+              vault - 1.16 + (dy * dist) / d,
               {
                 scale: 1 + 0.6 * Math.cos(k * 2 + dist),
                 angle: PI,
@@ -618,7 +638,7 @@ for (const [
         "support",
         0,
         34,
-        dy / 2 + 23,
+        dy / 2 + vault,
         2.2,
         "mine_rock",
         dy,
