@@ -1165,6 +1165,7 @@ export class GameView {
       }
     }
     }
+    if(!presenting && !(globalThis as Record<string, unknown>).__captureFreeze) s.scripts.camera(this.camera,root);
     this.snapCamera = false;
     for (const models of [this.officialCourse, this.comic, this.dungeon, this.fairground, this.resizedPrefabs, this.props, this.looseBlocks, this.fragileIce]) configureShadowSurfaces(models);
     const prefabs = s.courseTrack?.custom?.prefabs ?? (s.courseTrack?.goldStars ?? []).map(p => ({ ...p, kind: "gold-star" }));

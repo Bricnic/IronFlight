@@ -1,3 +1,4 @@
+import { LevelScripts } from "./level-scripts";
 import { MineHazards } from "./mine-hazards";
 import { ComicPhysics } from "./comic-physics";
 import { solidContainsXZ, twiceArea } from "./solid-clip";
@@ -186,6 +187,7 @@ export class Simulation {
   /** Set when the mailbox kills the truck; consumed at respawn. */
   mailboxDeathPending = false;
   axes!: AxeArray;
+  scripts!: LevelScripts;
   mines!: MineHazards;
   slide!: SlideSystems;
   props!: Destructibles;
@@ -703,6 +705,7 @@ export class Simulation {
     this.fairground = new Fairground(prefabSim);
     this.ghosts = new GhostSwarm(prefabSim);
     this.axes = new AxeArray(prefabSim);
+    this.scripts = new LevelScripts(this.courseTrack?.custom);
     this.mines = new MineHazards(this.courseTrack?.custom);
     this.slide = new SlideSystems(prefabSim);
     const resizedGroups = new Map<number, import("./custom-level").CustomPrefab[]>();
@@ -847,6 +850,9 @@ export class Simulation {
     }
   }
   step(input: Input = {}) {
+    const controls=this.scripts.before(this,input);
+    if(!controls)return;
+    input=controls;
     let guided = this.guidedPipe.beforeStep();
     input = this.fairground.controls(input);
     for (const prefab of this.resizedPrefabs) input = prefab.controls(input);
@@ -2021,6 +2027,7 @@ export class Simulation {
     this.mailboxCorrupted =
       this.mailboxCorruptionEnabled && this.mailboxDeathPending;
     this.mailboxDeathPending = false;
+    this.scripts.respawn();
     this.dungeon.resetLatchedHazards();
     this.lastRespawnAt = this.time;
     this.repairParts();
