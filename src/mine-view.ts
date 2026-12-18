@@ -14,6 +14,38 @@ const orb = (color: number) =>
     blending: T.AdditiveBlending,
     depthWrite: false,
   });
+/** Alpha-composite the hot cores so overlapping plumes retain the fuel color. */
+function plume(nitro: boolean) {
+  return new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { nitro: { value: nitro } },
+    vertexShader: `
+     varying vec3 local;
+     varying float facing;
+     void main(){
+       local=position;
+       vec4 eye=modelViewMatrix*vec4(position,1.);
+       facing=dot(normalize(normalMatrix*normal),normalize(-eye.xyz));
+       gl_Position=projectionMatrix*eye;
+     }`,
+    fragmentShader: `
+     uniform bool nitro;
+     varying vec3 local;
+     varying float facing;
+     void main(){
+       float ripples=sin(local.x*7. + sin(local.z*6.))*sin(local.y*8.+local.x*5.);
+       float fine=cos(local.y*18. + local.z*13.)*sin(local.x*21. + local.y*9.);
+       float heat=clamp(facing+.17*ripples+.07*fine,0.,1.);
+       vec3 edge=nitro?vec3(.01,.44,.08):vec3(.84,.036,.004);
+       vec3 fuel=nitro?vec3(.15,1.,.12):vec3(1.,.38,.014);
+       vec3 core=nitro?vec3(.85,1.,.31):vec3(1.,.92,.48);
+       vec3 color=mix(edge,fuel,smoothstep(.16,.7,heat));
+       color=mix(color,core,smoothstep(.72,1.,heat));
+       gl_FragColor=vec4(color,.88*smoothstep(.1,.8,heat));
+     }`,
+  });
+}
 const u = new T.Vector3(0, 1, 0);
 
 const models = new Map<string, T.Group>();
@@ -60,7 +92,14 @@ export class MineView extends T.Group {
   private pebble = new T.DodecahedronGeometry(1, 1);
   private dust = new T.MeshStandardMaterial({ color: 0x925537 });
   private sphere = new T.SphereGeometry(1, 22, 14);
-  private materials = [orb(0xff6514), orb(0x47ff47), orb(0xffce89)];
+  private plumes = [plume(false), plume(true)];
+  private sparks = [orb(0xffbd25), orb(0xbfff44)];
+  private splinter = new T.BoxGeometry(0.32, 0.13, 1.45);
+  private timber = new T.MeshStandardMaterial({ color: 0xc67539 });
+  private gravel = new T.MeshStandardMaterial({
+    color: 0x625868,
+    roughness: 0.91,
+  });
   private init(s: Simulation) {
     this.clear();
     this.entries = [];
@@ -192,13 +231,22 @@ export class MineView extends T.Group {
         this.add(g);
         this.blasts.set(b, g);
         g.position.set(b.x, b.y + 1, b.z);
-        for (let i = 0; i < (blast ? 56 : 25); i++) {
-          g.add(
-            new T.Mesh(
-              blast && i % 4 ? this.sphere : this.pebble,
-              blast ? this.materials[big ? 1 : i % 3 ? 0 : 2] : this.dust,
-            ),
-          );
+        for (let i = 0; i < (blast ? 88 : 51); i++) {
+          if (blast)
+            g.add(
+              i % 2 === 0
+                ? new T.Mesh(this.sphere, this.plumes[Number(big)])
+                : new T.Mesh(this.pebble, this.sparks[Number(big)]),
+            );
+          else if (b.kind === "warning-sign")
+            g.add(new T.Mesh(this.splinter, this.timber));
+          else
+            g.add(
+              new T.Mesh(
+                this.pebble,
+                b.kind === "mole-hole" ? this.dust : this.gravel,
+              ),
+            );
         }
         if (blast) g.add(new T.PointLight(big ? 0x44ff33 : 0xff7221, 1200, 28));
       }
@@ -208,18 +256,37 @@ export class MineView extends T.Group {
           m.intensity = 1800 * Math.max(0, 1 - a * 2);
           return;
         }
-        const r = (big ? 22 : blast ? 13 : 7) * a * (0.23 + (i % 11) / 12);
+        const spark = blast && i % 2;
+        const r =
+          (big ? 22 : blast ? 13 : 9) *
+          a *
+          (0.23 + (i % 11) / 12) *
+          (spark ? 1.68 : 1);
+        const azimuth = i * 2.4;
+        const speed = blast ? 5 + (i % 14) : 4 + (i % 15);
         m.position.set(
-          Math.cos(i * 2.4) * r,
-          a * (6 + (i % 12)) - 11 * a * a,
-          Math.sin(i * 2.4) * r,
+          Math.cos(azimuth) * r,
+          a * speed - 13 * a * a,
+          Math.sin(azimuth) * r,
         );
+        const fade = Math.max(0, 1 - a / (blast ? 0.9 : 1.21));
         m.rotation.set(a * i, 0.7 * i, 5 * a);
-        m.scale.setScalar(
-          (big ? 3 : blast ? 1.6 : 0.39) *
-            (0.5 + (i % 7) * 0.11) *
-            Math.max(0, 1 - a / 0.98),
-        );
+        if (spark) {
+          m.lookAt(g.position);
+          m.scale.set(0.085, 0.077, 0.88).multiplyScalar(fade);
+        } else if (blast) {
+          m.scale.setScalar(
+            (big ? 3.7 : 2.12) * (0.53 + (i % 7) * 0.11) * fade,
+          );
+        } else {
+          m.scale
+            .set(1, 0.48 + (i % 4) * 0.18, 0.61 + (i % 5) * 0.16)
+            .multiplyScalar(
+              (b.kind === "warning-sign" ? 0.82 : 0.38) *
+                (0.19 + (i % 7) * 0.16) *
+                fade,
+            );
+        }
       });
     }
     this.fade.visible =

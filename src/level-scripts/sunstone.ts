@@ -18,29 +18,38 @@ export function sunstone(nm: Nightmare, rig: SunstoneRig) {
   const delta = target.clone().sub(position);
   rig.star.visible = rig.glow.visible = time < 3.4;
   rig.star.position.copy(position);
-  rig.star.rotation.y = time * (3 + time * 2);
+  // Keep the five-point silhouette readable from the charging camera.
+  rig.star.rotation.set(
+    0.18 * Math.sin(time * 4),
+    nm.yaw - 0.66 + 0.51 * Math.sin(time * 6),
+    time * (0.72 + time * 1.35),
+    "YXZ",
+  );
   rig.star.traverse((obj) => {
+    if (obj instanceof T.Sprite) {
+      obj.scale.setScalar(4.9 + power ** 3 * 5);
+      obj.material.opacity = 0.44 + 0.4 * power ** 3;
+    }
     if (
       obj instanceof T.Mesh &&
       obj.material instanceof T.MeshStandardMaterial
     ) {
-      obj.material.emissive.setHex(0xffad1c);
-      obj.material.emissiveIntensity = 0.5 + power ** 3 * 5;
+      obj.material.emissive.setHex(0xff9507);
+      obj.material.emissiveIntensity = 0.36 + power ** 3 * 1.94;
     }
   });
   rig.glow.position.copy(position);
-  rig.glow.intensity = power ** 4 * 1150;
+  rig.glow.intensity = power ** 4 * 850;
   rig.beam.visible = time >= 3 && time < 3.56;
   const reach = Math.min(1, (time - 3) / 0.24);
   rig.beam.position.copy(position).addScaledVector(delta, reach / 2);
   rig.beam.scale.set(0.43, delta.length() * Math.max(0, reach), 0.43);
   rig.beam.quaternion.setFromUnitVectors(u, delta.normalize());
-  rig.flash.visible = time < 3.93;
-  rig.flash.position.copy(time < 3.24 ? position : target);
-  rig.flash.material.opacity =
-    time < 3.24 ? power ** 3 : Math.max(0, 1 - (time - 3.24) / 0.69);
-  rig.flash.scale.setScalar(time < 3.24 ? power * 2.1 : 2 + 12 * (time - 3.24));
+  rig.flash.visible = time >= 3.24 && time < 3.93;
   if (time < 3.24) return;
+  rig.flash.position.copy(target);
+  rig.flash.material.opacity = Math.max(0, 1 - (time - 3.24) / 0.69);
+  rig.flash.scale.setScalar(2 + 12 * (time - 3.24));
   rig.chunks.visible = true;
   const age = time - 3.24,
     o = new T.Object3D();

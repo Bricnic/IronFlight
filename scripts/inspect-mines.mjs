@@ -102,6 +102,19 @@ try {
               new T.Quaternion().copy(s.body.rotation()),
             );
           }
+        } else if (shot.startsWith("impact-")) {
+          const kind = shot.slice(7);
+          const p = l.prefabs.filter((p) => p.kind === kind).at(-1);
+          place(p, p.yaw);
+          for (
+            let i = 0;
+            i < 300 && !s.mines.bursts.some((b) => b.kind === kind);
+            i++
+          )
+            s.step();
+          if (!s.mines.bursts.some((b) => b.kind === kind))
+            throw Error("No impact for " + kind);
+          s.run(0.31);
         } else if (shot === "fall") {
           const p = l.solids.find((p) => p.script === "shaft.ts");
           place({ ...p, y: p.y + p.h / 2 - 3 }, p.yaw);
