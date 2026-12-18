@@ -1,3 +1,18 @@
+export const mineKinds = [
+  "tnt-pile",
+  "nitro-barrel",
+  "mine-rubble",
+  "mole-hole",
+  "millipede-wall",
+  "warning-sign",
+  "mine-torch",
+  "ore-cluster",
+  "mine-train",
+  "mine-arch",
+  "nightmare-centipede",
+] as const;
+export const isMine = (kind: string) =>
+  (mineKinds as readonly string[]).includes(kind);
 import { gates, type CustomTrackId, type Point, type Track } from "./tracks";
 import { isConvexFootprint } from "./solid-clip";
 import { PIANO_KEY_COUNT } from "./piano-keys";
@@ -700,6 +715,7 @@ export const LOOSE_BLOCK_PREFAB_KINDS = ["loose-blocks", "glass-pane"] as const;
 export const BURNING_COALS_PREFAB_KINDS = ["burning-coals"] as const;
 export const FRAGILE_ICE_PREFAB_KINDS = ["fragile-ice", "rickety-plank"] as const;
 export const PREFAB_KINDS = [
+  ...mineKinds,
   ...PROP_PREFAB_KINDS,
   ...COMIC_PREFAB_KINDS,
   ...COURSE_PREFAB_KINDS,
@@ -731,6 +747,7 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
 export type PrefabSection = "colliders" | "destructibles" | "dangerous" | "lethal";
 
 const LETHAL_PREFAB_KINDS = new Set<string>([
+  "nitro-barrel","nightmare-centipede",
   "hands",
   "scissors",
   "clippers",
@@ -757,6 +774,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([
+  "tnt-pile","millipede-wall","mole-hole","mine-rubble",
   "robot",
   ...DINOSAUR_PREFAB_KINDS,
   "screw-field",
@@ -789,6 +807,7 @@ const DANGEROUS_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DESTRUCTIBLE_PREFAB_KINDS = new Set<string>([
+  "warning-sign",
   ...PROP_PREFAB_KINDS,
   ...LOOSE_BLOCK_PREFAB_KINDS,
   ...FRAGILE_ICE_PREFAB_KINDS,
@@ -1229,6 +1248,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         (CLOCKWORK_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (KITCHEN_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         (DIGITAL_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
+        isMine(p?.kind) ||
         (EGYPT_PREFAB_KINDS as readonly string[]).includes(p?.kind) ||
         p?.kind === "hay-bale" ||
         p?.kind === "corn-stalk" ||

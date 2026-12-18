@@ -16,7 +16,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "egypt" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "egypt" | "mines" | "random";
   width: number;
   length: number;
   name: string;
@@ -519,6 +519,15 @@ const THEMES: Record<string, ThemeDef> = {
     ],
     decorProp: ["data-chip", "pixel-cube", "sign", "barrel"],
   },
+  mines: {
+    background: "magical-mines",
+    texture: "mine_dirt",
+    color: 0xc7997c,
+    lethal: [{kind:"nitro-barrel",clearance:10},{kind:"boulder",clearance:40}],
+    blocking: ["nitro-barrel"],
+    decorSolid: [{kind:"ore-cluster",clearance:12},{kind:"mine-torch",clearance:10}],
+    decorProp: ["mine-rubble","warning-sign","skull"],
+  },
   egypt: {
     background: "egyptian-empire",
     texture: "canyon_sand_01",
@@ -542,7 +551,7 @@ const THEMES: Record<string, ThemeDef> = {
   },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),
@@ -784,6 +793,7 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
         flankKind === "lime-chomper" ||
         flankKind === "dragon" ||
         flankKind === "cannon" ||
+        flankKind === "boulder" ||
         flankKind === "catapult" ||
         flankKind === "hanabi-mortar" ||
         flankKind === "bubble-geyser"
@@ -945,6 +955,7 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
     medals: { gold, silver, bronze },
     limit: bronze + 60,
     backgroundTemplate: theme.background,
+    ...(themeKey === "mines" ? { forceNight: true } : {}),
     ...(themeKey === "space" ? { gravityScale: 0.5 } : {}),
   });
 }

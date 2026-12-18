@@ -1,0 +1,168 @@
+import { Vector3 } from "three";
+import { DT } from "./clock";
+import type { Simulation } from "./simulation";
+import { type CustomPrefab, type CustomLevel } from "./custom-level";
+import { touches } from "./contacts";
+import { solidContainsXZ } from "./solid-clip";
+
+
+export type Burst = {
+  x: number;
+  y: number;
+  z: number;
+  at: number;
+  kind: string;
+};
+type Bug = {
+  source: CustomPrefab;
+  position: Vector3;
+  yaw: number;
+  age: number;
+  coast: number;
+  dig: number;
+};
+export function moleRise(t: number, p: CustomPrefab) {
+  return Math.max(0, Math.min(1, Math.sin(t * 2.8 + p.x) * 3));
+}
+
+export class MineHazards {
+  readonly broken = new Set<string>();
+  readonly bugs: Bug[] = [];
+  bursts: Burst[] = [];
+  private next = new Map<string, number>();
+  private hazards: CustomPrefab[];
+  constructor(private level?: CustomLevel) {
+    this.hazards =
+      level?.prefabs.filter((p) =>
+        [
+          "tnt-pile",
+          "nitro-barrel",
+          "mine-rubble",
+          "mole-hole",
+          "millipede-wall",
+          "warning-sign",
+        ].includes(p.kind),
+      ) ?? [];
+  }
+  private knock(s: Simulation, p: CustomPrefab, strength: number) {
+    const yaw = p.yaw ?? 0,
+      pos = s.body.translation(),
+      sign =
+        (pos.x - p.x) * Math.cos(yaw) - (pos.z - p.z) * Math.sin(yaw) > 0
+          ? 1
+          : -1;
+    s.body.applyImpulse(
+      new Vector3(
+        Math.cos(yaw) * sign,
+        0.23,
+        -Math.sin(yaw) * sign,
+      ).multiplyScalar(strength * s.body.mass()),
+      true,
+    );
+  }
+  private burst(p: CustomPrefab, s: Simulation) {
+    this.bursts.push({ x: p.x, y: p.y ?? 0, z: p.z, at: s.time, kind: p.kind });
+  }
+  step(s: Simulation) {
+    if (!this.hazards.length) return;
+    if (this.bursts.length)
+      this.bursts = this.bursts.filter((b) => s.time - b.at < 1.35);
+    if (s.status !== "driving") return;
+    const car = s.body.translation();
+    for (const p of this.hazards) {
+      if (this.broken.has(p.id)) continue;
+      const y = p.y ?? 0,
+        dist = Math.hypot(car.x - p.x, car.y - y, car.z - p.z);
+      const hit = p.enableHitbox !== false,
+        hurt = p.enableHurtbox !== false;
+      if (p.kind === "millipede-wall") {
+        if (dist < 29 && (hit || hurt)) {
+          this.broken.add(p.id);
+          this.burst(p, s);
+          this.bugs.push({
+            source: p,
+            position: new Vector3(p.x, y, p.z),
+            yaw: p.yaw ?? 0,
+            age: 0,
+            coast: -1,
+            dig: -1,
+          });
+        }
+        continue;
+      }
+      const explosive = p.kind === "tnt-pile" || p.kind === "nitro-barrel";
+      const remote =
+        explosive && this.bugs.some((b) => b.dig < 0 && touches(p, b.position));
+      if (
+        !remote &&
+        (dist >
+          Math.max(15, p.hurtW ?? 0, p.hurtD ?? 0) * (p.resizeScale ?? 1) ||
+          !touches(p, car) ||
+          (!hit && !hurt))
+      )
+        continue;
+      if (p.kind === "mole-hole") {
+        if (moleRise(s.time, p) < 0.4 || (this.next.get(p.id) ?? 0) > s.time)
+          continue;
+        this.next.set(p.id, s.time + 1.6);
+        if (hurt) s.applyHazardDamage(p.kind, 0.15);
+        if (hit) this.knock(s, p, 6);
+      } else {
+        this.broken.add(p.id);
+        if (
+          explosive &&
+          hurt &&
+          (!remote || dist < (p.kind === "nitro-barrel" ? 11 : 7))
+        ) {
+          if (p.kind === "nitro-barrel") s.applyHazardDamage(p.kind, 1);
+          else s.applyHazardDamage(p.kind, 0.5, 2);
+        }
+        if (p.kind === "mine-rubble") {
+          if (hurt) s.applyHazardDamage(p.kind, 0.05);
+          if (hit) {
+            const v = s.body.linvel();
+            s.body.setLinvel({ x: v.x * 0.76, y: v.y, z: v.z * 0.76 }, true);
+          }
+        }
+      }
+      this.burst(p, s);
+      if (s.status !== "driving") return;
+    }
+    for (let i = this.bugs.length - 1; i >= 0; i--) {
+      const b = this.bugs[i],
+        v = b.position;
+      b.age += DT;
+      if (b.dig >= 0) {
+        b.dig += DT;
+        v.y -= DT * 13;
+        if (b.dig > 0.85) this.bugs.splice(i, 1);
+        continue;
+      }
+      if (b.coast < 0) {
+        b.yaw = Math.atan2(car.x - v.x, car.z - v.z);
+        v.y += Math.min(0.1, Math.max(-0.1, car.y - 1 - v.y));
+        if (touches({ ...b.source, x: v.x, z: v.z, y: v.y, yaw: b.yaw }, car)) {
+          if (b.source.enableHurtbox !== false)
+            s.applyHazardDamage("millipede", 0.33, "random");
+          if (b.source.enableHitbox !== false)
+            this.knock(s, { ...b.source, x: v.x, z: v.z, yaw: b.yaw }, 12);
+          b.coast = 0;
+        } else if (b.age >= 4) b.dig = 0;
+      } else {
+        b.coast += DT;
+        if (
+          b.coast >= 1 ||
+          this.level?.solids.some(
+            (w) =>
+              w.kind === "barrier" &&
+              Math.abs(v.y - w.y) < w.h / 2 + 2 &&
+              solidContainsXZ(w, v),
+          )
+        )
+          b.dig = 0;
+      }
+      v.x += ((Math.sin(b.yaw) * 70) / 3.6) * DT;
+      v.z += ((Math.cos(b.yaw) * 70) / 3.6) * DT;
+    }
+  }
+}

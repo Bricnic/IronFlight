@@ -1,0 +1,23 @@
+{
+  "name": "magical-mines",
+  "sky": {
+    "top": 1513003,
+    "horizon": 6836341
+  },
+  "fog": {
+    "color": 3745858,
+    "near": 48,
+    "far": 245
+  },
+  "sun": {
+    "color": 16765852,
+    "intensity": 2
+  },
+  "hemi": {
+    "sky": 12173294,
+    "ground": 9790542,
+    "intensity": 1.5
+  },
+  "env": 0.65,
+  "shapes": []
+}

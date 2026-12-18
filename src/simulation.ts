@@ -1,3 +1,4 @@
+import { MineHazards } from "./mine-hazards";
 import { ComicPhysics } from "./comic-physics";
 import { solidContainsXZ, twiceArea } from "./solid-clip";
 import { PrefabSpace, basePrefabSimulation, basePrefabTrack } from "./prefab-space";
@@ -185,6 +186,7 @@ export class Simulation {
   /** Set when the mailbox kills the truck; consumed at respawn. */
   mailboxDeathPending = false;
   axes!: AxeArray;
+  mines!: MineHazards;
   slide!: SlideSystems;
   props!: Destructibles;
   private events!: RAPIER.EventQueue;
@@ -701,6 +703,7 @@ export class Simulation {
     this.fairground = new Fairground(prefabSim);
     this.ghosts = new GhostSwarm(prefabSim);
     this.axes = new AxeArray(prefabSim);
+    this.mines = new MineHazards(this.courseTrack?.custom);
     this.slide = new SlideSystems(prefabSim);
     const resizedGroups = new Map<number, import("./custom-level").CustomPrefab[]>();
     for (const p of this.courseTrack?.custom?.prefabs ?? []) if (p.resizeScale !== undefined && p.resizeScale !== 1) {
@@ -1466,6 +1469,7 @@ export class Simulation {
         );
       }
     }
+    this.mines.step(this);
     this.trackRun?.step(
       DT,
       this.previousPosition,
@@ -1795,7 +1799,7 @@ export class Simulation {
     return [...this.parts.values()].reduce((sum, p) => sum + p.health, 0);
   }
   /** Parts shed by a machine count toward its damage budget. */
-  applyHazardDamage(source: string, fraction: number, detach: number | "prepare" = 0) {
+  applyHazardDamage(source: string, fraction: number, detach: number | "prepare" | "random" = 0) {
     const capacity = this.partDefs.reduce((sum, part) => sum + part.hp, 0);
     const budget = fraction * capacity;
     const target = Math.max(0, this.remainingHealth() - budget);
@@ -1803,7 +1807,8 @@ export class Simulation {
       const parts = [...this.parts.entries()]
         .filter(([id, part]) => !id.startsWith("chassis") && part.health > 0)
         .sort(([a, ap], [b, bp]) => Number(a.startsWith("wheel")) - Number(b.startsWith("wheel")) || ap.health - bp.health);
-      if (detach === "prepare") {
+      if (detach === "random") this.breakRandomPart(source+"-part");
+      else if (detach === "prepare") {
         // If the next part costs more than one pulse, weaken it with this pulse.
         const next = parts[0];
         if (next && next[1].health > budget)
