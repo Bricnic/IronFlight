@@ -310,7 +310,7 @@ export class CourseView extends T.Group {
   private buildGate(track: Track, gate: Checkpoint, index: number, total: number) {
     const g = new T.Group();
     g.name = `checkpoint-${gate.id}`;
-    g.position.set(gate.x, gate.prefabScale === undefined ? Math.max(0, gate.y - 2.6) : gate.y - 2 * gate.prefabScale, gate.z);
+    g.position.set(gate.x, gate.prefabScale === undefined ? (gate.y < 0 ? gate.y - 2 : Math.max(0, gate.y - 2.6)) : gate.y - 2 * gate.prefabScale, gate.z);
     g.scale.setScalar(gate.prefabScale ?? 1);
     g.rotation.y = Math.atan2(gate.nx, gate.nz);
     if (gate.appearance) {
@@ -357,7 +357,7 @@ export class CourseView extends T.Group {
   moveGateModel(index: number, gate: Checkpoint) {
     const g = this.gateModels[index];
     if (!g) return;
-    g.position.set(gate.x, gate.prefabScale === undefined ? Math.max(0, gate.y - 2.6) : gate.y - 2 * gate.prefabScale, gate.z);
+    g.position.set(gate.x, gate.prefabScale === undefined ? (gate.y < 0 ? gate.y - 2 : Math.max(0, gate.y - 2.6)) : gate.y - 2 * gate.prefabScale, gate.z);
     g.scale.setScalar(gate.prefabScale ?? 1);
     g.rotation.y = Math.atan2(gate.nx, gate.nz);
   }
@@ -585,6 +585,7 @@ export class CourseView extends T.Group {
         this.add(this.roads);
         if (!track.legacy)
           for (const s of courseSolids(track)) {
+            if (s.invisible ?? (s.kind === "trigger")) continue;
             if (s.kind === "lamp" || s.kind === "grandstand") {
               const g =
                 s.kind === "lamp" ? buildLampPost() : buildGrandstand();

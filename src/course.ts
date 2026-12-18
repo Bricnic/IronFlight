@@ -29,8 +29,12 @@ export function onBoostPad(
 import { loopRingSolids, loopSupportSolids } from "./loop.ts";
 import { clipFootprint } from "./solid-clip.ts";
 export type CourseSolid = {
+  invisible?: boolean;
+  enableHitbox?: boolean;
+  enableHurtbox?: boolean;
   id: string;
   kind:
+    | "trigger"
     | "ground"
     | "road"
     | "container"
@@ -138,6 +142,7 @@ export function courseSolids(track: Track): CourseSolid[] {
   if (track.custom) {
     const solids: CourseSolid[] = track.custom.solids.map((s) => ({ ...s }));
     for (const p of track.custom.prefabs) {
+      const first = solids.length;
       const yaw = p.yaw ?? 0;
       const yawed = p.yaw === undefined ? {} : { yaw: p.yaw };
       const at = (dx: number, dz: number) => {
@@ -290,6 +295,10 @@ export function courseSolids(track: Track): CourseSolid[] {
             color: iron,
           });
         });
+      }
+      for (let i = first; i < solids.length; i++) {
+        if (p.invisible) solids[i].invisible = true;
+        if (p.enableHitbox === false) solids[i].enableHitbox = false;
       }
     }
     return solids;
@@ -1152,6 +1161,7 @@ export function courseProps(track: Track): PropDefinition[] {
       .map((p) => ({
         id: p.id,
         kind: p.kind as PropKind,
+        ...(p.enableHitbox === false && {enableHitbox:false}),
         x: p.x,
         z: p.z,
         ground: p.y ?? 0,

@@ -479,6 +479,7 @@ export class EditorStore {
     const nudge = this.level.solids.length * 2;
     const solid: CustomSolid = {
       id: this.nextId(kind, taken),
+      ...(kind === "trigger" && { invisible: true, enableHitbox: false }),
       kind,
       x: typeof placement === "number" ? placement + nudge : placement.x,
       y: typeof placement === "number" ? kind === "ground" ? -defaults.h / 2 : defaults.h / 2 : placement.y,

@@ -801,6 +801,7 @@ export function prefabSection(kind: string): PrefabSection {
   return "colliders";
 }
 export const SOLID_KINDS = [
+  "trigger",
   "ground",
   "road",
   "container",
@@ -812,7 +813,13 @@ export const SOLID_KINDS = [
   "tile",
 ] as const;
 export type SolidKind = (typeof SOLID_KINDS)[number];
-export interface CustomSolid {
+interface ContactSettings {
+  invisible?: boolean;
+  enableHitbox?: boolean;
+  enableHurtbox?: boolean;
+}
+export interface CustomSolid extends ContactSettings {
+  script?: string;
   lightLumens?: number;
   lightColor?: number;
   group?: string;
@@ -838,7 +845,11 @@ export interface CustomSolid {
   /** Piano white-key voice 0-6 (C to B); the key flashes on touch. */
   pianoKey?: number;
 }
-export interface CustomPrefab {
+export interface CustomPrefab extends ContactSettings {
+  showHurtbox?: boolean;
+  hurtW?: number;
+  hurtH?: number;
+  hurtD?: number;
   /** Point light output in lumens; omitted values use kind defaults. */
   lightLumens?: number;
   lightColor?: number;
@@ -934,6 +945,7 @@ export interface CustomRing {
 }
 export type CustomMode = "race" | "arena" | "demolition";
 export interface CustomLevel {
+  fallY?: number;
   name: string;
   /** Runtime storage location relative to levels/, without the .json extension. */
   sourcePath?: string;
@@ -1296,9 +1308,20 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     check(errors, item?.name === undefined || (typeof item.name === "string" && item.name.trim().length > 0 && item.name.length <= 80), `object ${i} name must be 1-80 characters`);
   }
   for (const p of prefabs) check(errors, p.resizeScale === undefined || (finite(p.resizeScale) && p.resizeScale >= 0.01 && p.resizeScale <= 100), `prefab ${p.id} resize scale must be between 0.01 and 100`);
+  check(errors, level?.fallY === undefined || finite(level.fallY), "invalid fall threshold");
+  for (const item of [...solids, ...prefabs]) {
+    for (const key of ["invisible","enableHitbox","enableHurtbox"] as const)
+      check(errors, item?.[key] === undefined || typeof item[key] === "boolean", "invalid " + key);
+  }
+  for (const p of prefabs) {
+    check(errors, p.showHurtbox === undefined || typeof p.showHurtbox === "boolean", "invalid hurtbox visibility");
+    for (const n of [p.hurtW,p.hurtH,p.hurtD]) check(errors,n === undefined || finite(n) && n > 0,"invalid hurtbox size");
+  }
+  for (const s of solids) check(errors, s.script === undefined || (s.kind === "trigger" && typeof s.script === "string" && /^[a-z0-9-]+\.ts$/.test(s.script)), "invalid trigger script");
   if (errors.length) throw new Error(`Invalid custom level: ${errors.join("; ")}`);
   return {
     name,
+    ...(level.fallY === undefined ? {} : {fallY:level.fallY}),
     ...(level.sourcePath === undefined ? {} : { sourcePath: level.sourcePath }),
     mode,
     spawn: { ...spawn },
@@ -1506,6 +1529,7 @@ export function solidDefaults(kind: SolidKind) {
     SolidKind,
     { w: number; h: number; d: number; color: number; angle?: number }
   > = {
+    trigger: { w: 24, h: 8, d: 4, color: 0x65ffba },
     ground: { w: 200, h: 1.2, d: 200, color: 0x6d817c },
     road: { w: 24, h: 0.03, d: 100, color: 0x303e49 },
     container: { w: 8, h: 5.2, d: 16, color: 0xac623f },
@@ -1549,6 +1573,7 @@ export function placeInLevel(
     const solid: CustomSolid = {
       id: nextPlacementId(placement.kind, taken),
       kind: placement.kind,
+      ...(placement.kind === "trigger" && { invisible: true, enableHitbox: false }),
       x: placement.x,
       y: placement.y ?? h / 2,
       z: placement.z,

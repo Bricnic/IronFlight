@@ -136,7 +136,7 @@ export class TrackRun {
       }
       return;
     }
-    if (integrity <= 0 || current.y < -15) {
+    if (integrity <= 0 || current.y < (this.track.custom?.fallY ?? -15)) {
       if (this.lives > 1) {
         this.lives--;
         this.respawns++;

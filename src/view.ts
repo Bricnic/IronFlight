@@ -1168,6 +1168,10 @@ export class GameView {
     this.snapCamera = false;
     for (const models of [this.officialCourse, this.comic, this.dungeon, this.fairground, this.resizedPrefabs, this.props, this.looseBlocks, this.fragileIce]) configureShadowSurfaces(models);
     const prefabs = s.courseTrack?.custom?.prefabs ?? (s.courseTrack?.goldStars ?? []).map(p => ({ ...p, kind: "gold-star" }));
+    for (const p of s.courseTrack?.custom?.prefabs ?? []) if(p.invisible) {
+      const model = this.scene.getObjectByName(p.id);
+      if(model) model.visible = false;
+    }
     this.prefabLights.update(prefabs.filter(p => p.kind !== "gold-star" || !s.trackRun?.stars.has(p.id)), root,
       (id, kind) => kind === "solid" ? this.officialCourse.getObjectByName(id) : this.scene.getObjectByName(id), s.courseTrack?.custom?.solids);
     if (draw) this.renderer.render(this.scene, this.camera);

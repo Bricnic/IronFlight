@@ -1,3 +1,5 @@
+import { touches } from "./contacts";
+import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
 import { Euler, Quaternion, Vector3 } from "three";
@@ -254,6 +256,7 @@ import {
 } from "./dungeon-hazards";
 type Mechanism = {
   h: DungeonHazard;
+  settings?:CustomPrefab;
   colliders: R.Collider[];
   contacts: number;
   lastCycle: number;
@@ -396,7 +399,14 @@ export class DungeonPhysics {
   constructor(private sim: Simulation) {
     this.gauntlet = new GauntletPhysics(sim);
     if (!sim.courseTrack) return;
-    for (const h of dungeonHazards(sim.courseTrack)) this.addHazard(h);
+    const settings = new Map(sim.courseTrack.custom?.prefabs.map(p=>[p.id,p]));
+    for (const h of dungeonHazards(sim.courseTrack)) {
+      this.addHazard(h);
+      const m = this.mechanisms.at(-1), p=settings.get(h.id);
+      if(!p || m?.h.id !== h.id) continue;
+      if(p.enableHitbox===false) for(const collider of m.colliders) collider.setSensor(true);
+      if(p.enableHurtbox === false || p.hurtW || p.hurtD || p.hurtH) m.settings=p;
+    }
   }
   /** Live placement: add one hazard without resetting the run. */
   addHazard(h: DungeonHazard) {
@@ -3265,6 +3275,7 @@ export class DungeonPhysics {
     const s = this.sim,
       p = s.body.translation();
     for (const m of this.mechanisms) {
+      if(m.settings && (m.settings.enableHurtbox===false || !touches(m.settings,p))) continue;
       const h = m.h;
       if (h.kind === "lime-chomper") {
         if (s.status !== "driving" || !limeJawPose(s.time + h.phase).striking) continue;

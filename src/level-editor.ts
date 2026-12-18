@@ -1,3 +1,4 @@
+import { hurtSize, scriptFiles } from "./contacts";
 import * as T from "three";
 import { partitionListKinds } from "./editor-list";
 import { isPermanentNight } from "./weather";
@@ -1095,6 +1096,39 @@ export function createLevelEditor(
       );
       goalRow.append(goal);
       props.append(goalRow);
+    }
+    if (current.kind === "solid" || current.kind === "prefab") {
+      const advanced = el("details", { class: "advanced" });
+      advanced.append(el("summary", {}, "Advanced"));
+      const trigger = item.kind === "trigger";
+      const toggle = (key:string, label:string, fallback:boolean) => {
+        const row = el("label", {class:"prop-row"}, label);
+        const input = el("input",{type:"checkbox","data-prop":key});
+        input.checked = Boolean(item[key] ?? fallback);
+        input.addEventListener("change",()=>store.updateSelected({[key]:input.checked}));
+        row.append(input);
+        advanced.append(row);
+      };
+      toggle("invisible","Invisible",trigger);
+      toggle("enableHitbox","Enable hitbox",!trigger);
+      if (current.kind === "prefab") {
+        toggle("enableHurtbox","Enable hurtbox",true);
+        toggle("showHurtbox","Show hurtbox",false);
+        const size = hurtSize(current.item);
+        for (const axis of ["w","h","d"] as const) {
+          const key = "hurt"+axis.toUpperCase();
+          numberField(advanced,"Hurtbox "+axis.toUpperCase(),key,size[axis], n=>{if(n>0) commit(key)(n)});
+        }
+      } else if (trigger) {
+        const row = el("label",{class:"prop-row"},"On first contact");
+        const select = el("select",{"data-prop":"script"});
+        for (const file of ["",...scriptFiles]) select.append(el("option",{value:file},file || "No script"));
+        select.value = current.item.script ?? "";
+        select.onchange = ()=>store.updateSelected({script:select.value || undefined});
+        row.append(select);
+        advanced.append(row);
+      } else if (item.kind === "lava" || item.kind === "slime") toggle("enableHurtbox","Enable hurtbox",true);
+      props.append(advanced);
     }
     if (store.selection && store.isLocked(store.selection)) {
       for (const row of Array.from(props.children).slice(objectControlsStart)) row.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select").forEach(input => input.disabled = true);

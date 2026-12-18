@@ -487,6 +487,7 @@ export class Simulation {
   }
   /** Live placement: add one solid collider without resetting the run. */
   addCustomSolid(s: CourseSolid) {
+    if (!(s.enableHitbox ?? (s.kind !== "trigger"))) return;
     if (chunkableRoad(s)) {
       this.stageRoadChunk(s);
       this.rebuildRoadChunk(physicsChunkKey(s.x, s.z));
@@ -504,6 +505,7 @@ export class Simulation {
         members.splice(at, 1);
         this.roadChunkById.delete(s.id);
         this.rebuildRoadChunk(key);
+        if (!(s.enableHitbox ?? (s.kind !== "trigger"))) return;
         if (chunkableRoad(s)) {
           this.stageRoadChunk(s);
           this.rebuildRoadChunk(physicsChunkKey(s.x, s.z));
@@ -550,7 +552,7 @@ export class Simulation {
       : stage === "lab"
         ? []
         : arenaSolids();
-    this.lavaPools = lavaSolids.filter((s) => s.kind === "lava" || s.kind === "slime");
+    this.lavaPools = lavaSolids.filter((s) => (!("enableHurtbox" in s) || s.enableHurtbox !== false) && (s.kind === "lava" || s.kind === "slime"));
     if (isPermanentNight(this.courseTrack?.backgroundTemplate, this.courseTrack?.custom?.forceNight))
       this.weather.night = true;
     this.activeHazards = this.courseTrack
@@ -627,6 +629,7 @@ export class Simulation {
             ...loopSolids(),
             ...loopScenerySolids(),
           ]) {
+        if (!(("enableHitbox" in s ? s.enableHitbox : undefined) ?? (s.kind !== "trigger"))) continue;
         if (chunkableRoad(s)) {
           this.stageRoadChunk(s);
           staged.add(physicsChunkKey(s.x, s.z));

@@ -57,6 +57,7 @@ export type PropKind =
   | "canopic-jar"
   | "scarab-idol";
 export type PropDefinition = {
+  enableHitbox?:boolean;
   id: string;
   kind: PropKind;
   x: number;
@@ -471,6 +472,7 @@ export class Destructibles {
             body,
           ),
         );
+      if (definition.enableHitbox === false) for (const c of colliders) c.setEnabled(false);
       this.props.push({
         definition,
         body,

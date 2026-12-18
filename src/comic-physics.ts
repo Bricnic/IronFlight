@@ -1,3 +1,5 @@
+import { touches } from "./contacts";
+import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { Euler, Quaternion, Vector3 } from "three";
 import { DT } from "./clock";
@@ -19,6 +21,7 @@ import {
 type Mechanism = {
   h: ComicHazard;
   bodies: R.RigidBody[];
+  settings?:CustomPrefab;
   colliders: R.Collider[];
   sensors: R.Collider[];
   triggered: number;
@@ -36,7 +39,14 @@ export class ComicPhysics {
   private consumed = new Map<string, number>();
   constructor(private sim: Simulation) {
     if (!sim.courseTrack) return;
-    for (const h of comicHazards(sim.courseTrack)) this.addHazard(h);
+    const settings = new Map(sim.courseTrack.custom?.prefabs.map(p=>[p.id,p]));
+    for (const h of comicHazards(sim.courseTrack)) {
+      this.addHazard(h);
+      const m = this.mechanisms.at(-1), p=settings.get(h.id);
+      if(!p || m?.h.id !== h.id) continue;
+      if(p.enableHitbox===false) for(const collider of m.colliders) collider.setSensor(true);
+      if(p.enableHurtbox === false || p.hurtW || p.hurtD || p.hurtH) m.settings=p;
+    }
   }
   /** Live placement: add one hazard without resetting the run. */
   addHazard(h: ComicHazard) {
@@ -309,6 +319,7 @@ export class ComicPhysics {
     const s = this.sim,
       p = s.body.translation();
     for (const m of this.mechanisms) {
+      if(m.settings && (m.settings.enableHurtbox===false || !touches(m.settings,p))) continue;
       const h = m.h;
       if (["book", "teeth", "computer", "flippers", "donut"].includes(h.kind)) {
         if (

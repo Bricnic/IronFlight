@@ -1,3 +1,4 @@
+import { hurtSize } from "./contacts";
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { chooseResizeHandle, resizeBox, type ResizeHandle, type ResizeBox } from "./editor-resize";
@@ -903,6 +904,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
       for (const id of store.solidSelection) selKeys.add(`solid:${id}`);
       for (const s of level.solids) {
         const key = `solid:${s.id}`;
+        if (preview && (s.invisible ?? (s.kind === "trigger"))) continue;
         want.add(key);
         const sig = [s.kind, s.w, s.h, s.d, s.angle ?? 0, s.yaw ?? 0, s.roll ?? 0, s.color, s.texture ?? "", preview ? 1 : 0, s.footprint ? JSON.stringify(s.footprint) : ""].join("|");
         let holder = modelCache.get(key) as T.Group | undefined;
@@ -976,7 +978,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
         const selected = selection != null && "index" in selection && selection.kind === "checkpoint" && selection.index === i;
         (gate.material as T.MeshBasicMaterial).color.setHex(selected ? 0xffe08a : 0x6ae08a);
       });
-      const iceList = level.prefabs.filter(p => p.kind === "fragile-ice" && !selKeys.has(`prefab:${p.id}`));
+      const iceList = level.prefabs.filter(p => p.kind === "fragile-ice" && !p.showHurtbox && !p.invisible && !selKeys.has(`prefab:${p.id}`));
       const batchedIds = new Set(iceList.length > 1 ? iceList.map(p => p.id) : []);
       if (iceList.length > 1) {
         want.add("__ice");
@@ -1030,17 +1032,25 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
         icePos = new Map();
       }
       for (const p of level.prefabs) {
+        if (preview && p.invisible) continue;
         const key = `prefab:${p.id}`;
         if (batchedIds.has(p.id)) {
           dropKey(key);
           continue;
         }
         want.add(key);
-        const sig = [p.kind, p.scale ?? 1, preview ? 1 : 0].join("|");
+        const sig = [p.kind,p.showHurtbox,p.hurtW,p.hurtH,p.hurtD, p.scale ?? 1, preview ? 1 : 0].join("|");
         let model = modelCache.get(key) as T.Group | undefined;
         if (!model || modelSig.get(key) !== sig) {
           if (model) dropKey(key);
           model = buildEditorPrefab(p, preview);
+          if (!preview && p.showHurtbox) {
+            const {w,h,d} = hurtSize(p);
+            const outline = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(w,h,d)), new T.LineBasicMaterial({color:0xff467a, depthTest:false}));
+            outline.position.y = h/2;
+            outline.renderOrder = 10;
+            model.add(outline);
+          }
           modelCache.set(key, model);
           modelSig.set(key, sig);
           group!.add(model);

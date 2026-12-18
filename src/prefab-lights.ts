@@ -32,6 +32,7 @@ export class PrefabLights extends T.Group {
       ...solids.map(object => ({ object, kind: "solid" as const })),
     ];
     const sources = objects.flatMap(({ object: p, kind }) => {
+      if(p.invisible) return [];
       const settings = prefabLightSettings(p); if (settings.lumens <= 0) return [];
       const anchor = anchorFor?.(p.id, kind);
       if (anchor && !anchor.visible) return [];
