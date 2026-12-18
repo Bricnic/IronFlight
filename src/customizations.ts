@@ -1,7 +1,12 @@
 import * as T from "three";
 import { PARTS } from "./damage";
 import { VEHICLES } from "./vehicles";
-import type { SettingsStorage } from "./settings";
+import { garageStorage } from "./garage-storage";
+
+interface PaintStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void | Promise<void>;
+}
 
 /** One spray-can dab, stored in its part group's local frame. */
 export interface PaintDab {
@@ -83,7 +88,7 @@ function isCustom(v: unknown): v is Customization {
 
 /** Stored paint jobs, repaired: unknown vehicles and invalid entries dropped. */
 export function loadCustomizations(
-  storage: SettingsStorage = globalThis.localStorage,
+  storage: PaintStorage = garageStorage,
 ): Record<string, VehicleCustoms> {
   try {
     const raw = storage.getItem(KEY);
@@ -108,14 +113,14 @@ export function loadCustomizations(
     return {};
   }
 }
-function persist(all: Record<string, VehicleCustoms>, storage: SettingsStorage) {
-  storage.setItem(KEY, JSON.stringify(all));
+function persist(all: Record<string, VehicleCustoms>, storage: PaintStorage) {
+  return storage.setItem(KEY, JSON.stringify(all));
 }
 
 /** Saved paint jobs for one vehicle, oldest first. */
 export function listCustomizations(
   vehicleId: string,
-  storage: SettingsStorage = globalThis.localStorage,
+  storage: PaintStorage = garageStorage,
 ): Customization[] {
   return loadCustomizations(storage)[vehicleId]?.customs ?? [];
 }
@@ -123,7 +128,7 @@ export function listCustomizations(
 /** Active finish id ("default" when stock). */
 export function activeFinishId(
   vehicleId: string,
-  storage: SettingsStorage = globalThis.localStorage,
+  storage: PaintStorage = garageStorage,
 ): string {
   return loadCustomizations(storage)[vehicleId]?.active ?? "default";
 }
@@ -131,21 +136,21 @@ export function activeFinishId(
 /** Active customization, or null for the factory finish. */
 export function activeCustomization(
   vehicleId: string,
-  storage: SettingsStorage = globalThis.localStorage,
+  storage: PaintStorage = garageStorage,
 ): Customization | null {
   const entry = loadCustomizations(storage)[vehicleId];
   if (!entry || entry.active === "default") return null;
   return entry.customs.find((c) => c.id === entry.active) ?? null;
 }
 
-/** Save a paint job; duplicate names gain a suffix. Null at the per-vehicle cap. */
-export function saveCustomization(
+/** Save and activate together. Duplicate names gain a suffix. Null at the cap. */
+export async function saveCustomization(
   vehicleId: string,
   name: string,
   fills: PaintFill[],
   dabs: PaintDab[],
-  storage: SettingsStorage = globalThis.localStorage,
-): Customization | null {
+  storage: PaintStorage = garageStorage,
+): Promise<Customization | null> {
   const all = loadCustomizations(storage);
   const entry = all[vehicleId] ?? { active: "default", customs: [] };
   if (entry.customs.length >= MAX_CUSTOMS) return null;
@@ -161,15 +166,16 @@ export function saveCustomization(
     dabs: dabs.filter(isDab).slice(0, MAX_DABS),
   };
   entry.customs.push(customization);
+  entry.active = customization.id;
   all[vehicleId] = entry;
-  persist(all, storage);
+  await persist(all, storage);
   return customization;
 }
 
 export function deleteCustomization(
   vehicleId: string,
   id: string,
-  storage: SettingsStorage = globalThis.localStorage,
+  storage: PaintStorage = garageStorage,
 ) {
   const all = loadCustomizations(storage);
   const entry = all[vehicleId];
@@ -178,22 +184,22 @@ export function deleteCustomization(
   if (entry.active === id) entry.active = "default";
   if (!entry.customs.length) delete all[vehicleId];
   else all[vehicleId] = entry;
-  persist(all, storage);
+  return persist(all, storage);
 }
 
 /** Select the default finish or a saved customization. Unknown ids repair to default. */
-export function setActiveFinish(
+export async function setActiveFinish(
   vehicleId: string,
   id: string,
-  storage: SettingsStorage = globalThis.localStorage,
-): string {
+  storage: PaintStorage = garageStorage,
+): Promise<string> {
   const all = loadCustomizations(storage);
   const entry = all[vehicleId] ?? { active: "default", customs: [] };
   entry.active =
     id === "default" || entry.customs.some((c) => c.id === id) ? id : "default";
   if (entry.customs.length) all[vehicleId] = entry;
   else delete all[vehicleId];
-  persist(all, storage);
+  await persist(all, storage);
   return entry.active;
 }
 

@@ -38,39 +38,43 @@ it("starts empty with the default finish active", () => {
   expect(activeCustomization("monster-truck", storage)).toBe(null);
 });
 
-it("round-trips saved paint jobs per vehicle", () => {
+it("saves and activates a paint job in one write per vehicle", async () => {
   const storage = memoryStorage();
-  const saved = saveCustomization(
+  let writes = 0;
+  const saved = (await saveCustomization(
     "monster-truck",
     "Flames",
     [{ part: "hood", from: 0x112233, to: 0xff0000, tolerance: 0 }],
     [{ part: "hood", at: [0, 1, 0], normal: [0, 1, 0], color: 0x00ff00, size: 0.2 }],
-    storage,
-  )!;
+    { ...storage, setItem(key, value) {
+      writes++;
+      storage.setItem(key, value);
+    } },
+  ))!;
+  expect(writes).toBe(1);
   expect(saved.name).toBe("Flames");
   expect(listCustomizations("monster-truck", storage)).toEqual([saved]);
   expect(listCustomizations("sports-car", storage)).toEqual([]);
-  expect(setActiveFinish("monster-truck", saved.id, storage)).toBe(saved.id);
   expect(activeCustomization("monster-truck", storage)).toEqual(saved);
-  expect(setActiveFinish("monster-truck", "default", storage)).toBe("default");
+  expect(await setActiveFinish("monster-truck", "default", storage)).toBe("default");
   expect(activeCustomization("monster-truck", storage)).toBe(null);
+  expect(await setActiveFinish("monster-truck", saved.id, storage)).toBe(saved.id);
 });
 
-it("suffixes duplicate names and caps customs per vehicle", () => {
+it("suffixes duplicate names and caps customs per vehicle", async () => {
   const storage = memoryStorage();
-  expect(saveCustomization("monster-truck", "Hot", [], [], storage)!.name).toBe("Hot");
-  expect(saveCustomization("monster-truck", "Hot", [], [], storage)!.name).toBe("Hot 2");
+  expect((await saveCustomization("monster-truck", "Hot", [], [], storage))!.name).toBe("Hot");
+  expect((await saveCustomization("monster-truck", "Hot", [], [], storage))!.name).toBe("Hot 2");
   for (let i = 2; i < MAX_CUSTOMS; i++)
-    saveCustomization("monster-truck", `Hot ${i}`, [], [], storage);
+    await saveCustomization("monster-truck", `Hot ${i}`, [], [], storage);
   expect(listCustomizations("monster-truck", storage)).toHaveLength(MAX_CUSTOMS);
-  expect(saveCustomization("monster-truck", "One more", [], [], storage)).toBe(null);
+  expect(await saveCustomization("monster-truck", "One more", [], [], storage)).toBe(null);
 });
 
-it("deleting the active finish falls back to default", () => {
+it("deleting the active finish falls back to default", async () => {
   const storage = memoryStorage();
-  const a = saveCustomization("monster-truck", "A", [], [], storage)!;
-  setActiveFinish("monster-truck", a.id, storage);
-  deleteCustomization("monster-truck", a.id, storage);
+  const a = (await saveCustomization("monster-truck", "A", [], [], storage))!;
+  await deleteCustomization("monster-truck", a.id, storage);
   expect(listCustomizations("monster-truck", storage)).toEqual([]);
   expect(activeCustomization("monster-truck", storage)).toBe(null);
 });

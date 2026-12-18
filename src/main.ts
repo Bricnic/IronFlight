@@ -4,6 +4,7 @@ import { RESPAWN_COUNTDOWN } from "./track-run";
 import { createLevelSelect } from "./level-select";
 import { createVehicleSelect } from "./vehicle-select";
 import { createPaintShop } from "./paint-shop";
+import { garageStorage, loadGarageStorage } from "./garage-storage";
 import { createLevelEditor } from "./level-editor";
 import { shouldSyncFromSession } from "./editor-state";
 import { createSettings } from "./settings-screen";
@@ -80,7 +81,7 @@ async function boot() {
   header.append(document.getElementById("routes")!);
   panel.querySelectorAll(":scope > :not(#lab)").forEach((e) => e.remove());
   panel.id = "lab-panel";
-  await initPhysics();
+  await Promise.all([initPhysics(), loadGarageStorage()]);
   const sim = new Simulation("easy"),
     lab = new DestructionLab(sim),
     view = new GameView(document.querySelector("#viewport")!, sim),
@@ -121,7 +122,7 @@ async function boot() {
   function applyStoredVehicle() {
     try {
       sim.vehicleId = getVehicle(
-        localStorage.getItem("vehicle") ?? "monster-truck",
+        garageStorage.getItem("vehicle") ?? "monster-truck",
       ).id;
     } catch {
       sim.vehicleId = "monster-truck";
@@ -438,22 +439,20 @@ async function boot() {
     unlockSeen,
   );
   $("level-select-button").onclick = showLevelSelect;
+  const useVehicle = async (id: string) => {
+    await garageStorage.setItem("vehicle", id);
+    showLevelSelect();
+  };
   vehicleScreens = createVehicleSelect(
     app,
-    (id) => {
-      localStorage.setItem("vehicle", id);
-      showLevelSelect();
-    },
+    useVehicle,
     showLevelSelect,
     scores,
     starBank,
     undefined,
     (id) => showPaintShop(id),
   );
-  paintScreens = createPaintShop(app, showVehicleSelect, (id) => {
-    localStorage.setItem("vehicle", id);
-    showLevelSelect();
-  });
+  paintScreens = createPaintShop(app, showVehicleSelect, useVehicle);
   $("vehicle-select-button").onclick = showVehicleSelect;
   editorScreens = createLevelEditor(app, showLevelSelect, (id) =>
     startOfficial(id),
