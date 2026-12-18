@@ -838,6 +838,7 @@ export class Simulation {
     const part = attached[Math.floor(Math.random() * attached.length)];
     this.damage(part.id, this.parts.get(part.id)!.health);
     this.damageEvents.push({ source, part: part.id, time: this.time });
+    return this.parts.get(part.id)!.body;
   }
   private burnDragonFire(intensity: number) {
     this.inFlames = true;
@@ -1814,6 +1815,9 @@ export class Simulation {
   private remainingHealth() {
     return [...this.parts.values()].reduce((sum, p) => sum + p.health, 0);
   }
+  get integrity() {
+    return this.remainingHealth() / this.partDefs.reduce((sum, p) => sum + p.hp, 0);
+  }
   /** Parts shed by a machine count toward its damage budget. */
   applyHazardDamage(source: string, fraction: number, detach: number | "prepare" | "random" = 0) {
     const capacity = this.partDefs.reduce((sum, part) => sum + part.hp, 0);
@@ -1823,7 +1827,16 @@ export class Simulation {
       const parts = [...this.parts.entries()]
         .filter(([id, part]) => !id.startsWith("chassis") && part.health > 0)
         .sort(([a, ap], [b, bp]) => Number(a.startsWith("wheel")) - Number(b.startsWith("wheel")) || ap.health - bp.health);
-      if (detach === "random") this.breakRandomPart(source+"-part");
+      if (detach === "random") {
+        const loose = this.breakRandomPart(source + "-part");
+        if (loose) {
+          // Separate the panel from the car immediately, even on a head-on strike.
+          const outward = new Vector3().copy(loose.translation()).sub(this.body.translation());
+          outward.y = Math.max(1, outward.y);
+          loose.applyImpulse(outward.normalize().multiplyScalar(10 * loose.mass()), true);
+          loose.setAngvel({ x: 4, y: 2, z: -5 }, true);
+        }
+      }
       else if (detach === "prepare") {
         // If the next part costs more than one pulse, weaken it with this pulse.
         const next = parts[0];
@@ -2112,9 +2125,7 @@ export class Simulation {
       })),
       loopApex: this.loopApex,
       loopCompleted: this.loopCompleted,
-      integrity:
-        [...this.parts.values()].reduce((sum, p) => sum + p.health, 0) /
-        this.partDefs.reduce((sum, p) => sum + p.hp, 0),
+      integrity: this.integrity,
       ticks: this.ticks,
       stage: this.stage,
       airborneTicks: this.airborneTicks,

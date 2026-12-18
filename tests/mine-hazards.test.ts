@@ -36,6 +36,33 @@ it.each([
   s.step();
   expect(s.snapshot().integrity).toBeCloseTo(1 - loss, 4);
 });
+it("tears a physical part off the car and flings it clear on a millipede strike", () => {
+  const s = scenario("millipede-wall");
+  const loose = [...s.parts.values()].filter((p) => p.body);
+  expect(loose).toHaveLength(1);
+  expect(loose[0].health).toBe(0);
+  expect(loose[0].body!.linvel().y).toBeGreaterThan(2);
+  s.run(0.25);
+  expect(
+    s.damageEvents.filter((e) => e.source === "millipede-part"),
+  ).toHaveLength(1);
+  s.dispose();
+});
+it.each([
+  ["tnt-pile", 3],
+  ["nitro-barrel", 6],
+] as const)("launches %s by %i car heights", (kind, heights) => {
+  const s = scenario(kind);
+  const body = s.parts.get("chassis-front")!.body ?? s.body;
+  const start = body.translation().y;
+  let peak = start;
+  for (let i = 0; i < 360; i++) {
+    s.step();
+    peak = Math.max(peak, body.translation().y);
+  }
+  expect((peak - start) / 3.81).toBeCloseTo(heights, 0);
+  s.dispose();
+});
 it("can independently disable damage and collisions", () => {
   expect(scenario("nitro-barrel", { enableHurtbox: false }).status).toBe(
     "driving",

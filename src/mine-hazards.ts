@@ -59,6 +59,16 @@ export class MineHazards {
       true,
     );
   }
+  private launch(s: Simulation, heights: number, lethal: boolean) {
+    // Measure the intact vehicle from tire bottoms to roof. Keep horizontal momentum.
+    const top = Math.max(...s.partDefs.map((d) => d.pos[1] + d.size[1] / 2));
+    const bottom = Math.min(...s.partDefs.map((d) => d.pos[1] - d.size[1] / 2));
+    const rise = (top - bottom) * heights;
+    const speed = Math.sqrt(2 * Math.abs(s.world.gravity.y) * rise);
+    // First-order compensation for linear damping on the intact truck.
+    const y = speed + (lethal ? 0 : (2 / 3) * s.body.linearDamping() * rise);
+    s.body.setLinvel({ ...s.body.linvel(), y }, true);
+  }
   private burst(p: CustomPrefab, s: Simulation) {
     this.bursts.push({ x: p.x, y: p.y ?? 0, z: p.z, at: s.time, kind: p.kind });
   }
@@ -120,15 +130,19 @@ export class MineHazards {
         if (hit) this.knock(s, p, 6);
       } else {
         this.broken.add(p.id);
-        if (
-          explosive &&
-          (hurt ||
-            (remote &&
-              p.enableHurtbox !== false &&
-              dist < (p.kind === "nitro-barrel" ? 11 : 7)))
-        ) {
-          if (p.kind === "nitro-barrel") s.applyHazardDamage(p.kind, 1);
-          else s.applyHazardDamage(p.kind, 0.5, 2);
+        if (explosive) {
+          const nitro = p.kind === "nitro-barrel";
+          const nearby = remote && dist < (nitro ? 11 : 7);
+          const damage = hurt || (nearby && p.enableHurtbox !== false);
+          // Launch before detaching parts so even a lethal blast carries the wreck.
+          if (hit || nearby)
+            this.launch(
+              s,
+              nitro ? 6 : 3,
+              damage && (nitro || s.integrity <= 0.5),
+            );
+          if (damage)
+            s.applyHazardDamage(p.kind, nitro ? 1 : 0.5, nitro ? 0 : 2);
         }
         if (p.kind === "mine-rubble") {
           if (hurt) s.applyHazardDamage(p.kind, 0.05);
