@@ -918,6 +918,7 @@ export class CourseView extends T.Group {
     if (this.ghostGroup)
       this.ghostGroup.children.forEach((g, i) => {
         if (!ghosts[i]) return;
+        g.visible = !sim.ghosts.ghosts[i]?.settings?.invisible;
         g.position.set(
           ghosts[i].x,
           ghosts[i].y + Math.sin(sim.time * 2 + ghosts[i].phase) * 0.4,

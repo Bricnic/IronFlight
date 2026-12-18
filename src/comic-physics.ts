@@ -1,4 +1,4 @@
-import { customHurtbox, touches } from "./contacts";
+import { customHurtbox, touches, manifoldTouches, PASS_THROUGH_CAR } from "./contacts";
 import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { Euler, Quaternion, Vector3 } from "three";
@@ -44,7 +44,7 @@ export class ComicPhysics {
       this.addHazard(h);
       const m = this.mechanisms.at(-1), p=settings.get(h.id);
       if(!p || m?.h.id !== h.id) continue;
-      if(p.enableHitbox===false) for(const collider of m.colliders) collider.setSensor(true);
+      if(p.enableHitbox===false) for(const collider of m.colliders) collider.setSolverGroups(PASS_THROUGH_CAR);
       if(p.enableHurtbox === false || customHurtbox(p)) m.settings=p;
     }
   }
@@ -310,7 +310,7 @@ export class ComicPhysics {
     this.sim.world.contactPairsWith(c, (other) => {
       if (other.parent()?.handle === this.sim.body.handle)
         this.sim.world.contactPair(c, other, (manifold) => {
-          if (manifold.numSolverContacts() > 0) hit = true;
+          if (manifoldTouches(c,manifold)) hit = true;
         });
     });
     return hit;

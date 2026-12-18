@@ -1,4 +1,4 @@
-import { customHurtbox, touches } from "./contacts";
+import { customHurtbox, touches, manifoldTouches, PASS_THROUGH_CAR } from "./contacts";
 import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
@@ -404,7 +404,7 @@ export class DungeonPhysics {
       this.addHazard(h);
       const m = this.mechanisms.at(-1), p=settings.get(h.id);
       if(!p || m?.h.id !== h.id) continue;
-      if(p.enableHitbox===false) for(const collider of m.colliders) collider.setSensor(true);
+      if(p.enableHitbox===false) for(const collider of m.colliders) collider.setSolverGroups(PASS_THROUGH_CAR);
       if(p.enableHurtbox === false || customHurtbox(p)) m.settings=p;
     }
   }
@@ -539,6 +539,8 @@ export class DungeonPhysics {
           .setAngularDamping(0.1)
           .setCcdEnabled(true),
       );
+      // Hold a boulder on its authored slope until the proximity release.
+      body.sleep();
       m.body = body;
       m.triggered = false;
       m.colliders.push(
@@ -1696,12 +1698,21 @@ export class DungeonPhysics {
       );
       return;
     }
+    if (m.settings) {
+      if(m.settings.enableHurtbox===false)return;
+      const center=m.body.translation();
+      if(touches({...m.settings,x:center.x,y:center.y-BOULDER.radius,z:center.z},p)) {
+        m.contacts++;
+        s.applyHazardDamage("boulder",1);
+      }
+      return;
+    }
     for (const c of m.colliders) {
       let hit = false;
       this.sim.world.contactPairsWith(c, (other) => {
         if (other.parent()?.handle === s.body.handle)
           this.sim.world.contactPair(c, other, (manifold) => {
-            if (manifold.numSolverContacts() > 0) hit = true;
+            if (manifoldTouches(c,manifold)) hit = true;
           });
       });
       if (hit) {
@@ -2300,7 +2311,7 @@ export class DungeonPhysics {
       this.sim.world.contactPairsWith(c, (other) => {
         if (other.parent()?.handle === s.body.handle)
           this.sim.world.contactPair(c, other, (manifold) => {
-            if (manifold.numSolverContacts() > 0) hit = true;
+            if (manifoldTouches(c,manifold)) hit = true;
           });
       });
       if (hit) {
@@ -2470,7 +2481,7 @@ export class DungeonPhysics {
         this.sim.world.contactPairsWith(c, (other) => {
           if (other.parent()?.handle !== s.body.handle) return;
           this.sim.world.contactPair(c, other, (manifold) => {
-            if (manifold.numSolverContacts() > 0) touch = true;
+            if (manifoldTouches(c,manifold)) touch = true;
           });
         });
         if (touch) break;
@@ -3275,7 +3286,7 @@ export class DungeonPhysics {
     const s = this.sim,
       p = s.body.translation();
     for (const m of this.mechanisms) {
-      if(m.settings && (m.settings.enableHurtbox===false || !touches(m.settings,p))) continue;
+      if(m.h.kind!=="boulder" && m.settings && (m.settings.enableHurtbox===false || !touches(m.settings,p))) continue;
       const h = m.h;
       if (h.kind === "lime-chomper") {
         if (s.status !== "driving" || !limeJawPose(s.time + h.phase).striking) continue;
@@ -3607,6 +3618,7 @@ export class DungeonPhysics {
         );
         m.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
         m.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+        m.body.sleep();
       }
       if (m.h.kind === "train" && m.train && m.body) {
         m.train.launchedAt = undefined;

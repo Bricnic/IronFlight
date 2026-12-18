@@ -1,3 +1,4 @@
+import { CAR_SOLVER, PASS_THROUGH_CAR, allowsDamage } from "./contacts";
 import { LevelScripts } from "./level-scripts";
 import { MineHazards } from "./mine-hazards";
 import { ComicPhysics } from "./comic-physics";
@@ -671,6 +672,7 @@ export class Simulation {
           )
             .setTranslation(def.pos[0], def.pos[1], def.pos[2])
             .setMass(def.mass)
+            .setSolverGroups(CAR_SOLVER)
             .setFriction(0.3),
           this.body,
         );
@@ -778,6 +780,10 @@ export class Simulation {
                 rotor,
               );
             }
+        }
+        if (h.kind === "hammer" && prefab?.enableHitbox===false) {
+          const rotor=this.hazardBodies.get(h.id)!;
+          for(let i=0;i<rotor.numColliders();i++)rotor.collider(i).setSolverGroups(PASS_THROUGH_CAR);
         }
         if (h.kind === "fire")
           world.createCollider(
@@ -962,7 +968,7 @@ export class Simulation {
     const customs = this.courseTrack?.custom;
     if (customs)
       for (const p of customs.prefabs) {
-        if (p.kind !== "dragon") continue;
+        if (p.kind !== "dragon" || !allowsDamage(p,position)) continue;
         const aim = dragonAim(p.yaw ?? 0);
         const jet = dragonExposureAt(
           this.time,
@@ -1737,12 +1743,14 @@ export class Simulation {
       if (this.parts.get("chassis-front")!.health <= 0) continue;
       this.cooldown.set(hit.id, this.time);
       const strike = hammerStrike(hit.radius, hit.normal, incoming);
+      const settings=this.courseTrack?.custom?.prefabs.find(p=>p.id===hit.id);
       // Apply before breakage so newly freed parts inherit the launch and spin.
-      this.body.applyImpulseAtPoint(
+      if(settings?.enableHitbox!==false) this.body.applyImpulseAtPoint(
         strike.deltaVelocity.clone().multiplyScalar(this.body.mass()),
         hit.point,
         true,
       );
+      if(!allowsDamage(settings,this.body.translation()))continue;
       const q = new Quaternion().copy(this.body.rotation()).invert();
       const local = hit.point
         .clone()
@@ -2001,6 +2009,7 @@ export class Simulation {
           )
             .setTranslation(def.pos[0], def.pos[1], def.pos[2])
             .setMass(def.mass)
+            .setSolverGroups(CAR_SOLVER)
             .setFriction(0.3),
           this.body,
         );

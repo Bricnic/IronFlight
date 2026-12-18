@@ -87,3 +87,29 @@ it("locks yaw, freezes during the beam, then releases steering", () => {
   expect(Math.abs(s.body.rotation().y)).toBeGreaterThan(0.02);
 });
 
+it("keeps the pursuer lethal if the star is missed", () => {
+  const l = setup("nightmare.ts");
+  l.prefabs = [
+    { id: "star", name: "Sunstone", kind: "gold-star", x: 10, y: 2, z: -12 },
+  ];
+  const s = start(l);
+  s.run(1);
+  expect(s.body.linvel().z * 3.6).toBeGreaterThan(29);
+  s.run(5);
+  expect(s.status).toBe("wrecked");
+  expect(s.damageEvents.some((e) => e.source === "nightmare-centipede")).toBe(
+    true,
+  );
+});
+it("rearms the same shaft on a new life", () => {
+  const l = setup("shaft.ts");
+  l.solids[0].y = -81;
+  l.solids[1].h = 86;
+  l.solids[1].y = -37;
+  const s = start(l);
+  s.trackRun!.lives = 2;
+  s.run(15);
+  expect(s.trackRun!.respawns).toBe(1);
+  expect(s.trackRun!.status).toBe("failed");
+  expect(s.damageEvents.filter((e) => e.source === "shaft")).toHaveLength(2);
+});

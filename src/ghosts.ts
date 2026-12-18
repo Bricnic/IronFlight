@@ -1,3 +1,5 @@
+import {allowsDamage} from "./contacts";
+import type {CustomPrefab} from "./custom-level";
 import { PARTS } from "./damage";
 import { DT } from "./clock";
 import type { Track } from "./tracks";
@@ -55,6 +57,7 @@ export function seekNext(
   };
 }
 type Ghost = GhostDef & {
+  settings?:CustomPrefab;
   y: number;
   overlapping: boolean;
   contacts: number;
@@ -80,6 +83,7 @@ export class GhostSwarm {
     for (const def of ghostDefs(track))
       this.ghosts.push({
         ...def,
+        settings:track?.custom?.prefabs.find(p=>p.id===def.id),
         y: def.y ?? 3,
         overlapping: false,
         contacts: 0,
@@ -105,7 +109,7 @@ export class GhostSwarm {
   attack() {
     if (!this.sim.ghostsEnabled) return;
     for (const g of this.ghosts) {
-      if (!g.overlapping) continue;
+      if (!g.overlapping || (g.settings && !allowsDamage({...g.settings,x:g.x,y:g.y,z:g.z},this.sim.body.translation()))) continue;
       g.contacts++;
       const total = PARTS.reduce((sum, p) => sum + p.hp, 0);
       for (const def of PARTS) {

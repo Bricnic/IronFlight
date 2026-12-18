@@ -1,8 +1,21 @@
 import { Euler, Quaternion, Vector3 } from "three";
 import type { CustomLevel, CustomSolid, CustomPrefab } from "./custom-level";
 import { prefabY } from "./custom-level";
+import type R from "@dimforge/rapier3d-compat";
 import type { Position } from "./track-run";
 
+// Keep contact manifolds and gravity for moving props even when a car can
+// pass through them. The unmodified world belongs to every solver group.
+export const CAR_SOLVER = 0x0001ffff;
+export const PASS_THROUGH_CAR = 0x0002fffe;
+export function manifoldTouches(c: R.Collider, m: R.TempContactManifold) {
+  if (m.numSolverContacts() > 0) return true;
+  if (c.solverGroups() === PASS_THROUGH_CAR) {
+    for (let i = 0; i < m.numContacts(); i++)
+      if (m.contactDist(i) <= 0) return true;
+  }
+  return false;
+}
 export const scriptFiles = [
   "mine-train.ts",
   "nightmare.ts",
@@ -13,11 +26,21 @@ export function customHurtbox(p: CustomPrefab) {
     (v) => v !== undefined,
   );
 }
+export function allowsDamage(p: CustomPrefab | undefined, pos: Position) {
+  return (
+    !p || (p.enableHurtbox !== false && (!customHurtbox(p) || touches(p, pos)))
+  );
+}
 export function hurtSize(p: CustomPrefab, physical = false) {
   const scale = p.scale ?? 1;
   const [w, h, d] = (
     {
       "nitro-barrel": [2.6, 3.6, 2.6],
+      hammer: [12, 3, 3],
+      axe: [5, 6, 3],
+      boulder: [4, 4, 4],
+      ghost: [8, 8, 8],
+      "nightmare-centipede": [5, 5, 4.75],
       "tnt-pile": [4, 2.5, 3],
       "mole-hole": [3, 3, 3],
       "mine-rubble": [5, 2, 3],
@@ -36,7 +59,9 @@ export function hurtSize(p: CustomPrefab, physical = false) {
     };
   return {
     x: p.hurtX ?? 0,
-    y: p.hurtY ?? (p.hurtH ?? h * scale) / 2,
+    y:
+      p.hurtY ??
+      (["hammer", "ghost"].includes(p.kind) ? 0 : (p.hurtH ?? h * scale) / 2),
     z: p.hurtZ ?? 0,
     w: p.hurtW ?? w * scale,
     h: p.hurtH ?? h * scale,

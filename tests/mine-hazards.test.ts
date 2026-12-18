@@ -89,3 +89,24 @@ it("lets a pursuing millipede set off a barrel away from the car", () => {
   expect(s.mines.broken.has("barrel")).toBe(true);
   expect(s.snapshot().integrity).toBe(1);
 });
+
+it("disables a boulder's damage without freezing the rolling body", () => {
+  const s = scenario("boulder", {
+    x: 8,
+    yaw: -Math.PI / 2,
+    enableHurtbox: false,
+  });
+  const rock = s.dungeon.mechanisms[0];
+  expect(rock.triggered).toBe(true);
+  s.run(0.55);
+  expect(s.damageEvents.some((e) => e.source === "boulder")).toBe(false);
+});
+it("allows a boulder to do damage while passing through the car", () => {
+  const s = scenario("boulder", {
+    x: 8,
+    yaw: -Math.PI / 2,
+    enableHitbox: false,
+  });
+  s.run(0.55);
+  expect(s.damageEvents.some((e) => e.source === "boulder")).toBe(true);
+});

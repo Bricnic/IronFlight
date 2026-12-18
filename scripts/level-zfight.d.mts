@@ -15,7 +15,7 @@ export interface ZSolid {
   yaw?: number;
   angle?: number;
   roll?: number;
-  footprint?: ZPoint[];
+  footprint?: readonly ZPoint[];
 }
 export interface ZLevel {
   solids: ZSolid[];

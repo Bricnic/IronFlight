@@ -1,3 +1,5 @@
+import {allowsDamage, PASS_THROUGH_CAR} from "./contacts";
+import type {CustomPrefab} from "./custom-level";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { Quaternion, Vector3 } from "three";
 import { PARTS } from "./damage";
@@ -41,6 +43,7 @@ export function axeDefs(track?: Track): AxeDef[] {
   }));
 }
 type Axe = {
+  settings?:CustomPrefab;
   def: AxeDef;
   body: RAPIER.RigidBody;
   angle: number;
@@ -85,7 +88,10 @@ export class AxeArray {
         RAPIER.ColliderDesc.cuboid(0.35, 1.8, 1.6).setTranslation(0, -7, 0),
         body,
       );
+      const settings=track?.custom?.prefabs.find(p=>p.id===def.id);
+      if(settings?.enableHitbox===false)for(let i=0;i<body.numColliders();i++)body.collider(i).setSolverGroups(PASS_THROUGH_CAR);
       this.axes.push({
+        settings,
         def,
         body,
         angle: 0,
@@ -156,11 +162,12 @@ export class AxeArray {
       if (this.sim.parts.get("chassis-front")!.health <= 0) continue;
       axe.lastStrike = this.sim.time;
       const strike = hammerStrike(best.radius, best.normal, incoming, axe.velocity);
-      this.sim.body.applyImpulseAtPoint(
+      if(axe.settings?.enableHitbox!==false)this.sim.body.applyImpulseAtPoint(
         strike.deltaVelocity.clone().multiplyScalar(this.sim.body.mass()),
         best.point,
         true,
       );
+      if(!allowsDamage(axe.settings,this.sim.body.translation()))continue;
       const q = new Quaternion().copy(this.sim.body.rotation()).invert();
       const local = best.point
         .clone()

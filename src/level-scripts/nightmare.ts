@@ -1,6 +1,6 @@
 import { Euler, Quaternion, Vector3, type Camera } from "three";
 import { DT } from "../clock";
-import type { Triggers } from "../contacts";
+import { customHurtbox, touches, type Triggers } from "../contacts";
 import type { Input, Simulation } from "../simulation";
 import type { CustomSolid } from "../custom-level";
 
@@ -102,7 +102,7 @@ export class Nightmare {
           advance -
           (this.missed ? speed + 23 : Math.max(min * 0.96, speed * 0.94)) * DT,
       );
-      if (this.distance <= 9) s.applyHazardDamage("nightmare-centipede", 1);
+      this.distance = Math.max(1, this.distance);
     }
     this.last = car;
     this.head.copy(car).addScaledVector(f, -this.distance);
@@ -110,6 +110,24 @@ export class Nightmare {
     const offset = (car.x - road.x) * right.x + (car.z - road.z) * right.z;
     this.head.addScaledVector(right, -offset * 0.68);
     this.head.y -= 1.85;
+    const pursuer = this.scene.prefab("Pursuer");
+    const caught =
+      pursuer && customHurtbox(pursuer)
+        ? touches(
+            {
+              ...pursuer,
+              x: this.head.x,
+              y: this.head.y,
+              z: this.head.z,
+              yaw: this.yaw,
+            },
+            car,
+          )
+        : this.distance <= 9;
+    if (caught && pursuer?.enableHurtbox !== false) {
+      s.applyHazardDamage("nightmare-centipede", 1);
+      return {};
+    }
     const target = this.scene.prefab("Sunstone");
     if (target) {
       this.star.set(target.x, target.y ?? 2, target.z);

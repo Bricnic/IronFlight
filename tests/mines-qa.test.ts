@@ -103,3 +103,30 @@ for (const t of courses)
     },
     150000,
   );
+
+it("holds the Nightmare boulders on slopes and releases them across the lane", () => {
+  const t = courses.at(-1)!;
+  registerCustomTrack(t);
+  const s = new Simulation();
+  s.startTrack(t.id);
+  const rocks = s.dungeon.mechanisms.filter((m) => m.h.kind === "boulder");
+  expect(rocks.length).toBeGreaterThan(0);
+  s.run(4);
+  for (const rock of rocks) {
+    const pos = rock.body!.translation();
+    expect(Math.hypot(pos.x - rock.h.x, pos.z - rock.h.z)).toBeLessThan(0.25);
+    expect(rock.triggered).toBe(false);
+  }
+  const r = rocks[0],
+    p = r.body!.translation(),
+    a = r.h.yaw ?? 0;
+  s.body.setTranslation(
+    { x: p.x + 8 * Math.sin(a), y: p.y, z: p.z + 8 * Math.cos(a) },
+    true,
+  );
+  s.step();
+  expect(r.triggered).toBe(true);
+  const v = r.body!.linvel();
+  expect(v.x * Math.sin(a) + v.z * Math.cos(a)).toBeGreaterThan(17);
+  s.dispose();
+});

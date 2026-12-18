@@ -1,3 +1,5 @@
+import { allowsDamage, manifoldTouches, PASS_THROUGH_CAR } from "./contacts";
+import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { Quaternion, Vector3 } from "three";
 import type { Track } from "./tracks";
@@ -35,6 +37,7 @@ export function burningCoalHazards(track?: Track): BurningCoal[] {
 }
 
 type CoalState = {
+  settings?:CustomPrefab;
   h: BurningCoal;
   body: R.RigidBody;
   collider: R.Collider;
@@ -71,7 +74,9 @@ export class BurningCoals {
         .setRestitution(0.3),
       body,
     );
-    this.coals.push({ h: { ...h }, body, collider, lastHit: -Infinity });
+    const settings=this.sim.courseTrack?.custom?.prefabs.find(p=>p.id===h.id);
+    if(settings?.enableHitbox===false)collider.setSolverGroups(PASS_THROUGH_CAR);
+    this.coals.push({settings, h: { ...h }, body, collider, lastHit: -Infinity });
   }
   /** Live editing: shift one coal and stop it dead. */
   moveCoal(id: string, x: number, y: number, z: number) {
@@ -101,7 +106,7 @@ export class BurningCoals {
       const id = parts.get(other.handle);
       if (!id || hit) return;
       this.sim.world.contactPair(c.collider, other, (manifold) => {
-        if (manifold.numSolverContacts() > 0) hit = id;
+        if (manifoldTouches(c.collider,manifold)) hit = id;
       });
     });
     return hit;
@@ -116,6 +121,10 @@ export class BurningCoals {
     }
     for (const c of this.coals) {
       if (s.time - c.lastHit < BURNING_COAL_COOLDOWN) continue;
+      if(c.settings) {
+        const pos=c.body.translation();
+        if(!allowsDamage({...c.settings,x:pos.x,y:pos.y-BURNING_COAL_SIZE/2,z:pos.z},s.body.translation()))continue;
+      }
       const hit = this.partContact(c, parts);
       if (!hit) continue;
       c.lastHit = s.time;

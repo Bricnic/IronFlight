@@ -1,3 +1,5 @@
+import { allowsDamage, PASS_THROUGH_CAR } from "./contacts";
+import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { Quaternion, Vector3 } from "three";
 import { DT } from "./clock";
@@ -50,6 +52,7 @@ const clawReach = ({ x, y, z }: R.Vector) => Math.abs(x) < 4.7 && y > -0.4 && y 
 
 export class GauntletPhysics {
   readonly machines = new Map<string, { h: DungeonHazard; state: MachineState; contacts: number }>();
+  private settings=new Map<string,CustomPrefab>();
   constructor(private sim: Simulation) {}
   add(h: DungeonHazard) {
     if (!isGauntletMachine(h.kind)) return;
@@ -71,6 +74,9 @@ export class GauntletPhysics {
       case "window-gate": state = { kind: h.kind, lastHit: -Infinity }; break;
       default: state = { kind: h.kind };
     }
+    const p=this.sim.courseTrack?.custom?.prefabs.find(p=>p.id===h.id);
+    if(p) this.settings.set(h.id,p);
+    if(p?.enableHitbox===false && state.kind==="drill-tank")state.body.collider(0).setSolverGroups(PASS_THROUGH_CAR);
     this.machines.set(h.id, { h, state, contacts: 0 });
   }
   move(id: string, dx: number, dy: number, dz: number) {
@@ -160,7 +166,7 @@ export class GauntletPhysics {
       }
       backwards.normalize().multiplyScalar(27);
       backwards.y = 17;
-      s.body.applyImpulse(backwards.multiplyScalar(s.body.mass()), true);
+      if(this.settings.get(h.id)?.enableHitbox!==false)s.body.applyImpulse(backwards.multiplyScalar(s.body.mass()), true);
       s.applyHazardDamage(h.kind, 0.1);
       return true;
     }
@@ -205,7 +211,7 @@ export class GauntletPhysics {
     const radius = new Vector3(local.x, local.y - WINDOW_GATE.height / 2, 0);
     const delta = windowGateDeltaVelocity(radius, normal, incoming);
     const world = new Vector3(delta.x * cos + delta.z * sin, delta.y, -delta.x * sin + delta.z * cos);
-    s.body.applyImpulseAtPoint(world.multiplyScalar(s.body.mass()), new Vector3(p.x, p.y + 1, p.z), true);
+    if(this.settings.get(h.id)?.enableHitbox!==false)s.body.applyImpulseAtPoint(world.multiplyScalar(s.body.mass()), new Vector3(p.x, p.y + 1, p.z), true);
     s.applyHazardDamage(h.kind, 0.15, 1);
     return true;
   }
@@ -219,7 +225,7 @@ export class GauntletPhysics {
     if (state.caught || age < CLAW_CLOSE || age >= CLAW_CLOSE + 2 * DT || !clawReach(local)) return false;
     state.caught = true;
     state.anchor = { ...p };
-    state.release = s.time + CLAW_HOLD;
+    state.release = this.settings.get(h.id)?.enableHitbox===false?s.time:s.time + CLAW_HOLD;
     s.applyHazardDamage(h.kind, 0.9, 5);
     if (s.status === "wrecked") state.release = s.time;
     return true;
@@ -232,6 +238,8 @@ export class GauntletPhysics {
       const { h, state } = machine;
       if (state.kind === "start-gate") continue;
       const p = s.body.translation();
+      const settings=this.settings.get(h.id);
+      if(!allowsDamage(settings,p))continue;
       const local = localPosition(h, p);
       let hit = false;
       switch (state.kind) {
