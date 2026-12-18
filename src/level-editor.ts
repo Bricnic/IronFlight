@@ -1,3 +1,4 @@
+import {isMine} from "./custom-level";
 import { hurtSize, scriptFiles } from "./contacts";
 import * as T from "three";
 import { partitionListKinds } from "./editor-list";
@@ -813,6 +814,7 @@ export function createLevelEditor(
     props.append(details); return details;
   }
   function refreshProps() {
+    const openAdvanced = props.querySelector("details.advanced[open]")?.getAttribute("data-object");
     props.innerHTML = "";
     if (store.clip) { refreshClipProps(); return; }
     const level = store.level;
@@ -842,6 +844,7 @@ export function createLevelEditor(
     numberField(levelProps, "Limit", "limit", level.limit, (n) =>
       store.updateLevel({ limit: n }),
     );
+    numberField(levelProps,"Fall threshold","fallY",level.fallY??-15,(fallY)=>store.updateLevel({fallY}));
     const clearLimit = el("button", { id: "editor-clear-limit" }, "No limit");
     clearLimit.addEventListener("click", () =>
       store.updateLevel({ limit: Number.NaN }),
@@ -1001,7 +1004,7 @@ export function createLevelEditor(
         el("p", { class: "prop-hint" }, `Kind: ${current.item.kind}`),
       );
       numberField(props, "Y", "y", item.y as number | undefined, commit("y"));
-      const isProp = (PROP_PREFAB_KINDS as readonly string[]).includes(
+      const isProp = isMine(current.item.kind) || (PROP_PREFAB_KINDS as readonly string[]).includes(
         current.item.kind,
       );
       // Every prefab kind carries an editable yaw; pitch/roll stay prop-only.
@@ -1100,6 +1103,8 @@ export function createLevelEditor(
     }
     if (current.kind === "solid" || current.kind === "prefab") {
       const advanced = el("details", { class: "advanced" });
+      advanced.setAttribute("data-object",current.item.id);
+      if(openAdvanced===current.item.id)advanced.setAttribute("open","");
       advanced.append(el("summary", {}, "Advanced"));
       const trigger = item.kind === "trigger";
       const toggle = (key:string, label:string, fallback:boolean) => {
@@ -1116,6 +1121,11 @@ export function createLevelEditor(
         toggle("enableHurtbox","Enable hurtbox",true);
         toggle("showHurtbox","Show hurtbox",false);
         const size = hurtSize(current.item);
+        advanced.append(el("p",{class:"prop-hint"},"Show the hurtbox in wireframe to drag its edges with Resize. Hide it to resize the whole prefab."));
+        for (const axis of ["x","y","z"] as const) {
+          const key = "hurt"+axis.toUpperCase();
+          numberField(advanced,"Center "+axis.toUpperCase(),key,size[axis],commit(key));
+        }
         for (const axis of ["w","h","d"] as const) {
           const key = "hurt"+axis.toUpperCase();
           numberField(advanced,"Hurtbox "+axis.toUpperCase(),key,size[axis], n=>{if(n>0) commit(key)(n)});

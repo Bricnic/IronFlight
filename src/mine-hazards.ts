@@ -2,7 +2,7 @@ import { Vector3 } from "three";
 import { DT } from "./clock";
 import type { Simulation } from "./simulation";
 import { type CustomPrefab, type CustomLevel } from "./custom-level";
-import { touches } from "./contacts";
+import { customHurtbox, touches } from "./contacts";
 import { solidContainsXZ } from "./solid-clip";
 
 export type Burst = {
@@ -72,8 +72,7 @@ export class MineHazards {
       if (this.broken.has(p.id)) continue;
       const y = p.y ?? 0,
         dist = Math.hypot(car.x - p.x, car.y - y, car.z - p.z);
-      const hit = p.enableHitbox !== false,
-        hurt = p.enableHurtbox !== false;
+      if (p.enableHitbox === false && p.enableHurtbox === false) continue;
       if (
         p.kind === "mole-hole" &&
         dist < 120 &&
@@ -82,7 +81,7 @@ export class MineHazards {
       )
         this.burst(p, s);
       if (p.kind === "millipede-wall") {
-        if (dist < 29 && (hit || hurt)) {
+        if (dist < 29) {
           this.broken.add(p.id);
           this.burst(p, s);
           this.bugs.push({
@@ -98,15 +97,21 @@ export class MineHazards {
       }
       const explosive = p.kind === "tnt-pile" || p.kind === "nitro-barrel";
       const remote =
-        explosive && this.bugs.some((b) => b.dig < 0 && touches(p, b.position));
+        explosive &&
+        p.enableHitbox !== false &&
+        this.bugs.some((b) => b.dig < 0 && touches(p, b.position, true));
+      const custom = customHurtbox(p);
       if (
         !remote &&
-        (dist >
-          Math.max(15, p.hurtW ?? 0, p.hurtD ?? 0) * (p.resizeScale ?? 1) ||
-          !touches(p, car) ||
-          (!hit && !hurt))
+        !custom &&
+        dist > 15 * Math.max(1, (p.resizeScale ?? 1) * (p.scale ?? 1))
       )
         continue;
+      const overlap = touches(p, car, true);
+      const hit = p.enableHitbox !== false && overlap;
+      const hurt =
+        p.enableHurtbox !== false && (custom ? touches(p, car) : overlap);
+      if (!remote && !hit && !hurt) continue;
       if (p.kind === "mole-hole") {
         if (moleRise(s.time, p) < 0.4 || (this.next.get(p.id) ?? 0) > s.time)
           continue;
@@ -117,8 +122,10 @@ export class MineHazards {
         this.broken.add(p.id);
         if (
           explosive &&
-          hurt &&
-          (!remote || dist < (p.kind === "nitro-barrel" ? 11 : 7))
+          (hurt ||
+            (remote &&
+              p.enableHurtbox !== false &&
+              dist < (p.kind === "nitro-barrel" ? 11 : 7)))
         ) {
           if (p.kind === "nitro-barrel") s.applyHazardDamage(p.kind, 1);
           else s.applyHazardDamage(p.kind, 0.5, 2);
@@ -147,10 +154,12 @@ export class MineHazards {
       if (b.coast < 0) {
         b.yaw = Math.atan2(car.x - v.x, car.z - v.z);
         v.y += Math.min(0.1, Math.max(-0.1, car.y - 1.85 - v.y));
-        if (touches({ ...b.source, x: v.x, z: v.z, y: v.y, yaw: b.yaw }, car)) {
-          if (b.source.enableHurtbox !== false)
-            s.applyHazardDamage("millipede", 0.33, "random");
-          if (b.source.enableHitbox !== false) {
+        const head = { ...b.source, x: v.x, z: v.z, y: v.y, yaw: b.yaw };
+        const hit = b.source.enableHitbox !== false && touches(head, car, true);
+        const hurt = b.source.enableHurtbox !== false && touches(head, car);
+        if (hit || hurt) {
+          if (hurt) s.applyHazardDamage("millipede", 0.33, "random");
+          if (hit) {
             const q = s.body.rotation();
             const carYaw = Math.atan2(
               2 * (q.x * q.z + q.w * q.y),

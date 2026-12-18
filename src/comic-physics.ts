@@ -1,4 +1,4 @@
-import { touches } from "./contacts";
+import { customHurtbox, touches } from "./contacts";
 import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { Euler, Quaternion, Vector3 } from "three";
@@ -45,7 +45,7 @@ export class ComicPhysics {
       const m = this.mechanisms.at(-1), p=settings.get(h.id);
       if(!p || m?.h.id !== h.id) continue;
       if(p.enableHitbox===false) for(const collider of m.colliders) collider.setSensor(true);
-      if(p.enableHurtbox === false || p.hurtW || p.hurtD || p.hurtH) m.settings=p;
+      if(p.enableHurtbox === false || customHurtbox(p)) m.settings=p;
     }
   }
   /** Live placement: add one hazard without resetting the run. */

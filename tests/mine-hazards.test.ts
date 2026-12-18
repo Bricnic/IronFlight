@@ -45,3 +45,47 @@ it("can independently disable damage and collisions", () => {
   );
   expect(scenario("nitro-barrel", { hurtW: 16, x: 7 }).status).toBe("wrecked");
 });
+
+it("knocks a car away from a rising mole exactly once per eruption", () => {
+  const s = scenario("mole-hole");
+  s.run(0.12);
+  expect(s.snapshot().integrity).toBeCloseTo(0.85, 4);
+  expect(Math.abs(s.body.linvel().x)).toBeGreaterThan(1);
+  expect(s.mines.bursts.some((b) => b.kind === "mole-hole")).toBe(true);
+});
+it("can take damage from a wide hurtbox outside the physical mole", () => {
+  const s = scenario("mole-hole", { x: 7, hurtW: 18 });
+  s.run(0.1);
+  expect(s.snapshot().integrity).toBeCloseTo(0.85, 4);
+  expect(Math.abs(s.body.linvel().x)).toBeLessThan(0.1);
+});
+it("coasts straight after one strike and digs within a second", () => {
+  const s = scenario("millipede-wall");
+  const b = s.mines.bugs[0];
+  const yaw = b.yaw;
+  s.run(0.5);
+  expect(b.coast).toBeCloseTo(0.5, 2);
+  expect(b.yaw).toEqual(yaw);
+  expect(Math.hypot(b.position.x, b.position.z + 40)).toBeCloseTo(
+    (70 / 3.6) * 0.5,
+    0,
+  );
+  s.run(0.55);
+  expect(b.dig).toBeGreaterThan(0);
+  s.run(0.9);
+  expect(s.mines.bugs.length).toBe(0);
+});
+it("lets a pursuing millipede set off a barrel away from the car", () => {
+  const l = blankLevel("Chain reaction");
+  l.prefabs = [
+    { id: "breach", kind: "millipede-wall", x: 27, z: -40 },
+    { id: "barrel", kind: "nitro-barrel", x: 18, z: -40 },
+  ];
+  const t = toTrack(validateCustomLevel(l));
+  registerCustomTrack(t);
+  const s = new Simulation();
+  s.startTrack(t.id);
+  s.run(0.5);
+  expect(s.mines.broken.has("barrel")).toBe(true);
+  expect(s.snapshot().integrity).toBe(1);
+});

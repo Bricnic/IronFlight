@@ -8,7 +8,12 @@ export const scriptFiles = [
   "nightmare.ts",
   "shaft.ts",
 ] as const;
-export function hurtSize(p: CustomPrefab) {
+export function customHurtbox(p: CustomPrefab) {
+  return [p.hurtX, p.hurtY, p.hurtZ, p.hurtW, p.hurtH, p.hurtD].some(
+    (v) => v !== undefined,
+  );
+}
+export function hurtSize(p: CustomPrefab, physical = false) {
   const scale = p.scale ?? 1;
   const [w, h, d] = (
     {
@@ -20,23 +25,36 @@ export function hurtSize(p: CustomPrefab) {
       "millipede-wall": [5, 5, 5],
     } as Record<string, number[]>
   )[p.kind] ?? [4, 4, 4];
+  if (physical)
+    return {
+      x: 0,
+      y: (h * scale) / 2,
+      z: 0,
+      w: w * scale,
+      h: h * scale,
+      d: d * scale,
+    };
   return {
+    x: p.hurtX ?? 0,
+    y: p.hurtY ?? (p.hurtH ?? h * scale) / 2,
+    z: p.hurtZ ?? 0,
     w: p.hurtW ?? w * scale,
     h: p.hurtH ?? h * scale,
     d: p.hurtD ?? d * scale,
   };
 }
-export function touches(p: CustomPrefab, point: Position) {
-  const { w, h, d } = hurtSize(p);
+export function touches(p: CustomPrefab, point: Position, physical = false) {
+  const { x, y, z, w, h, d } = hurtSize(p, physical);
+  const scale = p.resizeScale ?? 1;
   const v = new Vector3(point.x - p.x, point.y - prefabY(p), point.z - p.z)
     .applyEuler(
       new Euler(-(p.angle ?? 0), -(p.yaw ?? 0), -(p.roll ?? 0), "ZXY"),
     )
     .divideScalar(p.resizeScale ?? 1);
   return (
-    Math.abs(v.x) <= w / 2 + 1 &&
-    Math.abs(v.y - h / 2) <= h / 2 + 1 &&
-    Math.abs(v.z) <= d / 2 + 1.9
+    Math.abs(v.x - x) <= w / 2 + 1 / scale &&
+    Math.abs(v.y - y) <= h / 2 + 1 / scale &&
+    Math.abs(v.z - z) <= d / 2 + 1.9 / scale
   );
 }
 
@@ -75,6 +93,9 @@ export class Triggers {
   constructor(readonly level?: CustomLevel) {
     this.pending =
       level?.solids.filter((s) => s.kind === "trigger" && s.script) ?? [];
+  }
+  protected rearm(s: CustomSolid) {
+    if (!this.pending.includes(s)) this.pending.push(s);
   }
   prefab(name: string) {
     return this.level?.prefabs.find((p) => p.name === name || p.id === name);

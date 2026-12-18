@@ -11,6 +11,9 @@ import {
   type CustomPrefab,
 } from "../src/custom-level";
 import { courseSolids } from "../src/course";
+import { MineView } from "../src/mine-view";
+import { touches } from "../src/contacts";
+import { isMine } from "../src/custom-level";
 import { ComicView } from "../src/comic-view";
 import { DungeonView } from "../src/dungeon-view";
 import { CourseView } from "../src/course-view";
@@ -103,6 +106,14 @@ function colliderSignature(sim: Simulation): string[] {
     );
     out.push(`${nums.join(",")}|${shapeFingerprint(c)}`);
   });
+  // Mine contacts use local volumes in the fixed step, without Rapier bodies.
+  // Sample the actual overlap function across the box at sub-unit intervals.
+  const p = sim.courseTrack?.custom?.prefabs[0];
+  if (p && isMine(p.kind) && !PHYSICS_EXEMPT.has(p.kind)) {
+    for (let x = -6; x <= 6; x += 0.25)
+      for (let z = -6; z <= 6; z += 0.25)
+        if (touches(p, { x, y: 1, z }, true)) out.push(`mine(${x},${z})`);
+  }
   return out.sort();
 }
 
@@ -126,7 +137,9 @@ function buildViews(sim: Simulation): T.Group[] {
   coals.update(sim.burningCoals, 0);
   const ice = new FragileIceView();
   ice.update(sim.fragileIce, 0);
-  return [comic, dungeon, course, fairground, props, loose, coals, ice];
+  const mines = new MineView();
+  mines.update(sim);
+  return [comic, dungeon, course, fairground, props, loose, coals, ice, mines];
 }
 
 /** Model root named by prefab id (ghost uses its indexed name). */
@@ -233,6 +246,11 @@ const VIEW_EXEMPT = new Map<string, string>([
  * View rotation above still applies to every physics-exempt kind.
  */
 const PHYSICS_EXEMPT = new Map<string, string>([
+  ["mine-torch", "NO_COLLIDERS: decorative light"],
+  ["mine-arch", "NO_COLLIDERS: timber mounted outside the road"],
+  ["ore-cluster", "NO_COLLIDERS: decorative mineral formation"],
+  ["mine-train", "CODE: the script moves the car on the flatbed using train yaw"],
+  ["nightmare-centipede", "CODE: pursuer follows the scripted lane heading"],
   ["boost-pad", "CODE: footprint rotates via onBoostPad (boost-pad.test.ts)"],
   ["dragon", "CODE: flame jet rotates via dragonAim (prefab-rotation.test.ts)"],
   ["lime-chomper", "CODE: strike box rotates with yaw (dungeon.test.ts)"],

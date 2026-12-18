@@ -155,6 +155,7 @@ export class MineView extends T.Group {
         this.swarm.delete(key);
       }
     for (const b of s.mines.bugs) {
+      if (b.source.invisible) continue;
       let model = this.swarm.get(b);
       if (!model) {
         model = clone("millipede");
@@ -169,7 +170,7 @@ export class MineView extends T.Group {
         "YXZ",
       );
       model.scale.setScalar(
-        Math.min(1, b.age * 4) * Math.max(0, 1 - Math.max(0,b.dig) * 1.8),
+        Math.min(1, b.age * 4) * Math.max(0, 1 - Math.max(0, b.dig) * 1.8),
       );
       this.crawl(model, t);
     }

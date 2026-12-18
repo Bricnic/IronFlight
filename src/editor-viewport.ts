@@ -365,7 +365,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
     root.traverse((o) => {
       if (o instanceof T.Light) o.dispose();
       if (o instanceof T.Mesh) {
-        o.geometry.dispose();
+        if (!o.userData.sharedBuffer) o.geometry.dispose();
         for (const material of Array.isArray(o.material) ? o.material : [o.material]) material.dispose();
       }
     });
@@ -527,7 +527,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
         bounds.union(o.geometry.boundingBox!.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));
       });
       const center = bounds.getCenter(new T.Vector3()), size = bounds.getSize(new T.Vector3());
-      const box = { x: center.x, y: center.y, z: center.z, w: size.x, h: size.y, d: size.z };
+      const box = prefab.showHurtbox && !store.preview ? hurtSize(prefab) : { x: center.x, y: center.y, z: center.z, w: size.x, h: size.y, d: size.z };
       const normal = hit.face.normal.clone().applyMatrix3(new T.Matrix3().getNormalMatrix((hit.object as T.Object3D).matrixWorld)).normalize();
       const localNormal = normal.clone().transformDirection(inverse), start = point.clone().applyMatrix4(inverse);
       prefabResize = { original: structuredClone(prefab), matrix: root.matrixWorld.clone(), inverse, box, handle: chooseResizeHandle(box, start, localNormal), plane: new T.Plane().setFromNormalAndCoplanarPoint(normal, point), start, changed: false, lastFactor: 1 };
@@ -615,6 +615,11 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
       const r = prefabResize, delta = hit.applyMatrix4(r.inverse).sub(r.start);
       const point = new T.Vector3(r.box.x + r.handle.x * r.box.w / 2, r.box.y + r.handle.y * r.box.h / 2, r.box.z + r.handle.z * r.box.d / 2).add(delta);
       const out = resizeBox(r.box, r.handle, point);
+      if (r.original.showHurtbox && !store.preview && store.selectedEntries().length === 1) {
+        store.updateSelected({hurtX:out.x,hurtY:out.y,hurtZ:out.z,hurtW:out.w,hurtH:out.h,hurtD:out.d});
+        r.changed=true;
+        return;
+      }
       const ratios = (["x", "y", "z"] as const).filter(a => r.handle[a]).map(a => a === "x" ? out.w / r.box.w : a === "y" ? out.h / r.box.h : out.d / r.box.d);
       const originalScale = r.original.resizeScale ?? 1;
       const factor = Math.max(0.01 / originalScale, Math.min(100 / originalScale, Math.max(...ratios)));
@@ -1039,15 +1044,20 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
           continue;
         }
         want.add(key);
-        const sig = [p.kind,p.showHurtbox,p.hurtW,p.hurtH,p.hurtD, p.scale ?? 1, preview ? 1 : 0].join("|");
+        const sig = [p.kind,p.showHurtbox,p.hurtX,p.hurtY,p.hurtZ,p.hurtW,p.hurtH,p.hurtD, p.scale ?? 1, preview ? 1 : 0].join("|");
         let model = modelCache.get(key) as T.Group | undefined;
         if (!model || modelSig.get(key) !== sig) {
           if (model) dropKey(key);
           model = buildEditorPrefab(p, preview);
           if (!preview && p.showHurtbox) {
-            const {w,h,d} = hurtSize(p);
-            const outline = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(w,h,d)), new T.LineBasicMaterial({color:0xff467a, depthTest:false}));
-            outline.position.y = h/2;
+            const {x,y,z,w,h,d} = hurtSize(p);
+            const volume = new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false,side:T.DoubleSide}));
+            volume.name="hurtbox";
+            volume.position.set(x,y,z);
+            model.add(volume);
+            const outline = new T.LineSegments(new T.EdgesGeometry(volume.geometry), new T.LineBasicMaterial({color:0xff467a, depthTest:false}));
+            outline.position.copy(volume.position);
+            outline.raycast=()=>{};
             outline.renderOrder = 10;
             model.add(outline);
           }

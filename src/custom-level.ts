@@ -866,6 +866,9 @@ export interface CustomSolid extends ContactSettings {
 }
 export interface CustomPrefab extends ContactSettings {
   showHurtbox?: boolean;
+  hurtX?: number;
+  hurtY?: number;
+  hurtZ?: number;
   hurtW?: number;
   hurtH?: number;
   hurtD?: number;
@@ -1335,6 +1338,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
   }
   for (const p of prefabs) {
     check(errors, p.showHurtbox === undefined || typeof p.showHurtbox === "boolean", "invalid hurtbox visibility");
+    for (const n of [p.hurtX,p.hurtY,p.hurtZ]) check(errors,n===undefined || finite(n),"invalid hurtbox center");
     for (const n of [p.hurtW,p.hurtH,p.hurtD]) check(errors,n === undefined || finite(n) && n > 0,"invalid hurtbox size");
   }
   for (const s of solids) check(errors, s.script === undefined || (s.kind === "trigger" && typeof s.script === "string" && /^[a-z0-9-]+\.ts$/.test(s.script)), "invalid trigger script");

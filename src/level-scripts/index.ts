@@ -45,6 +45,7 @@ export class LevelScripts extends Triggers {
     return next ?? input;
   }
   respawn() {
+    if (this.shaft) this.rearm(this.shaft.trigger);
     this.shaft = undefined;
     this.nightmare?.reset();
   }

@@ -720,7 +720,7 @@ export class EditorStore {
   }
   updateLevel(
     patch: Partial<
-      Pick<CustomLevel, "mode" | "limit" | "underground" | "forceNight" | "previewGameLighting"> & {
+      Pick<CustomLevel, "mode" | "limit" | "fallY" | "underground" | "forceNight" | "previewGameLighting"> & {
         gold: number;
         silver: number;
         bronze: number;
@@ -729,6 +729,7 @@ export class EditorStore {
   ) {
     this.pushHistory();
     if (patch.mode) this.level.mode = patch.mode;
+    if (patch.fallY !== undefined && Number.isFinite(patch.fallY)) this.level.fallY = patch.fallY;
     if (patch.underground !== undefined)
       this.level.underground = patch.underground;
     if (patch.forceNight !== undefined) this.level.forceNight = patch.forceNight;
