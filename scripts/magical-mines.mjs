@@ -530,7 +530,8 @@ for (const [
               "ore-cluster",
               dir * (11.5 + sin(k + dist)),
               dist,
-              22 + (dy * dist) / d,
+              // Keep each inverted crystal's base just under the tilted roof.
+              21.84 + (dy * dist) / d,
               {
                 scale: 1 + 0.6 * Math.cos(k * 2 + dist),
                 angle: PI,
