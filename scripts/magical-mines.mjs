@@ -86,6 +86,17 @@ for (const [
 ] of scores.entries()) {
   const day = n === 0,
     chase = n === 7;
+  // Floor stone, flame color and dominant crystals give each depth its own palette.
+  const [floor, fire, gem] = [
+    [0xffebcf, 0xff973e, undefined],
+    [0xb3a6a1, 0xffad50, 0xffb627],
+    [0xb5a49b, 0xff8242, 0x42e3bc],
+    [0xa98acb, 0xff8960, 0xbd55ff],
+    [0xbd8f82, 0xff681e, 0xff5740],
+    [0x92a9cf, 0xffb966, 0x469aff],
+    [0x9ea5ad, 0xff822e, 0x36f2d3],
+    [0xb1909d, 0xff833c, 0xff4183],
+  ][n];
   const solids = [],
     prefabs = [],
     checkpoints = [],
@@ -114,6 +125,10 @@ for (const [
       id: kind + "-" + prefabs.length,
       kind,
       ...at(off, d, h),
+      ...(kind === "ore-cluster" &&
+        gem !== undefined &&
+        prefabs.length % 5 !== 0 && { lightColor: gem }),
+      ...(kind === "mine-torch" && { lightColor: fire }),
       ...extra,
     });
   }
@@ -449,7 +464,7 @@ for (const [
         1.2,
         day ? "mine_dirt" : "mine_rock",
         dy,
-        day ? 0xffebcf : 0xb3a6a1,
+        floor,
       );
     const tunnel = !day || k >= pieces.length - 3;
     if (day && k === pieces.length - 3) {
@@ -588,7 +603,7 @@ for (const [
             );
         }
       }
-      if (!gap && w === 30 && nextVein > 38 && (!day || dy !== 4.1))
+      if (!gap && w === 30 && nextVein > 38 && dy !== 4.1)
         prop("ore-cluster", side * 13.9, dist, (dy * dist) / d - 0.2, {
           scale: 1.25 + 0.42 * sin(nextVein * 0.24),
           yaw: yaw + nextVein,

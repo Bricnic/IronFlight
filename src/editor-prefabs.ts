@@ -21,10 +21,14 @@ import { configureShadowSurfaces } from "./shadow-surfaces";
 // A long mine contains thousands of lights and crystals. Share their vertex
 // buffers while keeping selection tint and wire materials local to the editor.
 const mineTemplates = new Map<string,T.Group>();
-function editorMine(kind:string) {
-  let template=mineTemplates.get(kind);
-  if(!template){ template=mineModel(kind); mineTemplates.set(kind,template); }
-  const copy=template.clone();
+function editorMine(p: CustomPrefab) {
+  const key = p.kind === "ore-cluster" && p.lightColor !== undefined ? p.kind + "-" + p.lightColor : p.kind;
+  let template = mineTemplates.get(key);
+  if (!template) {
+    template = mineModel(p.kind, p.lightColor);
+    mineTemplates.set(key, template);
+  }
+  const copy = template.clone();
   copy.traverse(o=>{
     if(!(o instanceof T.Mesh))return;
     o.userData.sharedBuffer=true;
@@ -41,7 +45,7 @@ export function buildEditorPrefab(p: CustomPrefab, preview: boolean): T.Group {
   root.userData.locked = !!p.locked;
   const local = { ...p, x: 0, y: 0, z: 0, yaw: 0, angle: 0, roll: 0 };
   if (isMine(p.kind)) {
-    const mine=editorMine(p.kind); mine.scale.setScalar(p.scale??1); root.add(mine);
+    const mine=editorMine(p); mine.scale.setScalar(p.scale??1); root.add(mine);
   } else if ((DUNGEON_PREFAB_KINDS as readonly string[]).includes(p.kind)) {
     root.add(buildDungeonModel({ ...local, kind: p.kind as DungeonKind, phase: 0 }).root);
   } else if ((COMIC_PREFAB_KINDS as readonly string[]).includes(p.kind)) {

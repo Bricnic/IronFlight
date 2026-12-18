@@ -74,7 +74,7 @@ function tools(root: T.Group) {
 }
 
 /** Local +Z is always the forward vector. Warning art faces approaching cars (-Z). */
-export function mineModel(kind: string) {
+export function mineModel(kind: string, lightColor?: number) {
   const root = new T.Group();
   const { mesh, box, cyl, ball, rod } = tools(root);
   const iron = paint(0x283446, 0.82),
@@ -164,6 +164,20 @@ export function mineModel(kind: string) {
         paint(0x3e96ff, 0.3, 0.78),
         paint(0xffad27, 0.42, 0.5),
       ];
+      if (lightColor !== undefined) {
+        // The editor light color sets a vein's dominant mineral. Preserve
+        // highlights, small contrasting crystals and the unlit rock base.
+        for (const [j, color] of colors.entries()) {
+          color.color
+            .setHex(lightColor)
+            .offsetHSL(
+              [0, 0.058, -0.047, 0.12][j],
+              0,
+              [0, 0.16, -0.08, 0.04][j],
+            );
+          color.emissive.copy(color.color);
+        }
+      }
       for (const color of colors) {
         color.flatShading = true;
         color.emissiveIntensity *= 0.61;

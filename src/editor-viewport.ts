@@ -1044,7 +1044,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
           continue;
         }
         want.add(key);
-        const sig = [p.kind,p.showHurtbox,p.hurtX,p.hurtY,p.hurtZ,p.hurtW,p.hurtH,p.hurtD, p.scale ?? 1, preview ? 1 : 0].join("|");
+        const sig = [p.kind,p.lightColor,p.showHurtbox,p.hurtX,p.hurtY,p.hurtZ,p.hurtW,p.hurtH,p.hurtD, p.scale ?? 1, preview ? 1 : 0].join("|");
         let model = modelCache.get(key) as T.Group | undefined;
         if (!model || modelSig.get(key) !== sig) {
           if (model) dropKey(key);

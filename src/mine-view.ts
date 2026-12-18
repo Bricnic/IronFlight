@@ -17,11 +17,15 @@ const orb = (color: number) =>
 const u = new T.Vector3(0, 1, 0);
 
 const models = new Map<string, T.Group>();
-function clone(kind: string) {
-  let template = models.get(kind);
+function clone(kind: string, lightColor?: number) {
+  const key =
+    kind === "ore-cluster" && lightColor !== undefined
+      ? kind + "-" + lightColor
+      : kind;
+  let template = models.get(key);
   if (!template) {
-    template = mineModel(kind);
-    models.set(kind, template);
+    template = mineModel(kind, lightColor);
+    models.set(key, template);
   }
   return template.clone();
 }
@@ -65,7 +69,7 @@ export class MineView extends T.Group {
     this.source = s.mines;
     for (const p of s.courseTrack?.custom?.prefabs ?? []) {
       if (!isMine(p.kind) || p.invisible) continue;
-      const model = clone(p.kind);
+      const model = clone(p.kind, p.lightColor);
       model.name = p.id;
       model.position.set(p.x, p.y ?? 0, p.z);
       model.scale.setScalar((p.scale ?? 1) * (p.resizeScale ?? 1));

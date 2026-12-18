@@ -989,7 +989,7 @@ export function createLevelEditor(
       const light = prefabLightSettings(current.item);
       const lumens = numberField(props, "Light (lumens)", "lightLumens", light.lumens, commit("lightLumens"));
       lumens.min = "0";
-      const lightRow = el("label", { class: "prop-row" }, "Light color ");
+      const lightRow = el("label", { class: "prop-row" }, item.kind==="ore-cluster" ? "Gem and light color " : "Light color ");
       const lightColor = el("input", { type: "color", "data-prop": "lightColor", value: `#${light.color.toString(16).padStart(6, "0")}` }) as HTMLInputElement;
       lightColor.addEventListener("change", () => store.updateSelected({ lightColor: parseInt(lightColor.value.slice(1), 16) }));
       lightRow.append(lightColor); props.append(lightRow);
