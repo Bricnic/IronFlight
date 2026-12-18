@@ -1,0 +1,105 @@
+import { beforeAll, expect, it } from "vitest";
+import { officialFileTracks } from "../src/official-levels";
+import { registerCustomTrack } from "../src/custom-level";
+import { prefabLightSettings } from "../src/prefab-lights";
+import { Simulation, initPhysics } from "../src/simulation";
+import { scanLevel } from "../scripts/level-zfight.mjs";
+import { DT } from "../src/clock";
+
+const courses = officialFileTracks.filter((t) =>
+  t.sourceFile.includes("/magical-mines/"),
+);
+beforeAll(initPhysics);
+it("ships eight descents with clipped turns, full-width jumps and staggered hazards", () => {
+  expect(courses).toHaveLength(8);
+  const jumps = [];
+  for (const [n, t] of courses.entries()) {
+    const l = t.custom!;
+    expect(scanLevel(l).suspects, t.name).toEqual([]);
+    expect(l.checkpoints.at(-1)!.y).toBeLessThanOrEqual(-100);
+    expect(!!l.forceNight).toEqual(n !== 0);
+    const lanes = l.solids.filter(
+      (s) => s.kind === "road" || s.kind === "ramp",
+    );
+    const changes = lanes.map((p, i) =>
+      i ? Math.abs((p.yaw ?? 0) - (lanes[i - 1].yaw ?? 0)) : 0,
+    );
+    expect(Math.max(...changes)).toBeLessThan(Math.PI / 18);
+    expect(
+      changes.filter((x, i) => x && !changes[i - 1]).length,
+    ).toBeGreaterThanOrEqual(Math.ceil((n === 7 ? 180 : 120 + n * 30) / 20));
+    const offset = (p: { x: number; z: number }) =>
+      Math.min(
+        ...lanes.map((r) => {
+          const dx = p.x - r.x,
+            dz = p.z - r.z,
+            c = Math.cos(r.yaw ?? 0),
+            s = Math.sin(r.yaw ?? 0);
+          return Math.hypot(
+            dx * c - dz * s,
+            Math.max(0, Math.abs(dx * s + dz * c) - r.d / 2),
+          );
+        }),
+      );
+    const nitro = l.prefabs.filter((p) => p.kind === "nitro-barrel");
+    expect(nitro.length).toBeGreaterThan(1);
+    expect(nitro.filter((p) => offset(p) < 2).length).toBe(nitro.length / 2);
+    const stars = l.prefabs.filter((p) => p.kind === "gold-star");
+    expect(stars).toHaveLength(1);
+    expect(offset(stars[0])).toBeCloseTo(9, 2);
+    const shafts = l.solids.filter((s) => s.script === "shaft.ts");
+    for (const s of shafts) expect(l.fallY).toBeLessThan(s.y - s.h / 2);
+    const gaps = shafts.filter((s) => s.id.startsWith("chasm-"));
+    expect(gaps.length).toBeGreaterThanOrEqual(1);
+    jumps.push(gaps.length);
+    for (const s of gaps) {
+      expect(s.w).toBeGreaterThan(29);
+      expect(s.d).toBeGreaterThan(11);
+      expect(s.h).toBeGreaterThan(80);
+    }
+    const lights = l.prefabs.filter((p) => p.kind === "mine-torch");
+    expect(lights.length % 2).toBe(0);
+    expect(prefabLightSettings(lights[0]).lumens / (4 * Math.PI)).toBeCloseTo(
+      50000,
+    );
+    // Track the midpoints of opposing sconces through both curves and slopes.
+    let prev;
+    for (let j = 0; j < lights.length; j += 2) {
+      const a = lights[j],
+        b = lights[j + 1];
+      const x = (a.x + b.x) / 2,
+        z = (a.z + b.z) / 2;
+      expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeCloseTo(29, 2);
+      expect(
+        (b.x - a.x) * Math.sin(a.yaw!) + (b.z - a.z) * Math.cos(a.yaw!),
+      ).toBeCloseTo(29, 2);
+      if (prev) expect(Math.hypot(x - prev.x, z - prev.z)).toBeCloseTo(20, 0);
+      prev = { x, z };
+    }
+  }
+  expect(Math.max(...jumps)).toBeGreaterThanOrEqual(2);
+});
+for (const t of courses)
+  it(
+    "cannot coast straight through " + t.name,
+    () => {
+      registerCustomTrack(t);
+      const s = new Simulation();
+      try {
+        s.startTrack(t.id);
+        for (let i = 0; i < 320 / DT && s.trackRun!.status === "running"; i++)
+          s.step({ throttle: 1, steer: 0 });
+        console.log(
+          "Straight",
+          t.name,
+          s.trackRun!.elapsed.toFixed(2),
+          s.trackRun!.status,
+          s.trackRun!.checkpoint,
+        );
+        expect(s.trackRun!.status).not.toBe("completed");
+      } finally {
+        s.dispose();
+      }
+    },
+    150000,
+  );
