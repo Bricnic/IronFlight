@@ -528,7 +528,7 @@ export class DungeonPhysics {
     } else if (h.kind === "boulder") {
       const body = world.createRigidBody(
         R.RigidBodyDesc.dynamic()
-          .setTranslation(h.x, (h.y ?? 0) + BOULDER.radius + 0.1, h.z)
+          .setTranslation(h.x, (h.y ?? 0) + BOULDER.radius + 0.02, h.z)
           .setRotation(
             new Quaternion().setFromAxisAngle(
               new Vector3(0, 1, 0),
@@ -3609,7 +3609,7 @@ export class DungeonPhysics {
       if (m.h.kind === "boulder" && m.body) {
         m.triggered = false;
         m.body.setTranslation(
-          { x: m.h.x, y: (m.h.y ?? 0) + BOULDER.radius + 0.1, z: m.h.z },
+          { x: m.h.x, y: (m.h.y ?? 0) + BOULDER.radius + 0.02, z: m.h.z },
           true,
         );
         m.body.setRotation(
