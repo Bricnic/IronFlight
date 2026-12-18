@@ -24,18 +24,32 @@
 
 The fixed-step driver uses the stock monster truck with full throttle and steering. It weaves for hazards, clears each 12-unit gap and detours nine units off the centerline for the star. Every timed run passed all gates with one star and full health. The times below include the six-second train ride. The Nightmare race clock pauses for its 5.5-second cinematic.
 
-| Course | Race clock | Finish Y | Turns | Jumps | Star side |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Claim Jumper | 1:59.99 | −107.80 | 10 | 1 | Left |
-| Gilded Fault | 2:30.03 | −161.49 | 13 | 1 | Right |
-| Burrow Bend | 3:00.04 | −160.09 | 16 | 2 | Left |
-| Amethyst Drift | 3:30.00 | −175.81 | 19 | 1 | Right |
-| Powder Keg | 4:00.07 | −197.66 | 22 | 2 | Left |
-| The Long Drop | 4:30.02 | −226.56 | 25 | 3 | Right |
-| Heart of the Mountain | 5:00.04 | −262.59 | 28 | 3 | Right |
-| Magical Mines Nightmare | 2:59.96 | −178.71 | 16 | 2 | Left |
+| Course | Race clock | With portals | Finish Y | Turns | Jumps | Star side |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Claim Jumper | 1:59.99 | 1:09.18 | −107.80 | 10 | 1 | Left |
+| Gilded Fault | 2:29.98 | 1:40.43 | −161.49 | 13 | 1 | Right |
+| Burrow Bend | 2:59.96 | 2:10.06 | −160.09 | 16 | 2 | Left |
+| Amethyst Drift | 3:29.95 | 2:47.52 | −175.81 | 19 | 1 | Right |
+| Powder Keg | 3:59.99 | 2:52.95 | −197.66 | 22 | 2 | Left |
+| The Long Drop | 4:29.89 | 3:25.12 | −226.56 | 25 | 3 | Right |
+| Heart of the Mountain | 4:59.91 | 3:55.19 | −262.59 | 28 | 3 | Right |
+| Magical Mines Nightmare | 2:59.95 | 2:08.08 | −178.71 | 16 | 2 | Left |
 
-With steering disabled, five trucks wrecked. Three were still at the first checkpoint after 320 seconds. Half of each course’s Nitro barrels sit 1.2 units from the centerline, the other half sit 12 units out. The maximum heading change at a road seam is under 9.34°. The paired wall lights are 20 units apart along the route. Torch intensity is calibrated to 50,000 lux at one game unit. The nearest 16 lights are active at a time.
+With steering disabled, three trucks wrecked. Five were still at the first checkpoint after 320 seconds. Half of each course’s Nitro barrels sit 1.2 units from the centerline, the other half sit 12 units out. The maximum heading change at a road seam is under 9.34°. The paired wall lights are 20 units apart along the route. Torch intensity is calibrated to 15,000 lux at one game unit. The nearest 16 lights are active at a time.
+
+## Magic portals
+
+Press the backquote key and check **Magic portals**. It starts off, saves in this browser and turns off with **Reset tuning**. Both kinds of portal are hidden and inactive during normal gameplay. The editor shows the models so you can place them.
+
+Drive through a turquoise ring to emerge at the gold ring facing down the next stretch of track. Driving around a ring leaves you on the normal route. The 27 entrances sit five seconds after selected checkpoints on the stock truck's clean line. Other vehicles and driving speeds change that interval. Each shortcut crosses only the next gate. The last stretch of each race stays intact.
+
+To add one, place a `magic-portal-exit` on the road, give it a unique **Name** and set **Yaw** in the direction of travel. Put a `magic-portal` at the start of the shortcut and choose the exit in **Destination**. The default `random` picks from all exits in this level on each traversal. An unnamed exit uses its ID. Renaming an exit updates linked entrances. Avoid naming an exit `random`, which is reserved.
+
+## Hazards and pursuit
+
+TNT launches the car three vehicle heights and still removes two parts and half its health. Nitro launches the wreck six vehicle heights. Heights use intact vehicle part bounds and the current gravity. Tall chambers allow the debris to clear the vaults. A millipede breach throws six rocks into the lane. A strike knocks a random part clear.
+
+Below 40 mph of forward progress the centipede closes at 10 mph. Accelerating can reopen the gap to 26 units. The last gallery guides the truck to the Sunstone even at full opposite strafe. A pickup across the width of the lane covers late approaches. After the beam cinematic, drive freely to the finish.
 
 ## Editor guide
 
@@ -45,7 +59,7 @@ Add a trigger solid and expand **Advanced**. Pick a bundled script in **On first
 | --- | --- | --- |
 | `mine-train.ts` | Name a mine train **Lift** and place the finish gate at the bottom of the rail bed. | Mount the car, descend, fade fully to black and cross the finish. |
 | `shaft.ts` | Put the trigger below the lip, align its bottom with the shaft floor and put **Fall threshold** lower than the floor. | Follow the fall from overhead and wreck on impact. A new life rearms the shaft. |
-| `nightmare.ts` | Order road and ramp solids along the course. Name the 3× centipede **Pursuer** and the off-line gold star **Sunstone**. | Steer by strafing, maintain at least 30 displayed mph on open road, then collect the star to destroy the pursuer and restore free steering. |
+| `nightmare.ts` | Order road and ramp solids along the course. Name the 3× centipede **Pursuer** and the off-line gold star **Sunstone**. | Steer by strafing, maintain at least 30 displayed mph on open road, then guide the car into the mandatory star pickup to destroy the pursuer and restore free steering. |
 
 **Enable hitbox** controls collision response. **Enable hurtbox** controls damage from damaging prefabs. Check **Show hurtbox** in wireframe, select Resize and drag a face or corner. Uncheck it to resize the model. The volume is absent from Preview and gameplay. Changing **Gem and light color** tints a crystal vein. Its material glows even with the point light set to zero.
 
@@ -64,7 +78,13 @@ These are subjective screenshot scores from the browser renderer.
 
 The isolated review covers 13 models from eight angles each, including high and low views. Model counts range from 4,464 to 77,824 triangles. Static checks found no overlapping coplanar triangle interiors in those models and no road overlap suspects. The checks sample the animated poses and cannot guarantee every possible camera angle or rendering device.
 
-## Verification results
+## Portal and hazard update checks
+
+All 81 focused tests passed across nine suites. The driver finished all 16 runs with every checkpoint, the star and full health. The 27 shortcuts activated 5.00 to 5.01 seconds after the preceding checkpoint. The separate browser test verified the default, persistence, reset and both destination options. The production build succeeded with a warning about the main JavaScript chunk at 13.02 MB minified and 2.75 MB gzipped.
+
+The shaft lining now meets the underside of the road and extends into the floor. Browser captures show the repaired quarry edge, the recessed breach, both rings and the revised torchlight. A physical launch test inside Gilded Fault verifies that the Nitro wreck can reach its intended height.
+
+## Original release checks
 
 The production build succeeded. Vite warned that the main JavaScript chunk is 12.98 MB minified, 2.74 MB gzipped. All 102 tests in the 15 focused suites passed, including the Randomize drive checks for every theme. The browser editor test and all eight Brimstone course checks passed separately.
 
@@ -73,6 +93,6 @@ The wider suite still has known failures. After fixes, the rerun outside the two
 ## Reproduction
 
 - Run `node scripts/magical-mines.mjs` to rebuild the eight level files and their order entries from the authored heading and elevation profiles.
-- Run `npx vitest run tests/prefab-embed.test.ts tests/mine-hazards.test.ts tests/prefab-yaw-honored.test.ts tests/respawn-reset.test.ts tests/mines-drive.test.ts tests/mines-qa.test.ts tests/level-random.test.ts tests/mine-scripts.test.ts tests/boulder.test.ts tests/prefab-light.test.ts tests/level-collections.test.ts tests/dream-cars.test.ts tests/mine-models.test.ts tests/secret-hints.test.ts tests/contacts.test.ts --testTimeout=150000` for driving, geometry, hazards, scripts and generated tracks.
+- Run `npx vitest run tests/magic-portals.test.ts tests/prefab-embed.test.ts tests/mine-hazards.test.ts tests/prefab-yaw-honored.test.ts tests/respawn-reset.test.ts tests/mines-drive.test.ts tests/mines-qa.test.ts tests/level-random.test.ts tests/mine-scripts.test.ts tests/boulder.test.ts tests/prefab-light.test.ts tests/level-collections.test.ts tests/dream-cars.test.ts tests/mine-models.test.ts tests/secret-hints.test.ts tests/contacts.test.ts --testTimeout=150000` for driving, geometry, hazards, scripts and generated tracks.
 - Run `npx playwright test e2e/mines-editor.spec.ts --project swiftshader` for the editor controls, drag, undo and Preview.
-- Start Vite on port 5193. Run `node scripts/inspect-mine-models.mjs` and `node scripts/inspect-mines.mjs 0:lane-78 0:train3 1:fall 1:impact-nitro-barrel 2:bug 3:lane-76 4:brim 5:jump 6:lane-65 7 7:star 7:star2.4 7:star3.16 7:star4.8` for captures under `artifacts/mines`.
+- Start Vite on port 5193. Run `node scripts/inspect-mine-models.mjs` and `node scripts/inspect-mines.mjs 0:rim 0:portal 1:portal-exit 2:wall 2:breach 0:lane-78 0:train3 1:fall 1:impact-nitro-barrel 2:bug 3:lane-76 4:brim 5:jump 6:lane-65 7 7:star 7:star2.4 7:star3.16 7:star4.8` for captures under `artifacts/mines`.
