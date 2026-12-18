@@ -750,6 +750,131 @@
           "bytes": 200020
         }
       }
+    },
+    {
+      "id": "mine_dirt",
+      "source": "Gemini Magical Mines",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/mine_dirt_diffuse.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "4585d169770be18608cc0e5cddae0d0046bd357d12b9e243e93d48447d5600ac",
+          "bytes": 535283
+        },
+        "normal": {
+          "file": "/textures/mine_dirt_normal.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "211a2e99a59e2c5be6e8d6917ec9d2a32d39b10277367f39f8ea098f16b0c709",
+          "bytes": 570528
+        },
+        "roughness": {
+          "file": "/textures/mine_dirt_roughness.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "97b1d114fbc5fc201213bbd846c804eb99d2bb507ddb09ddefa8df62f911748a",
+          "bytes": 338152
+        }
+      }
+    },
+    {
+      "id": "mine_rock",
+      "source": "Gemini Magical Mines",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/mine_rock_diffuse.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "8f75b8c1902b71db3f0680e6cabc3ed664fe404244f230a763183c122a735b55",
+          "bytes": 514623
+        },
+        "normal": {
+          "file": "/textures/mine_rock_normal.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "99fe2b80a5f507ea98f36410cc1051db492c049b28026ce80e70d344948cf1c9",
+          "bytes": 565164
+        },
+        "roughness": {
+          "file": "/textures/mine_rock_roughness.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "e54fe50629ea2f2a9c0b55fe1745997655c71312bf6d0d913701edb31d78e580",
+          "bytes": 339380
+        }
+      }
+    },
+    {
+      "id": "mine_gold",
+      "source": "Gemini Magical Mines",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/mine_gold_diffuse.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "0ec1b732bce86e4dcd002e40bb07d3a888a36b5ac50d268d8c6853af94051f5d",
+          "bytes": 580390
+        },
+        "normal": {
+          "file": "/textures/mine_gold_normal.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "4c894ba6ccbc6ece51334b39cc1d10895254f805eeee0d938e8e5eee07e00012",
+          "bytes": 602898
+        },
+        "roughness": {
+          "file": "/textures/mine_gold_roughness.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "ef6dad71dbeb5f88e22d8606f51ee5c23bc93f98fae8c8fa7095e22c44f3cd24",
+          "bytes": 372443
+        }
+      }
+    },
+    {
+      "id": "mine_gems",
+      "source": "Gemini Magical Mines",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/mine_gems_diffuse.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "91c71d2a6b37d39df986aacab09665d2a275875c9d12ce044d710668627ec093",
+          "bytes": 516869
+        },
+        "normal": {
+          "file": "/textures/mine_gems_normal.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "f83ab210f0c1c61901c812fe0b5b8bf5d6b2e94f09fa4ea634ccaa79c9ef77c6",
+          "bytes": 528163
+        },
+        "roughness": {
+          "file": "/textures/mine_gems_roughness.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "8b83eff929b14be1b188fdfc36ff2b34e629246b8483b92d394fad13e66738d0",
+          "bytes": 321586
+        }
+      }
+    },
+    {
+      "id": "mine_fissure",
+      "source": "Gemini Magical Mines",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/mine_fissure_diffuse.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "acf065cba0a7406c8a1e587b8c54234277e36edf6afdd2810d2293c2f279aff7",
+          "bytes": 468617
+        },
+        "normal": {
+          "file": "/textures/mine_fissure_normal.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "f2b81a0b5228d612ca99e2f5c0d3f71fed06bae3e513dabe6479b0b0059f4fd5",
+          "bytes": 490246
+        },
+        "roughness": {
+          "file": "/textures/mine_fissure_roughness.jpg",
+          "url": "Gemini Magical Mines",
+          "sha256": "c1b3ef1c8e68c02b0f7f76575cfe09dc56d71a7f28be998e3e886c43c1e4a4f9",
+          "bytes": 287510
+        }
+      }
     }
   ]
 }

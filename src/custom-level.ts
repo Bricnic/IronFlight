@@ -32,6 +32,11 @@ export const TEXTURE_IDS = [
   "sky_meadow_01",
   "castle_stone_01",
   "neon_asphalt_01",
+  "mine_dirt",
+  "mine_rock",
+  "mine_gold",
+  "mine_gems",
+  "mine_fissure",
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 export const PROP_PREFAB_KINDS = [
