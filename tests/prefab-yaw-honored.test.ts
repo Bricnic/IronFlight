@@ -246,6 +246,7 @@ const VIEW_EXEMPT = new Map<string, string>([
  * View rotation above still applies to every physics-exempt kind.
  */
 const PHYSICS_EXEMPT = new Map<string, string>([
+  ["quarry-bluff", "NO_COLLIDERS: rock backdrop beyond the quarry walls"],
   ["mine-torch", "NO_COLLIDERS: decorative light"],
   ["mine-arch", "NO_COLLIDERS: timber mounted outside the road"],
   ["ore-cluster", "NO_COLLIDERS: decorative mineral formation"],

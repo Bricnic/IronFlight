@@ -9,6 +9,7 @@ export const mineKinds = [
   "ore-cluster",
   "mine-train",
   "mine-arch",
+  "quarry-bluff",
   "nightmare-centipede",
 ] as const;
 export const isMine = (kind: string) =>

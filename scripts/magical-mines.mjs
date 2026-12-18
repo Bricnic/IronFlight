@@ -201,7 +201,9 @@ for (const [
       const cache = [72, 51, 84, 38, 63, 91, 48, 52][n];
       prop("gold-star", starSide * 9, cache, 2, { name: "Sunstone" });
       if (!chase)
-        prop("warning-sign", starSide * 9, cache - 10, 0, { scale: 1.25 });
+        prop("warning-sign", starSide * (day ? 11 : 9), cache - 10, 0, {
+          scale: 1.25,
+        });
       prop("ore-cluster", starSide * 13, cache + 5, 0, { scale: 1.4 });
       advance(span - 20 - (day ? 18 : 0));
       if (day) {
@@ -449,6 +451,26 @@ for (const [
         day ? 0xffebcf : 0xb3a6a1,
       );
     const tunnel = !day || k >= pieces.length - 3;
+    if (day && k === pieces.length - 3) {
+      // The track disappears into the hillside through a timber-framed adit.
+      for (const dir of [-1, 1]) {
+        prop("quarry-bluff", dir * 30, 8, -4, {
+          scale: 1.19,
+          yaw: yaw + dir * 0.28,
+        });
+        prop("quarry-bluff", dir * 47, 19, -4, {
+          scale: 1.94,
+          yaw: yaw + dir * 1.12,
+        });
+        prop("quarry-bluff", dir * 14, 16, 25.1, {
+          scale: 1.11,
+          yaw: yaw - dir * 0.87,
+        });
+        prop("ore-cluster", dir * 19, 3, 22.4, { scale: 1.87 });
+      }
+      prop("quarry-bluff", 0, 17, 26, { scale: 1.44 });
+      prop("mine-arch", 0, 1.5);
+    }
     for (const side of [-1, 1]) {
       const tex = ["mine_dirt", "mine_rock", "mine_gold", "mine_gems"][
         (Math.floor(p.station / 210) + n + (side === 1 ? 1 : 0)) % 4
@@ -473,9 +495,10 @@ for (const [
         "barrier",
         side * (tunnel ? 16 : 17),
         tunnel ? 2 : 4,
-        (top + base) / 2,
-        top - base,
+        tunnel ? (top + base) / 2 : dy / 2 - 0.85,
+        tunnel ? top - base : 4.3,
         tunnel ? tex : "mine_dirt",
+        tunnel ? 0 : dy,
       );
     }
     // Flanking timbers, cable runs and stalactites break up the gallery silhouette.
@@ -542,16 +565,28 @@ for (const [
       const dist = nextVein - p.station,
         side = sin(nextVein) > 0.1 ? 1 : -1;
       if (!tunnel) {
-        for (const dir of [-1, 1])
+        for (const dir of [-1, 1]) {
           prop(
-            "ore-cluster",
-            dir * (24 + 4 * cos(nextVein)),
+            "quarry-bluff",
+            dir * (44 + 4 * cos(nextVein)),
             dist,
-            (dy * dist) / d - 1.3,
-            { scale: 3.8 + 1.45 * sin(k + dir), yaw: yaw + k },
+            (dy * dist) / d - 3,
+            {
+              scale: 1.2 + 0.64 * sin(k + dir + dist),
+              yaw: yaw + dist,
+            },
           );
+          if (dir === side || sin(nextVein) > 0.45)
+            prop(
+              "ore-cluster",
+              dir * (26 + 3 * cos(nextVein)),
+              dist,
+              (dy * dist) / d - 1.3,
+              { scale: 2.92 + 1.35 * sin(k + dir), yaw: yaw + k },
+            );
+        }
       }
-      if (!gap && w === 30 && nextVein > 38)
+      if (!gap && w === 30 && nextVein > 38 && (!day || dy !== 4.1))
         prop("ore-cluster", side * 13.9, dist, (dy * dist) / d - 0.2, {
           scale: 1.25 + 0.42 * sin(nextVein * 0.24),
           yaw: yaw + nextVein,
@@ -568,7 +603,7 @@ for (const [
   const level = {
     name,
     mode: "race",
-    backgroundTemplate: day ? "pastoral-hills" : "magical-mines",
+    backgroundTemplate: day ? "crystal-quarry" : "magical-mines",
     forceNight: !day,
     underground: !day,
     fallY: Math.min(...solids.map((s) => s.y - s.h / 2)) - 12,

@@ -235,12 +235,14 @@ export class BackgroundView extends T.Group {
     this.nightApplied = weather.night && !template.underground;
     if (this.stars) this.stars.visible = this.nightApplied;
     this.rainApplied = weather.rain && !template.underground;
+    // Keep distant quarry strata on the horizon through the switchbacks.
+    const baseY = template.name === "crystal-quarry" ? focusY - 2 : 0;
     if (this.rain) {
       this.rain.visible = this.rainApplied;
-      this.rain.position.y = focusY - RAIN_STREAK_HEIGHT / 2;
+      this.rain.position.y = focusY - baseY - RAIN_STREAK_HEIGHT / 2;
       if (this.rainApplied) layoutRainStreaks(this.rain, time);
     }
-    this.position.set(focusX, 0, focusZ);
+    this.position.set(focusX, baseY, focusZ);
     this.scale.setScalar(far / 650);
     for (const cloud of this.clouds) {
       cloud.sprite.position.x =

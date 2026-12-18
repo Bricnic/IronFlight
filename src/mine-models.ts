@@ -103,8 +103,8 @@ export function mineModel(kind: string) {
   if (kind === "tnt-pile") {
     for (let layer = 0; layer < 3; layer++)
       for (let j = 0; j < 4 - layer; j++) {
-        const x = (j - (3 - layer) / 2) * 0.88,
-          y = 0.43 + layer * 0.77;
+        const x = (j - (3 - layer) / 2) * 0.91,
+          y = 0.45 + layer * 0.79;
         cyl(x, y, 0, 0.43, 2.78, red).rotation.x = pi / 2;
         for (const s of [-1, 1])
           cyl(x, y, s * 0.87, 0.45, 0.26, iron).rotation.x = pi / 2;
@@ -233,6 +233,47 @@ export function mineModel(kind: string) {
       );
       shard.rotation.set(i * 0.3, i, 0.5);
       shard.scale.y = 1.65;
+    }
+  } else if (kind === "quarry-bluff") {
+    // Strata on a weathered outcrop, with a wider talus skirt at its base.
+    const stone =
+      typeof document === "undefined"
+        ? wood
+        : pbr("mine_rock", 3, { color: 0xe4ad84, roughness: 0.83 });
+    const gold =
+      typeof document === "undefined"
+        ? brass
+        : pbr("mine_gold", 2, { color: 0xd1925e, roughness: 0.73 });
+    for (let i = 0; i < 11; i++) {
+      const geo = new T.DodecahedronGeometry(1, 3);
+      const pos = geo.attributes.position;
+      for (let j = 0; j < pos.count; j++) {
+        const x = pos.getX(j),
+          y = pos.getY(j),
+          z = pos.getZ(j);
+        const facet =
+          1 + 0.065 * Math.cos(y * 18 + i) + 0.04 * Math.sin(x * 5 + z * 7);
+        pos.setXYZ(
+          j,
+          x * facet,
+          0.65 * y + 0.35 * Math.tanh(3.4 * y),
+          z * facet,
+        );
+      }
+      geo.computeVertexNormals();
+      const a = i * 2.4,
+        r = i === 0 ? 0 : 6.7 + Math.sin(i * 7);
+      const height = i === 0 ? 12 : 3.2 + 3 * Math.cos(i * 3.71);
+      const part = mesh(
+        geo,
+        i % 4 === 2 ? gold : stone,
+        r * Math.sin(a),
+        height - 2,
+        r * Math.cos(a),
+      );
+      const width = i === 0 ? 9.3 : 5 + Math.sin(i * 9);
+      part.scale.set(width, height + 3, width * 1.2);
+      part.rotation.set(0.11 * Math.cos(a), a, 0.12 * Math.sin(a));
     }
   } else if (kind === "mine-torch") {
     box(0, 0, -0.37, 0.64, 1.45, 0.36, iron);

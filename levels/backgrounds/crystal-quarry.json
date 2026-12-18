@@ -1,0 +1,65 @@
+{
+  "name": "crystal-quarry",
+  "sky": {
+    "top": 5422837,
+    "horizon": 16312016
+  },
+  "fog": {
+    "color": 15912108,
+    "near": 66,
+    "far": 284
+  },
+  "sun": {
+    "color": 16768938,
+    "intensity": 3.1
+  },
+  "hemi": {
+    "sky": 15069439,
+    "ground": 5326643,
+    "intensity": 2
+  },
+  "env": 0.56,
+  "shapes": [
+    {
+      "kind": "hill",
+      "texture": "mine_rock",
+      "count": 16,
+      "radius": 458,
+      "y": -16,
+      "size": [
+        93,
+        151
+      ],
+      "seed": 369,
+      "color": 16113110
+    },
+    {
+      "kind": "mesa",
+      "texture": "mine_dirt",
+      "count": 26,
+      "radius": 384,
+      "y": -64,
+      "size": [
+        68,
+        102
+      ],
+      "seed": 912,
+      "color": 15185322
+    }
+  ],
+  "clouds": {
+    "count": 12,
+    "y": [
+      90,
+      150
+    ],
+    "radius": [
+      240,
+      480
+    ],
+    "color": 16777215,
+    "opacity": 0.9,
+    "drift": 1.5,
+    "seed": 13
+  }
+}
