@@ -44,6 +44,37 @@ test("Advanced keeps triggers and resizable hurtboxes out of Preview", async ({
   });
   const model = (await probe()).prefabs.find((o) => o.id === p.id)!;
   expect(model.max[0] - model.min[0]).toBeCloseTo(24);
+  // Pull one outer corner on the top face. The opposite corner and the
+  // physical barrel must not move when just the wireframe box is edited.
+  for (const [key, value] of Object.entries({
+    x: 0,
+    y: 14,
+    z: 0,
+    hurtD: 12,
+    hurtH: 5,
+  })) {
+    await field(key).fill(String(value));
+    await field(key).dispatchEvent("change");
+  }
+  await page.locator("#editor-tool-resize").click();
+  await page.locator("#editor-frame-selection").click();
+  const [start, end] = await page.evaluate(() =>
+    [0, 2].map((d) =>
+      window.__game!.editorProject({ x: 11.6 + d, y: 19, z: 5.7 + d }),
+    ),
+  );
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 5 });
+  await page.mouse.up();
+  const resized = await state();
+  expect(resized.hurtW).toBeCloseTo(26, 0);
+  expect(resized.hurtD).toBeCloseTo(14, 0);
+  expect(Number(resized.hurtX) - Number(resized.hurtW) / 2).toBeCloseTo(-12, 1);
+  expect(resized.x).toBe(0);
+  expect(resized.resizeScale ?? 1).toBe(1);
+  await page.locator("#editor-undo").click();
+  expect((await state()).hurtW).toBe(24);
   await page.locator("#editor-preview").click();
   const preview = await probe();
   expect(preview.solids.some((s) => s.id === trigger)).toBe(false);
