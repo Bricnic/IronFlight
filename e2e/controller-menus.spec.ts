@@ -124,3 +124,34 @@ test("pause Reset level and Y restart the current course and resume; held Y does
   await control(page, 0, 0, 3);
   await expect(page.locator("#level-select")).toBeVisible();
 });
+
+test("pause settings keep the controller inside each modal and B returns to the run", async ({ page }) => {
+  await page.evaluate(() => {
+    const game = window.__game!;
+    game.startTrack("foundry-run");
+    game.advanceFrames(60, 1, { throttle: 1 });
+  });
+  const run = () => page.evaluate(() => window.__game!.snapshot().run);
+  const before = await run();
+  await control(page, 0, 0, 9);
+  for (let i = 0; i < 6; i++) await control(page, 0, 1);
+  await expect(page.locator("#pause-settings")).toBeFocused();
+  await control(page, 0, 0, 0);
+  await expect(page.locator("#settings-screen:modal")).toBeVisible();
+  await control(page, 0, -1);
+  await expect(page.locator("#settings-back")).toBeFocused();
+  await control(page, 0, 0, 3);
+  expect(await run()).toEqual(before);
+  await page.locator("#reset-progress").focus();
+  await control(page, 0, 0, 0);
+  await expect(page.locator("#reset-progress-cancel")).toBeFocused();
+  await control(page, 1);
+  await expect(page.locator("#reset-progress-confirm")).toBeFocused();
+  await control(page, 0, 0, 1);
+  await expect(page.locator("#settings-screen:modal")).toBeVisible();
+  await control(page, 0, 0, 1);
+  await expect(page.locator("#pause-resume")).toBeFocused();
+  await control(page, 0, 0, 1);
+  await expect(page.locator("#pause-menu")).toBeHidden();
+  expect(await run()).toEqual(before);
+});

@@ -401,12 +401,14 @@ async function boot() {
   function showSettings(backToPause = false) {
     surface = "menu";
     closePause();
-    // Returning to a course keeps its weather (forced night, rolled storms);
-    // the toggles apply live on top when the player changes them.
-    if (!backToPause) restoreMenuWeather();
-    clearConfetti();
+    // In a level, surface="menu" suspends stepping. Keep its simulation
+    // clock, weather and on-screen effects intact until the player resumes.
+    if (!backToPause) {
+      restoreMenuWeather();
+      clearConfetti();
+      clock.reset();
+    }
     keys.clear();
-    clock.reset();
     screens.hide();
     editorScreens?.hide();
     vehicleScreens?.hide();

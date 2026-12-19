@@ -1,5 +1,6 @@
 import {
   loadSettings,
+  QUALITY,
   saveInput,
   saveLives,
   saveSettings,
@@ -35,10 +36,18 @@ export function createSettings(
   onObjectHelp: (show: boolean) => void,
   onResetProgress: () => Promise<void>,
 ) {
-  const screen = document.createElement("main");
+  // Use the same controls for the full-page menu and the in-game modal.
+  const screen = document.createElement("dialog");
   screen.id = "settings-screen";
+  screen.setAttribute("aria-labelledby", "settings-title");
   screen.hidden = true;
-  screen.innerHTML = `<div class="settings-intro"><div><div class="eyebrow">IRON FLIGHT / SETUP</div><h1>Settings.</h1></div><div class="menu-actions"><button id="settings-back">Level select</button></div></div><section class="settings-section" aria-label="Video"><h2>Video</h2><div class="settings-grid" role="radiogroup" aria-label="Video quality"></div><p class="selection-footnote">Applies instantly and is remembered.</p></section><section class="settings-section" aria-label="Weather"><h2>Weather</h2><div class="settings-grid" role="group" aria-label="Weather mutators"></div><p class="selection-footnote">Night and rain apply to every track and can combine. Randomize re-rolls them on every level and retry.</p></section>`;
+  screen.innerHTML = `<div class="settings-intro"><div><div class="eyebrow">IRON FLIGHT / SETUP</div><h1 id="settings-title">Settings.</h1><p id="settings-notice" role="status" aria-live="polite"></p></div><div class="menu-actions"><button id="settings-back">Level select</button></div></div><section class="settings-section" aria-label="Video"><h2>Video</h2><div class="settings-grid" role="radiogroup" aria-label="Video quality"></div><p class="selection-footnote">Video changes apply immediately. Anti-aliasing updates after you reload the game.</p></section><section class="settings-section" aria-label="Weather"><h2>Weather</h2><div class="settings-grid" role="group" aria-label="Weather mutators"></div><p class="selection-footnote">Night and rain apply to every track and can combine. Randomize re-rolls them on every level and retry.</p></section>`;
+  const notice = screen.querySelector<HTMLElement>("#settings-notice")!;
+  const initialAntialias = QUALITY[loadSettings().video].antialias;
+  function notify(message = "") {
+    notice.textContent = message || "Changes save automatically.";
+    notice.classList.toggle("deferred", !!message);
+  }
   const grids = screen.querySelectorAll<HTMLElement>(".settings-grid");
   const grid = grids[0]!;
   const weatherGrid = grids[1]!;
@@ -57,6 +66,9 @@ export function createSettings(
       );
       onVideo(tier.id);
       paint(tier.id);
+      notify(QUALITY[tier.id].antialias !== initialAntialias
+        ? "Quality updated. Anti-aliasing changes after you reload the game."
+        : "");
     };
     grid.append(card);
     cards.set(tier.id, card);
@@ -77,6 +89,7 @@ export function createSettings(
       saveSettings(stored.video, weather, stored.randomizeAtmosphere);
       onWeather(weather);
       paintWeather(weather, stored.randomizeAtmosphere);
+      notify();
     };
     weatherGrid.append(card);
     toggles.set(flag.id, card);
@@ -92,7 +105,14 @@ export function createSettings(
       ? { night: false, rain: false }
       : { night: stored.night, rain: stored.rain };
     saveSettings(stored.video, weather, randomizeAtmosphere);
-    onWeather(weather);
+    // A new roll belongs to the next run. Preserve the current race's weather.
+    if (screen.matches(":modal")) {
+      notify(randomizeAtmosphere
+        ? "Weather will randomize when you restart or start a new level."
+        : "Random weather will turn off when you restart or start a new level.");
+    } else {
+      onWeather(weather);
+    }
     paintWeather(weather, randomizeAtmosphere);
   };
   weatherGrid.append(randomCard);
@@ -106,6 +126,7 @@ export function createSettings(
   helpButton.onclick = () => {
     const show = !loadSettings().showObjectHelp;
     saveObjectHelp(show); onObjectHelp(show); paintHelp(show);
+    notify();
   };
   screen.append(helpSection);
   const inputSection = document.createElement("section");
@@ -145,6 +166,7 @@ export function createSettings(
     card.querySelector("button")!.onclick = () => {
       saveInput(device.id);
       paintInput(device.id);
+      notify();
       void proController.setForeground(device.id === "controller" && document.hasFocus() && document.visibilityState !== "hidden");
     };
     inputGrid.append(card);
@@ -185,6 +207,7 @@ export function createSettings(
     card.querySelector("button")!.onclick = () => {
       saveLives(count);
       paintLives(count);
+      notify(`You’ll start with ${count} ${count === 1 ? "life" : "lives"} when you restart or start a new level.`);
     };
     livesGrid.append(card);
     livesCards.set(count, card);
@@ -246,7 +269,16 @@ export function createSettings(
   };
   host.append(screen);
   const backButton = screen.querySelector<HTMLButtonElement>("#settings-back")!;
-  backButton.onclick = onBack;
+  // The modal owns all shortcuts, including L, C and R. Escape goes back
+  // one layer, so dismissing the reset confirmation keeps Settings open.
+  screen.onkeydown = (event) => {
+    if (screen.matches(":modal")) event.stopPropagation();
+  };
+  screen.oncancel = (event) => {
+    if (event.target !== screen) return;
+    event.preventDefault();
+    backButton.click();
+  };
   function paintWeather(flags: WeatherFlags, randomizeAtmosphere: boolean) {
     for (const [id, card] of toggles) {
       const on = flags[id] && !randomizeAtmosphere;
@@ -284,12 +316,21 @@ export function createSettings(
       if (inputStatusTimer) clearInterval(inputStatusTimer);
       inputStatusTimer = setInterval(paintInputStatus, 250);
       backButton.onclick = onBackOverride ?? onBack;
-      backButton.textContent = onBackOverride ? "Back" : "Level select";
+      backButton.textContent = onBackOverride ? "Back to pause" : "Level select";
+      notify();
       screen.hidden = false;
-      host.classList.add("at-level-select");
+      if (onBackOverride) {
+        screen.showModal();
+        backButton.focus();
+      } else {
+        screen.show();
+        host.classList.add("at-level-select");
+      }
+      screen.scrollTop = 0;
     },
     hide() {
       if (dialog.open) dialog.close();
+      if (screen.open) screen.close();
       if (inputStatusTimer) clearInterval(inputStatusTimer);
       inputStatusTimer = undefined;
       screen.hidden = true;

@@ -714,6 +714,83 @@ kbd {
     #111c22 100%
   );
 }
+#settings-screen {
+  margin: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  color: inherit;
+}
+#settings-screen:modal {
+  --gutter: clamp(16px, 3vw, 30px);
+  inset: 0;
+  margin: auto;
+  width: min(960px, calc(100% - 32px));
+  max-height: 86dvh;
+  padding: 0 var(--gutter) 18px;
+  scroll-padding-top: 126px;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+  border: 1px solid #ffffff38;
+  box-shadow: 0 20px 70px #0008;
+}
+#settings-screen:modal::backdrop {
+  background: #0814199e;
+}
+#settings-screen:modal .settings-intro {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex-direction: row;
+  align-items: center;
+  margin: 0 calc(-1 * var(--gutter)) 16px;
+  padding: 16px var(--gutter);
+  background: #20333c;
+  border-bottom: 1px solid #ffffff26;
+}
+#settings-screen:modal .settings-intro .eyebrow {
+  display: none;
+}
+#settings-screen:modal h1 {
+  font-size: 36px;
+  margin: 0 0 4px;
+}
+#settings-screen:modal #settings-back {
+  white-space: nowrap;
+  border-color: #ed9d57;
+  background: #ed9d57;
+  color: #16252b;
+}
+#settings-notice {
+  display: none;
+}
+#settings-screen:modal #settings-notice {
+  display: block;
+}
+#settings-notice.deferred {
+  color: #ffbf80;
+  font-weight: 700;
+}
+#settings-screen:modal .settings-grid {
+  gap: 12px;
+}
+#settings-screen:modal .settings-card h2 {
+  margin: 0;
+  font-size: 19px;
+}
+#settings-screen:modal .settings-card p {
+  margin: 10px 0 0;
+  line-height: 1.35;
+  font-size: 14px;
+}
+#settings-screen:modal .settings-card button {
+  height: 100%;
+}
+#settings-screen:modal .settings-card {
+  scroll-margin: 8px;
+}
 .progress-settings {
   display: flex;
   flex-wrap: wrap;

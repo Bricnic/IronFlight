@@ -54,7 +54,8 @@ export function activeControllerMenu(): HTMLElement | null {
 }
 function buttons(root: HTMLElement) {
   const options = Array.from(root.querySelectorAll<HTMLButtonElement>("button"));
-  if (root.id === "level-select" || root.id === "vehicle-select" || root.id === "settings-screen")
+  if (root.id === "level-select" || root.id === "vehicle-select" ||
+      (root.id === "settings-screen" && !root.matches(":modal")))
     options.push(...Array.from(document.querySelectorAll<HTMLButtonElement>("#level-select-button, #vehicle-select-button, #settings-button")));
   return options.filter(button => !button.disabled && !button.closest("[hidden], [inert]") && button.getClientRects().length > 0);
 }
