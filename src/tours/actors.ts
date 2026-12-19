@@ -1,7 +1,14 @@
 import { backdrop } from "./backdrop";
 import type { Kit } from "./kit";
 import { gear, wheel } from "./scenery";
-import { movement, isRisk, offset, type Encounter, type Theme } from "./tour";
+import {
+  movement,
+  impactAge,
+  isRisk,
+  offset,
+  type Encounter,
+  type Theme,
+} from "./tour";
 
 const gold = 0xffc24d,
   ivory = 0xfff8d5,
@@ -480,6 +487,29 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
               );
         } else prop(k, e.asset, c, b, d);
       });
+      if (e.motion === "impact") {
+        const heat = k.group(0, 0, 0, 0, () => {
+          k.ball(0xff6314, 0, 0, 0, 6, 0.13, 4.5, true);
+          k.ball(0x56291d, 0, 0.05, 0, 4.9, 0.14, 3.65);
+          for (let j = 0; j < 10; j++)
+            k.part(
+              "stone",
+              j % 2 ? 0x99422a : 0xffb73a,
+              2.56 * Math.sin(j * 0.628),
+              0.21,
+              2.15 * Math.cos(j * 0.628),
+              0.92,
+              0.66,
+              0.8,
+            );
+        });
+        k.animate((t) => {
+          const age = impactAge(e, t);
+          heat.position.set(e.side * 3, -1.87, 0);
+          heat.visible = age >= 0 && age < 1.25 && e.time === undefined;
+          heat.scale.y = Math.min(1, Math.max(0.01, (1.25 - age) * 3));
+        });
+      }
       if (e.asset === "pin" && e.scene === "jam") {
         const jam = k.group(e.side * 6, 0, 0, 0, () => {
           k.rod(wood, 0, 0.3, 0, 2.45, 6.6, Math.PI / 2);
@@ -543,6 +573,11 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
         const [x, y, z] = movement(e, t),
           dt = e.time === undefined ? -1 : t - e.time;
         moving.position.set(x, y - 1.53, z);
+        if (e.motion === "impact") {
+          const age = impactAge(e, t);
+          moving.visible = age >= -1.58 && age < 1.25;
+          if (age >= 0) moving.position.y -= age * 0.5;
+        }
         if (e.scene === "bridge" && e.asset === "candle")
           moving.rotation.z = Math.min(1.57, Math.max(0, 1.5 - y * 0.22));
         if (e.motion === "pendulum") moving.rotation.z = x * 0.085;

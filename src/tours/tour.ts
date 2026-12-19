@@ -49,6 +49,10 @@ export const wave = (time: number, period: number) =>
   Math.sin((2 * Math.PI * time) / period);
 // Local displacement of the object the driver actually encounters. The view
 // shares this function with the fixed-step scoring and contact tests.
+export function impactAge(e: Encounter, time: number) {
+  // The bottom of the drop is at phase 3/4. Negative time previews the next impact.
+  return (((time / e.period + 0.75) % 1) - 0.5) * e.period;
+}
 export function movement(e: Encounter, time: number) {
   const a = wave(time, e.period),
     s = e.side;
@@ -59,6 +63,14 @@ export function movement(e: Encounter, time: number) {
       return [9 * a, 1.6, 0];
     case "press":
       return [0, 1.5 + 9 * Math.max(0, a + 0.25), 0];
+    case "impact": {
+      const age = impactAge(e, time);
+      return [
+        s * (3 - Math.min(0, age) * 1.4),
+        age < 0 ? 1 + 14 * age * age : age < 1.25 ? 1 : 40,
+        0,
+      ];
+    }
     case "drop":
       return [s * 3, 1 + 15 * Math.pow(0.5 + 0.5 * a, 2), 0];
     case "pendulum":
@@ -103,6 +115,7 @@ export function isRisk(motion: string) {
     "parade",
     "press",
     "drop",
+    "impact",
     "pendulum",
     "rise",
     "tide",
