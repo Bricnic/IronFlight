@@ -1,11 +1,13 @@
 import * as T from "three";
 import {
   prefabY,
+  validLightOffset,
   type CustomLevel,
   type CustomPrefab,
   type CustomSolid,
 } from "./custom-level";
 
+import { worldLightPosition } from "./light-position";
 const DEFAULTS: Record<
   string,
   { lumens: number; color: number; height: number }
@@ -36,6 +38,7 @@ export function prefabLightSettings(
 }
 export function validPrefabLightPatch(patch: Record<string, unknown>) {
   return (
+    validLightOffset(patch.lightOffset) &&
     (patch.lightLumens === undefined ||
       (typeof patch.lightLumens === "number" &&
         Number.isFinite(patch.lightLumens) &&
@@ -58,7 +61,7 @@ type Source = {
 function fixture(p: CustomPrefab): Source {
   const torch = p.kind === "mine-torch";
   const settings = prefabLightSettings(p);
-  const position = new T.Vector3(
+  const position = p.lightOffset ? worldLightPosition(p,p.lightOffset) : new T.Vector3(
     0,
     torch ? settings.height : 2.6,
     torch ? 0.83 : 0,
@@ -143,7 +146,7 @@ export class PrefabLights extends T.Group {
           : undefined;
       const height =
         kind === "solid" ? (p as CustomSolid).h / 2 + 0.15 : settings.height;
-      const position = origin
+      const position = p.lightOffset ? worldLightPosition(p,p.lightOffset) : origin
         ? origin.getWorldPosition(new T.Vector3())
         : anchor
           ? anchor.localToWorld(new T.Vector3(0, height, 0))

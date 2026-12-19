@@ -796,6 +796,23 @@ export function createLevelEditor(
     selectKind.addEventListener("click", () => store.selectAllOfKind());
     actions.append(lock, selectKind); props.append(actions);
   }
+  function lightPositionControls(current:Extract<SelectedObject,{kind:"solid"|"prefab"}>,locked:boolean){
+    const light=prefabLightSettings(current.item);
+      const placing=store.tool==="light",offset=current.item.lightOffset;
+      const place=el("button",{id:"editor-place-light","aria-pressed":String(placing)},placing?"Done placing light":"⊕  Place light on face");
+      place.disabled=locked;
+      place.classList.toggle("selected",placing);
+      place.onclick=()=>store.setTool(placing?"select":"light");
+      const reset=el("button",{id:"editor-light-reset"},"Reset position");
+      reset.disabled=locked||!offset;
+      reset.onclick=()=>store.updateSelected({lightOffset:undefined});
+      const buttons=el("div",{class:"editor-group-actions"});
+      buttons.append(place,reset);
+      props.append(buttons);
+      const coords=offset?"Local XYZ  "+[offset.x,offset.y,offset.z].map(n=>n.toFixed(2)).join("  ·  "):"Default position";
+      props.append(el("p",{id:"editor-light-offset",class:"prop-hint"},coords));
+      if(placing)props.append(el("p",{class:"prop-hint"},"Click or drag across a face. Orbit with the middle mouse button to expose another side."+(light.lumens===0?" Set lumens above zero to emit light.":"")));
+  }
   function bulkProps(selected: SelectedObject[]) {
     props.append(el("h3", {}, `${selected.length} objects selected`));
     const kinds = new Set(selected.map(objectKindKey));
@@ -810,6 +827,33 @@ export function createLevelEditor(
           const current = viewport.groupCenter(group.name);
           if (current && store.selectedGroup()?.name === group.name) store.moveSelectedGroup({ [axis]: value - current[axis] });
         }).disabled = locked;
+    }
+    const lights=store.selectedEntries().filter(e=>e.kind==="solid"||e.kind==="prefab");
+    if(lights.length){
+      props.append(el("h3", {}, "Position one light"));
+      const members=el("select",{id:"editor-light-member","aria-label":"Choose light source"});
+      for(const entry of lights){
+        const object=store.selectedItem(entry);
+        if(!object||!(object.kind==="solid"||object.kind==="prefab"))continue;
+        members.add(new Option(object.item.name||object.item.id,selectionKey(entry)));
+      }
+      const pickLight=()=>{
+        const member=lights.find(e=>selectionKey(e)===members.value);
+        if(!member)return;
+        store.selection=member;
+        store.setTool("light");
+      };
+      const current=store.selectedItem();
+      members.onchange=pickLight;
+      props.append(members);
+      if(store.selection && current && (current.kind==="prefab"||current.kind==="solid")){
+        members.value=selectionKey(store.selection);
+        lightPositionControls(current,locked);
+      } else {
+        const edit=el("button",{},"Place light on face");
+        edit.onclick=pickLight;
+        props.append(edit);
+      }
     }
     for (const field of editableProperties(selected, store.level.mode)) {
       if (center && ["x", "y", "z"].includes(field.key)) continue;
@@ -948,7 +992,7 @@ export function createLevelEditor(
     }
     selectionControls(current);
     const selected = store.selectedEntries().map(s => store.selectedItem(s)!).filter(Boolean);
-    if (selected.length > 1 || store.selectedGroup()) { bulkProps(selected); return; }
+    if (selected.length > 1) { bulkProps(selected); return; }
     if (current.item.group) {
       const groupRow = el("label", { class: "prop-row" }, "Group ");
       const groupName = el("input", { type: "text", "aria-label": "Group name", maxlength: "80" });
@@ -1057,6 +1101,7 @@ export function createLevelEditor(
       const lightColor = el("input", { type: "color", "data-prop": "lightColor", value: `#${light.color.toString(16).padStart(6, "0")}` }) as HTMLInputElement;
       lightColor.addEventListener("change", () => store.updateSelected({ lightColor: parseInt(lightColor.value.slice(1), 16) }));
       lightRow.append(lightColor); props.append(lightRow);
+      lightPositionControls(current, !!store.selection && store.isLocked(store.selection));
     }
     if (current.kind === "prefab") {
       numberField(props, "Size", "resizeScale", (item.resizeScale as number | undefined) ?? 1, commit("resizeScale"));

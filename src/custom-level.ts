@@ -845,6 +845,8 @@ export interface CustomSolid extends ContactSettings {
   script?: string;
   lightLumens?: number;
   lightColor?: number;
+  /** Position relative to the object pivot, before rotation and scaling. */
+  lightOffset?: { x: number; y: number; z: number };
   group?: string;
   /** Local texture phase retained when a box is partitioned by the editor. */
   uvOffsetX?: number;
@@ -881,6 +883,8 @@ export interface CustomPrefab extends ContactSettings {
   /** Point light output in lumens; omitted values use kind defaults. */
   lightLumens?: number;
   lightColor?: number;
+  /** Position relative to the object pivot, before rotation and scaling. */
+  lightOffset?: { x: number; y: number; z: number };
   /** Editor resize, independent of existing prefab-specific size parameters. */
   resizeScale?: number;
   group?: string;
@@ -1016,6 +1020,12 @@ function unique(errors: string[], ids: string[], label: string) {
     seen.add(id);
   }
 }
+export function validLightOffset(value: unknown) {
+  if (value === undefined) return true;
+  if (typeof value !== "object" || value === null) return false;
+  const p = value as Record<string, unknown>;
+  return [p.x, p.y, p.z].every(n => typeof n === "number" && Number.isFinite(n));
+}
 /** Strict validation; throws one Error listing every problem. */
 export function validateCustomLevel(input: unknown): CustomLevel {
   const errors: string[] = [];
@@ -1141,6 +1151,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
   );
   for (const [i, s] of solids.entries()) {
     check(errors, s?.cameraCollision === undefined || typeof s.cameraCollision === "boolean", `solid ${s?.id ?? i} needs a boolean cameraCollision`);
+    check(errors, validLightOffset(s?.lightOffset), `solid ${s?.id ?? i} needs a finite light offset`);
     check(errors, s?.lightLumens === undefined || finite(s.lightLumens) && s.lightLumens >= 0, `solid ${s?.id ?? i} needs nonnegative finite light lumens`);
     check(errors, s?.lightColor === undefined || Number.isInteger(s.lightColor) && s.lightColor >= 0 && s.lightColor <= 0xffffff, `solid ${s?.id ?? i} needs a valid light color`);
     check(errors, s?.uvOffsetX === undefined || finite(s.uvOffsetX), `solid ${s?.id ?? i} needs a finite UV X offset`);
@@ -1253,6 +1264,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
       p?.scale === undefined || (finite(p.scale) && p.scale > 0),
       `prefab ${p?.id ?? i} needs a positive finite scale`,
     );
+    check(errors, validLightOffset(p?.lightOffset), `prefab ${p?.id ?? i} needs a finite light offset`);
     check(errors, p?.lightLumens === undefined || finite(p.lightLumens) && p.lightLumens >= 0, `prefab ${p?.id ?? i} needs nonnegative finite light lumens`);
     check(errors, p?.lightColor === undefined || Number.isInteger(p.lightColor) && p.lightColor >= 0 && p.lightColor <= 0xffffff, `prefab ${p?.id ?? i} needs a valid light color`);
     check(

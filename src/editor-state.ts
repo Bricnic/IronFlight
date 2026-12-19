@@ -18,6 +18,7 @@ import { editableProperties, objectKindKey, propertyValue } from "./editor-prope
 import { Euler, Quaternion, Vector3 } from "three";
 import { DEFAULT_EDITOR_GRID, snapCoordinate, type EditorGridSettings, type GridAxis } from "./editor-grid";
 import {makeSavedPrefab,validateSavedPrefab,type SavedPrefab} from "./prefab-library";
+import {resizeSolidLight} from "./light-position";
 import { validPrefabLightPatch } from "./prefab-lights";
 export type EditorSelection =
   | { kind: "solid"; id: string }
@@ -27,7 +28,7 @@ export type EditorSelection =
   | { kind: "ring"; index: number }
   | { kind: "spawn" }
   | null;
-export type EditorTool = "select" | "pan" | "eyedropper" | "rotator" | "resize" | "clip" | "look" | "paint";
+export type EditorTool = "select" | "pan" | "eyedropper" | "rotator" | "resize" | "clip" | "look" | "paint" | "light";
 type Selection = NonNullable<EditorSelection>;
 export const selectionKey = (s: Selection) => `${s.kind}:${"id" in s ? s.id : "index" in s ? s.index : ""}`;
 type Snapshot = { level: CustomLevel; selection: EditorSelection; solidSelection: string[]; selections: Selection[]; selectionKindFilter?: string };
@@ -332,6 +333,7 @@ export class EditorStore {
     if (!Object.keys(changes).length) return;
     this.pushHistory();
     for (const object of objects) {
+      if(object.kind==="solid")resizeSolidLight(object.item,changes);
       if (object.kind === "solid" && object.item.footprint) {
         const { w, d } = object.item;
         object.item.footprint = object.item.footprint.map(p => ({ x: p.x * (typeof changes.w === "number" ? changes.w / w : 1), z: p.z * (typeof changes.d === "number" ? changes.d / d : 1) }));
@@ -688,6 +690,7 @@ export class EditorStore {
         if (entry.kind === "magic-portal" && entry.destination === (exit.name || exit.id))
           entry.destination = typeof patch.name === "string" && patch.name || exit.id;
     }
+    if(current.kind==="solid")resizeSolidLight(current.item,patch);
     Object.assign(current.item, patch);
     if (
       (typeof patch.x === "number" || typeof patch.z === "number" || "order" in patch) &&
@@ -712,6 +715,7 @@ export class EditorStore {
       item.y = pivot.y + (y - pivot.y) * factor;
       item.z = pivot.z + (item.z - pivot.z) * factor;
       if (current.kind === "solid") {
+        resizeSolidLight(current.item,{w:current.item.w*factor,h:current.item.h*factor,d:current.item.d*factor});
         current.item.w *= factor; current.item.h *= factor; current.item.d *= factor;
         if (current.item.footprint) current.item.footprint = current.item.footprint.map(p => ({ x: p.x * factor, z: p.z * factor }));
       } else if (current.kind === "prefab") current.item.resizeScale = (current.item.resizeScale ?? 1) * factor;
@@ -789,7 +793,7 @@ export class EditorStore {
       member.id=this.nextId(member.kind,taken);
       taken.add(member.id);
       member.x+=at.x;member.y=(member.y??0)+at.y;member.z+=at.z;
-      member.group=group;
+      if(def.solids.length+def.prefabs.length>1)member.group=group; else delete member.group;
       delete member.locked;
       if(member.kind==="magic-portal-exit"){
         let name=key,i=2;

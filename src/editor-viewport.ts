@@ -1,3 +1,4 @@
+import { LightPlacement } from "./editor-light-placement";
 import { PrefabStroke, tilePitch } from "./editor-paint";
 import { hurtSize } from "./contacts";
 import * as T from "three";
@@ -348,7 +349,10 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   };
   const camera = new T.PerspectiveCamera(55, 1, 0.1, 2000);
   const target = new T.Vector3(0, 0, 0);
+  const placement = new LightPlacement(store,camera,renderer.domElement,key=>modelCache.get(key));
+  scene.add(placement.marker);
   const draw = () => {
+    placement.prepare();
     grid.position.set(snapCoordinate(target.x, store.grid.spacing), store.grid.y ? snapCoordinate(target.y, store.grid.spacing) : 0, snapCoordinate(target.z, store.grid.spacing));
     renderer.render(scene, camera);
   };
@@ -467,12 +471,17 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
     discardObjectMove();
     if (e.button === 1 || (e.buttons & 4)) {
       if (!middleOrbit) store.endGesture();
+      if(store.tool==="light")placement.cancel();
       paint = undefined;
       drag = null; rotateAxis = null; pan = false; resizing = null; prefabResize = null; clipDrag = null;
       middleOrbit = true;
       downEmpty = false;
       cycle.reset();
       return true;
+    }
+    if(store.tool==="light"){
+      if(e.button!==0||e.altKey)return true;
+      placement.begin(e);draw();return false;
     }
     if (store.tool === "paint" && e.button === 0 && !e.altKey && store.paintSource) {
       const p = store.paintSource;
@@ -622,6 +631,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   );
   renderer.domElement.addEventListener("pointermove", (e) => {
     if (middleOrbit) return;
+    if(placement.move(e)){draw();return;}
     if (paint) { paintAt(e); return; }
     if (shiftClick) {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) < 4) return;
@@ -771,6 +781,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   });
   const endGesture = (e: PointerEvent) => {
     flushObjectMove();
+    if(placement.end(e)){draw();return;}
     if (paint && paint.pointer === e.pointerId) {
       if (e.type === "pointerup") paintAt(e);
       const cancel = e.type === "pointercancel" && paint.changed;
@@ -1204,6 +1215,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
         group!.add(node);
       } else dropKey("__lights");
       scene.add(group!);
+      placement.sync();
       draw();
       // Textures pop in asynchronously; redraw until they arrive.
       if (preview) {
@@ -1372,6 +1384,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
     },
     resize,
     dispose() {
+      placement.dispose();
       skyEnvironment?.texture.dispose();
       environment.dispose();
       if (settleTimer) clearTimeout(settleTimer);
