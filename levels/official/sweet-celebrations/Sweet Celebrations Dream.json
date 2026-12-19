@@ -218,6 +218,33 @@
       "h": 2,
       "d": 8,
       "color": 5913126
+    },
+    {
+      "id": "frosting-detour",
+      "kind": "ramp",
+      "x": -17,
+      "y": 1.495,
+      "z": 174,
+      "w": 7.5,
+      "h": 1,
+      "d": 25.84,
+      "angle": -0.15586,
+      "yaw": -0.785398,
+      "color": 16777215,
+      "texture": "pink_frosting_01"
+    },
+    {
+      "id": "frosting-ledge",
+      "kind": "road",
+      "x": -34.5,
+      "y": 3.5,
+      "z": 191.5,
+      "w": 7.5,
+      "h": 1,
+      "d": 24.1,
+      "yaw": -0.785398,
+      "color": 16777215,
+      "texture": "pink_frosting_01"
     }
   ],
   "prefabs": [
@@ -821,6 +848,14 @@
       "kind": "gift-box",
       "x": 30,
       "z": 660
+    },
+    {
+      "id": "frosting-tnt",
+      "kind": "tnt-pile",
+      "x": -40.37,
+      "y": 4,
+      "z": 199.63,
+      "yaw": -0.785398
     }
   ],
   "medals": {

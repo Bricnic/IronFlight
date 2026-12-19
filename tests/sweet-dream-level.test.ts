@@ -77,3 +77,31 @@ it("keeps every dream prefab base out of structural solid volumes", () => {
     sim.dispose();
   }
 });
+
+it("can take the frosting ramp for a life before overshooting into TNT", () => {
+  const track = officialFileTracks.find((t) => t.id === id)!;
+  registerCustomTrack(track);
+  const sim = new Simulation();
+  try {
+    sim.startTrack(id, "easy", 1);
+    sim.step({});
+    // Approach the spur at a diagonal from the main straight.
+    sim.body.setTranslation({ x: -3, y: 2, z: 160 }, true);
+    sim.body.setRotation(
+      { x: 0, y: Math.sin(-Math.PI / 8), z: 0, w: Math.cos(-Math.PI / 8) },
+      true,
+    );
+    const speed = 16 / Math.SQRT2;
+    sim.body.setLinvel({ x: -speed, y: 0, z: speed }, true);
+    const run = sim.trackRun!;
+    for (let i = 0; i < 360 && !run.gifts.bonus!.taken; i++)
+      sim.step({ throttle: 0.5 });
+    expect(run.lives).toBe(2);
+    expect(sim.mines.broken.has("frosting-tnt")).toBe(false);
+    for (let i = 0; i < 60; i++) sim.step({ throttle: 0.5 });
+    expect(sim.mines.broken.has("frosting-tnt")).toBe(true);
+    expect(sim.integrity).toBeLessThan(1);
+  } finally {
+    sim.dispose();
+  }
+});

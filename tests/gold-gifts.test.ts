@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { officialTracks } from "../src/official-levels";
 import { TrackRun } from "../src/track-run";
+import { ROUTES } from "../src/routes";
+import { goldGifts } from "../src/gold-gifts";
 import { PARTS } from "../src/damage";
 
 const pyramid = officialTracks.find((t) => t.id === "custom:pyramid-panic")!;
@@ -50,4 +52,48 @@ it("never grants a life to a wreck or places official bonuses in editor copies",
   expect(
     new TrackRun({ ...pyramid, sourceFile: undefined }).gifts.bonus,
   ).toBeUndefined();
+});
+
+it("keeps one optional life before the last fifth of every official route", () => {
+  expect(Object.keys(goldGifts).sort()).toEqual(
+    officialTracks.map((t) => t.id).sort(),
+  );
+  for (const track of officialTracks) {
+    const run = new TrackRun(track);
+    const b = run.gifts.bonus!;
+    expect(b, track.id).toBeDefined();
+    expect(run.gifts.all, track.id).toHaveLength(run.gifts.boxes.length + 1);
+    const distance = (p: { x: number; y: number; z: number }) =>
+      Math.hypot(b.x - p.x, b.y - p.y, b.z - p.z);
+    for (const other of [
+      ...run.gifts.boxes,
+      ...track.collectibles,
+      ...(track.goldStars ?? []),
+      ...(track.wings ?? []),
+    ])
+      expect(distance(other), track.id).toBeGreaterThan(7);
+    // Reference drives are sampled along the route. Mines use their ordered gates.
+    const line = run.tour?.path ?? [track.spawn, ...track.checkpoints];
+    const nearest = line.reduce(
+      (best, p, i) => (distance(p) < distance(line[best]) ? i : best),
+      0,
+    );
+    expect(nearest / (line.length - 1), track.id).toBeLessThan(0.8);
+    run.elapsed = 10;
+    run.step(0.01, b, b, 1);
+    run.step(0.01, b, b, 1);
+    expect(run.lives, track.id).toBe(2);
+    expect(run.gifts.count, track.id).toBe(0);
+    expect(run.collected.size, track.id).toBe(0);
+  }
+});
+
+it("keeps Triple Loop's one bonus in the selected dragon lane", () => {
+  const track = officialTracks.find((t) => t.id === "triple-loop")!;
+  for (const lane of ROUTES) {
+    const { gifts } = new TrackRun(track, lane.id);
+    expect(gifts.bonus!.x - lane.x).toBeCloseTo(4.45);
+    expect(gifts.bonus!.z).toBe(213);
+    expect(gifts.boxes[0].x).toBe(lane.x);
+  }
 });

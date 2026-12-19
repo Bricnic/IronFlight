@@ -12,7 +12,8 @@ it("keeps gold out of every regular gift and uses all 32 other finishes", () => 
   const finishes = new Set<string>();
   for (const track of officialTracks) {
     for (const [i, item] of track.collectibles.entries())
-      if (item.kind === "gift") expect(giftStyle(track.id, i).color).not.toBe("gold");
+      if (item.kind === "gift")
+        expect(giftStyle(track.id, i).color).not.toBe("gold");
     if (track.mode !== "race") continue;
     const styles = new RaceGifts(track).boxes.map((_, i) =>
       giftStyle(track.id, i),
@@ -34,7 +35,7 @@ it("renders only the box and bow, sharing geometry and mipmapped wrap across res
   const run = new RaceGifts(track);
   const view = new GiftView();
   view.update(run, 1);
-  expect(view.children.filter((o) => o.visible)).toHaveLength(5);
+  expect(view.children.filter((o) => o.visible)).toHaveLength(6);
   run.boxes.forEach((box, i) => {
     const gift = view.children.find(
       (o) =>
@@ -57,6 +58,9 @@ it("renders only the box and bow, sharing geometry and mipmapped wrap across res
     box.taken = true;
   });
   view.update(run, 2);
+  expect(view.children.filter((o) => o.visible)).toHaveLength(1);
+  run.bonus!.taken = true;
+  view.update(run, 3);
   expect(view.children.some((o) => o.visible)).toBe(false);
 });
 
@@ -107,4 +111,35 @@ it("keeps simultaneous gift bursts separate and cancels both on reset", () => {
   expect(fx.geometry.drawRange.count).toBeGreaterThan(60);
   fx.update(new TrackRun(track), b, 6.21);
   expect(fx.visible).toBe(false);
+});
+
+it("renders exactly one gold parcel in every official level, then removes it on pickup", () => {
+  const view = new GiftView();
+  const gold = () =>
+    view.children.filter(
+      (o) =>
+        o.visible &&
+        o instanceof T.Group &&
+        (
+          o.children[0] as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>
+        ).material.map?.name.startsWith("gold-"),
+    );
+  for (const t of officialTracks) {
+    const gifts = new RaceGifts(t);
+    view.update(gifts, 0);
+    const boxes = gold();
+    expect(boxes, t.id).toHaveLength(1);
+    expect(
+      boxes[0].position.distanceTo(new T.Vector3().copy(gifts.bonus!)),
+    ).toBe(0);
+    gifts.bonus!.taken = true;
+    view.update(gifts, 0.01);
+    expect(gold(), t.id).toHaveLength(0);
+    expect(
+      view.children.filter((o) => o.visible),
+      t.id,
+    ).toHaveLength(gifts.boxes.length);
+  }
+  view.update(undefined, 0);
+  expect(view.children.some((o) => o.visible)).toBe(false);
 });
