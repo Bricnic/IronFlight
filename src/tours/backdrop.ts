@@ -26,7 +26,7 @@ export function backdrop(k: Kit, e: Encounter, f: Theme, model: Model) {
       box(ink, x, 0, z, 3, 3.2, 3.3);
       for (let j = 0; j < 4; j++)
         light(j % 2 ? b : d, x, 1 + j * 2.1, z - 1.44, 1.8, 0.33, 0.23);
-      box(paint, s * 8, 9, z, 6, 1.55, 2.8, -s * 0.58);
+      box(paint, s * 8, 9, z, 6, 1.55, 2.48, -s * 0.58);
     }
     box(paint, 0, 10.2, z, 16, 1.8, 3);
     light(pitch, 0, 9.23, z, 13, 0.25, 2);
