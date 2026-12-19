@@ -177,31 +177,22 @@ export function backdrop(k: Kit, e: Encounter, f: Theme, model: Model) {
       }
       break;
     }
-    case "rails":
     case "cable":
     case "windup":
     case "chute":
     case "lift":
     case "orbit": {
-      const high = scene !== "rails";
       for (const s of sides) {
         rod(ink, 13 * s, 6, 0, 0.6, 16);
-        box(ink, 0, high ? 13 : -1.83, s * 1.5, 32, 0.24, 0.42);
-        if (high) light(gold, 0, 12.8, s * 1.5, 31, 0.1, 0.3);
-      }
-      if (!high) {
-        for (let j = -10; j <= 10; j++)
-          box(wood, j * 1.54, -1.88, 0, 0.71, 0.13, 4);
-        for (const s of sides)
-          for (let j = 0; j < 8; j++)
-            box(j % 2 ? white : red, s * 9, j * 0.65 - 1, 3, 0.68, 0.65, 0.68);
+        box(ink, 0, 13, s * 1.5, 32, 0.24, 0.42);
+        light(gold, 0, 12.8, s * 1.5, 31, 0.1, 0.3);
       }
       if (scene === "windup") {
         const n = k.group(0, 10, 0, 0, () => gear(k, 3, gold));
         k.animate((t) => (n.rotation.z = t * 3));
       } else
         for (let j = 0; j < 4; j++) {
-          const n = at(0, high ? 10 : 0.2, 0, 0.78);
+          const n = at(0, 10, 0, 0.78);
           k.animate((t) => {
             n.position.x = ((t * 4 + j * 9) % 36) - 18;
             if (scene === "chute")

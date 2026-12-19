@@ -32,6 +32,10 @@ export function offset(a: Frame, side: number, up = 0, along = 0): Frame {
     yaw: a.yaw,
   };
 }
+export type PassingCar = { index: number; crash?: { time: number; x: number; direction: number } };
+export const trafficX = (car: PassingCar, time: number) =>
+  ((time * 6 + car.index * 11) % 44) - 22;
+
 export type Encounter = {
   pose: Frame;
   asset: string;
@@ -157,6 +161,8 @@ export class Tour {
   readonly theme: Theme;
   readonly path: Frame[];
   readonly events: Encounter[] = [];
+  crossing?: { pose: Frame; cars: PassingCar[] };
+  trafficHit = false;
   readonly title: string;
   readonly platform?: Platform;
   readonly scene: string;
@@ -180,6 +186,13 @@ export class Tour {
     if (!def || !themes[def.theme] || (track.custom && !track.sourceFile))
       return;
     const tour = new Tour(def);
+    if (tour.scene === "rails") {
+      tour.crossing = {
+        pose: tour.events[0].pose,
+        cars: Array.from({ length: 4 }, (_, index) => ({ index })),
+      };
+      tour.events.length = 0;
+    }
     if (track.legacy || track.id === "custom:fairground" || track.id === "custom:ring-chase")
       tour.events.length = 0;
     if (["party", "toys", "kitchen"].includes(tour.theme.landscape)) {
@@ -237,6 +250,21 @@ export class Tour {
   }
   step(p: Position, q: Position, time: number, dt = 1 / 120) {
     this.lastHit = this.reward = undefined;
+    this.trafficHit = false;
+    if (this.crossing) {
+      const {pose, cars} = this.crossing;
+      const dx = q.x-pose.x, dz = q.z-pose.z;
+      const c = Math.cos(pose.yaw), s = Math.sin(pose.yaw);
+      if (Math.abs(q.y-pose.y)<3 && Math.abs(dx*s+dz*c)<4) {
+        for (const car of cars) {
+          const x = trafficX(car, time);
+          if (!car.crash && Math.abs(dx*c-dz*s-x)<3.65) {
+            car.crash = {time,x,direction:(q.x-p.x)*s+(q.z-p.z)*c<0?-1:1};
+            this.trafficHit = true;
+          }
+        }
+      }
+    }
     for (const e of this.events) {
       if (e.time !== undefined || e.inactive) continue;
       if (

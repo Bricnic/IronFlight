@@ -5,9 +5,9 @@ import { approach } from "./approach";
 import { Kit } from "./kit";
 import { movingDeck } from "./platform";
 import { trailer } from "./trailer";
-import { stage } from "./actors";
+import { prop, stage } from "./actors";
 import { landmark } from "./scenery";
-import { offset, type Tour, type Frame } from "./tour";
+import { offset, trafficX, type Tour, type Frame } from "./tour";
 import type { TrackRun } from "../track-run";
 import type { CustomSolid } from "../custom-level";
 
@@ -413,6 +413,26 @@ function populate(k: Kit, tour: Tour, run: TrackRun) {
           const h = (t * 0.63 + i / 24) % 1;
           bubble.position.y = -6.5 + 7 * h;
           bubble.scale.setScalar(Math.sin(Math.PI * h));
+        });
+      }
+    });
+  }
+  if (tour.crossing) {
+    const { pose, cars } = tour.crossing;
+    k.at(pose, () => {
+      k.box(0x4d4951,0,-pose.y-.02,0,51,.24,8);
+      for(const side of both) k.box(0xf8c867,0,.12-pose.y,side*3.55,51,.04,.2);
+      for(const car of cars){
+        const color = [0xb33236,0x2a8482,0xffb433,0x659443][car.index];
+        const node = k.group(0,0,0,0,()=>prop(k,"cart",color,0x191916,0xf8d662),.9);
+        k.animate(time=>{
+          const hit=car.crash;
+          if(!hit) {node.position.x=trafficX(car,time);return;}
+          const age=time-hit.time;
+          node.position.set(hit.x+age*9,17*age-10*age*age,hit.direction*age*16);
+          node.rotation.set(8*age,3*age,age*4);
+          node.scale.setScalar(.9*Math.min(1,Math.max(0,(1.7-age)*5)));
+          node.visible=age<1.7;
         });
       }
     });
