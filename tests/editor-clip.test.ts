@@ -380,7 +380,12 @@ it("triangulation preserves area with counterclockwise ears", () => {
   expect(tris.reduce((n, t) => n + area(t), 0)).toBeCloseTo(area(arrow), 9);
   expect(triangulate([{ x: 0, z: 0 }])).toEqual([]);
 });
-it("auto clip resolves every Mystic Caverns road into one contiguous deck", () => {
+// The shipped deck was clipped in 7c08838. Exercise both the original
+// overlapping road geometry from 0a5943c and the finished deck's idempotence.
+it.each([
+  ["uncut", "tests/fixtures/mystic-caverns-uncut.json"],
+  ["shipped", "levels/official/spooky-places/Mystic Caverns.json"],
+])("auto clip preserves one contiguous Mystic Caverns deck (%s)", (version, pathName) => {
   type Pt = { x: number; z: number };
   const EPS = 1e-6;
   const distToSeg = (p: Pt, a: Pt, b: Pt) => {
@@ -449,9 +454,7 @@ it("auto clip resolves every Mystic Caverns road into one contiguous deck", () =
       }
     return total;
   };
-  const level = JSON.parse(
-    readFileSync("levels/official/spooky-places/Mystic Caverns.json", "utf8"),
-  );
+  const level = JSON.parse(readFileSync(pathName, "utf8"));
   const roads: string[] = level.solids
     .filter((s: CustomSolid) => s.kind === "road")
     .map((s: CustomSolid) => s.id);
@@ -459,7 +462,8 @@ it("auto clip resolves every Mystic Caverns road into one contiguous deck", () =
   const result = previewAutoClip(level.solids, roads);
   expect(result.order).toHaveLength(roads.length);
   expect(result.issues).toEqual([]);
-  expect(result.affected.length).toBeGreaterThan(0);
+  if (version === "uncut") expect(result.affected.length).toBeGreaterThan(0);
+  else expect(result.affected).toHaveLength(0);
   const finals = result.solids.filter(
     (s: CustomSolid) =>
       roads.includes(s.id) || roads.some((id) => s.id.startsWith(`${id}-piece-`)),
