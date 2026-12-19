@@ -96,16 +96,6 @@ export function approach(k: Kit, t: Tour) {
             true,
             true,
           );
-        for (let j = 0; j < 12; j++)
-          box(
-            b,
-            Math.cos((pi * j) / 6) * wide * 0.472,
-            1.3,
-            Math.sin((pi * j) / 6) * wide * 0.472,
-            0.34,
-            0.79,
-            0.35,
-          );
         const moving = k.group(0, 2 + size * 1.8, 0, -0.43, model, size);
         k.animate((time) => {
           moving.rotation.y = -0.55 + wave(time, focus.period) * 0.45;

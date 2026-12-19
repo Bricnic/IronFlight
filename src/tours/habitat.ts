@@ -337,7 +337,7 @@ export function habitat(
                   j,
                   1,
                   13 + r * 8,
-                  1.3,
+                  0.99,
                 );
                 ball(w === "gorge" ? white : gold, s * 9, -6, j, 2, 2, 2, true);
               }
