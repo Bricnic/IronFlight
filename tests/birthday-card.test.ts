@@ -71,7 +71,7 @@ it("registers the birthday card with a model and standard-only placement", () =>
   const model = buildDungeonModel({ id: "card", kind: "birthday-card" as never, x: 0, z: 0, phase: 0 });
   expect(model.triangles).toBeGreaterThan(0);
   expect(model.card?.lid).toBeDefined();
-  expect(model.card?.marker.visible).toBe(false);
+  expect(model.card?.shadow.visible).toBe(false);
   const level = validateCustomLevel({
     ...blankLevel("Card Parking"),
     prefabs: [
@@ -216,7 +216,7 @@ it("boarding the closed card launches the rider skyward", () => {
   }
 });
 
-it("card view follows jumps and flashes the telegraph ring", () => {
+it("card view follows jumps and shades the landing without a warning ring", () => {
   const sim = fixture("Card View", [
     { id: "card-1", kind: "birthday-card", x: 10, z: 40 },
   ]);
@@ -226,20 +226,21 @@ it("card view follows jumps and flashes the telegraph ring", () => {
     park(sim, 90, 2, -80);
     poseBirthdayCard(model.card!, model.root, mech, mech.h, sim);
     expect(model.card!.lid.rotation.x).toBeCloseTo(1.12, 6);
-    expect(model.card!.marker.visible).toBe(false);
+    expect(model.card!.shadow.visible).toBe(false);
     for (let i = 0; i < 348; i++) sim.step({ brake: 1 });
     poseBirthdayCard(model.card!, model.root, mech, mech.h, sim);
     expect(model.card!.lid.rotation.x).toBeCloseTo(0, 6);
-    expect(model.card!.marker.visible).toBe(true);
+    expect(model.card!.shadow.visible).toBe(true);
+    expect(model.card!.shadow.geometry.type).toBe("PlaneGeometry");
     const next = mech.card!.next!;
     expect(model.root.position.x).toBeCloseTo(10, 6);
-    expect(model.root.position.x + model.card!.marker.position.x).toBeCloseTo(next.x, 4);
-    expect(model.root.position.z + model.card!.marker.position.z).toBeCloseTo(next.z, 4);
+    expect(model.root.position.x + model.card!.shadow.position.x).toBeCloseTo(next.x, 4);
+    expect(model.root.position.z + model.card!.shadow.position.z).toBeCloseTo(next.z, 4);
     for (let i = 0; i < 120 && mech.card!.jumps < 1; i++) sim.step({ brake: 1 });
     poseBirthdayCard(model.card!, model.root, mech, mech.h, sim);
     expect(model.root.position.x).toBeCloseTo(next.x, 6);
     expect(model.root.position.z).toBeCloseTo(next.z, 6);
-    expect(model.card!.marker.visible).toBe(false);
+    expect(model.card!.shadow.visible).toBe(false);
   } finally {
     sim.dispose();
   }

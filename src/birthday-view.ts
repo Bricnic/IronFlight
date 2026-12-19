@@ -122,7 +122,7 @@ export function buildBalloon(root: T.Group) {
   return { envelope, string };
 }
 
-/** Giant greeting card: base plate, hinged biting lid, landing telegraph ring. */
+/** Giant greeting card: base plate, hinged biting lid and landing shadow. */
 export function buildBirthdayCard(root: T.Group) {
   const stock = plastic(0xf6ecd8);
   const trimMat = plastic(0xff5f8f);
@@ -207,25 +207,21 @@ export function buildBirthdayCard(root: T.Group) {
     );
     star.userData.animate = true;
   }
-  // Landing telegraph: red ring at the upcoming spot, hidden when idle.
-  const marker = new T.Group();
-  const ring = new T.Mesh(
-    new T.RingGeometry(BIRTHDAY_CARD.kill - 0.8, BIRTHDAY_CARD.kill, 48),
-    new T.MeshBasicMaterial({ color: 0xff2a2a, side: T.DoubleSide, transparent: true, opacity: 0.9 }),
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.userData.animate = true;
-  const disc = new T.Mesh(
-    new T.CircleGeometry(BIRTHDAY_CARD.kill - 0.8, 48),
-    new T.MeshBasicMaterial({ color: 0xff2a2a, side: T.DoubleSide, transparent: true, opacity: 0.22 }),
-  );
-  disc.rotation.x = -Math.PI / 2;
-  disc.position.y = -0.02;
-  disc.userData.animate = true;
-  marker.add(ring, disc);
-  marker.visible = false;
-  root.add(marker);
-  return { lid, marker };
+  // The falling card casts a soft rectangular shadow at its landing spot.
+  const footprint = new T.PlaneGeometry(w + 2, d + 2, 8, 8);
+  const tint: number[] = [];
+  for (let j = 0; j <= 8; j++)
+    for (let i = 0; i <= 8; i++)
+      tint.push(1, 1, 1, i && j && i < 8 && j < 8 ? 1 : 0);
+  footprint.setAttribute("color", new T.Float32BufferAttribute(tint, 4));
+  const shadow = new T.Mesh(footprint, new T.MeshBasicMaterial({
+    color: 0x271b39, transparent: true, opacity: 0.4, vertexColors: true, depthWrite: false,
+  }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.userData.animate = true;
+  shadow.visible = false;
+  root.add(shadow);
+  return { lid, shadow };
 }
 
 /** Inflatable bouncy pad: striped mattress, bumper rim, corner turrets. Static. */
@@ -514,15 +510,14 @@ export function poseBirthdayCard(
     c !== undefined &&
     c.done !== birthdayCardCycle(shifted) &&
     c.next !== undefined;
-  model.marker.visible = tele;
+  model.shadow.visible = tele;
   if (tele && c?.next) {
-    model.marker.position.set(
-      (c.next.x - pos.x) / sc,
-      0.15,
-      (c.next.z - pos.z) / sc,
-    );
-    const pulse = 1 + 0.06 * Math.sin(sim.time * 10);
-    model.marker.scale.set(pulse, 1, pulse);
+    // Undo the card's yaw and scale so the shadow stays on the actual landing.
+    model.shadow.position.set(c.next.x - pos.x, 0.15, c.next.z - pos.z)
+      .applyAxisAngle(new T.Vector3(0, 1, 0), -root.rotation.y).divideScalar(sc);
+    const progress = (shifted % BIRTHDAY_CARD.cycle - BIRTHDAY_CARD.shutEnd) /
+      (BIRTHDAY_CARD.jumpAt - BIRTHDAY_CARD.shutEnd);
+    model.shadow.material.opacity = 0.2 + 0.4 * T.MathUtils.clamp(progress, 0, 1);
   }
 }
 
