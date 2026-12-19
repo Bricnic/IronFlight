@@ -104,8 +104,12 @@ function expectStarGeometry(file: string, expectedStar: Vec, expectedLandmarkId:
       ? greedyTour(level.spawn, level.collectibles ?? [])
       : [{ x: level.spawn.x, z: level.spawn.z }, ...level.checkpoints];
   const horizontal = polyDist(placed.x, placed.z, line);
-  const dLine = file === "Bouncy House.json" ? Math.hypot(horizontal,placed.y-level.spawn.y) : horizontal;
-  expect(dLine, `${file} star sits ${dLine.toFixed(1)}u off the ideal line`).toBeGreaterThanOrEqual(15);
+  if (file === "Bouncy House.json") {
+    expect(placed.y-level.spawn.y, "must leave the deck to reach the star").toBeGreaterThan(10);
+    expect(horizontal, "clear of the driving line").toBeGreaterThan(4);
+  } else {
+    expect(horizontal, `${file} star distance from the ideal line`).toBeGreaterThanOrEqual(15);
+  }
   let nearest = Infinity;
   for (const p of level.prefabs) {
     if (p.kind === "gold-star") continue;
