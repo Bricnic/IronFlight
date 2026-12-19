@@ -50,23 +50,34 @@ function plume(nitro: boolean) {
 const u = new T.Vector3(0, 1, 0);
 
 const models = new Map<string, T.Group>();
-function clone(kind: string, lightColor?: number) {
-  const key =
-    kind === "ore-cluster" && lightColor !== undefined
+function clone(kind: string, lightColor?: number, simpleTorch = false) {
+  const key = simpleTorch
+    ? "torch-low"
+    : kind === "ore-cluster" && lightColor !== undefined
       ? kind + "-" + lightColor
       : kind;
   let template = models.get(key);
   if (!template) {
-    template = mineModel(kind, lightColor);
+    template = mineModel(kind, lightColor, simpleTorch);
     models.set(key, template);
   }
   return template.clone();
 }
 type Entry = { p: CustomPrefab; model: T.Group };
+function place(model: T.Group, p: CustomPrefab) {
+  model.name = p.id;
+  model.position.set(p.x, p.y ?? 0, p.z);
+  model.scale.setScalar((p.scale ?? 1) * (p.resizeScale ?? 1));
+  model.rotation.set(p.angle ?? 0, p.yaw ?? 0, p.roll ?? 0, "YXZ");
+}
+type Torch = Entry & { flame: T.Object3D };
 export class MineView extends T.Group {
   private source?: Simulation["mines"];
   lighting?: MineLighting;
   private entries: Entry[] = [];
+  private sconces: CustomPrefab[] = [];
+  private torches: Torch[] = [];
+  private simpleTorches = false;
   private swarm = new Map<object, T.Group>();
   private blasts = new Map<Burst, T.Group>();
   private star?: T.Group;
@@ -105,6 +116,8 @@ export class MineView extends T.Group {
   private init(s: Simulation) {
     this.clear();
     this.entries = [];
+    this.sconces = [];
+    this.torches = [];
     this.blasts.clear();
     this.swarm.clear();
     this.source = s.mines;
@@ -116,16 +129,18 @@ export class MineView extends T.Group {
       : undefined;
     for (const p of s.courseTrack?.custom?.prefabs ?? []) {
       if (!isMine(p.kind) || p.invisible) continue;
+      if (p.kind === "mine-torch") {
+        this.sconces.push(p);
+        continue;
+      }
       const model = clone(p.kind, p.lightColor);
-      model.name = p.id;
-      model.position.set(p.x, p.y ?? 0, p.z);
-      model.scale.setScalar((p.scale ?? 1) * (p.resizeScale ?? 1));
-      model.rotation.set(p.angle ?? 0, p.yaw ?? 0, p.roll ?? 0, "YXZ");
+      place(model, p);
       this.entries.push({ p, model });
       this.add(model);
     }
     this.visible =
       this.entries.length > 0 ||
+      this.sconces.length > 0 ||
       !!s.courseTrack?.custom?.solids.some((s) => s.script);
     if (!this.visible) return;
     this.star ??= buildGoldStar(1);
@@ -150,13 +165,52 @@ export class MineView extends T.Group {
       segment.rotation.y = 0.14 * Math.cos(i * 0.61 - t * 6);
     }
   }
-  update(s: Simulation) {
+  // Invisible descendants still pay for world-matrix traversal in Three.
+  // Bind only fixtures within the draw distance, including after a teleport.
+  private updateTorches(
+    pos: { x: number; z: number },
+    t: number,
+    simple: boolean,
+    range: number,
+  ) {
+    if (simple !== this.simpleTorches) {
+      for (const slot of this.torches) this.remove(slot.model);
+      this.torches = [];
+      this.simpleTorches = simple;
+    }
+    let used = 0;
+    for (const p of this.sconces) {
+      if ((p.x - pos.x) ** 2 + (p.z - pos.z) ** 2 > range * range) continue;
+      let slot = this.torches[used++];
+      if (!slot) {
+        const model = clone("mine-torch", undefined, simple);
+        place(model, p);
+        slot = { model, p, flame: model.getObjectByName("flame")! };
+        this.torches.push(slot);
+        this.add(model);
+      } else if (slot.p !== p) {
+        place(slot.model, p);
+        slot.p = p;
+      }
+      slot.model.visible = true;
+      slot.model.name = p.id;
+      slot.flame.scale.y =
+        1 + 0.17 * Math.sin(t * 13 + p.x) + 0.11 * Math.cos(t * 21 + p.z);
+      slot.flame.rotation.z = 0.12 * Math.sin(t * 10 + p.z);
+    }
+    for (let i = used; i < this.torches.length; i++) {
+      this.torches[i].model.visible = false;
+      this.torches[i].model.name = "";
+    }
+  }
+  update(s: Simulation, simple = false, fogFar = 245) {
     if (this.source !== s.mines) this.init(s);
     if (!this.visible) return;
     const pos = s.body.translation(),
       train = s.scripts.train,
       nm = s.scripts.nightmare;
     const t = s.time;
+    this.updateTorches(pos, t, simple, Math.min(225, fogFar + 30));
     if (this.lighting) this.lighting.flashes.length = 0;
     this.fill.position.set(pos.x, pos.y + 5, pos.z);
     this.fill.intensity = s.weather.night ? 105 : 0;
@@ -193,12 +247,6 @@ export class MineView extends T.Group {
       if (p.kind === "mine-train" && train) {
         model.position.copy(train.position);
         model.rotation.x = train.pitch;
-      }
-      if (p.kind === "mine-torch") {
-        const flame = model.getObjectByName("flame")!;
-        flame.scale.y =
-          1 + 0.17 * Math.sin(t * 13 + p.x) + 0.11 * Math.cos(t * 21 + p.z);
-        flame.rotation.z = 0.12 * Math.sin(t * 10 + p.z);
       }
       if (p.kind === "mole-hole") {
         const mole = model.getObjectByName("mole")!,

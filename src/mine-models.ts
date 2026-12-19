@@ -12,7 +12,7 @@ const paint = (color: number, metalness = 0.18, emissiveIntensity = 0) =>
     emissive: color,
     emissiveIntensity,
   });
-function tools(root: T.Group) {
+function tools(root: T.Group, simple = false) {
   function mesh(
     geo: T.BufferGeometry,
     mat: T.Material,
@@ -42,7 +42,14 @@ function tools(root: T.Group) {
     h: number,
     mat: T.Material,
     r2 = r,
-  ) => mesh(new T.CylinderGeometry(r, r2, h, 32, 3), mat, x, y, z);
+  ) =>
+    mesh(
+      new T.CylinderGeometry(r, r2, h, simple ? 10 : 32, simple ? 1 : 3),
+      mat,
+      x,
+      y,
+      z,
+    );
   const ball = (
     x: number,
     y: number,
@@ -52,7 +59,13 @@ function tools(root: T.Group) {
     d: number,
     mat: T.Material,
   ) => {
-    const m = mesh(new T.SphereGeometry(1, 28, 18), mat, x, y, z);
+    const m = mesh(
+      new T.SphereGeometry(1, simple ? 10 : 28, simple ? 6 : 18),
+      mat,
+      x,
+      y,
+      z,
+    );
     m.scale.set(w, h, d);
     return m;
   };
@@ -74,9 +87,16 @@ function tools(root: T.Group) {
 }
 
 /** Local +Z is always the forward vector. Warning art faces approaching cars (-Z). */
-export function mineModel(kind: string, lightColor?: number) {
+export function mineModel(
+  kind: string,
+  lightColor?: number,
+  simpleTorch = false,
+) {
   const root = new T.Group();
-  const { mesh, box, cyl, ball, rod } = tools(root);
+  const { mesh, box, cyl, ball, rod } = tools(
+    root,
+    simpleTorch && kind === "mine-torch",
+  );
   const iron = paint(0x283446, 0.82),
     brass = paint(0xe29633, 0.65, 0.1),
     black = paint(0x14101c),
@@ -347,7 +367,7 @@ export function mineModel(kind: string, lightColor?: number) {
     fire.name = "flame";
     fire.position.set(0, 0.64, 0.83);
     root.add(fire);
-    const f = tools(fire);
+    const f = tools(fire, simpleTorch);
     for (let i = 0; i < 5; i++) {
       const a = i * 2.4;
       f.ball(

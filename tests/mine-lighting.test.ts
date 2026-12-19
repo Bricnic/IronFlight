@@ -1,6 +1,13 @@
 import * as T from "three";
 import { expect, it } from "vitest";
-import { blankLevel } from "../src/custom-level";
+import { MineView } from "../src/mine-view";
+import { Simulation, initPhysics } from "../src/simulation";
+import {
+  blankLevel,
+  registerCustomTrack,
+  toTrack,
+  validateCustomLevel,
+} from "../src/custom-level";
 import { MineLighting, PrefabLights } from "../src/prefab-lights";
 
 function gallery() {
@@ -99,5 +106,43 @@ it("resizes on a quality switch and ignores invisible and disconnected sconces",
     pool.update(level.prefabs, new T.Vector3(), undefined, [], mine, budget);
     expect(pool.children.filter((o) => o.visible)).toHaveLength(budget);
     expect(pool.inspect().some((p) => p.id.startsWith("0/"))).toBe(false);
+  }
+});
+
+it("reuses nearby models after a teleport and restores full geometry after Low", async () => {
+  await initPhysics();
+  const track = toTrack(validateCustomLevel(gallery()));
+  registerCustomTrack(track);
+  const sim = new Simulation();
+  sim.startTrack(track.id);
+  const view = new MineView();
+  function draw(z: number, simple: boolean) {
+    sim.body.setTranslation({ x: 0, y: 2, z }, true);
+    view.update(sim, simple, 52);
+    return view.children.filter((o) => o.name.includes("/") && o.visible);
+  }
+  function triangles(model: T.Object3D) {
+    let count = 0;
+    model.traverse((o) => {
+      if (o instanceof T.Mesh)
+        count +=
+          (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3;
+    });
+    return count;
+  }
+  try {
+    const first = draw(100, true);
+    expect(first.length).toBeLessThan(20);
+    const low = triangles(first[0]);
+    const next = draw(440, true);
+    expect(first[0]).toBe(next[0]);
+    expect(next.every((o) => Math.abs(o.position.z - 440) < 85)).toBe(true);
+    expect(new Set(next.map((o) => o.name)).size).toBe(next.length);
+    expect(draw(2000, true)).toHaveLength(0);
+    const restored = draw(440, false);
+    expect(triangles(restored[0])).toBeGreaterThan(3 * low);
+    expect(restored[0].getObjectByName("flame")).toBeDefined();
+  } finally {
+    sim.dispose();
   }
 });

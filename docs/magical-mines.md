@@ -35,7 +35,7 @@ The fixed-step driver uses the stock monster truck with full throttle and steeri
 | Heart of the Mountain | 4:59.91 | 3:55.19 | −262.59 | 28 | 3 | Right |
 | Magical Mines Nightmare | 2:59.95 | 2:08.08 | −178.71 | 16 | 2 | Left |
 
-With steering disabled, three trucks wrecked. Five were still at the first checkpoint after 320 seconds. Half of each course’s Nitro barrels sit 1.2 units from the centerline, the other half sit 12 units out. The maximum heading change at a road seam is under 9.34°. The paired wall lights are 20 units apart along the route. Torch intensity is calibrated to 15,000 lux at one game unit. The nearest 16 lights are active at a time.
+With steering disabled, three trucks wrecked. Five were still at the first checkpoint after 320 seconds. Half of each course’s Nitro barrels sit 1.2 units from the centerline, the other half sit 12 units out. The maximum heading change at a road seam is under 9.34°. The paired wall lights are 20 units apart along the route. Torch intensity is calibrated to 15,000 lux at one game unit. During gameplay, torch courses use a stable pool of 6 local lights on Low and in VR, 8 on Medium and 12 on High. The pool favors fixtures ahead of the driver. Distant lights fade before their slots move, and flashes borrow slots. The editor's preview still uses up to 16 sources.
 
 ## Magic portals
 
@@ -89,6 +89,19 @@ The shaft lining now meets the underside of the road and extends into the floor.
 The production build succeeded. Vite warned that the main JavaScript chunk is 12.98 MB minified, 2.74 MB gzipped. All 102 tests in the 15 focused suites passed, including the Randomize drive checks for every theme. The browser editor test and all eight Brimstone course checks passed separately.
 
 The wider suite still has known failures. After fixes, the rerun outside the two vehicle matrices recorded 3,387 passes, 35 failures and one skip. The earlier full run also recorded 40 failures in the generated vehicle matrix. All 75 remaining failure names reproduced on a separate snapshot of the original commit `fd4c5ab`. The two long matrices were not repeated in full after the final fixes.
+
+## Torch rendering benchmark
+
+Start Vite on port 5193 and run `node scripts/perf/mine-torches.mjs low current`. Substitute `medium` or `high` to compare tiers. The script uses Chromium with hardware acceleration and records the GPU, timings, shader links and a screenshot under `artifacts/mines`.
+
+The following measurements use Intel UHD graphics at a 1280×720 viewport. Each first pass samples 144 camera positions through Gilded Fault after the initial scene render. A one-pixel readback forces GPU completion on each sample. These synchronized timings include driver stalls and are specific to this test setup.
+
+| Quality | Shader links before → after | Median frame before → after | 95th percentile before → after |
+| --- | --- | --- | --- |
+| Low | 17 → 0 | 16.1 → 10.5 ms | 19.8 → 14.4 ms |
+| High | 21 → 0 | 26.4 → 21.8 ms | 34.4 → 30.1 ms |
+
+Medium recorded zero links with the fix. The worst Low frame on the first pass went from 5,902 ms to 21.7 ms. The return to the start for the second pass still caused an isolated 153 ms frame with no shader links. The benchmark excludes initial level loading.
 
 ## Reproduction
 

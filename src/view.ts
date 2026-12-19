@@ -885,7 +885,7 @@ export class GameView {
     this.officialCourse.update(basePrefabs, this.camera);
     this.comic.update(basePrefabs);
     this.dungeon.update(basePrefabs);
-    this.mineView.update(s);
+    this.mineView.update(s, this.simpleMaterials, fog.far);
     this.fairground.update(basePrefabs);
     this.resizedPrefabs.update(s, this.camera);
     this.nitro.visible = s.activeComic.effect === "nitro";
