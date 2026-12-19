@@ -251,7 +251,7 @@ function buildLantern(root: T.Group) {
 /** Gift-box wall; ribboned presents in two stacked rows. */
 function buildGifts(root: T.Group) {
   const { w, h, d } = CHRISTMAS_GIFTS;
-  const paper = [RED, GREEN, 0x3fa7ff, GOLD];
+  const paper = [RED, GREEN, 0x3fa7ff, 0x983add];
   for (let row = 0; row < 2; row++)
     for (let col = 0; col < 6; col++) {
       const x = -w / 2 + 1 + col * 2;
