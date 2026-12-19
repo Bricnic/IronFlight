@@ -1334,7 +1334,7 @@ export class Simulation {
     for (const prefab of this.resizedPrefabs) prefab.before();
     const platform = this.trackRun?.tour?.platform;
     if (platform) {
-      platform.update(position, this.world.timestep);
+      platform.update(position, this.world.timestep, this.trackRun?.stars.size);
       const floor = this.solidColliders.get(platform.id);
       if (floor && floor.isEnabled() !== platform.ready) floor.setEnabled(platform.ready);
     }

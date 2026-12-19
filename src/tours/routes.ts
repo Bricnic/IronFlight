@@ -8,17 +8,20 @@ export function alternateLane(track: Track): CourseSolid[] {
   const tour = Tour.forTrack(track);
   if (
     !tour ||
-    !["bridge", "climb", "bank", "bypass", "launch"].includes(tour.scene)
+    (!tour.platform &&
+      !["bridge", "climb", "bank", "bypass", "launch"].includes(tour.scene))
   )
     return [];
-  const event = tour.events.find((e) => e.scene);
+  const event = tour.events.find(
+    (e) => e.scene && (!tour.platform || e.pose === tour.platform.pose),
+  );
   if (!event) return [];
   const a = event.pose;
   const color = tour.theme.palette[1],
     texture = tour.theme.texture;
   const width = 5.4;
   const bank = tour.scene === "bank" || tour.scene === "climb";
-  const launch = tour.scene === "launch";
+  const launch = tour.scene === "launch" || tour.platform?.launch;
   const side = event.side;
   const lateral =
     (event.asset === "toast" ? -side : side) * (launch ? 6.1 : 8.4);

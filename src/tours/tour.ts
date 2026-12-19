@@ -134,7 +134,11 @@ export class Platform {
     readonly pose: Frame,
     readonly launch: boolean,
   ) {}
-  update(p: Position, dt: number) {
+  update(p: Position, dt: number, stars = 0) {
+    if (this.skin === "chip") {
+      if (stars > 0) this.fraction = Math.min(1, this.fraction + dt / 1.35);
+      return;
+    }
     const distance = Math.hypot(p.x - this.pose.x, p.z - this.pose.z);
     const direction = distance < 54 ? 1 : distance > 60 ? -1 : 0;
     this.fraction = Math.max(
@@ -192,12 +196,14 @@ export class Tour {
         period: Number(period),
       });
     }
-    const focus = this.events.find((e) => e.scene);
+    const focus = this.events.find(
+      (e) => e.scene && (def.platform !== "chip" || e.motion === "split"),
+    );
     if (def.platform && focus)
       this.platform = new Platform(
         def.platform,
         focus.pose,
-        this.scene === "launch",
+        this.scene === "launch" || def.platform === "chip",
       );
   }
   step(p: Position, q: Position, time: number, dt = 1 / 120) {

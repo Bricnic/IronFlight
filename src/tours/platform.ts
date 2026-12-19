@@ -45,7 +45,20 @@ export function movingDeck(k: Kit, deck: CourseSolid, platform: Platform) {
   const leaf = k.group(0, 0, 0, 0, () => {
     // The hinge is at the far lip. The top surface meets the collider at y=+0.16.
     box(body, 0, -0.08, -d / 2, w, 0.46, d);
-    if (candle) {
+    if (skin === "chip") {
+      for (let j = -3; j <= 3; j++) {
+        light(
+          j % 2 === 0 ? 0x34ffe2 : 0xf523c4,
+          j * 0.69,
+          0.16,
+          -d / 2,
+          0.14,
+          0.06,
+          d * 0.9,
+        );
+        box(gold, j * 0.69, 0.17, -d * 0.89, 0.39, 0.06, 0.8);
+      }
+    } else if (candle) {
       k.part("tube", wax, 0, -0.92, -d / 2, 4.6, d, 2.0, Math.PI / 2);
       for (let j = 0; j < 8; j++)
         box(0xfff3cb, 0, 0.151, (-(j + 0.5) * d) / 8, w - 0.12, 0.02, 0.88);
@@ -131,7 +144,9 @@ export function movingDeck(k: Kit, deck: CourseSolid, platform: Platform) {
   k.animate(() => {
     const t = platform.fraction,
       ease = t * t * (3 - 2 * t);
-    leaf.rotation.x = angle + (1 - ease) * (mechanical || flour ? -1.36 : 1.49);
+    leaf.rotation.x =
+      angle +
+      (1 - ease) * (mechanical || flour || skin === "chip" ? -1.36 : 1.49);
     guides.forEach((n, i) => {
       n.position.copy(leaf.position);
       n.rotation.x = leaf.rotation.x;
