@@ -436,7 +436,8 @@ const inkColor = 0x27263a;
 export function stage(k: Kit, e: Encounter, f: Theme) {
   const [c, b, d] = f.palette;
   const hazard = isRisk(e.motion);
-  const col = hazard ? 0xff6037 : 0x49ffd7;
+  const parade = e.motion === "parade";
+  const col = hazard && !parade ? 0xff6037 : 0x49ffd7;
   k.at(
     e.pose,
     () => {
@@ -468,8 +469,17 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
           target.rotation.z = time * 0.46;
         });
       }
-      if (e.scene) backdrop(k, e, f, () => prop(k, e.asset, c, b, d));
-      const moving = k.group(0, 0, 0, 0, () => prop(k, e.asset, c, b, d));
+      if (e.scene && !parade)
+        backdrop(k, e, f, () => prop(k, e.asset, c, b, d));
+      const moving = k.group(0, 0, 0, 0, () => {
+        if (parade) {
+          for (const side of [-1, 1])
+            for (const j of [0, 1])
+              k.group(side * (7.2 + 4.93 * j), 0, 0, 0, () =>
+                prop(k, "gift", j ? c : d, j ? gold : b, d),
+              );
+        } else prop(k, e.asset, c, b, d);
+      });
       const warning = k.group(0, 0, 0, 0, () => {
         k.ring(col, 0, 0.1, 0, e.motion === "press" ? 9 : 6.4, 4, true);
         k.ball(0x282338, 0, 0.04, 0, 4.6, 0.06, 3);
