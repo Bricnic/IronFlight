@@ -2075,6 +2075,15 @@ export class DungeonPhysics {
       if (s.time - m.centipede.lastHit >= CENTIPEDE.cooldown) {
         m.centipede.lastHit = s.time;
         m.contacts++;
+        if(s.courseTrack?.id==="custom:insect-kingdom-dream"){
+          s.applyHazardDamage("centipede-patrol",0.2,{random:1});
+          const v=s.body.linvel();
+          const forward=new Vector3(0,0,1).applyQuaternion(s.body.rotation());
+          const angle=Math.atan2(forward.x,forward.z);
+          const kick=(dx*Math.cos(angle)-dz*Math.sin(angle)>=0?1:-1)*7;
+          s.body.setLinvel({x:v.x+kick*Math.cos(angle),y:Math.max(v.y,Math.sqrt(2*Math.abs(s.world.gravity.y)*3.6)),z:v.z-kick*Math.sin(angle)},true);
+          return;
+        }
         s.damage("chassis-front", CENTIPEDE.damage);
         s.damageEvents.push({ source: "centipede-patrol", part: "chassis-front", time: s.time });
       }
