@@ -57,7 +57,6 @@ test("normal startup shows the collection grid and keeps the simulation paused",
   await expect(page.locator(".track-card h2")).toHaveText([
     "Dungeon",
     "Haunted Hollow",
-    "Pumpkin Pass",
     "Spider Hollow",
     "Mystic Caverns",
     "Firefly Grotto",

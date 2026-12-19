@@ -1,19 +1,18 @@
 import { beforeAll, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { registerCustomTrack } from "../src/custom-level";
-import { officialFileTracks } from "../src/official-levels";
 import { initPhysics, Simulation } from "../src/simulation";
-import { drivePumpkinToCompletion } from "./pumpkin-drive";
+import { drivePumpkinToCompletion, pumpkin } from "./pumpkin-drive";
 
 const id = "custom:pumpkin-pass";
 beforeAll(async () => {
   await initPhysics();
-  registerCustomTrack(officialFileTracks.find((track) => track.id === id)!);
+  registerCustomTrack(pumpkin);
 });
 
 const levelJson = () =>
   JSON.parse(
-    readFileSync("levels/official/spooky-places/Pumpkin Pass.json", "utf8"),
+    readFileSync("levels/Pumpkin Pass.json", "utf8"),
   ) as {
     solids: { id: string; kind: string; x: number; y: number; z: number; w: number; h: number; d: number }[];
     checkpoints: { name: string }[];
@@ -87,7 +86,7 @@ it("snaps a truck parked in the trackside shears", () => {
 
 it("keeps background shape bases on the lava from anywhere on the route", () => {
   const level = JSON.parse(
-    readFileSync("levels/official/spooky-places/Pumpkin Pass.json", "utf8"),
+    readFileSync("levels/Pumpkin Pass.json", "utf8"),
   ) as {
     backgroundTemplate: string;
     spawn: { x: number; z: number };

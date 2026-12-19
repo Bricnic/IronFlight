@@ -16,6 +16,7 @@ import { initPhysics, Simulation } from "../src/simulation";
 type Waypoint = [x: number, z: number, speed: number, reach: number];
 type Vec = { x: number; y: number; z: number };
 const STAR_ID = "gold-star-1";
+import { pumpkin } from "./pumpkin-drive";
 const FILES = [
   "Fairground.json",
   "Dungeon.json",
@@ -25,7 +26,6 @@ const FILES = [
   "Machine Gauntlet.json",
   "Amber Undertow.json",
   "Fireside Sonata.json",
-  "Pumpkin Pass.json",
   "Booster Gap.json",
   "Evil Tube Run.json",
   "Slime Surge.json",
@@ -33,6 +33,7 @@ const FILES = [
 
 beforeAll(async () => {
   await initPhysics();
+  registerCustomTrack(pumpkin);
   for (const file of FILES)
     registerCustomTrack(
       officialFileTracks.find((t) => t.sourceFile?.endsWith(`/${file}`))!,
@@ -40,6 +41,7 @@ beforeAll(async () => {
 });
 
 function trackId(file: string) {
+  if (file==="Pumpkin Pass.json") return pumpkin.id;
   return officialFileTracks.find((t) => t.sourceFile?.endsWith(`/${file}`))!.id;
 }
 function segDist(
@@ -79,6 +81,7 @@ type LevelJson = {
   solids?: { id: string; kind: string; name?: string; x: number; z: number }[];
 };
 const levelJson = (file: string): LevelJson => {
+  if (file==="Pumpkin Pass.json") return JSON.parse(readFileSync("levels/"+file,"utf8"));
   // Bare filenames resolve through the lineup so collection subfolders move freely.
   if (!file.includes("/")) {
     const source = officialFileTracks.find((t) =>

@@ -1,13 +1,15 @@
 import { expect } from "vitest";
 import { DT } from "../src/clock";
 import { registerCustomTrack } from "../src/custom-level";
-import { officialFileTracks } from "../src/official-levels";
+import { toTrack, validateCustomLevel } from "../src/custom-level";
+import { readFileSync } from "node:fs";
+export const pumpkin = toTrack(validateCustomLevel(JSON.parse(readFileSync("levels/Pumpkin Pass.json","utf8"))));
 import { Simulation } from "../src/simulation";
 
 const id = "custom:pumpkin-pass";
 /** Drive the Pumpkin Pass toy track to the finish, clearing the slime. Returns the run's elapsed sim seconds. */
 export function drivePumpkinToCompletion(vehicleId?: string): number {
-  registerCustomTrack(officialFileTracks.find((t) => t.id === id)!);
+  registerCustomTrack(pumpkin);
   let elapsed = 0;
   const sim = new Simulation();
   if (vehicleId !== undefined) sim.setVehicle(vehicleId);

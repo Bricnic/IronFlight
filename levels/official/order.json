@@ -40,11 +40,6 @@
     "description": "Start atop the fireplace, race a tabletop obstacle course, ride the chair bridge onto the piano keys, and finish through the giant ring."
   },
   {
-    "file": "/official/spooky-places/Pumpkin Pass.json",
-    "thumbnail": "/tracks/pumpkin-pass.png",
-    "description": "Race the Halloween toy track: yellow straight, junction bend, blue slide, slime jump, orange loop turn, east bend and south straight to the finish ring."
-  },
-  {
     "file": "/official/toybox-adventures/Booster Gap.json",
     "thumbnail": "/tracks/booster-gap.png",
     "description": "Race under the red arch, jump the slime, hit the booster to clear the 40-unit gap, then thread the dino junction to the standing red brick."

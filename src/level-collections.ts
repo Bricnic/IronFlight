@@ -82,7 +82,6 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
     trackIds: [
       "custom:dungeon",
       "haunted-hollow",
-      "custom:pumpkin-pass",
       "custom:spider-hollow",
       "custom:mystic-caverns",
       "custom:firefly-grotto",

@@ -59,7 +59,7 @@ test("night lights checkpoint gates and lamp posts", async ({ page }) => {
     .toMatchObject({ gateGlow: expect.any(Number), lampGlow: expect.any(Number) });
   const lit = await glow();
   expect(lit.gateGlow).toBeGreaterThan(0);
-  await page.evaluate(() => window.__game!.startTrack("custom:pumpkin-pass"));
+  await page.evaluate(() => window.__game!.startTrack("custom:booster-gap"));
   await expect
     .poll(() => glow().then((g) => g.lampGlow), { timeout: 30000 })
     .toBeGreaterThan(0);

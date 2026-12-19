@@ -206,10 +206,8 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:amber-undertow", -1)).toBe("custom:machine-gauntlet");
   expect(stepTrackId("custom:amber-undertow", 1)).toBe("custom:fireside-sonata");
   expect(stepTrackId("custom:fireside-sonata", -1)).toBe("custom:amber-undertow");
-  expect(stepTrackId("custom:fireside-sonata", 1)).toBe("custom:pumpkin-pass");
-  expect(stepTrackId("custom:pumpkin-pass", -1)).toBe("custom:fireside-sonata");
-  expect(stepTrackId("custom:pumpkin-pass", 1)).toBe("custom:booster-gap");
-  expect(stepTrackId("custom:booster-gap", -1)).toBe("custom:pumpkin-pass");
+  expect(stepTrackId("custom:fireside-sonata", 1)).toBe("custom:booster-gap");
+  expect(stepTrackId("custom:booster-gap", -1)).toBe("custom:fireside-sonata");
   expect(stepTrackId("custom:booster-gap", 1)).toBe("custom:evil-tube-run");
   expect(stepTrackId("custom:evil-tube-run", -1)).toBe("custom:booster-gap");
   expect(stepTrackId("custom:evil-tube-run", 1)).toBe("custom:slime-surge");
