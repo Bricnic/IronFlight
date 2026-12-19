@@ -87,20 +87,10 @@ it("rewards a clean pass without carrying the reward to the next tick", () => {
   expect(tour.cleared).toBe(1);
 });
 
-it("loads harvested crates independently of the cart race and rewards the full delivery", () => {
-  const tour = Tour.forTrack(
-    officialTracks.find((t) => t.id === "custom:harvest-haul")!,
-  )!;
-  const crates = tour.events.filter((e) => e.asset === "crate");
-  expect(crates).toHaveLength(2);
-  for (const [i, e] of crates.entries()) {
-    const t = 1 + i * 12;
-    const x = movement(e, t)[0];
-    tour.streak = 0;
-    tour.step(offset(e.pose, x, 0, -1), offset(e.pose, x, 0, 1), t);
-    expect(tour.message).toBe(i ? "FULL LOAD + SHIELD" : "LOADED 1 / 2");
-    expect(tour.shield).toBe(i === 1);
-  }
+it("does not count driving past a former crate as collecting a gift",()=>{
+ const t=story("custom:harvest-haul");
+ driveThrough(t,0,2);
+ expect(t.events[0].success).toBeUndefined();
 });
 it("keeps the candle crossing deployed while occupied and folds it after the driver clears it", () => {
   const track = officialTracks.find(
@@ -145,13 +135,11 @@ it("keeps opposing weights in phase through the swing", () => {
   for (const t of [1, 4.8, 7.1])
     expect(movement(a, t)[0] + movement(b, t)[0]).toBeCloseTo(0);
 });
-it("limits each coolant pickup to the associated furnace", () => {
-  const t = story("inferno-vault");
-  driveThrough(t, 0, 1);
-  expect(t.events[1].inactive).toBe(true);
-  expect(t.events.slice(2).every((e) => e.time === undefined)).toBe(true);
-  driveThrough(t, 2, 2, 8);
-  expect(t.events[3].inactive).toBeFalsy();
+it("does not award invisible collectible cores in the furnace arena",()=>{
+ const t=story("inferno-vault");
+ driveThrough(t,0,1);
+ expect(t.events[1].inactive).toBeFalsy();
+ expect(t.reward).toBeUndefined();
 });
 it("only the tomato can jam the pin and never skips the spoon", () => {
   const t = story("custom:countertop-chaos");

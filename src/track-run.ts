@@ -1,3 +1,4 @@
+import { RaceGifts, GIFT_RADIUS } from "./race-gifts";
 import { Tour } from "./tours/tour";
 import type { Track, Point, Checkpoint } from "./tracks";
 export type Position = Point & { y: number };
@@ -69,6 +70,7 @@ export function respawnPose(
 }
 export class TrackRun {
   readonly tour?: Tour;
+  readonly gifts: RaceGifts;
   status: "running" | "completed" | "failed" = "running";
   reason: "timeout" | "wrecked" | null = null;
   elapsed = 0;
@@ -112,6 +114,7 @@ export class TrackRun {
     lives = 1,
   ) {
     this.lives = clampLives(lives);
+    this.gifts = new RaceGifts(track);
     this.tour = Tour.forTrack(track);
   }
   step(
@@ -156,6 +159,16 @@ export class TrackRun {
       this.status = "failed";
       this.reason = "timeout";
       return;
+    }
+    if (this.elapsed > 5) for(const box of this.gifts.boxes){
+      if(!box.taken && segmentDistance(previous,current,box)<=GIFT_RADIUS){
+        box.taken=true;
+        this.gifts.count++;
+        if(this.tour?.scene==="delivery"){
+          const crate=this.tour.events.find(e=>e.asset==="crate" && !e.success);
+          if(crate){crate.success=true;crate.time=this.elapsed;}
+        }
+      }
     }
     this.tour?.step(previous, current, this.elapsed, dt);
     if (flags.bounced) this.bounced = true;

@@ -1533,21 +1533,25 @@ export class Simulation {
         const gust = 2.2*hit.side;
         this.body.setLinvel({x:v.x+Math.cos(hit.pose.yaw)*gust,y:v.y,z:v.z-Math.sin(hit.pose.yaw)*gust},true);
       }
-    } else if (run?.tour?.reward && run.status === "running") {
-      const reward = run.tour.reward;
-      // A chain repairs attached panels only. Detached parts stay lost.
-      let repair=run.tour.streak*12;
-      for(const def of this.partDefs){
-        const state=this.parts.get(def.id);
-        if(!state || state.health<=0 || state.health>=def.hp)continue;
-        const gain=Math.min(repair,def.hp-state.health);
-        state.health+=gain;
-        repair-=gain;
-        if(repair<=0)break;
+    } else if (run?.tour?.reward?.motion==="launch" && run.status==="running"){
+      const v=this.body.linvel();
+      this.body.setLinvel({x:v.x,y:Math.max(v.y,8),z:v.z},true);
+    }
+    if(run && run.gifts.count===5 && !run.gifts.awarded && this.status==="driving"){
+      run.gifts.awarded=true;
+      const lost=this.partDefs.find(d=>this.parts.get(d.id)?.body);
+      if(lost){
+        this.repairParts(lost.id);
+        run.gifts.restored={part:lost.id,at:this.time};
       }
-      if(reward.motion==="launch"){
-        const v=this.body.linvel();
-        this.body.setLinvel({x:v.x,y:Math.max(v.y,8),z:v.z},true);
+      let remaining=this.partDefs.reduce((sum,d)=>sum+d.hp,0)*0.2;
+      for(const d of this.partDefs){
+        const part=this.parts.get(d.id)!;
+        if(part.body)continue;
+        const gain=Math.min(remaining,d.hp-part.health);
+        part.health+=gain;
+        remaining-=gain;
+        if(remaining<=0)break;
       }
     }
     if (run?.tour?.scene === "lift" && run.tour.theme.landscape === "reef" &&
@@ -2073,8 +2077,9 @@ export class Simulation {
     this.vehicle.setWheelSideFrictionStiffness(i, 1.1);
   }
   /** Full repair: health, dents, debris cleanup, reattached colliders, wheels. */
-  private repairParts() {
+  private repairParts(only?:string) {
     for (const def of this.partDefs) {
+      if (only && only !== def.id) continue;
       const state = this.parts.get(def.id)!;
       if (state.body) {
         for (let i = state.body.numColliders() - 1; i >= 0; i--) {
@@ -2101,7 +2106,8 @@ export class Simulation {
       state.dents = [];
       state.lava = undefined;
     }
-    for (let i = 0; i < 4; i++) this.tuneWheel(i);
+    for (let i = 0; i < 4; i++)
+      if (!only || this.partDefs[i+2].id===only) this.tuneWheel(i);
   }
   /** Spend a survived wreck: teleport to the last checkpoint at full integrity. */
   private respawnAtCheckpoint() {

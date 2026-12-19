@@ -1,3 +1,4 @@
+import {GiftView} from "./gift-view";
 import { BrimstoneTrail } from "./brimstone";
 import { TourView } from "./tours/view";
 import { MineView } from "./mine-view";
@@ -76,6 +77,7 @@ export class GameView {
   private fragileIce = new FragileIceView();
   private comic = new ComicView();
   private embers=new BrimstoneTrail();
+  private giftView = new GiftView();
   private tourView = new TourView();
   private mineView = new MineView();
   private dungeon = new DungeonView();
@@ -155,6 +157,7 @@ export class GameView {
       this.embers,
       this.mineView,
       this.tourView,
+      this.giftView,
       this.prefabLights,
       this.fairground,
       this.nitro,
@@ -1045,6 +1048,7 @@ export class GameView {
     // Deformation rebuilds are per-dent full-mesh CPU passes: cap them per
     // frame so multi-part bursts (hard landings) spread over frames instead
     // of stuttering one frame.
+    this.giftView.update(s.trackRun?.gifts,s.time);
     let dentBudget = 2;
     const transit = s.portals.trip;
     const portalCenter = transit?.center;
@@ -1080,6 +1084,8 @@ export class GameView {
           g.rotateX(s.vehicle.wheelRotation(wi) ?? 0);
         }
       }
+      const delivery=s.trackRun?.gifts.restored;
+      if(!state.body && delivery?.part===def.id)this.giftView.descend(g.position,s.time-delivery.at);
       if (!state.body && transit && portalCenter) {
         const size = transit.carScale;
         g.visible &&= size > 0;

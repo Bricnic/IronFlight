@@ -1,0 +1,55 @@
+import { beforeAll, it, expect } from "vitest";
+import { initPhysics, Simulation } from "../src/simulation";
+import { officialTracks } from "../src/official-levels";
+import { TrackRun } from "../src/track-run";
+import { registerCustomTrack } from "../src/custom-level";
+import positions from "../src/race-gifts.json";
+beforeAll(initPhysics);
+it("places five distinct stationary targets on every race and none in other modes", () => {
+  for (const track of officialTracks) {
+    const r = new TrackRun(track),
+      b = r.gifts.boxes;
+    expect(b.length, track.id).toBe(track.mode === "race" ? 5 : 0);
+    if (track.mode !== "race") continue;
+    expect(positions).toHaveProperty(track.id);
+    expect(new Set(b.map((p) => [p.x, p.y, p.z].join())).size, track.id).toBe(
+      5,
+    );
+    r.step(4.99, b[0], b[0], 1);
+    expect(r.gifts.count).toBe(0);
+    for (const box of b) r.step(0.1, box, box, 1);
+    expect(r.gifts.count, track.id).toBe(5);
+  }
+});
+it("repairs once at five, restoring exactly one lost part and its collider", () => {
+  const track = officialTracks.find(
+    (t) => t.id === "custom:birthday-cake-circuit",
+  )!;
+  registerCustomTrack(track);
+  const sim = new Simulation();
+  try {
+    sim.startTrack(track.id);
+    sim.applyHazardDamage("test", 0.54, { random: 2 });
+    const lost = () => [...sim.parts.values()].filter((p) => p.body);
+    expect(lost()).toHaveLength(2);
+    const before = sim.integrity,
+      run = sim.trackRun!;
+    run.elapsed = 6;
+    for (const box of run.gifts.boxes) {
+      Object.assign(box, sim.body.translation());
+      sim.step({});
+    }
+    expect(run.gifts.count).toBe(5);
+    expect(lost()).toHaveLength(1);
+    expect(sim.integrity).toBeGreaterThanOrEqual(before + 0.1999);
+    const repaired = sim.parts.get(run.gifts.restored!.part)!;
+    expect(repaired.body).toBeUndefined();
+    expect(repaired.collider?.isValid()).toBeTruthy();
+    const after = sim.integrity;
+    sim.step({});
+    expect(sim.integrity).toBe(after);
+    expect(lost()).toHaveLength(1);
+  } finally {
+    sim.dispose();
+  }
+});

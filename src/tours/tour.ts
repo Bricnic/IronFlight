@@ -237,6 +237,12 @@ export class Tour {
     this.lastHit = this.reward = undefined;
     for (const e of this.events) {
       if (e.time !== undefined || e.inactive) continue;
+      if (
+        !isRisk(e.motion) &&
+        !["launch", "race"].includes(e.motion) &&
+        this.scene !== "jam"
+      )
+        continue;
       const a = e.pose,
         dx = q.x - a.x,
         dz = q.z - a.z;
@@ -313,19 +319,15 @@ export class Tour {
       const blocked = danger && hit && this.shield;
       if (blocked) this.shield = false;
       else if (danger && hit) this.lastHit = e;
-      const earned = success && !danger && this.streak >= 2 && !this.shield;
-      if (earned) this.shield = true;
       this.message = blocked
         ? "SHIELD USED"
-        : earned
-          ? "SHIELD READY"
-          : success
-            ? this.streak > 1
-              ? "CHAIN ×" + this.streak
-              : "CLEAN PASS"
-            : danger
-              ? "IMPACT"
-              : "MISSED";
+        : success
+          ? this.streak > 1
+            ? "CHAIN ×" + this.streak
+            : "CLEAN PASS"
+          : danger
+            ? "IMPACT"
+            : "MISSED";
       if (
         this.scene === "coolant" &&
         e.asset === "core" &&
@@ -345,15 +347,6 @@ export class Tour {
           if (b.asset === "bumper" && isRisk(b.motion))
             b.pausedUntil = this.clearUntil;
         this.message = "ALL CLEAR";
-      }
-      if (this.scene === "delivery" && e.asset === "crate") {
-        const cargo = this.events.filter((t) => t.asset === "crate");
-        const load = cargo.filter((t) => t.success).length;
-        if (success) this.message = "LOADED " + load + " / " + cargo.length;
-        if (load === cargo.length) {
-          this.shield = true;
-          this.message = "FULL LOAD + SHIELD";
-        }
       }
       this.until = time + 1.35;
     }

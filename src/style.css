@@ -1805,3 +1805,17 @@ kbd {
 .paint-confirm-card { max-width: 320px; padding: 18px 20px; background: #101e25; border: 1px solid #ffffff38; color: #e8efec; }
 .paint-confirm-card h2 { margin: 0 0 8px; font-size: 18px; }
 .paint-confirm-card p { margin: 0 0 14px; font-size: 13px; color: #9fb3b7; }
+#gift-count {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #122033df;
+  color: #fff3be;
+  border: 1px solid #ffce695e;
+  padding: 7px 16px;
+  border-radius: 18px;
+  font: 700 16px "Barlow Condensed", sans-serif;
+  letter-spacing: .07em;
+  pointer-events: none;
+}

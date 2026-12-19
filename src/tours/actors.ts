@@ -443,39 +443,34 @@ const inkColor = 0x27263a;
 export function stage(k: Kit, e: Encounter, f: Theme) {
   const [c, b, d] = f.palette;
   const hazard = isRisk(e.motion);
+  if (!hazard) {
+    // Keep the scenery, but never render a second class of collectible.
+    if (
+      e.scene &&
+      ![
+        "trail",
+        "delivery",
+        "arc",
+        "lanes",
+        "music",
+        "mat",
+        "landing",
+        "signals",
+        "counter",
+      ].includes(e.scene)
+    )
+      k.at(
+        e.pose,
+        () => backdrop(k, e, f, () => prop(k, e.asset, c, b, d)),
+        165,
+      );
+    return;
+  }
   const parade = e.motion === "parade";
   const col = hazard && !parade ? 0xff6037 : 0x49ffd7;
   k.at(
     e.pose,
     () => {
-      const gate = ["slalom", "split", "catch", "race", "high"].includes(
-        e.motion,
-      );
-      if (gate) {
-        const target = k.group(0, 0, 0, 0, () => {
-          for (const s of [-1, 1]) {
-            k.ring(
-              s < 0 ? 0x123544 : col,
-              0,
-              0,
-              s * 0.12,
-              7.1,
-              6.9,
-              false,
-              true,
-              s > 0,
-            );
-            for (let j = 0; j < 4; j++)
-              k.light(col, s * 3.83, -1.7 + j * 0.83, 0, 0.47, 0.38, 0.43);
-          }
-        });
-        k.animate((time) => {
-          const [x, y, z] = movement(e, time);
-          target.position.set(x, y - 1.13, e.motion === "race" ? 0 : z);
-          target.visible = e.time === undefined && !e.inactive;
-          target.rotation.z = time * 0.46;
-        });
-      }
       if (e.scene && !parade)
         backdrop(k, e, f, () => prop(k, e.asset, c, b, d));
       const moving = k.group(0, 0, 0, 0, () => {
@@ -483,7 +478,7 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
           for (const side of [-1, 1])
             for (const j of [0, 1])
               k.group(side * (7.2 + 4.93 * j), 0, 0, 0, () =>
-                prop(k, "gift", j ? c : d, j ? gold : b, d),
+                prop(k, "crate", 0x963616, 0x281e28, 0xff8b42),
               );
         } else prop(k, e.asset, c, b, d);
       });
