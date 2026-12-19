@@ -76,16 +76,17 @@ export class Tomb {
       if((this.lastHit.get(s.id)??-2)+1.1>time)continue;
       const arrows=s.id.startsWith("arrows-");
       const shot=arrows ? arrowFlight(time,s) : undefined;
+      const height=shot ? 0 : spikeHeight(time);
       const hit=shot
         ? shot.flying && Math.abs(p.z-s.z)<2.75 && Math.abs(p.x-shot.x)<4.5 && Math.abs(p.y-2)<2
-        : Math.abs(p.x-s.x)<s.w/2+1 && Math.abs(p.z-s.z)<s.d/2+1 && p.y<spikeHeight(time)+.9;
+        : Math.abs(p.x-s.x)<s.w/2+1 && Math.abs(p.z-s.z)<s.d/2+1 && height>0 && p.y<height+1.4;
       if(hit){
         if(shot){
           this.arrowDirection=shot.direction;
           this.impacts.set(s.id,{volley:shot.volley,time,direction:shot.direction,x:shot.x});
         }
         this.lastHit.set(s.id,time);
-        this.damage=Math.max(this.damage,arrows ? .50 : .18);
+        this.damage=Math.max(this.damage,arrows ? .50 : 1);
       }
     }
   }
