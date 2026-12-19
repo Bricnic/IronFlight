@@ -218,7 +218,8 @@ function buildIdol(root: T.Group): T.Group[] {
 
 /** Vine curtain gate: posts, beam and nine hanging vines to drive beneath. */
 function buildVineGate(root: T.Group): T.Group[] {
-  const { postH, postX } = TEMPLE_VINE;
+  const { postX } = TEMPLE_VINE;
+  const postH = TEMPLE_VINE.postH + 4;
   const wood = mat(0x5a4128, 0.85);
   for (const side of [-1, 1]) {
     mesh(root, new T.CylinderGeometry(0.6, 0.8, postH, 32), wood, side * postX, postH / 2, 0);
@@ -227,7 +228,7 @@ function buildVineGate(root: T.Group): T.Group[] {
   const beam = mesh(root, new T.CylinderGeometry(0.5, 0.5, postX * 2 + 2, 24), wood, 0, postH, 0);
   beam.rotation.z = Math.PI / 2;
   for (let i = 0; i < 9; i++)
-    hangingVine(root, -postX + ((i + 0.5) / 9) * postX * 2, postH - 0.3, 4.5 + (i % 4), 601 + i * 11);
+    hangingVine(root, -postX + ((i + 0.5) / 9) * postX * 2, postH - 0.3, i >= 2 && i <= 6 ? 1.8 : 4 + (i % 3), 601 + i * 11);
   return [];
 }
 
