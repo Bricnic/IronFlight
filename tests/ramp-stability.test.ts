@@ -20,6 +20,7 @@ type RampSolid = {
   z: number;
   d: number;
   yaw?: number;
+  angle?: number;
 };
 
 for (const track of tracks) {
@@ -34,7 +35,8 @@ for (const track of tracks) {
       const sim = new Simulation();
       try {
         sim.startTrack(track.id as `custom:${string}`);
-        const yaw = lip.yaw ?? 0;
+        // A bridge exit faces downhill. Start at its foot, on solid ground.
+        const yaw = (lip.yaw ?? 0) + ((lip.angle ?? 0) > 0 ? Math.PI : 0);
         const fx = Math.sin(yaw);
         const fz = Math.cos(yaw);
         const d = lip.d;
