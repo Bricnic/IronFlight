@@ -58,7 +58,7 @@ Add a trigger solid and expand **Advanced**. Pick a bundled script in **On first
 | Script | Setup | Result |
 | --- | --- | --- |
 | `mine-train.ts` | Name a mine train **Lift** and place the finish gate at the bottom of the rail bed. | Mount the car, descend, fade fully to black and cross the finish. |
-| `shaft.ts` | Put the trigger below the lip, align its bottom with the shaft floor and put **Fall threshold** lower than the floor. | Controls stay live until the car center is 5 units below the trigger top (halfway down for triggers shorter than 10 units). The overhead camera follows the fall until impact. A new life rearms the shaft. |
+| `shaft.ts` | Put the trigger below the lip, align its bottom with the shaft floor and put **Fall threshold** lower than the floor. | Controls stay live until the car center is 5 units below the trigger top (halfway down for triggers shorter than 10 units). The car tumbles away from walls during the overhead shot. Any attached part or wheel hitting the floor wrecks the car. A new life rearms the shaft. |
 | `nightmare.ts` | Order road and ramp solids along the course. Name the 3× centipede **Pursuer** and the off-line gold star **Sunstone**. | Steer by strafing, maintain at least 30 displayed mph on open road, then guide the car into the mandatory star pickup to destroy the pursuer and restore free steering. |
 
 **Enable hitbox** controls collision response. **Enable hurtbox** controls damage from damaging prefabs. Check **Show hurtbox** in wireframe, select Resize and drag a face or corner. Uncheck it to resize the model. The volume is absent from Preview and gameplay. Changing **Gem and light color** tints a crystal vein. Its material glows even with the point light set to zero.

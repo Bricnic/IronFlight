@@ -1,3 +1,4 @@
+import { Quaternion, Vector3 } from "three";
 import { beforeAll, expect, it } from "vitest";
 import {
   blankLevel,
@@ -58,12 +59,89 @@ it("finishes only after the train fades", () => {
   s.run(0.5);
   expect(s.trackRun?.status).toBe("completed");
 });
-it("survives below the legacy fall plane until bottom impact", () => {
+function shaftLevel() {
   const l = setup("shaft.ts");
   l.solids[0].y = -81;
   l.solids[1].h = 86;
   l.solids[1].y = -37;
+  l.solids[1].d = 16;
+  return l;
+}
+
+it.each([
+  ["roof", Math.PI, 0],
+  ["nose", Math.PI / 2, 0],
+  ["tail", -Math.PI / 2, 0],
+  ["side", 0, Math.PI / 2],
+  ["wheels", 0, 0],
+] as const)(
+  "wrecks exactly once on a %s-first shaft landing",
+  (_, pitch, roll) => {
+    const s = start(shaftLevel());
+    try {
+      s.body.setTranslation({ x: 0, y: -76, z: -40 }, true);
+      s.previousPosition.copy(s.body.translation());
+      s.body.setRotation(
+        new Quaternion()
+          .setFromAxisAngle(new Vector3(1, 0, 0), pitch)
+          .multiply(
+            new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), roll),
+          ),
+        true,
+      );
+      s.step();
+      expect(s.status).toBe("driving");
+      s.run(1);
+      expect(s.status).toBe("wrecked");
+      expect(s.damageEvents.filter((e) => e.source === "shaft")).toHaveLength(
+        1,
+      );
+      expect([...s.parts.values()].every((part) => part.body)).toBe(true);
+    } finally {
+      s.dispose();
+    }
+  },
+);
+
+it.each([
+  ["wheels", 3.05, Math.PI / 2],
+  ["roof", 3.1, -Math.PI / 2],
+] as const)("tumbles away from a shaft wall on %s contact", (_, x, roll) => {
+  const l = shaftLevel();
+  l.solids.push({
+    id: "wall",
+    kind: "barrier",
+    x: 5.5,
+    y: -40,
+    z: -40,
+    w: 1,
+    h: 80,
+    d: 16,
+    color: 0,
+  });
   const s = start(l);
+  try {
+    s.body.setTranslation({ x, y: -10, z: -40 }, true);
+    s.previousPosition.copy(s.body.translation());
+    s.body.setRotation(
+      new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), roll),
+      true,
+    );
+    s.body.setLinvel({ x: 0, y: -5, z: 0 }, true);
+    s.run(0.4);
+    expect(s.body.translation().x).toBeLessThan(2);
+    expect(new Vector3().copy(s.body.angvel()).length()).toBeGreaterThan(1);
+    expect(s.body.translation().y).toBeLessThan(-11);
+    expect(s.status).toBe("driving");
+    s.run(3);
+    expect(s.damageEvents.filter((e) => e.source === "shaft")).toHaveLength(1);
+  } finally {
+    s.dispose();
+  }
+});
+
+it("survives below the legacy fall plane until bottom impact", () => {
+  const s = start(shaftLevel());
   s.run(2);
   expect(s.body.translation().y).toBeLessThan(-15);
   expect(s.status).toBe("driving");
@@ -127,11 +205,7 @@ it("recovers but caps the gap when the driver accelerates", () => {
   s.dispose();
 });
 it("rearms the same shaft on a new life", () => {
-  const l = setup("shaft.ts");
-  l.solids[0].y = -81;
-  l.solids[1].h = 86;
-  l.solids[1].y = -37;
-  const s = start(l);
+  const s = start(shaftLevel());
   s.trackRun!.lives = 2;
   s.run(15);
   expect(s.trackRun!.respawns).toBe(1);

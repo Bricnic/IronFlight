@@ -1360,6 +1360,7 @@ export class Simulation {
     const hammerHit = this.resolveHammerImpacts(before);
     const axeHit = this.axes.resolve(before);
     this.slide.bounce();
+    this.scripts.shaft?.afterPhysics(this);
     if (!guided) {
       this.resolveLanding(before, impact);
       this.recordSkids(throttle, steer);

@@ -39,10 +39,7 @@ export class LevelScripts extends Triggers {
         trigger.script !== "shaft.ts" || Shaft.canStart(trigger, car.y),
     );
     if (this.train?.advance(s)) return null;
-    if (this.shaft) {
-      this.shaft.step(s);
-      return {};
-    }
+    if (this.shaft) return {};
     const next = this.nightmare?.drive(s, input);
     if (this.nightmare?.frozen) {
       this.nightmare.advance();
