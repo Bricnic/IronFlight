@@ -118,6 +118,26 @@ it("knocks a car away from a rising mole exactly once per eruption", () => {
   expect(Math.abs(s.body.linvel().x)).toBeGreaterThan(1);
   expect(s.mines.bursts.some((b) => b.kind === "mole-hole")).toBe(true);
 });
+it("launches the car one height and destroys one part on a mole hit", () => {
+  const s = scenario("mole-hole");
+  for (let i = 0; i < 30 && s.integrity === 1; i++) s.step();
+  const start = s.body.translation().y;
+  let peak = start;
+  expect(Math.abs(s.body.linvel().x)).toBeCloseTo(6, 1);
+  for (let i = 0; i < 180; i++) {
+    s.step();
+    peak = Math.max(peak, s.body.translation().y);
+  }
+  expect((peak - start) / 3.81).toBeCloseTo(1, 1);
+  expect(s.integrity).toBeCloseTo(0.85, 4);
+  const loose = [...s.parts.values()].filter((p) => p.body);
+  expect(loose).toHaveLength(1);
+  expect(loose[0].health).toBe(0);
+  expect(
+    s.damageEvents.filter((e) => e.source === "mole-hole-part"),
+  ).toHaveLength(1);
+  s.dispose();
+});
 it("can take damage from a wide hurtbox outside the physical mole", () => {
   const s = scenario("mole-hole", { x: 7, hurtW: 18 });
   s.run(0.1);

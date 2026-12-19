@@ -44,12 +44,7 @@ export class MineHazards {
         ].includes(p.kind),
       ) ?? [];
   }
-  private knock(
-    s: Simulation,
-    p: CustomPrefab,
-    strength: number,
-    verticalRatio = 0.23,
-  ) {
+  private knock(s: Simulation, p: CustomPrefab, strength: number) {
     const yaw = p.yaw ?? 0,
       pos = s.body.translation(),
       sign =
@@ -59,11 +54,12 @@ export class MineHazards {
     s.body.applyImpulse(
       new Vector3(
         Math.cos(yaw) * sign,
-        verticalRatio,
+        0,
         -Math.sin(yaw) * sign,
       ).multiplyScalar(strength * s.body.mass()),
       true,
     );
+    this.launch(s, 1, false);
   }
   private launch(s: Simulation, heights: number, lethal: boolean) {
     // Measure the intact vehicle from tire bottoms to roof. Keep horizontal momentum.
@@ -139,8 +135,8 @@ export class MineHazards {
         if (moleRise(s.time, p) < 0.4 || (this.next.get(p.id) ?? 0) > s.time)
           continue;
         this.next.set(p.id, s.time + 1.6);
-        if (hurt) s.applyHazardDamage(p.kind, 0.15);
         if (hit) this.knock(s, p, 6);
+        if (hurt) s.applyHazardDamage(p.kind, 0.15, { random: 1 });
       } else {
         this.broken.add(p.id);
         if (explosive) {
@@ -191,13 +187,7 @@ export class MineHazards {
               2 * (q.x * q.z + q.w * q.y),
               1 - 2 * (q.x * q.x + q.y * q.y),
             );
-            this.knock(
-              s,
-              { ...b.source, x: v.x, z: v.z, yaw: carYaw },
-              14.4,
-              0,
-            );
-            this.launch(s, 1, false);
+            this.knock(s, { ...b.source, x: v.x, z: v.z, yaw: carYaw }, 14.4);
           }
           if (hurt) s.applyHazardDamage("millipede", 0.33, { random: 2 });
           b.coast = 0;
