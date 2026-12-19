@@ -213,7 +213,7 @@ it("Nutcracker Run: bypasses the yeti north and collects the star by the second 
     // (8u+ clear), then east along the ice-free gap to the star
     // north of the arch: overshoot runs parallel to the lake.
     const route: Waypoint[] = [
-      [-310, -140, 10, 6], [-280, -140, 10, 6], [-270, -126, 9, 5],
+      [-310, -140, 20, 6], [-280, -140, 17, 6], [-270, -126, 9, 5],
       [-240, -126, 10, 6], [-210, -120, 7, 5], [-190, -120, 5, 0],
     ];
     const diag = driveRoute(sim, route, 120, star);
