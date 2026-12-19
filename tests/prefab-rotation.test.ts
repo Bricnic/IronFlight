@@ -151,8 +151,11 @@ it("a rotated custom dragon has dark bronze and emits from its mouth toward the 
     sim.time = 5;
     view.update(sim);
     const statue = view.getObjectByName("dragon-1")!;
-    const body = statue.children[1] as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
-    const horn = statue.children[7] as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
+    // Static meshes are merged by material. Their child order can change.
+    const surfaces = statue.children.filter((node): node is T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> =>
+      node instanceof T.Mesh && node.material instanceof T.MeshStandardMaterial);
+    const body = surfaces.find(mesh => mesh.material.emissive.getHex() === 0x7f0800)!;
+    const horn = surfaces.find(mesh => mesh.material.color.getHex() === 0xd7c7a0)!;
     const jets = statue.getObjectByName("dragon-jets")!;
     expect(body.material.color.getHex()).toBe(0x15191b);
     expect(body.material.emissiveIntensity).toBe(0);
@@ -229,7 +232,7 @@ it("prop tilt renders pitch/roll while physics keeps yaw", () => {
     const source = new Destructibles(sim.world, false, defs);
     const view = new PropView();
     view.update(source, 0);
-    const found = view.children.find((c) => c.name === "tilt-1");
+    const found = view.getObjectByName("tilt-1");
     expect(found).toBeInstanceOf(T.Group);
     const rootGroup = found as T.Group;
     // Physics body (and model root) carries yaw only.
