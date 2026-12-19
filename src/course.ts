@@ -1204,6 +1204,7 @@ export function courseProps(track: Track): PropDefinition[] {
     return (track.demolish ?? []).map((p) => ({
       id: p.id,
       kind: "gravestone",
+      scale: 2,
       x: p.x,
       z: p.z,
       ground: 0,

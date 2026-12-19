@@ -180,8 +180,8 @@ export class Destructibles {
         sign = kind === "sign",
         lollipop = kind === "lollipop-stand",
         stone = kind === "gravestone",
-        scale = kind === "snowman" ? (definition.scale ?? 1) : 1,
-        height = propHeight(kind) * (kind === "snowman" ? scale : 1);
+        scale = kind === "snowman" || stone ? (definition.scale ?? 1) : 1,
+        height = propHeight(kind) * scale;
       const body = world.createRigidBody(
         (kind === "snowman" || kind === "snowball"
           ? RAPIER.RigidBodyDesc.fixed()
@@ -289,7 +289,7 @@ export class Destructibles {
       else if (stone)
         colliders.push(
           world.createCollider(
-            RAPIER.ColliderDesc.cuboid(0.7, 0.9, 0.25)
+            RAPIER.ColliderDesc.cuboid(0.7 * scale, 0.9 * scale, 0.25 * scale)
               .setMass(120)
               .setFriction(0.7),
             body,
@@ -492,7 +492,7 @@ export class Destructibles {
     if (!prop) return;
     prop.definition = { ...prop.definition, x, z, ground };
     const sc =
-      prop.definition.kind === "snowman"
+      prop.definition.kind === "snowman" || prop.definition.kind === "gravestone"
         ? (prop.definition.scale ?? 1)
         : 1;
     prop.body.setTranslation(
@@ -746,7 +746,7 @@ export class Destructibles {
   }
   private rubble(prop: PropState) {
     const sc =
-      prop.definition.kind === "snowman"
+      prop.definition.kind === "snowman" || prop.definition.kind === "gravestone"
         ? (prop.definition.scale ?? 1)
         : prop.definition.kind === "snowball"
           ? 3

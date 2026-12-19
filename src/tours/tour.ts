@@ -183,7 +183,7 @@ export class Tour {
         b = line[Math.min(line.length - 1, i + 1)];
       return { x, y, z, yaw: Math.atan2(b[0] - a[0], b[2] - a[2]) };
     });
-    for (const spec of def.events) {
+    for (const spec of def.theme === "crypt" && def.scene === "chase" ? [] : def.events) {
       const [asset, motion, pct, side, period] = spec.split(" ");
       const pose =
         this.path[Math.round(((this.path.length - 1) * Number(pct)) / 100)];

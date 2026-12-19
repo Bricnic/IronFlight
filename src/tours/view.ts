@@ -283,6 +283,7 @@ const ivory = 0xffefdc,
   ink = 0x242431,
   wood = 0x623526;
 function populate(k: Kit, tour: Tour, run: TrackRun) {
+  if (run.track.id === "haunted-hollow") return;
   const f = tour.theme,
     w = f.landscape,
     p = tour.path;
