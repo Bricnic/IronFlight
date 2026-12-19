@@ -24,7 +24,7 @@ import {
 import { stepUnlockedTrackId } from "./official-levels";
 import { LEVEL_COLLECTIONS, collectionForTrack } from "./level-collections";
 import { UnlockSeen, isDreamUnlocked, unlockedIds } from "./level-unlocks";
-import { dreamCarForCollection, isDreamCarUnlocked } from "./dream-cars";
+import { dreamCarForCollection, isDreamCar, isDreamCarUnlocked } from "./dream-cars";
 import {
   isXRSupported,
   mergePadStates,
@@ -65,7 +65,7 @@ import { formatDelta, hudBestCopy, progressCopy, progressFraction } from "./run-
 import { isStarRelocated } from "./gold-star-migrations";
 
 import { createDebugMenu } from "./debug-menu";
-import { allowLockedContent } from "./debug-access";
+import { allowLockedContent, setAllowLockedContent } from "./debug-access";
 import { createLevelHUD } from "./level-hud";
 const app = document.querySelector<HTMLDivElement>("#app")!;
 app.innerHTML = `<div id="viewport"></div><header><a class="brand" href="/">IRON<span>FLIGHT</span><i>STUNT MOTORSPORT</i></a><div class="series">MONSTER TRUCK STUNT SERIES <b>VOL. 01</b></div><span class="online">● SINGLE PLAYER</span></header>
@@ -145,19 +145,16 @@ async function boot() {
   let xrPauseWas = false;
   let xrExitAt: number | null = null;
   let hudStarSig = "";
-  const scores = new BestTimes({
-    getItem: (key) => localStorage.getItem(key),
-    setItem: (key, value) => localStorage.setItem(key, value),
-  });
-  const starBank = new GoldStars({
-    getItem: (key) => localStorage.getItem(key),
-    setItem: (key, value) => localStorage.setItem(key, value),
-  });
+  // Defer access so a browser that blocks storage can still start the game.
+  const progressStorage = {
+    getItem: (key: string) => localStorage.getItem(key),
+    setItem: (key: string, value: string) => localStorage.setItem(key, value),
+    removeItem: (key: string) => localStorage.removeItem(key),
+  };
+  const scores = new BestTimes(progressStorage);
+  const starBank = new GoldStars(progressStorage);
   const levelHUD = createLevelHUD(app, scores, starBank);
-  const unlockSeen = new UnlockSeen({
-    getItem: (key) => localStorage.getItem(key),
-    setItem: (key, value) => localStorage.setItem(key, value),
-  });
+  const unlockSeen = new UnlockSeen(progressStorage);
   const unlockedSet = () =>
     new Set(
       LEVEL_COLLECTIONS.flatMap((c) =>
@@ -384,6 +381,23 @@ async function boot() {
     paintScreens.show(vehicleId);
     panel.hidden = true;
   }
+  async function resetProgress() {
+    // A selected reward car must not bypass its lock on the next launch.
+    const picked = garageStorage.getItem("vehicle");
+    if (picked && (isDreamCar(picked) || picked === "saturn-saucer"))
+      await garageStorage.setItem("vehicle", "monster-truck");
+
+    scores.reset();
+    starBank.reset();
+    unlockSeen.reset();
+    if (allowLockedContent()) setAllowLockedContent(false);
+
+    // Discard any paused run before the next HUD update can re-bank its stars.
+    paused = false;
+    select("easy");
+    showLevelSelect();
+    screens.showProgressReset();
+  }
   function showSettings(backToPause = false) {
     surface = "menu";
     closePause();
@@ -452,7 +466,7 @@ async function boot() {
     showLevelSelect,
     scores,
     starBank,
-    undefined,
+    unlockSeen,
     (id) => showPaintShop(id),
   );
   paintScreens = createPaintShop(app, showVehicleSelect, useVehicle);
@@ -472,6 +486,7 @@ async function boot() {
       paintWeatherBadges();
     },
     (show) => view.setObjectHelpVisible(show),
+    resetProgress,
   );
   paintWeatherBadges();
   $("settings-button").onclick = () => showSettings(surface === "play");
@@ -722,6 +737,7 @@ async function boot() {
       if (menuInput.direction) moveMenuFocus(menu, menuInput.direction);
       if (menuInput.back) {
         if (menu.id === "pause-menu") closePause();
+        else if (menu.id === "reset-progress-dialog") $("reset-progress-cancel").click();
         else if (menu.id === "settings-screen") $("settings-back").click();
         else if (menu.id === "level-select") {
           const back = $("collection-back"); if (back.getClientRects().length) back.click();

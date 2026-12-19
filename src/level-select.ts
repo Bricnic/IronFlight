@@ -11,6 +11,7 @@ import {
   UnlockSeen,
   goldCount,
   hasPlayed,
+  isUnlocked,
   starProgress,
   unlockedCount,
   unlockedIds,
@@ -162,6 +163,8 @@ export function createLevelSelect(
       lock.innerHTML = LOCK_SVG;
       image.append(lock);
       const finish = () => {
+        // The player may have reset progress while this animation was pending.
+        if (!isUnlocked(collection, id, scores, starBank)) return;
         lock.remove();
         card.classList.remove("locked", "unlocking");
         button.removeAttribute("aria-disabled");
@@ -344,6 +347,10 @@ export function createLevelSelect(
       if (screen.hidden) return false;
       if (activeCollection && !tracksSection.hidden) closeCollection();
       return true;
+    },
+    showProgressReset() {
+      closeCollection();
+      showLockToast("Progress reset.");
     },
     reveal(opacity: number) {
       result.style.opacity = String(opacity);

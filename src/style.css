@@ -714,6 +714,80 @@ kbd {
     #111c22 100%
   );
 }
+.progress-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 32px 0 16px;
+  padding: 22px;
+  background: #1d3038;
+  border: 1px solid #ffffff20;
+  border-radius: 8px;
+}
+.progress-settings h2 {
+  margin: 0 0 6px;
+}
+.progress-settings p {
+  margin: 0;
+  color: #bccbce;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.progress-settings button {
+  padding: 12px 18px;
+  border-radius: 5px;
+  font: 700 14px "Barlow", sans-serif;
+}
+#reset-progress {
+  background: transparent;
+  color: #ffab99;
+  border: 1px solid #ff9079a6;
+}
+#reset-progress:hover {
+  background: #ff907916;
+}
+#reset-progress-dialog {
+  width: min(456px, calc(100% - 32px));
+  padding: 28px;
+  border: 1px solid #ffffff35;
+  border-radius: 10px;
+  background: #20333c;
+  box-shadow: 0 20px 70px #0007;
+  color: inherit;
+}
+#reset-progress-dialog::backdrop {
+  background: #081419c9;
+}
+#reset-progress-dialog .eyebrow {
+  color: #ffa762;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+#reset-progress-dialog h2 {
+  margin: 10px 0 12px;
+  font: 800 36px/1 "Barlow Condensed", sans-serif;
+}
+#reset-progress-dialog .reset-warning,
+#reset-progress-dialog [role="alert"] {
+  margin-top: 10px;
+  color: #ffb5a2;
+  font-weight: 700;
+}
+#reset-progress-dialog .menu-actions {
+  margin-top: 24px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+#reset-progress-confirm {
+  background: #ff937b;
+  border-color: transparent;
+  color: #271a18;
+}
+#reset-progress-dialog button:hover {
+  filter: brightness(1.12);
+}
 .vehicle-card,
 .settings-card {
   min-width: 0;

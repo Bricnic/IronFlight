@@ -1,6 +1,13 @@
 import { getTrack, TRACK_IDS, type TrackId, type CustomTrackId } from "./tracks";
 import { medalFor, type TrackRun } from "./track-run";
-export type ScoreStorage = Pick<Storage, "getItem" | "setItem">;
+export type ScoreStorage = Pick<Storage, "getItem" | "setItem"> & Partial<Pick<Storage, "removeItem">>;
+
+// Only delete the requested progress entry. Lightweight storage adapters can
+// write an empty record instead. Propagate failures to the reset dialog.
+export function clearProgressEntry(storage: ScoreStorage, key: string, empty: object) {
+  if (storage.removeItem) storage.removeItem(key);
+  else storage.setItem(key, JSON.stringify(empty));
+}
 const KEY = "iron-flight-best-times-v1";
 function validKey(key: string) {
   const separator = key.lastIndexOf(":");
@@ -50,6 +57,10 @@ export class BestTimes {
     } catch {
       /* Private browsing or corrupt records must not prevent playing. */
     }
+  }
+  reset() {
+    clearProgressEntry(this.storage, KEY, { version: 1, records: {} });
+    this.records = {};
   }
   best(id: TrackId | CustomTrackId, variant = id === "triple-loop" ? "easy" : "default") {
     const record = this.records[`${id}:${variant}`];

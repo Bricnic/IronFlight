@@ -1,4 +1,4 @@
-import type { BestTimes } from "./best-times";
+import { clearProgressEntry, type BestTimes, type ScoreStorage } from "./best-times";
 import type { GoldStars } from "./gold-stars";
 import { isStarRelocated } from "./gold-star-migrations";
 import { getTrack } from "./tracks";
@@ -111,7 +111,7 @@ export function starProgress(
 /** Persisted set of track ids whose unlock animation has fully played. */
 export class UnlockSeen {
   private seen = new Set<string>();
-  constructor(private storage: Pick<Storage, "getItem" | "setItem">) {
+  constructor(private storage: ScoreStorage) {
     try {
       const saved = JSON.parse(storage.getItem(SEEN_KEY) ?? "[]");
       if (Array.isArray(saved))
@@ -119,6 +119,10 @@ export class UnlockSeen {
     } catch {
       /* Corrupt or unavailable storage must not block the menu. */
     }
+  }
+  reset() {
+    clearProgressEntry(this.storage, SEEN_KEY, []);
+    this.seen.clear();
   }
   has(trackId: string): boolean {
     return this.seen.has(trackId);

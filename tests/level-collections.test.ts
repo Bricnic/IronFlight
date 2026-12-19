@@ -216,6 +216,39 @@ it("remembers which unlock animations have fully played", () => {
   expect(new UnlockSeen(storage).has("custom:dungeon")).toBe(true);
 });
 
+it("resets completions, medals, stars and unlocks across every collection and lane", () => {
+  const storage = memoryStorage();
+  const scores = new BestTimes(storage);
+  const bank = new GoldStars(storage);
+  const seen = new UnlockSeen(storage);
+  for (const id of collectionOrderIds()) {
+    scores.record(goldRun(id) as never);
+    for (const star of getTrack(id).goldStars ?? []) bank.collect(id, star.id, star);
+    seen.mark(id);
+  }
+  for (const variant of ["medium", "hard"])
+    scores.record({ ...goldRun("triple-loop"), variant } as never);
+
+  scores.reset();
+  bank.reset();
+  seen.reset();
+  for (const state of [
+    { scores, bank, seen },
+    { scores: new BestTimes(storage), bank: new GoldStars(storage), seen: new UnlockSeen(storage) },
+  ]) {
+    for (const collection of LEVEL_COLLECTIONS) {
+      expect(unlockedIds(collection, state.scores, state.bank)).toEqual(
+        collection.trackIds.slice(0, UNLOCK_BASE).filter((id) => id !== collection.dream),
+      );
+      for (const id of collection.trackIds) {
+        expect(hasPlayed(id, state.scores)).toBe(false);
+        expect(state.bank.stars(id)).toEqual([]);
+        expect(state.seen.has(id)).toBe(false);
+      }
+    }
+  }
+});
+
 it("steps through unlocked levels only, with wraparound", () => {
   const scores = new BestTimes(memoryStorage());
   const unlocked = new Set(

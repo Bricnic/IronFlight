@@ -33,6 +33,7 @@ export function createSettings(
   onBack: () => void,
   onWeather: (weather: WeatherFlags) => void,
   onObjectHelp: (show: boolean) => void,
+  onResetProgress: () => Promise<void>,
 ) {
   const screen = document.createElement("main");
   screen.id = "settings-screen";
@@ -195,6 +196,54 @@ export function createSettings(
     }
   };
   screen.append(livesSection);
+
+  const progress = document.createElement("section");
+  progress.className = "settings-section progress-settings";
+  progress.setAttribute("aria-labelledby", "progress-title");
+  progress.innerHTML = `
+    <div>
+      <h2 id="progress-title">Progress</h2>
+      <p>Start over with the original levels and cars. Your settings, custom levels and paint jobs stay saved.</p>
+    </div>
+    <button id="reset-progress" aria-haspopup="dialog" aria-controls="reset-progress-dialog">Reset progress</button>
+    <dialog id="reset-progress-dialog" aria-labelledby="reset-progress-title" aria-describedby="reset-progress-description">
+      <div class="eyebrow">IRON FLIGHT / PROGRESS</div>
+      <h2 id="reset-progress-title">Reset all progress?</h2>
+      <p id="reset-progress-description">This will end any active run, relock earned levels and cars, and erase all level completions, stars, medals and best times on this browser.</p>
+      <p class="reset-warning">You can’t undo this.</p>
+      <p role="alert" hidden>Couldn’t reset progress. Check browser storage and try again.</p>
+      <div class="menu-actions">
+        <button id="reset-progress-cancel" autofocus>Cancel</button>
+        <button id="reset-progress-confirm">Reset progress</button>
+      </div>
+    </dialog>`;
+  screen.append(progress);
+  const dialog = progress.querySelector("dialog")!;
+  const cancel = dialog.querySelector<HTMLButtonElement>("#reset-progress-cancel")!;
+  const confirm = dialog.querySelector<HTMLButtonElement>("#reset-progress-confirm")!;
+  const error = dialog.querySelector<HTMLElement>('[role="alert"]')!;
+  progress.querySelector<HTMLButtonElement>("#reset-progress")!.onclick = () => {
+    error.hidden = true;
+    dialog.showModal();
+  };
+  // Keep gameplay and menu shortcuts outside the modal. Escape still cancels.
+  dialog.onkeydown = (event) => event.stopPropagation();
+  dialog.oncancel = (event) => {
+    if (confirm.disabled) event.preventDefault();
+  };
+  cancel.onclick = () => dialog.close();
+  confirm.onclick = async () => {
+    cancel.disabled = confirm.disabled = true;
+    error.hidden = true;
+    try {
+      await onResetProgress();
+      dialog.close();
+    } catch {
+      error.hidden = false;
+    } finally {
+      cancel.disabled = confirm.disabled = false;
+    }
+  };
   host.append(screen);
   const backButton = screen.querySelector<HTMLButtonElement>("#settings-back")!;
   backButton.onclick = onBack;
@@ -240,6 +289,7 @@ export function createSettings(
       host.classList.add("at-level-select");
     },
     hide() {
+      if (dialog.open) dialog.close();
       if (inputStatusTimer) clearInterval(inputStatusTimer);
       inputStatusTimer = undefined;
       screen.hidden = true;

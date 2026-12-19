@@ -6,7 +6,7 @@ import {
   type Tuning,
 } from "./tuning";
 import type { Simulation } from "./simulation";
-import { allowLockedContent, setAllowLockedContent } from "./debug-access";
+import { allowLockedContent, DEBUG_ACCESS_CHANGED, setAllowLockedContent } from "./debug-access";
 import {
   PROGRESS_FONT_DEFAULT,
   applyProgressFont,
@@ -79,6 +79,9 @@ export async function createDebugMenu(sim: Simulation) {
   menu.querySelector(".debug-toggle")!.before(accessLabel);
   const accessToggle = accessLabel.querySelector("input")!;
   accessToggle.checked = allowLockedContent();
+  window.addEventListener(DEBUG_ACCESS_CHANGED, () => {
+    accessToggle.checked = allowLockedContent();
+  });
   accessToggle.addEventListener("change", () =>
     setAllowLockedContent(accessToggle.checked),
   );

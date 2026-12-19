@@ -46,7 +46,7 @@ export function nextMenuIndex(points: { x: number; y: number }[], current: numbe
 }
 
 export function activeControllerMenu(): HTMLElement | null {
-  for (const id of ["pause-menu", "track-result", "vehicle-select", "settings-screen", "level-select"]) {
+  for (const id of ["reset-progress-dialog", "pause-menu", "track-result", "vehicle-select", "settings-screen", "level-select"]) {
     const root = document.getElementById(id);
     if (root && !root.hidden && !root.inert && root.getClientRects().length) return root;
   }

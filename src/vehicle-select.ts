@@ -144,6 +144,7 @@ export function createVehicleSelect(
       lock.innerHTML = LOCK_SVG;
       preview.append(lock);
       const finish = () => {
+        if (isLocked(vehicle.id)) return;
         lock.remove();
         card.classList.remove("locked", "unlocking");
         button.removeAttribute("aria-disabled");

@@ -1,5 +1,5 @@
 import { TRACK_IDS } from "./tracks";
-import type { ScoreStorage } from "./best-times";
+import { clearProgressEntry, type ScoreStorage } from "./best-times";
 
 const KEY = "iron-flight-gold-stars-v1";
 
@@ -86,6 +86,10 @@ export class GoldStars {
     } catch {
       /* Private browsing or corrupt records must not prevent playing. */
     }
+  }
+  reset() {
+    clearProgressEntry(this.storage, KEY, { version: 1, banked: {} });
+    this.banked = {};
   }
   /** Star ids ever collected on this level (a copy). */
   stars(id: string): string[] {
