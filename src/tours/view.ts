@@ -176,10 +176,11 @@ function detail(
   } = tour.theme;
   const { box, light, rod, ball } = k;
   const h = seed * 3;
-  if (w === "volcano" || w === "crypt" || w === "desert" || w === "jungle") {
+  if (w === "volcano" || w === "crypt") return;
+  if (w === "desert" || w === "jungle") {
     k.part(
       "stone",
-      w === "volcano" ? 0x584762 : 0xa69873,
+      0xa69873,
       0,
       0,
       0,
@@ -189,7 +190,7 @@ function detail(
       0,
       seed * 3,
       0,
-      w === "volcano" ? "dark_rock_02" : "rock_06",
+      "rock_06",
     );
     rod(0x452622, 0, 3, 0, 0.43, 6);
     rod(0xffb366, 0, 5.8, 0, 1.12, 0.42);
@@ -204,8 +205,6 @@ function detail(
         0.88,
         true,
       );
-    if (w === "crypt")
-      for (let j = 0; j < 4; j++) ball(d, j, 1, -2, 1.22, 0.93, 1.22, true);
   } else if (w === "west" || w === "fields" || w === "snow") {
     for (const x of [-3, 3]) box(0x8c4c2f, x, 1.3, 0, 0.45, 3.15, 0.41);
     for (const y of [1, 2])
