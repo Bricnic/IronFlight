@@ -868,7 +868,9 @@ async function boot() {
       $("state-copy").textContent = "";
       $("steer-label").textContent =
         track.controls === "strafe" && s.slide.flowing ? "STRAFE" : "STEER";
-      $("run-progress").textContent = progressCopy(track, s.run);
+      $("run-progress").textContent = track.mode === "race"
+        ? `Checkpoint ${s.run.checkpoint} / ${s.run.checkpointCount}`
+        : progressCopy(track, s.run);
       if (surface === "play" && !pauseScreens.isVisible()) tourSound.update(sim);
       $("progress").style.width = `${progressFraction(track, s.run) * 100}%`;
       if (
