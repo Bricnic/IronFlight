@@ -1,0 +1,251 @@
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { diffuseMap } from "../materials";
+import type { Frame } from "./tour";
+const pi = Math.PI;
+const geometries = {
+  slab: new T.BoxGeometry(),
+  block: new RoundedBoxGeometry(1, 1, 1, 2, 0.09),
+  orb: new T.SphereGeometry(0.5, 18, 12),
+  tube: new T.CylinderGeometry(0.5, 0.5, 1, 20),
+  taper: new T.CylinderGeometry(0.38, 0.5, 1, 14),
+  cone: new T.CylinderGeometry(0.025, 0.5, 1, 16),
+  stone: new T.DodecahedronGeometry(0.5, 1),
+  gem: new T.OctahedronGeometry(0.5, 0),
+  hoop: new T.TorusGeometry(0.5, 0.04, 9, 44),
+  wire: new T.TorusGeometry(0.5, 0.012, 6, 40),
+};
+type Shape = keyof typeof geometries;
+type Stamp = {
+  local: T.Matrix4;
+  color: T.Color;
+  parent: T.Object3D;
+  b?: Batch;
+};
+type Batch = { mesh: T.InstancedMesh; items: Stamp[] };
+type Site = {
+  node: T.Object3D;
+  items: Stamp[];
+  animate?: (time: number, node: T.Object3D) => void;
+  distance: number;
+};
+const dummy = new T.Object3D(),
+  world = new T.Matrix4();
+const glow = new T.MeshBasicMaterial({ toneMapped: false });
+const enamel = new T.MeshStandardMaterial({ roughness: 0.64, metalness: 0.09 });
+const materials = new Map<string, T.Material>();
+function finish(texture: string) {
+  if (!texture) return enamel;
+  if (texture === "lit") return glow;
+  if (!materials.has(texture))
+    materials.set(
+      texture,
+      new T.MeshStandardMaterial({
+        map: diffuseMap(texture, 2),
+        roughness: 0.8,
+      }),
+    );
+  return materials.get(texture)!;
+}
+
+/** Only matrices change during play. All sites share geometry and materials. */
+export class Kit extends T.Group {
+  private sites: Site[] = [];
+  private batch = new Map<string, Stamp[]>();
+  private draws: Batch[] = [];
+  private site!: Site;
+  private anchor!: T.Object3D;
+  at(a: Frame, build: () => void, distance = 210) {
+    const node = new T.Object3D();
+    node.position.copy(a);
+    node.rotation.y = a.yaw;
+    this.site = { node, items: [], distance };
+    this.sites.push(this.site);
+    this.anchor = node;
+    build();
+  }
+  group(
+    x: number,
+    y: number,
+    z: number,
+    turn: number,
+    build: () => void,
+    size = 1,
+  ) {
+    const prev = this.anchor,
+      obj = new T.Object3D();
+    obj.position.set(x, y, z);
+    obj.rotation.y = turn;
+    obj.scale.setScalar(size);
+    prev.add(obj);
+    this.anchor = obj;
+    build();
+    this.anchor = prev;
+    return obj;
+  }
+  animate(fn: NonNullable<Site["animate"]>) {
+    const prev = this.site.animate;
+    this.site.animate = prev
+      ? (t, n) => {
+          prev(t, n);
+          fn(t, n);
+        }
+      : fn;
+  }
+  part(
+    shape: Shape,
+    color: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    rx = 0,
+    ry = 0,
+    rz = 0,
+    texture = "",
+  ) {
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(rx, ry, rz, "YXZ");
+    dummy.scale.set(w, h, d);
+    dummy.updateMatrix();
+    const item = {
+      local: dummy.matrix.clone(),
+      color: new T.Color(color),
+      parent: this.anchor,
+    };
+    const key = shape + "/" + texture;
+    let list = this.batch.get(key);
+    if (!list) this.batch.set(key, (list = []));
+    list.push(item);
+    this.site.items.push(item);
+  }
+  box = (
+    c: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    rz = 0,
+    tex = "",
+  ) => this.part("slab", c, x, y, z, w, h, d, 0, 0, rz, tex);
+  ball = (
+    c: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h = w,
+    d = w,
+    lit = false,
+  ) => this.part("orb", c, x, y, z, w, h, d, 0, 0, 0, lit ? "lit" : "");
+  rod = (
+    c: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    rz = 0,
+  ) => this.part("tube", c, x, y, z, w, h, w, 0, 0, rz);
+  ring = (
+    c: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h = w,
+    flat = false,
+    lit = true,
+    thin = false,
+  ) =>
+    this.part(
+      thin ? "wire" : "hoop",
+      c,
+      x,
+      y,
+      z,
+      w,
+      h,
+      w,
+      flat ? pi / 2 : 0,
+      0,
+      0,
+      lit ? "lit" : "",
+    );
+  light = (
+    c: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    rz = 0,
+  ) => this.part("slab", c, x, y, z, w, h, d, 0, 0, rz, "lit");
+  build() {
+    for (const [key, items] of this.batch) {
+      const [shape, tex] = key.split("/");
+      const mesh = new T.InstancedMesh(
+        geometries[shape as Shape],
+        finish(tex),
+        items.length,
+      );
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      mesh.receiveShadow = tex !== "lit";
+      const b = { mesh, items };
+      this.draws.push(b);
+      this.add(mesh);
+      for (const i of items) i.b = b;
+    }
+    this.batch.clear();
+  }
+  update(t: number, focus: PositionLike, camera: T.Vector3, low: boolean) {
+    for (const { mesh } of this.draws) mesh.count = 0;
+    const far = low ? 0.72 : 1;
+    for (const s of this.sites) {
+      const n = s.node,
+        p = n.position,
+        dx = p.x - focus.x,
+        dz = p.z - focus.z;
+      if (dx * dx + dz * dz > (s.distance * far) ** 2) continue;
+      s.animate?.(t, n);
+      if (!n.visible) continue;
+      n.updateMatrixWorld();
+      for (const { b, local, color, parent } of s.items) {
+        if (!parent.visible) continue;
+        world.multiplyMatrices(parent.matrixWorld, local);
+        const m = world.elements;
+        if (
+          (m[12] - camera.x) ** 2 +
+            (m[13] - camera.y) ** 2 +
+            (m[14] - camera.z) ** 2 <
+          4
+        )
+          continue;
+        const obj = b!.mesh;
+        obj.setMatrixAt(obj.count, world);
+        obj.setColorAt(obj.count++, color);
+      }
+    }
+    for (const { mesh } of this.draws) {
+      mesh.visible = mesh.count !== 0;
+      if (!mesh.visible) continue;
+      mesh.instanceMatrix.clearUpdateRanges();
+      mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
+      mesh.instanceColor!.clearUpdateRanges();
+      mesh.instanceColor!.addUpdateRange(0, mesh.count * 3);
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.instanceColor!.needsUpdate = true;
+    }
+  }
+  dispose() {
+    for (const { mesh } of this.draws) mesh.dispose();
+    this.clear();
+  }
+}
+type PositionLike = { x: number; z: number };

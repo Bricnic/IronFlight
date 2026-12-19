@@ -1,3 +1,4 @@
+import { TourSound } from "./tours/music";
 import { confettiDelta } from "./confetti";
 import { resultOpacity } from "./result-reveal";
 import { RESPAWN_COUNTDOWN } from "./track-run";
@@ -75,6 +76,7 @@ app.innerHTML = `<div id="viewport"></div><header><a class="brand" href="/">IRON
 <div id="checkpoint-banner" hidden><strong>CHECKPOINT!</strong><span id="checkpoint-delta" hidden></span></div><div id="death-overlay" hidden><strong>LIFE LOST</strong><span id="death-sub"></span></div><canvas id="confetti" hidden></canvas>
 <footer><div class="controls"><span><kbd>W / UP</kbd> GAS</span><span><kbd>S / DOWN</kbd> BRAKE / REV</span><span><kbd>A/D / LEFT/RIGHT</kbd> <span id="steer-label">STEER</span></span><span><kbd>R</kbd> RESTART</span><span><kbd>L</kbd> LEVEL SELECT</span><span><kbd>SPACE</kbd> <span id="handbrake-label">HANDBRAKE</span></span><span class="camera-hint">DRAG TO ORBIT CAMERA</span></div><label class="playback">SIMULATION <select id="rate" aria-label="Playback speed"><option value="1">1× REAL TIME</option><option value="4">4× FAST</option><option value="16">16× TEST SPEED</option></select></label></footer><div id="loading">Preparing the arena…</div>`;
 async function boot() {
+  const tourSound = new TourSound();
   // Navigation occupies the header, not the 3D viewport. Only lab tools use a drawer.
   const header = document.querySelector("header")!,
     panel = document.querySelector("aside")!;
@@ -863,6 +865,13 @@ async function boot() {
         $("state-copy").textContent =
           `${s.comic.effect.toUpperCase()} POTION · ${s.comic.remaining.toFixed(1)}s · Mixing active potions is lethal`;
       $("run-progress").textContent = progressCopy(track, s.run);
+      if (surface === "play" && !pauseScreens.isVisible()) tourSound.update(sim);
+      const tour = sim.trackRun?.tour;
+      if (tour && !s.comic.effect) {
+        const cue = tour.hint(sim.body.translation(), s.run.elapsed);
+        if (cue) $("state-copy").textContent =
+          [tour.title, cue, tour.cleared + "/" + tour.events.length].join("  /  ");
+      }
       $("progress").style.width = `${progressFraction(track, s.run) * 100}%`;
       if (
         surface === "play" &&

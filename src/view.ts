@@ -1,4 +1,5 @@
 import { BrimstoneTrail } from "./brimstone";
+import { TourView } from "./tours/view";
 import { MineView } from "./mine-view";
 import { setObjectHelpVisibility, objectHelpStats } from "./object-help";
 import { activeCustomization, applyCustomization } from "./customizations";
@@ -75,6 +76,7 @@ export class GameView {
   private fragileIce = new FragileIceView();
   private comic = new ComicView();
   private embers=new BrimstoneTrail();
+  private tourView = new TourView();
   private mineView = new MineView();
   private dungeon = new DungeonView();
   private prefabLights = new PrefabLights();
@@ -152,6 +154,7 @@ export class GameView {
       this.dungeon,
       this.embers,
       this.mineView,
+      this.tourView,
       this.prefabLights,
       this.fairground,
       this.nitro,
@@ -859,6 +862,26 @@ export class GameView {
       s.courseTrack?.backgroundTemplate ?? s.courseTrack?.custom?.backgroundTemplate,
 );
     const mood = resolveMood(template, s.weather);
+    const tour = s.trackRun?.tour;
+    if (tour) {
+      // Moonlit roads still need enough indirect light to see the next bend.
+      if (s.weather.night) {
+        mood.hemi = { sky: 0xbacce9, ground: 0x795e79, intensity: 1.38 };
+        mood.sun = { color: 0xb2cdff, intensity: 1.75 };
+        mood.env = .33;
+      }
+      const [top,horizon] = tour.theme.sky;
+      if(tour.theme.landscape==="volcano" || tour.theme.landscape==="crypt"){
+        mood.hemi={sky:0xb4c7ff,ground:0xff9f70,intensity:1.66};
+        mood.sun={color:0xffcf90,intensity:2.28};
+        mood.env=.45;
+      }
+      if (tour.theme.landscape==="reef") {
+        mood.hemi={sky:0x65deff,ground:0x3fa7a3,intensity:1.9};
+        mood.sun={color:0xcaf6ff,intensity:2.24};
+      }
+      mood.fog = { color: s.weather.night ? 0x263958 : horizon, near: 22, far: tour.theme.landscape==="reef"?105:178 };
+    }
     (this.scene.background as T.Color).setHex(mood.fog.color);
     const fog = this.scene.fog as T.Fog;
     fog.color.setHex(mood.fog.color);
@@ -896,6 +919,7 @@ export class GameView {
     this.comic.update(basePrefabs);
     this.dungeon.update(basePrefabs);
     this.mineView.update(s, this.simpleMaterials, fog.far);
+    this.tourView.update(s.trackRun, root, this.camera.position, this.simpleMaterials);
     this.fairground.update(basePrefabs);
     this.resizedPrefabs.update(s, this.camera);
     this.nitro.visible = s.activeComic.effect === "nitro";
@@ -974,6 +998,7 @@ export class GameView {
       s.weather,
       root.y,
     );
+    if (tour) this.background.tourSky(tour.theme.sky, s.weather);
     this.loop.update(s.time);
     this.skids.update(s.skidStrokes,s.time);
     this.embers.update(s,root,q);

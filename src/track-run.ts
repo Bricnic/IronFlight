@@ -1,3 +1,4 @@
+import { Tour } from "./tours/tour";
 import type { Track, Point, Checkpoint } from "./tracks";
 export type Position = Point & { y: number };
 export type Medal = "bronze" | "silver" | "gold";
@@ -67,6 +68,7 @@ export function respawnPose(
   return { x: gate.x, y: gate.y, z: gate.z, yaw: gate.yaw ?? Math.atan2(gate.nx, gate.nz) };
 }
 export class TrackRun {
+  readonly tour?: Tour;
   status: "running" | "completed" | "failed" = "running";
   reason: "timeout" | "wrecked" | null = null;
   elapsed = 0;
@@ -110,6 +112,7 @@ export class TrackRun {
     lives = 1,
   ) {
     this.lives = clampLives(lives);
+    this.tour = Tour.forTrack(track);
   }
   step(
     dt: number,
@@ -126,6 +129,7 @@ export class TrackRun {
     if (this.status !== "running") return;
     if (!Number.isFinite(dt) || dt <= 0) return;
     this.elapsed += dt;
+    if (this.tour) this.tour.lastHit = this.tour.reward = undefined;
     if (this.diedAt !== null) {
       // Death window: the world keeps simulating, but the wreck banks
       // nothing until the countdown runs out and the sim respawns it.
@@ -153,6 +157,7 @@ export class TrackRun {
       this.reason = "timeout";
       return;
     }
+    this.tour?.step(previous, current, this.elapsed, dt);
     if (flags.bounced) this.bounced = true;
     if (flags.destroyed)
       for (const id of flags.destroyed) this.destroyed.add(id);

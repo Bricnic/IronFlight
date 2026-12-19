@@ -1508,6 +1508,38 @@ export class Simulation {
         bounced: this.bounced,
       },
     );
+    const run = this.trackRun;
+    if (run?.tour?.lastHit && run.status === "running" && !run.awaitingRespawn) {
+      // Cosmetic panels take the blow first. No control lock during a jump.
+      const part = ["bumper-front", "door-left", "door-right", "hood"].find(
+        id => this.parts.get(id) && !this.parts.get(id)!.body,
+      );
+      const hit = run.tour.lastHit;
+      if (part) this.damage(part, hit.asset === "bar" ? 6 : 20);
+      const v = this.body.linvel();
+      if (["mud","oil","honey","cocoa","sand"].includes(hit.asset))
+        this.body.setLinvel({x:v.x*.77,y:v.y,z:v.z*.77},true);
+      else if (hit.asset === "wind" || hit.asset === "vortex") {
+        const gust = 2.2*hit.side;
+        this.body.setLinvel({x:v.x+Math.cos(hit.pose.yaw)*gust,y:v.y,z:v.z-Math.sin(hit.pose.yaw)*gust},true);
+      }
+    } else if (run?.tour?.reward && run.status === "running") {
+      const reward = run.tour.reward;
+      // A chain repairs attached panels only. Detached parts stay lost.
+      let repair=run.tour.streak*12;
+      for(const def of this.partDefs){
+        const state=this.parts.get(def.id);
+        if(!state || state.health<=0 || state.health>=def.hp)continue;
+        const gain=Math.min(repair,def.hp-state.health);
+        state.health+=gain;
+        repair-=gain;
+        if(repair<=0)break;
+      }
+      if(reward.motion==="launch" || (reward.asset==="vent" && reward.scene==="lift")){
+        const v=this.body.linvel();
+        this.body.setLinvel({x:v.x,y:Math.max(v.y,8),z:v.z},true);
+      }
+    }
     if (this.trackRun?.respawnRequested) {
       this.trackRun.respawnRequested = false;
       this.respawnAtCheckpoint();

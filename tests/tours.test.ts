@@ -1,0 +1,83 @@
+import { it, expect } from "vitest";
+import { Tour, movement, offset } from "../src/tours/tour";
+import { alternateLane } from "../src/tours/routes";
+import catalog from "../src/tours/catalog.json";
+import { officialTracks } from "../src/official-levels";
+
+it("keeps scripted passes on shipped tracks, separate from community edits", () => {
+  const ids = Object.keys(catalog.courses);
+  const titles = new Set();
+  for (const id of ids) {
+    const track = officialTracks.find((t) => t.id === id)!;
+    expect(track, id).toBeDefined();
+    const tour = Tour.forTrack(track)!;
+    expect(tour, id).toBeDefined();
+    expect(tour.events.length).toBe(3);
+    expect(
+      tour.events.some((e) => e.scene),
+      id,
+    ).toBe(true);
+    for (const e of tour.events) {
+      expect(
+        [
+          e.pose.x,
+          e.pose.y,
+          e.pose.z,
+          e.pose.yaw,
+          ...movement(e, 0),
+          e.period,
+        ].every(Number.isFinite),
+      ).toBe(true);
+      expect(e.period).toBeGreaterThan(0);
+    }
+    titles.add(tour.title);
+    for (const s of alternateLane(track)) {
+      expect(
+        [s.x, s.y, s.z, s.w, s.d, s.h, s.angle, s.roll].every(Number.isFinite),
+      ).toBe(true);
+    }
+    if (track.custom)
+      expect(
+        Tour.forTrack({ ...track, sourceFile: undefined }),
+      ).toBeUndefined();
+  }
+  expect(titles.size).toBe(ids.length);
+});
+function testTour() {
+  return new Tour({
+    theme: "party",
+    name: "Test",
+    scene: "test",
+    focus: "gift",
+    events: ["gift guard 50 1 5"],
+    line: [
+      [0, 2, 0],
+      [20, 2, 0],
+      [40, 2, 0],
+    ],
+  });
+}
+it("sweeps a rotated crossing once and ignores the overpass and reverse approach", () => {
+  const tour = testTour(),
+    e = tour.events[0],
+    pos = (z: number, y = 0) => offset(e.pose, 4, y, z);
+  tour.step(pos(1), pos(-1), 1);
+  tour.step(pos(-1, 25), pos(1, 25), 2);
+  expect(e.time).toBeUndefined();
+  tour.step(pos(-5), pos(5), 3);
+  expect(tour.lastHit).toBe(e);
+  expect(e.success).toBe(false);
+  tour.step(pos(-1), pos(1), 4);
+  expect(tour.lastHit).toBeUndefined();
+  expect(e.time).toBe(3);
+});
+it("rewards a clean pass without carrying the reward to the next tick", () => {
+  const tour = testTour(),
+    e = tour.events[0];
+  tour.step(offset(e.pose, -4, 0, -1), offset(e.pose, -4, 0, 1), 1);
+  expect(tour.reward).toBe(e);
+  expect(tour.cleared).toBe(1);
+  tour.step(offset(e.pose, -4, 0, -1), offset(e.pose, -4, 0, 1), 2);
+  expect(tour.reward).toBeUndefined();
+  expect(tour.cleared).toBe(1);
+});

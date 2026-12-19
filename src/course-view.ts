@@ -585,6 +585,8 @@ export class CourseView extends T.Group {
         this.add(this.roads);
         if (!track.legacy)
           for (const s of courseSolids(track)) {
+            if (run.tour?.scene === "seams" && s.kind === "barrier") continue;
+            if (run.tour && s.kind === "ground" && ["ocean","cloud"].includes(run.tour.theme.landscape)) continue;
             if (s.invisible ?? (s.kind === "trigger")) continue;
             if (s.kind === "lamp" || s.kind === "grandstand") {
               const g =
@@ -925,6 +927,7 @@ export class CourseView extends T.Group {
           ghosts[i].z,
         );
         const truck = sim.body.translation();
+        if (run.tour && camera && camera.position.distanceTo(g.position) < 7) g.visible = false;
         g.lookAt(truck.x, g.position.y, truck.z);
       });
     this.gateModels.forEach((g, i) => {

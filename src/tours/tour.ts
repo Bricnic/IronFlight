@@ -1,0 +1,231 @@
+import catalog from "./catalog.json";
+import type { Track } from "../tracks";
+import type { Position } from "../track-run";
+
+export type Theme = {
+  landscape: string;
+  palette: number[];
+  landmark: string;
+  verge: string;
+  texture: string;
+  sky: number[];
+};
+type Definition = {
+  theme: string;
+  line: number[][];
+  events: string[];
+  name: string;
+  focus: string;
+  scene: string;
+};
+const themes: Record<string, Theme> = catalog.themes;
+const courses: Record<string, Definition> = catalog.courses;
+export type Frame = Position & { yaw: number };
+export function offset(a: Frame, side: number, up = 0, along = 0): Frame {
+  const c = Math.cos(a.yaw),
+    s = Math.sin(a.yaw);
+  return {
+    x: a.x + side * c + along * s,
+    y: a.y + up,
+    z: a.z - side * s + along * c,
+    yaw: a.yaw,
+  };
+}
+export type Encounter = {
+  pose: Frame;
+  asset: string;
+  motion: string;
+  side: number;
+  period: number;
+  time?: number;
+  scene?: string;
+  inactive?: boolean;
+  success?: boolean;
+};
+export const wave = (time: number, period: number) =>
+  Math.sin((2 * Math.PI * time) / period);
+// Local displacement of the object the driver actually encounters. The view
+// shares this function with the fixed-step scoring and contact tests.
+export function movement(e: Encounter, time: number) {
+  const a = wave(time, e.period),
+    s = e.side;
+  switch (e.motion) {
+    case "sweep":
+      return [9 * a, 1.6, 0];
+    case "press":
+      return [0, 1.5 + 9 * Math.max(0, a + 0.25), 0];
+    case "drop":
+      return [s * 3, 1 + 15 * Math.pow(0.5 + 0.5 * a, 2), 0];
+    case "pendulum":
+      return [8 * a, 1.7 + 4 * a * a, 0];
+    case "rise":
+      return [s * 3, -4 + 8 * Math.max(0, a + 0.2), 0];
+    case "tide":
+      return [s * (5 + 5 * a), 0.1, 0];
+    case "chase":
+      return [s * (3 + 2 * a), 1.7, 19 * wave(time, e.period * 2)];
+    case "dive":
+      return [8 * a, 5 + 3 * wave(time * 2, e.period), 0];
+    case "high":
+      return [s * 2, 4.2 + 1.8 * a, 0];
+    case "launch":
+      return [s * 6, 0, 0];
+    case "race":
+      return [s * 5, 1.5, 12 * a];
+    case "slalom":
+      return [s * 4, 2.6, 0];
+    case "catch":
+      return [5 * a, 2.5, 0];
+    case "jump":
+      return [0, 3.5, 0];
+    case "split":
+      return [s * 4, 2.3, 0];
+    case "guard":
+      return [s * 4, 1.6, 0];
+    default:
+      return [0, 2.5, 0];
+  }
+}
+export function isRisk(motion: string) {
+  return [
+    "sweep",
+    "press",
+    "drop",
+    "pendulum",
+    "rise",
+    "tide",
+    "chase",
+    "dive",
+    "guard",
+  ].includes(motion);
+}
+
+export class Tour {
+  readonly theme: Theme;
+  readonly path: Frame[];
+  readonly events: Encounter[] = [];
+  readonly title: string;
+  readonly scene: string;
+  reward?: Encounter;
+  streak = 0;
+  cleared = 0;
+  message = "";
+  until = 0;
+  lastHit?: Encounter;
+  static forTrack(track: Track) {
+    const def = courses[track.id];
+    if (!def || !themes[def.theme] || (track.custom && !track.sourceFile))
+      return;
+    return new Tour(def);
+  }
+  constructor(def: Definition) {
+    this.title = def.name;
+    this.scene = def.scene;
+    this.theme = themes[def.theme];
+    this.path = def.line.map(([x, y, z], i, line) => {
+      const a = line[Math.max(0, i - 1)],
+        b = line[Math.min(line.length - 1, i + 1)];
+      return { x, y, z, yaw: Math.atan2(b[0] - a[0], b[2] - a[2]) };
+    });
+    for (const spec of def.events) {
+      const [asset, motion, pct, side, period] = spec.split(" ");
+      const pose =
+        this.path[Math.round(((this.path.length - 1) * Number(pct)) / 100)];
+      this.events.push({
+        pose,
+        asset,
+        motion,
+        scene: asset === def.focus ? def.scene : undefined,
+        side: Number(side),
+        period: Number(period),
+      });
+    }
+  }
+  step(p: Position, q: Position, time: number, dt = 1 / 120) {
+    this.lastHit = this.reward = undefined;
+    for (const e of this.events) {
+      if (e.time !== undefined || e.inactive) continue;
+      const a = e.pose,
+        dx = q.x - a.x,
+        dz = q.z - a.z;
+      if (Math.abs(dx) > 32 || Math.abs(dz) > 32) continue;
+      const c = Math.cos(a.yaw),
+        s = Math.sin(a.yaw),
+        side = dx * c - dz * s;
+      const [x, y, z] = movement(e, time);
+      const before =
+        (p.x - a.x) * s + (p.z - a.z) * c - movement(e, time - dt)[2];
+      const after = dx * s + dz * c - z;
+      if (
+        before > 0 ||
+        after <= 0 ||
+        Math.abs(side) > 13 ||
+        Math.abs(q.y - a.y) > 17
+      )
+        continue;
+      const height = q.y - a.y;
+      const over = Math.abs(side - x) < (e.motion === "press" ? 4.5 : 3.3);
+      const danger = isRisk(e.motion);
+      const hit =
+        over &&
+        Math.abs(height + 1.53 - y) < (e.motion === "tide" ? 2.2 : 2.75);
+      const success = danger
+        ? !hit
+        : e.motion === "jump"
+          ? height >= 1.25
+          : e.motion === "race"
+            ? Math.hypot(q.x - p.x, q.z - p.z) / dt >= 13.4112
+            : e.motion === "launch"
+              ? Math.abs(side - x) < 2.6
+              : hit;
+      e.time = time;
+      e.success = success;
+      this.streak = success ? this.streak + 1 : 0;
+      if (success) {
+        this.reward = e;
+        this.cleared++;
+        const next = this.events[this.events.indexOf(e) + 1];
+        if (next && (this.scene === "coolant" || this.scene === "jam")) {
+          next.inactive = true;
+          next.success = true;
+          next.time = time;
+          this.cleared++;
+        }
+      }
+      if (this.scene === "fault" && !success && e.asset === "glitch") {
+        const gate = this.events.find((a) => a.motion === "press");
+        if (gate) gate.period *= 0.72;
+      }
+      if (danger && hit) this.lastHit = e;
+      this.message = success
+        ? this.streak > 1
+          ? "CHAIN ×" + this.streak
+          : "CLEAN PASS"
+        : danger
+          ? "IMPACT"
+          : "MISSED";
+      this.until = time + 1.35;
+    }
+  }
+  hint(pos: Position, time: number) {
+    if (this.until > time) return this.message;
+    let best = 65,
+      tip = "";
+    for (const e of this.events) {
+      if (e.time !== undefined || e.inactive) continue;
+      const d = Math.hypot(e.pose.x - pos.x, e.pose.z - pos.z);
+      if (d >= best) continue;
+      best = d;
+      tip = isRisk(e.motion)
+        ? "DODGE"
+        : e.motion === "race"
+          ? "BEAT 30 MPH"
+          : e.motion === "jump"
+            ? "JUMP"
+            : e.motion === "high"
+              ? "FLY HIGH"
+              : "COLLECT";
+    }
+    return tip;
+  }
+}

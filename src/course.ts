@@ -1,3 +1,4 @@
+import { alternateLane } from "./tours/routes";
 import { comicHazards } from "./comic-hazards.ts";
 import { slideProfileY } from "./tracks.ts";
 import type { Point, Track } from "./tracks.ts";
@@ -302,6 +303,7 @@ export function courseSolids(track: Track): CourseSolid[] {
         if (p.enableHitbox === false) solids[i].enableHitbox = false;
       }
     }
+    solids.push(...alternateLane(track));
     return solids;
   }
   if (!courseAvailable(track.id))

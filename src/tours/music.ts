@@ -1,0 +1,87 @@
+import type { TrackRun } from "../track-run";
+import type { Simulation } from "../simulation";
+
+/** Short synthesized cues. The context opens on a user gesture only. */
+export class TourSound {
+  private ctx?: AudioContext;
+  private run?: TrackRun;
+  private beat = -1;
+  private keys = new Map<number, number>();
+  private cues = new Set<string>();
+  constructor() {
+    const enable = () => {
+      if (!window.AudioContext) return;
+      this.ctx ??= new AudioContext();
+      if (this.ctx.state === "suspended")
+        void this.ctx.resume().catch(() => {});
+    };
+    window.addEventListener("pointerdown", enable);
+    window.addEventListener("keydown", enable);
+  }
+  private play(freq: number, duration: number, volume = 0.024, delay = 0) {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== "running") return;
+    const start = ctx.currentTime + delay;
+    const oscillator = ctx.createOscillator(),
+      gain = ctx.createGain();
+    oscillator.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.03);
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      gain.disconnect();
+    };
+  }
+  update(sim: Simulation) {
+    const run = sim.trackRun;
+    if (run !== this.run) {
+      this.run = run;
+      this.keys.clear();
+      this.cues.clear();
+      this.beat = -1;
+    }
+    if (
+      !run?.tour ||
+      run.status !== "running" ||
+      run.awaitingRespawn ||
+      document.hidden
+    )
+      return;
+    const tour = run.tour;
+    if (tour.theme.landscape === "works") {
+      const beat = Math.floor(run.elapsed * 2);
+      if (beat !== this.beat) {
+        this.beat = beat;
+        this.play(beat % 2 ? 870 : 1250, 0.07, 0.011);
+        if (tour.scene === "music" && beat === 0)
+          for (let i = 0; i < 12; i++) this.play(523, 0.94, 0.028, i * 0.34);
+      }
+    }
+    if (tour.theme.landscape === "toys")
+      for (const { key, at } of sim.pianoPresses()) {
+        if ((this.keys.get(key) ?? -1) + 0.21 >= at) continue;
+        this.keys.set(key, at);
+        this.play(261.63 * 2 ** ((key % 18) / 12), 0.68, 0.043);
+      }
+    if (tour.theme.landscape === "west" || tour.theme.landscape === "plant") {
+      const p = sim.body.translation();
+      for (const e of tour.events) {
+        if (
+          !["rail", "train", "boat"].includes(e.asset) ||
+          this.cues.has(e.asset) ||
+          Math.hypot(e.pose.x - p.x, e.pose.z - p.z) > 46
+        )
+          continue;
+        this.cues.add(e.asset);
+        const f = e.asset === "boat" ? 110 : 466;
+        this.play(f, 0.85, 0.048);
+        this.play(f * 1.22, 0.88, 0.038, 0.05);
+      }
+    }
+  }
+}

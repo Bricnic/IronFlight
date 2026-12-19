@@ -1,0 +1,400 @@
+import * as T from "three";
+import { alternateLane } from "./routes";
+import { habitat } from "./habitat";
+import { Kit } from "./kit";
+import { stage } from "./actors";
+import { landmark } from "./scenery";
+import { offset, type Tour, type Frame } from "./tour";
+import type { TrackRun } from "../track-run";
+import type { CustomSolid } from "../custom-level";
+
+const pi = Math.PI;
+const both = [-1, 1];
+function river(color: number, foam: number) {
+  return new T.ShaderMaterial({
+    uniforms: {
+      time: { value: 0 },
+      deep: { value: new T.Color(color) },
+      shallow: { value: new T.Color(foam) },
+    },
+    vertexShader: `varying vec3 world;
+ void main(){world=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`,
+    fragmentShader: `varying vec3 world;uniform float time;uniform vec3 deep,shallow;
+ void main(){
+ vec2 uv=world.xz*.18;
+ float t=time*.65;
+ float h=sin(uv.x*1.4+sin(uv.y*1.8+t)+t)+.65*cos(uv.y*3.2+sin(uv.x*2.-t))+.31*sin(uv.y*9.-uv.x*3.+t*3.);
+ float ripple=sin(uv.y*12.+sin(uv.x*6.+t)*1.6+t*2.);
+ vec3 col=mix(deep,shallow,clamp(.28+h*.16,0.,.95));
+ col+=vec3(.76)*smoothstep(1.23,1.75,h+ripple*.22);
+ float fade=smoothstep(85.,400.,distance(world,cameraPosition));
+ gl_FragColor=vec4(mix(col,shallow,fade*.5),1.);
+ #include <colorspace_fragment>
+ }`,
+  });
+}
+function waterLevel(key: string) {
+  switch (key) {
+    case "ocean":
+      return [0x036482, 0x50d5ca];
+    case "spring":
+      return [0x166785, 0x6fe1bb];
+    case "reef":
+      return [0x033866, 0x31b9c9];
+    case "castle":
+      return [0x255570, 0x5faeb8];
+    case "gorge":
+      return [0x125d8c, 0x79dafa];
+    case "fields":
+      return [0x307981, 0xb0d282];
+    default:
+      return undefined;
+  }
+}
+function trimRoad(k: Kit, r: CustomSolid, t: Tour) {
+  const {
+    landscape: w,
+    palette: [c, b, d],
+  } = t.theme;
+  if (
+    r.w < 5 ||
+    r.w > 42 ||
+    r.d < 3 ||
+    r.invisible ||
+    r.footprint ||
+    r.pianoKey !== undefined
+  )
+    return;
+  const pose = { x: r.x, y: r.y, z: r.z, yaw: r.yaw ?? 0 };
+  const count = Math.ceil(r.d / 24);
+  for (let j = 0; j < count; j++) {
+    const length = r.d / count,
+      u = (j + 0.5) * length - r.d / 2;
+    const rot = new T.Euler(r.angle ?? 0, r.yaw ?? 0, r.roll ?? 0, "YXZ");
+    const loc = new T.Vector3(0, r.h / 2, u)
+      .applyEuler(rot)
+      .add(new T.Vector3(r.x, r.y, r.z));
+    k.at(
+      { ...pose, x: loc.x, y: loc.y, z: loc.z },
+      () => {
+        const seg = k.group(0, 0, 0, 0, () => {
+          for (const s of both) {
+            const x = s * (r.w / 2 - 0.28);
+            const electric = [
+              "orbit",
+              "city",
+              "board",
+              "volcano",
+              "crypt",
+              "works",
+            ].includes(w);
+            if (electric) {
+              k.box(0x222037, x, 0.034, 0, 0.65, 0.13, length);
+              k.light(
+                w === "volcano" ? 0xff9031 : s > 0 ? d : b,
+                x,
+                0.116,
+                0,
+                0.19,
+                0.05,
+                length * 0.96,
+              );
+              k.light(
+                w === "volcano" ? 0xffc852 : b,
+                x - 0.5 * s,
+                0.079,
+                0,
+                0.12,
+                0.05,
+                length * 0.63,
+              );
+            } else {
+              k.box(c, x, 0.05, 0, 0.59, 0.11, length);
+              k.box(
+                w === "ocean" ? 0xf7df96 : b,
+                x,
+                0.129,
+                0,
+                0.57,
+                0.09,
+                length * 0.43,
+              );
+            }
+            if (w === "ocean") {
+              k.rod(0x693c24, x + s * 0.5, -2, 0, 0.79, 6.5);
+              k.rod(0xffda87, x + s * 0.5, 0.65, 0, 0.84, 0.2);
+              k.ring(0xb2ffff, x + s * 0.5, -0.02, 0, 2, 2, true, true, true);
+            }
+            if (w === "fields" || w === "desert" || w === "west") {
+              for (let h = 0; h < 2; h++)
+                k.box(
+                  w === "fields" ? 0x704223 : 0xad6238,
+                  x * 0.59 + s * h * 1.63,
+                  0.058,
+                  0,
+                  0.24,
+                  0.026,
+                  length * 0.93,
+                );
+            }
+            if (w === "board") {
+              for (let j = 0; j < 3; j++)
+                k.light(
+                  b,
+                  x - s * j * 0.66,
+                  0.07,
+                  0,
+                  0.085,
+                  0.045,
+                  length * 0.62,
+                );
+              k.ball(d, x - s, 0.14, 0, 0.6, 0.26, 0.6, true);
+            }
+          }
+        });
+        seg.rotation.set(r.angle ?? 0, 0, r.roll ?? 0, "YXZ");
+      },
+      195,
+    );
+  }
+}
+
+function detail(
+  k: Kit,
+  tour: Tour,
+  a: Frame,
+  index: number,
+  side: number,
+  seed: number,
+) {
+  const {
+    landscape: w,
+    palette: [c, b, d],
+  } = tour.theme;
+  const { box, light, rod, ball } = k;
+  const h = seed * 3;
+  if (w === "volcano" || w === "crypt" || w === "desert" || w === "jungle") {
+    k.part(
+      "stone",
+      w === "volcano" ? 0x584762 : 0xa69873,
+      0,
+      0,
+      0,
+      4 + h,
+      3 + h,
+      5,
+      0,
+      seed * 3,
+      0,
+      w === "volcano" ? "dark_rock_02" : "rock_06",
+    );
+    rod(0x452622, 0, 3, 0, 0.43, 6);
+    rod(0xffb366, 0, 5.8, 0, 1.12, 0.42);
+    for (let j = 0; j < 4; j++)
+      ball(
+        j % 2 ? b : 0xffec9c,
+        0.47 * Math.sin(j * 2),
+        6 + j * 0.27,
+        0.47 * Math.cos(j),
+        0.86,
+        1.4,
+        0.88,
+        true,
+      );
+    if (w === "crypt")
+      for (let j = 0; j < 4; j++) ball(d, j, 1, -2, 1.22, 0.93, 1.22, true);
+  } else if (w === "west" || w === "fields" || w === "snow") {
+    for (const x of [-3, 3]) box(0x8c4c2f, x, 1.3, 0, 0.45, 3.15, 0.41);
+    for (const y of [1, 2])
+      box(w === "snow" ? 0xf3f8ff : 0xa35830, 0, y, 0, 8.1, 0.36, 0.24);
+    if (w === "snow") ball(0xeef9ff, 0, 0.3, 1, 9, 2.2, 4);
+    if (w === "west")
+      for (const x of [-1.8, 1.8]) {
+        rod(0x207453, x, 2, 2, 0.82, 5);
+        ball(0x439631, x, 4.6, 2, 1);
+      }
+  } else if (
+    w === "spring" ||
+    w === "castle" ||
+    w === "park" ||
+    w === "party" ||
+    w === "toys"
+  ) {
+    rod(0x574033, 0, 3, 0, 0.25, 6);
+    if (w === "spring") {
+      ball(c, 0, 6, 0, 2.4, 3, 2.4, true);
+      for (const y of [4.6, 7.4]) rod(0x302234, 0, y, 0, 1.3, 0.47);
+    } else if (w === "castle") {
+      box(b, 1.7, 5, 0, 3.4, 2.7, 0.15);
+      box(d, 1.7, 5, 0, 0.38, 2.7, 0.27);
+    } else {
+      ball(index % 2 ? c : d, 0, 7, 0, 2.9, 3.8, 2.9);
+      ball(0xffffbc, 0.55, 7.7, -1, 0.58, 0.87, 0.31, true);
+    }
+  } else if (w === "garden" || w === "reef") {
+    for (let j = 0; j < 7; j++) {
+      const x = Math.sin(j * 3.7) * 4;
+      k.part(
+        "cone",
+        w === "reef" ? 0x24c39f : 0x679535,
+        x,
+        1 + h,
+        Math.cos(j * 2) * 3,
+        1.57,
+        6 + h,
+        1,
+        0,
+        0,
+        x * 0.16,
+      );
+      ball(
+        w === "reef" ? 0x71eeff : ivory,
+        x,
+        5 + h + x,
+        1,
+        0.38,
+        0.38,
+        0.38,
+        true,
+      );
+    }
+  } else if (w === "plant" || w === "works" || w === "kitchen") {
+    for (let j = 0; j < 3; j++) {
+      rod(j % 2 ? c : 0x584238, j * 1.76, 1.45, 0, 1.6, 3);
+      rod(b, j * 1.76, 2.5, 0, 1.66, 0.28);
+    }
+  } else if (w === "ocean") {
+    for (const x of [-2, 2]) {
+      rod(wood, x, 0.2, 0, 1.1, 4);
+      rod(0xcbb282, x, 1.75, 0, 1.15, 0.41);
+    }
+    box(wood, 0, 1.1, 0, 5, 0.33, 1);
+  } else if (w === "cloud") {
+    for (let j = 0; j < 4; j++) ball(ivory, j, 0, j * 0.5, 4, 3, 4);
+  } else {
+    box(ink, 0, 2, 0, 1.21, 5, 1.21);
+    for (let i = 0; i < 4; i++)
+      light(i % 2 ? d : b, 0, 3 + i * 0.37, 0, 1.27, 0.22, 1.27);
+  }
+}
+const ivory = 0xffefdc,
+  ink = 0x242431,
+  wood = 0x623526;
+function populate(k: Kit, tour: Tour, run: TrackRun) {
+  const f = tour.theme,
+    w = f.landscape,
+    p = tour.path;
+  let state = 1234;
+  for (const ch of run.track.id)
+    state = Math.imul(state, 31) + ch.charCodeAt(0);
+  const rand = () =>
+    (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const safe = (a: Frame, r: number) =>
+    !p.some((v) => (a.x - v.x) ** 2 + (a.z - v.z) ** 2 < r * r);
+  const solids = run.track.custom?.solids ?? [];
+  for (const s of solids)
+    if (s.kind === "road" || s.kind === "ramp" || s.kind === "tile")
+      trimRoad(k, s, tour);
+  for (const deck of alternateLane(run.track)) {
+    const at = { ...deck, yaw: deck.yaw ?? 0 };
+    k.at(at, () => {
+      const surface = k.group(0, 0, 0, 0, () => {
+        for (const x of [-2.52, 2.52]) {
+          k.light(0x39ffdf, x, 0.2, 0, 0.18, 0.06, deck.d);
+          for (let z = 1; z < deck.d; z += 2)
+            k.box(0x252538, x, 0.245, z - deck.d / 2, 0.24, 0.06, 0.86);
+        }
+      });
+      surface.rotation.set(deck.angle ?? 0, 0, deck.roll ?? 0, "YXZ");
+    });
+  }
+  habitat(k, tour, solids, rand);
+  const occupied: Frame[] = [];
+  const indoor = ["party", "toys", "kitchen"].includes(w);
+  const stride = Math.max(2, Math.ceil(p.length / 60));
+  for (let i = 0; i < p.length; i += stride) {
+    const a = p[i];
+    for (const s of both) {
+      const seed = rand(),
+        big = (i / stride + (s > 0 ? 0 : 1)) % 3 === 0;
+      const terrain = ["volcano", "west", "gorge"].includes(w);
+      const range = (big ? (indoor ? 64 : 46) : 22) + seed * (big ? 16 : 7);
+      const b = offset(a, s * range, 0, rand() * 7);
+      if (
+        safe(b, big ? 23 : 14) &&
+        !occupied.some(
+          (q) => Math.hypot(q.x - b.x, q.z - b.z) < (big ? 23 : 12),
+        )
+      ) {
+        b.y =
+          w === "cloud" ? -12 : terrain ? a.y - 6 : Math.min(a.y - 2, 0) - 0.15;
+        b.yaw += s * (1.54 + (rand() - 0.5) * 1.1);
+        occupied.push(b);
+        k.at(b, () => landmark(k, f, seed, big), big ? 300 : 175);
+      }
+      const small = offset(a, s * (14 + rand() * 3), -2.26);
+      if (
+        safe(small, 10) &&
+        !["chompworks", "bouncy-house"].includes(run.track.id.slice(7))
+      ) {
+        small.yaw -= (s * pi) / 2;
+        k.at(small, () => detail(k, tour, a, i / stride, s, seed), 115);
+      }
+    }
+  }
+  for (const e of tour.events) stage(k, e, f);
+}
+
+export class TourView extends T.Group {
+  private run?: TrackRun;
+  private kit?: Kit;
+  private water?: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>;
+  update(
+    run: TrackRun | undefined,
+    focus: T.Vector3,
+    camera: T.Vector3,
+    low: boolean,
+  ) {
+    if (run !== this.run) {
+      this.kit?.dispose();
+      this.water?.geometry.dispose();
+      this.water?.material.dispose();
+      this.clear();
+      this.kit = undefined;
+      this.water = undefined;
+      this.run = run;
+      if (run?.tour) {
+        const tour = run.tour;
+        this.kit = new Kit();
+        populate(this.kit, tour, run);
+        this.kit.build();
+        this.add(this.kit);
+        const colors = waterLevel(tour.theme.landscape);
+        if (
+          colors &&
+          !["fields", "spring", "castle", "reef"].includes(tour.theme.landscape)
+        ) {
+          this.water = new T.Mesh(
+            new T.PlaneGeometry(1500, 1500),
+            river(colors[0], colors[1]),
+          );
+          this.water.rotation.x = -pi / 2;
+          this.water.position.y =
+            tour.theme.landscape === "ocean"
+              ? 0.009
+              : tour.theme.landscape === "gorge"
+                ? -18
+                : -2.3;
+          this.add(this.water);
+        }
+      }
+    }
+    if (!run?.tour) return;
+    if (this.water) {
+      this.water.position.x = Math.round(focus.x / 200) * 200;
+      this.water.position.z = Math.round(focus.z / 200) * 200;
+      this.water.material.uniforms.time.value = run.elapsed;
+    }
+    this.kit?.update(run.elapsed, focus, camera, low);
+  }
+}

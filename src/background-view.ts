@@ -254,6 +254,12 @@ export class BackgroundView extends T.Group {
     }
   }
 
+  tourSky(sky: number[], weather: WeatherFlags) {
+    if (!this.skyMaterial || weather.rain) return;
+    this.skyMaterial.uniforms.topColor.value.setHex(weather.night ? 0x0a0e2d : sky[0]);
+    this.skyMaterial.uniforms.horizonColor.value.setHex(weather.night ? 0x454474 : sky[1]);
+  }
+
   stats() {
     return {
       template: this.templateName,
