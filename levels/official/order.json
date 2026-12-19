@@ -70,11 +70,6 @@
     "description": "Race the black road under the blue gate, dodge two dinos, thread tile chicanes, detour into the bumper arena, race the south chicanes, and smash three letter-block barricades."
   },
   {
-    "file": "/official/winter-wonderland/Frostfire Pass.json",
-    "thumbnail": "/tracks/frostfire-pass.png",
-    "description": "Run the snowy U past a chomp book, smash letter blocks and burning coals, dodge a giant raptor and burst a triple snowman before the checkered finish."
-  },
-  {
     "file": "/official/industrial-mayhem/Volcano Loop.json",
     "thumbnail": "/tracks/volcano-loop.png",
     "description": "Circle the loop past the chomp book, hands and squish cup, then boost the lava gap beside the erupting volcano to the finish."

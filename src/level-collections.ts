@@ -69,7 +69,6 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:nutcracker-run",
       "custom:sleigh-bell-sprint",
       "custom:north-pole-summit",
-      "custom:frostfire-pass",
       "custom:winter-wonderland-dream",
     ],
     dream: "custom:winter-wonderland-dream",

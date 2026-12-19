@@ -19,7 +19,6 @@ const STAR_ID = "gold-star-1";
 const FILES = [
   "Ring Chase.json",
   "Block Party.json",
-  "Frostfire Pass.json",
   "Volcano Loop.json",
   "Toybox Road.json",
   "Gumdrop Meadows.json",
@@ -230,23 +229,6 @@ it("Block Party: crosses the bumper arena to the southwest corner and collects t
       [-30, -28, 7, 4], [-45, -40, 7, 5], [-55, -48, 6, 4], [-62, -50.5, 6, 0],
     ];
     const diag = driveRoute(sim, route, 120, star);
-    expectCollected(diag, file);
-    expect(sim.trackRun!.elapsed, `${file} star collected at ${sim.trackRun!.elapsed.toFixed(1)}s`).toBeGreaterThanOrEqual(10);
-    expect(sim.trackRun!.snapshot().stars).toEqual([STAR_ID]);
-  } finally {
-    sim.dispose();
-  }
-});
-it("Frostfire Pass: runs the west straight and bottom road to the east corner pad and collects the star", { timeout: 120000 }, () => {
-  const file = "Frostfire Pass.json";
-  const star = expectStarGeometry(file, { x: 36, y: 10.9, z: 58 }, "corner-pad-e");
-  const sim = race(file);
-  try {
-    const route: Waypoint[] = [
-      [-30, -40, 12, 6], [-30, 0, 12, 6], [-30, 40, 10, 6],
-      [-20, 54, 9, 5], [10, 54, 10, 5], [30, 54, 9, 4], [36, 58, 7, 0],
-    ];
-    const diag = driveRoute(sim, route, 90, star);
     expectCollected(diag, file);
     expect(sim.trackRun!.elapsed, `${file} star collected at ${sim.trackRun!.elapsed.toFixed(1)}s`).toBeGreaterThanOrEqual(10);
     expect(sim.trackRun!.snapshot().stars).toEqual([STAR_ID]);

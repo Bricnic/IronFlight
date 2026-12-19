@@ -218,10 +218,8 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:ring-chase", -1)).toBe("custom:slime-surge");
   expect(stepTrackId("custom:ring-chase", 1)).toBe("custom:block-party");
   expect(stepTrackId("custom:block-party", -1)).toBe("custom:ring-chase");
-  expect(stepTrackId("custom:block-party", 1)).toBe("custom:frostfire-pass");
-  expect(stepTrackId("custom:frostfire-pass", -1)).toBe("custom:block-party");
-  expect(stepTrackId("custom:frostfire-pass", 1)).toBe("custom:volcano-loop");
-  expect(stepTrackId("custom:volcano-loop", -1)).toBe("custom:frostfire-pass");
+  expect(stepTrackId("custom:block-party", 1)).toBe("custom:volcano-loop");
+  expect(stepTrackId("custom:volcano-loop", -1)).toBe("custom:block-party");
   expect(stepTrackId("custom:volcano-loop", 1)).toBe("custom:toybox-road");
   expect(stepTrackId("custom:toybox-road", -1)).toBe("custom:volcano-loop");
   expect(stepTrackId("custom:toybox-road", 1)).toBe("custom:gumdrop-meadows");

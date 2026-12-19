@@ -6,14 +6,9 @@ import {
   toTrack,
   validateCustomLevel,
 } from "../src/custom-level";
-import { officialFileTracks } from "../src/official-levels";
 import { initPhysics, Simulation } from "../src/simulation";
 
-const id = "custom:frostfire-pass";
-beforeAll(async () => {
-  await initPhysics();
-  registerCustomTrack(officialFileTracks.find((track) => track.id === id)!);
-});
+beforeAll(initPhysics);
 
 type DinoPrefab = { id: string; kind: string; scale?: number };
 
@@ -80,8 +75,12 @@ it("aims the bite cone with prefab yaw", () => {
 it("wrecks a parked truck within two giant bites", () => {
   const sim = new Simulation();
   try {
-    sim.startTrack(id);
-    sim.body.setTranslation({ x: 36, y: 11.1, z: -25 }, true);
+    const level = blankLevel("Giant bites");
+    level.prefabs = [{id:"frost-raptor",kind:"raptor",x:6,y:0,z:0,yaw:-Math.PI/2,scale:2}];
+    const track = toTrack(level);
+    registerCustomTrack(track);
+    sim.startTrack(track.id);
+    sim.body.setTranslation({ x:0,y:2.1,z:0 }, true);
     const mech = () =>
       sim.dungeon.mechanisms.find((m) => m.h.id === "frost-raptor")!;
     for (let i = 0; i < 1200 && sim.status === "driving"; i++)
