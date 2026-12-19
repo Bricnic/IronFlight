@@ -15,6 +15,7 @@ export function approach(k: Kit, t: Tour) {
   const { light, rod, box, ball, ring } = k;
   const [c, b, d] = t.theme.palette,
     w = t.theme.landscape;
+  if (t.title === "Serpent gate") return;
   const p = t.path;
   if (w === "gorge") {
     for (let i = 4; i < p.length; i += 6) {
