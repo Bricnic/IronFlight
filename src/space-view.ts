@@ -407,11 +407,11 @@ export function poseUfo(
     return;
   }
   model.beam.visible = true;
-  // Aim the beam cylinder from the saucer belly at the recorded hit point.
-  const from = new T.Vector3(x, y - 0.6, z);
-  const to = new T.Vector3(beamTo.x, beamTo.y, beamTo.z);
-  const mid = from.clone().add(to).multiplyScalar(0.5).sub(root.position);
-  model.beam.position.copy(mid);
+  // The beam is a child of the rotating saucer. Both endpoints must be local.
+  const from = new T.Vector3(0, -0.6, 0);
+  const to = new T.Vector3().copy(beamTo).sub(root.position)
+    .applyQuaternion(root.quaternion.clone().invert()).divide(root.scale);
+  model.beam.position.lerpVectors(from, to, 0.5);
   model.beam.scale.y = Math.max(0.1, from.distanceTo(to));
   model.beam.quaternion.setFromUnitVectors(
     new T.Vector3(0, 1, 0),

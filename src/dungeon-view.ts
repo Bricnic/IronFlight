@@ -2040,7 +2040,7 @@ export class DungeonView extends T.Group {
             u.pos.y,
             u.pos.z,
             u.yaw,
-            s.time < u.beamUntil ? u.beamTo : null,
+            s.time < u.beamUntil ? s.body.translation() : null,
             s.time,
           );
         continue;
