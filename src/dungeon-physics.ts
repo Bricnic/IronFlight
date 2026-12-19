@@ -301,6 +301,7 @@ type Mechanism = {
     sensors: R.Collider[];
   };
   ship?: { departedAt?: number; sailed?: number };
+  crushedAt?: number;
   spider?: {
     pos: { x: number; z: number };
     yaw: number;
@@ -458,7 +459,7 @@ export class DungeonPhysics {
       }
       for (const points of [stem, cap]) {
         const shape = R.ColliderDesc.convexHull(new Float32Array(points))!;
-        m.colliders.push(world.createCollider(shape.setTranslation(h.x, h.y ?? 0, h.z).setRotation(yawQuat()).setFriction(0.8)));
+        m.colliders.push(world.createCollider(shape.setTranslation(h.x, h.y ?? 0, h.z).setRotation(yawQuat()).setSensor(true)));
       }
     } else if (isChristmasLethal(h.kind)) {
       // Press traps keep solid side posts; the rest drive straight through
@@ -3465,6 +3466,19 @@ export class DungeonPhysics {
         continue;
       }
       if (h.kind === "ship") continue;
+      if (h.kind === "glow-mushroom") {
+        if (m.crushedAt === undefined && Math.hypot(p.x-h.x,p.z-h.z) < MUSHROOM.capRadius+6 &&
+            m.colliders.some(c => {
+              for (let i=0;i<s.body.numColliders();i++)
+                if (s.world.intersectionPair(c,s.body.collider(i))) return true;
+              return false;
+            })) {
+          m.crushedAt=s.time;
+          m.contacts++;
+          for(const c of m.colliders)c.setEnabled(false);
+        }
+        continue;
+      }
       if (h.kind === "spider") {
         this.updateSpider(m, p);
         continue;

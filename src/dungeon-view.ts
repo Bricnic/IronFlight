@@ -1985,7 +1985,14 @@ export class DungeonView extends T.Group {
         continue;
       }
       if (m.h.kind === "glow-mushroom" && m.mushroom) {
-        poseMushroom(m.mushroom, m.root, m.h, s.time, s.weather.night);
+        const crushed = s.dungeon.mechanisms.find(({h})=>h.id===m.h.id)?.crushedAt;
+        const fall = crushed===undefined ? 0 : Math.min(1, (s.time-crushed)/0.39);
+        m.root.visible=fall<1;
+        if (m.root.visible) {
+          poseMushroom(m.mushroom, m.root, m.h, s.time, s.weather.night);
+          m.root.scale.set(1+fall*0.35, 1-fall, 1+fall*0.35);
+          m.root.rotation.z=fall*1.35;
+        }
         continue;
       }
       if (m.h.kind === "cave-fairy" && m.fairy) {
