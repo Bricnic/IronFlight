@@ -85,6 +85,7 @@ export class Kit extends T.Group {
     this.sites.push(this.site);
     this.anchor = node;
     build();
+    return node;
   }
   group(
     x: number,

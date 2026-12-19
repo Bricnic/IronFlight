@@ -3,6 +3,7 @@ import { alternateLane } from "./routes";
 import { habitat } from "./habitat";
 import { approach } from "./approach";
 import { Kit } from "./kit";
+import { trailer } from "./trailer";
 import { stage } from "./actors";
 import { landmark } from "./scenery";
 import { offset, type Tour, type Frame } from "./tour";
@@ -366,12 +367,14 @@ function populate(k: Kit, tour: Tour, run: TrackRun) {
 export class TourView extends T.Group {
   private run?: TrackRun;
   private kit?: Kit;
+  private trailer?: T.Object3D;
   private water?: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>;
   update(
     run: TrackRun | undefined,
     focus: T.Vector3,
     camera: T.Vector3,
     low: boolean,
+    rotation: T.Quaternion,
   ) {
     if (run !== this.run) {
       this.kit?.dispose();
@@ -379,12 +382,14 @@ export class TourView extends T.Group {
       this.water?.material.dispose();
       this.clear();
       this.kit = undefined;
+      this.trailer = undefined;
       this.water = undefined;
       this.run = run;
       if (run?.tour) {
         const tour = run.tour;
         this.kit = new Kit();
         populate(this.kit, tour, run);
+        if (tour.scene === "delivery") this.trailer = trailer(this.kit, tour);
         this.kit.build();
         this.add(this.kit);
         const colors = waterLevel(tour.theme.landscape);
@@ -412,6 +417,11 @@ export class TourView extends T.Group {
       this.water.position.x = Math.round(focus.x / 200) * 200;
       this.water.position.z = Math.round(focus.z / 200) * 200;
       this.water.material.uniforms.time.value = run.elapsed;
+    }
+    if (this.trailer) {
+      this.trailer.position.copy(focus);
+      this.trailer.quaternion.copy(rotation);
+      this.trailer.visible = !run.awaitingRespawn && run.status !== "failed";
     }
     this.kit?.update(run.elapsed, focus, camera, low);
   }

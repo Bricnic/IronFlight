@@ -1124,6 +1124,7 @@ export class GameView {
     const presenting = this.renderer.xr.isPresenting;
     const follow = presenting ? this.xrChase : this.chase;
     const focus = debris ? new T.Vector3().copy(debris.translation()) : root;
+    const hauling = !presenting && !debris && tour?.scene === "delivery";
     if (transit) {
       this.nitro.visible = this.spray.visible = this.contactShadow.visible = false;
       if (this.truckWings) this.truckWings.visible = false;
@@ -1132,7 +1133,7 @@ export class GameView {
     const frozen = (globalThis as Record<string, unknown>).__captureFreeze;
     if (!frozen)
       follow.update(
-        focus,
+        hauling ? new T.Vector3(0,0,-2.5).applyQuaternion(q).add(focus) : focus,
         debris ? new T.Quaternion().copy(debris.rotation()) : q,
         elapsed,
         this.snapCamera || snap,
@@ -1232,7 +1233,7 @@ export class GameView {
     // Object3D.lookAt faces +Z toward the car, headsets look down -Z.
     if (presenting) this.xrRig.rotateY(Math.PI);
     this.snapCamera = false;
-    this.tourView.update(s.trackRun,root,this.camera.position,this.simpleMaterials);
+    this.tourView.update(s.trackRun,root,this.camera.position,this.simpleMaterials,q);
     this.officialCourse.fadeGhosts(this.camera);
     for (const models of [this.officialCourse, this.comic, this.dungeon, this.fairground, this.resizedPrefabs, this.props, this.looseBlocks, this.fragileIce]) configureShadowSurfaces(models);
     const prefabs = s.courseTrack?.custom?.prefabs ?? (s.courseTrack?.goldStars ?? []).map(p => ({ ...p, kind: "gold-star" }));

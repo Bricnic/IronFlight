@@ -81,3 +81,19 @@ it("rewards a clean pass without carrying the reward to the next tick", () => {
   expect(tour.reward).toBeUndefined();
   expect(tour.cleared).toBe(1);
 });
+
+it("loads harvested crates independently of the cart race and rewards the full delivery", () => {
+  const tour = Tour.forTrack(
+    officialTracks.find((t) => t.id === "custom:harvest-haul")!,
+  )!;
+  const crates = tour.events.filter((e) => e.asset === "crate");
+  expect(crates).toHaveLength(2);
+  for (const [i, e] of crates.entries()) {
+    const t = 1 + i * 12;
+    const x = movement(e, t)[0];
+    tour.streak = 0;
+    tour.step(offset(e.pose, x, 0, -1), offset(e.pose, x, 0, 1), t);
+    expect(tour.message).toBe(i ? "FULL LOAD + SHIELD" : "LOADED 1 / 2");
+    expect(tour.shield).toBe(i === 1);
+  }
+});

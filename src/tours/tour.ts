@@ -229,6 +229,15 @@ export class Tour {
             : danger
               ? "IMPACT"
               : "MISSED";
+      if (this.scene === "delivery" && e.asset === "crate") {
+        const cargo = this.events.filter((t) => t.asset === "crate");
+        const load = cargo.filter((t) => t.success).length;
+        if (success) this.message = "LOADED " + load + " / " + cargo.length;
+        if (load === cargo.length) {
+          this.shield = true;
+          this.message = "FULL LOAD + SHIELD";
+        }
+      }
       this.until = time + 1.35;
     }
   }
