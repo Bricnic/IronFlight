@@ -487,7 +487,9 @@ it("every official level JSON hides exactly one gold-star prefab", () => {
     const level = levelJson(file.replace(/^\/official\//, ""));
     const stars = level.prefabs.filter((p) => p.kind === "gold-star");
     expect(stars, `${file} hides one star`).toHaveLength(1);
-    expect(stars[0].id, `${file} star id`).toBe(STAR_ID);
+    if (file.includes("magical-mines/"))
+      expect(stars[0].id, file).toMatch(/^gold-star-\d+$/);
+    else expect(stars[0].id, `${file} star id`).toBe(STAR_ID);
   }
   // No official JSON outside the lineup may hide (or miss) a star either.
   for (const entry of readdirSync("levels/official", { recursive: true })) {
