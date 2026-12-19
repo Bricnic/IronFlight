@@ -175,23 +175,21 @@ it("Bouncy House gates trigger in order at track height", () => {
     sim.startTrack(id);
     // Teleport before each gate, face through its plane, check progress.
     // Throttle follows the nose, so each leg sets its heading first.
-    const legs = [
-      { from: { x: 0, z: 114 }, yaw: 0 },
-      { from: { x: 18, z: 120 }, yaw: Math.PI / 2 },
-      { from: { x: 24, z: 6 }, yaw: Math.PI },
-      { from: { x: 42, z: 0 }, yaw: Math.PI / 2 },
-      { from: { x: 48, z: 114 }, yaw: 0 },
-      { from: { x: 66, z: 120 }, yaw: Math.PI / 2 },
-      { from: { x: 72, z: 6 }, yaw: Math.PI },
-    ];
-    legs.forEach((leg, i) => {
-      sim.body.setTranslation({ x: leg.from.x, y: 15, z: leg.from.z }, true);
+    const gates = sim.trackRun!.track.checkpoints;
+    expect(gates).toHaveLength(4);
+    gates.forEach((gate, i) => {
+      sim.body.setTranslation({
+        x: gate.x - gate.nx * 5,
+        y: gate.y,
+        z: gate.z - gate.nz * 5,
+      }, true);
       const q = new Quaternion().setFromAxisAngle(
         new Vector3(0, 1, 0),
-        leg.yaw,
+        Math.atan2(gate.nx, gate.nz),
       );
       sim.body.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }, true);
       sim.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      sim.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
       for (let s = 0; s < 120; s++) sim.step({ throttle: 1 });
       expect(sim.trackRun!.checkpoint, `gate ${i}`).toBe(i + 1);
     });
@@ -212,10 +210,12 @@ it("birthday candles stand undisturbed for 30s on every birthday track", () => {
     try {
       sim.startTrack(id);
       for (let i = 0; i < 3600; i++) sim.step({});
-      const candles = sim.dungeon.mechanisms.filter(
-        (m) => m.h.kind === "birthday-candle",
-      );
-      expect(candles.length).toBeGreaterThan(0);
+      const candles = [sim, ...sim.resizedPrefabs.map(p => p.sim)]
+        .flatMap(s => s.dungeon.mechanisms)
+        .filter(m => m.h.kind === "birthday-candle");
+      const placed = sim.trackRun!.track.custom!.prefabs.filter(p => p.kind === "birthday-candle");
+      expect(placed.length, id).toBeGreaterThan(0);
+      expect(candles, id).toHaveLength(placed.length);
       for (const m of candles) {
         const q = m.body!.rotation();
         const upY = 1 - 2 * (q.x * q.x + q.z * q.z);
