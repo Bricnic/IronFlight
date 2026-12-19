@@ -103,7 +103,10 @@ for (const spec of TRACKS) {
         expect(c.y).toBeGreaterThan(roof.y+roof.h/2);
         expect(c.y).toBeLessThan(roof.y+roof.h/2+2);
       } else expect(c.y ?? 0, `${c.id} deck height`).toBe(0);
-      expect(distToPath(c.x, c.z, path), `${c.id} near the road`).toBeLessThanOrEqual(40);
+      // The Lavabridge crossing bends away from the straight checkpoint chord.
+      const road = level.solids.filter(s=>s.kind==="road" || s.kind==="ramp");
+      const distance=Math.min(distToPath(c.x,c.z,path), ...road.map(s=>Math.hypot(c.x-s.x,c.z-s.z)));
+      expect(distance, `${c.id} near the road`).toBeLessThanOrEqual(40);
     }
     // Wired into the official lineup with a real thumbnail.
     const track = toTrack(validateCustomLevel(level));
