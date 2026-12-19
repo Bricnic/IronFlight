@@ -5,48 +5,48 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:birthday-table-loop": [247.65, 1.95, -58.4], // inside the fifth gift crusher's strike zone
   "custom:bouncy-house": [30, 15.9, 57], // Edge of the raised bounce lane
   "custom:gumdrop-meadows": [-157, 9.9, -29], // Fourth plank above the snap jaws
-  "custom:lollipop-loop": [-36.5, 1.93, -64.3], // pop pendulum
-  "custom:peppermint-pass": [-12.3, 1.94, -3.95], // mint press
-  "custom:chocolate-chasm": [-98.68, 1.94, -19.16], // cocoa tide
-  "custom:sugar-rush-summit": [-86.5, 1.94, -26.05], // mint press
+  "custom:lollipop-loop": [38.054, 1.9, -24.17], // Narrow blast lane
+  "custom:peppermint-pass": [-21.5, 8.9, 26], // Plank bridge over explosives
+  "custom:chocolate-chasm": [-45.892, 1.9, -22.109], // Narrow blast lane
+  "custom:sugar-rush-summit": [-84.2, 1.9, -56], // Staggered nitro chicane
   "custom:sweet-celebrations-dream": [-38.57, 5.9, 194.43], // frosting ramp TNT
 
   // Winter Wonderland
-  "custom:tinsel-town": [-30.91, 1.9, -33.52], // bauble sweep
-  "custom:mistletoe-mile": [-23.95, 1.95, 57.9], // timber press
+  "custom:tinsel-town": [-173.5, 7.4, -34], // Jump onto the lone plank
+  "custom:mistletoe-mile": [-226.961, 1.9, -82.1], // Narrow blast lane
   "custom:nutcracker-run": [-160.33, 1.95, 7.92], // ice tide
   "custom:sleigh-bell-sprint": [-143.55, 1.95, -10], // sled sweep
   "custom:north-pole-summit": [-62.5, 1.9, -41.5], // Breakable ice on the third lake
-  "custom:winter-wonderland-dream": [-1.07, 1.9, 336.72], // chair dive
+  "custom:winter-wonderland-dream": [-31.697, 1.9, 259.349], // Narrow blast lane
 
   // Spooky Places
-  "custom:dungeon": [132.9, 1.9, -2.97], // axe pendulum
+  "custom:dungeon": [-66, 1.9, -195], // Narrow blast lane
   "haunted-hollow": [-24, 1.9, -58], // Intercept the west ghost on the way to the first stone
-  "custom:spider-hollow": [54.95, 1.95, 79.44], // spider drop
-  "custom:mystic-caverns": [136.67, 5.27, 68.49], // eyes sweep
+  "custom:spider-hollow": [14.803, 1.9, 68.9], // Staggered nitro chicane
+  "custom:mystic-caverns": [36.399, 1.9, -41.099], // Staggered nitro chicane
   "custom:firefly-grotto": [82, 8.14, 62], // Collapsing plank above the rift
-  "custom:lavabridge-abyss": [-118.18, 1.9, -112.52], // moth dive
-  "custom:spooky-places-dream": [-0.45, 1.95, 111.94], // spirit sweep
+  "custom:lavabridge-abyss": [-129.377, 1.9, -102.308], // Narrow blast lane
+  "custom:spooky-places-dream": [21, 1.9, 15.3], // Staggered nitro chicane
 
   // Toybox Adventures
   "custom:block-party": [3.95, 10.9, -9.5], // brick press
-  "custom:toybox-road": [-12.1, 1.93, 69.88], // clip press
-  "custom:tabletop-brawl": [95.74, 1.9, -101.12], // toycar sweep
+  "custom:toybox-road": [-4.666, 1.9, 39.365], // Staggered nitro chicane
+  "custom:tabletop-brawl": [82.388, 7.4, -131.537], // Jump onto the lone plank
   "custom:fireside-sonata": [25, 32.5, 34], // Scissors
   "custom:booster-gap": [5, 34.5, 65], // Outside of gap launch
-  "custom:rock-and-roll": [136.52, 1.95, 63.45], // marble sweep
-  "custom:screwball-run": [-5.25, 1.95, 265], // mail rise
+  "custom:rock-and-roll": [52.049, 8.9, 20.799], // Plank bridge over explosives
+  "custom:screwball-run": [38, 7.4, 220], // Jump onto the lone plank
   "custom:jurassic-junction": [40.51, 11.58, -42.28], // tile drop
   "custom:emberfall-causeway": [96, 16.33, -42.1], // dragon dive
   "custom:chompworks": [-37.3, 10.9, 41.35], // toycar sweep
   "custom:bogglegook": [64.4, 10.98, 211.68], // tooth rise
-  "custom:toybox-adventures-dream": [5.06, 1.95, 62.49], // domino pendulum
+  "custom:toybox-adventures-dream": [-21, 7.4, 29.3], // Jump onto the lone plank
 
   // Stunt Parks
   "triple-loop": [4.45, 1.9, 213], // First dragon jet
-  "custom:fairground": [-205, 1.9, -140], // Inside the bumper car arena
-  "custom:ring-chase": [118.5, 1.9, -60], // East ghost
-  "custom:stunt-parks-dream": [-0.23, 1.95, 124.19], // chair pendulum
+  "custom:fairground": [-215.169, 7.4, -20.599], // Jump onto the lone plank
+  "custom:ring-chase": [101.671, 1.9, -88.424], // Narrow blast lane
+  "custom:stunt-parks-dream": [-25.326, 1.9, 89.703], // Narrow blast lane
 
   // Industrial Mayhem
   "foundry-run": [21.45, 1.93, 71.3], // pour tide
@@ -55,51 +55,51 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:amber-undertow": [-41.25, 11.9, 13.3], // steam rise
   "custom:evil-tube-run": [300.58, 10.9, -11.43], // rubble drop
   "custom:slime-surge": [9, 10.9, 41], // Crater jump beside the landing wall
-  "custom:volcano-loop": [78.28, 1.9, 91.48], // fire rise
+  "custom:volcano-loop": [86.576, 1.9, 105.05], // Narrow blast lane
   "skyline-circuit": [74.53, 1.93, 42.08], // jet dive
   "scrapyard-sweep": [51.36, 1.9, 5.29], // magnet pendulum
-  "custom:shipyard": [-56.86, 1.94, 117.76], // rope press
-  "custom:industrial-mayhem-dream": [-6.31, 1.95, 61.69], // crane pendulum
+  "custom:shipyard": [37, 1.9, 139], // Narrow blast lane
+  "custom:industrial-mayhem-dream": [21, 8.9, 22.2], // Plank bridge over explosives
 
   // Outdoor Adventures
   "canyon-plunge": [-5.25, 23.92, 759.8], // rock drop
   "sky-slide": [65.25, 44.2, 773.6], // ice rise
-  "custom:sharkbite-run": [8.5, 1.93, 48.23], // shark chase
-  "custom:outdoor-adventures-dream": [50.03, 1.9, 367.5], // wave dive
+  "custom:sharkbite-run": [4.682, 1.9, 22.177], // Narrow blast lane
+  "custom:outdoor-adventures-dream": [62.492, 1.9, 413.093], // Narrow blast lane
 
   // Space
-  "custom:airlock-approach": [3.95, 1.95, 40.9], // airlock press
-  "custom:station-ring": [-29.73, 1.95, 167.05], // ufo chase
-  "custom:solar-array": [6.3, 1.95, 48.1], // panel guard
-  "custom:reactor-core": [-25.43, 1.95, 208.28], // beam press
-  "custom:docking-bay": [5.25, 1.95, 76.3], // rocket drop
-  "custom:crater-field": [-5.25, 1.95, 34], // meteor drop
-  "custom:meteor-storm": [86.05, 1.9, 200.03], // meteor rise
-  "custom:space-dream": [-10.74, 1.9, 96.43], // dish pendulum
+  "custom:airlock-approach": [21, 1.9, 1.2], // Staggered nitro chicane
+  "custom:station-ring": [-41.745, 7.4, 178.442], // Jump onto the lone plank
+  "custom:solar-array": [-21, 1.9, 15.3], // Narrow blast lane
+  "custom:reactor-core": [38, 1.9, 184], // Staggered nitro chicane
+  "custom:docking-bay": [-29.126, 1.9, 116.407], // Narrow blast lane
+  "custom:crater-field": [21, 1.9, 1.2], // Staggered nitro chicane
+  "custom:meteor-storm": [46.383, 7.4, 205.568], // Jump onto the lone plank
+  "custom:space-dream": [21.837, 1.9, 149.566], // Narrow blast lane
 
   // Hot Cauldron
   "custom:hot-heels": [-4.5, 5.92, 50], // Left edge of first uphill burner
   "custom:peak-danger": [23.3, 88.15, 218], // Mountainside over lava
-  "custom:figure-eight-inferno": [67.77, 1.93, 35.71], // flame press
-  "custom:double-serpent": [5.01, 1.93, 23.63], // flame rise
+  "custom:figure-eight-inferno": [85, 1.9, 66], // Staggered nitro chicane
+  "custom:double-serpent": [12.541, 7.4, -22.914], // Jump onto the lone plank
   "custom:spiral-ascent": [-28, 26.9, -44], // Inside lip of the spiral
-  "custom:caldera-rim": [-11.89, 1.93, -56.48], // spire guard
-  "custom:ember-falls": [-127.52, 1.93, -3.29], // fire press
-  "custom:hot-cauldron-dream": [-1.82, 1.93, 42.59], // plume rise
+  "custom:caldera-rim": [-15.017, 8.9, -83.468], // Plank bridge over explosives
+  "custom:ember-falls": [-137.259, 1.9, -37.831], // Narrow blast lane
+  "custom:hot-cauldron-dream": [29.985, 1.9, -1.473], // Staggered nitro chicane
 
   // Lost Temple Expedition
-  "custom:jungle-gate-run": [-3.32, 1.95, 142.2], // spirit chase
-  "custom:boulder-alley": [2.42, 1.95, 166.33], // rubble drop
-  "custom:quicksand-crossing": [6.45, 1.95, 62], // sand tide
-  "custom:sunken-shrine": [103.61, 1.95, 153.54], // wave tide
-  "custom:lost-temple-expedition-dream": [-20, 1.9, 211], // Boulder runout
+  "custom:jungle-gate-run": [-70.8, 7.4, 169], // Jump onto the lone plank
+  "custom:boulder-alley": [21, 1.9, 1.2], // Narrow blast lane
+  "custom:quicksand-crossing": [-26, 8.9, 36.4], // Plank bridge over explosives
+  "custom:sunken-shrine": [196.38, 1.9, 202.563], // Narrow blast lane
+  "custom:lost-temple-expedition-dream": [21.937, 1.9, 149.566], // Staggered nitro chicane
 
   // Wild West Frontier
-  "custom:canyon-dust-run": [7.07, 1.95, 47.91], // crossing
-  "custom:gold-mine-gauntlet": [63.65, 1.95, 164.71], // rubble drop
-  "custom:train-crossing": [3.95, 1.95, 174.4], // rail press
-  "custom:desperado-ridge": [-3.95, 1.95, 207.9], // rail press
-  "custom:wild-west-frontier-dream": [5.33, 1.95, 63.01], // crossing
+  "custom:canyon-dust-run": [21, 7.4, 8.3], // Jump onto the lone plank
+  "custom:gold-mine-gauntlet": [60.104, 1.9, 180.247], // Narrow blast lane
+  "custom:train-crossing": [21, 8.9, 176.9], // Plank bridge over explosives
+  "custom:desperado-ridge": [-33.967, 1.9, 235.345], // Narrow blast lane
+  "custom:wild-west-frontier-dream": [21, 1.9, 29.4], // Staggered nitro chicane
 
   // Buccaneer Bay
   "custom:palm-shore-sprint": [-5.23, 1.95, 141.56], // wave tide
@@ -116,90 +116,90 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:cloud-kingdom-dream": [9.6, 1.95, 332.77], // bolt drop
 
   // Medieval Kingdom
-  "custom:castle-gate-sprint": [7.49, 1.95, 47.48], // cart sweep
-  "custom:catapult-field": [6.71, 1.95, 164.84], // sling pendulum
-  "custom:dragon-pass": [-4.51, 1.95, 182.31], // ember tide
-  "custom:drawbridge-keep": [-3.95, 1.95, 69.2], // bridge press
-  "custom:medieval-kingdom-dream": [-1.07, 1.9, 336.72], // dragon dive
+  "custom:castle-gate-sprint": [-21, 7.4, 8.3], // Jump onto the lone plank
+  "custom:catapult-field": [-23.057, 1.9, 119.353], // Narrow blast lane
+  "custom:dragon-pass": [22.674, 8.9, 176.359], // Plank bridge over explosives
+  "custom:drawbridge-keep": [21, 1.9, 36.4], // Narrow blast lane
+  "custom:medieval-kingdom-dream": [2.156, 1.9, 360.931], // Staggered nitro chicane
 
   // Neon City
-  "custom:synthwave-strip": [-4.62, 1.95, 48.43], // sign pendulum
-  "custom:laser-grid-lockdown": [-5.75, 1.95, 169.15], // beam press
-  "custom:rooftop-run": [90.15, 1.95, 153.48], // wind tide
-  "custom:midnight-overdrive": [4.45, 1.95, 69.2], // beam chase
-  "custom:neon-city-dream": [9.52, 1.9, 331.03], // sign dive
+  "custom:synthwave-strip": [21, 7.4, 8.3], // Jump onto the lone plank
+  "custom:laser-grid-lockdown": [20.136, 1.9, 175.067], // Narrow blast lane
+  "custom:rooftop-run": [92.827, 8.9, 127.901], // Plank bridge over explosives
+  "custom:midnight-overdrive": [-21, 1.9, 1.2], // Narrow blast lane
+  "custom:neon-city-dream": [62.667, 1.9, 412.913], // Staggered nitro chicane
 
   // Sakura Springs
-  "custom:blossom-boulevard": [5.25, 1.95, 41.1], // fish rise
-  "custom:torii-turnpike": [81.76, 1.95, 155.82], // beam press
-  "custom:koi-pond-crossing": [-84.25, 1.95, 157.81], // fish rise
-  "custom:lantern-alley": [-25.8, 1.95, 160.11], // lamp press
-  "custom:petal-storm-pass": [-33.76, 1.95, 144.65], // wind tide
-  "custom:summit-shrine-run": [-6.45, 1.95, 41], // drum sweep
-  "custom:sakura-springs-dream": [4, 1.95, 250], // koi
+  "custom:blossom-boulevard": [26, 7.4, 15.3], // Jump onto the lone plank
+  "custom:torii-turnpike": [151.174, 1.9, 145.799], // Narrow blast lane
+  "custom:koi-pond-crossing": [-25.487, 8.9, 105.692], // Plank bridge over explosives
+  "custom:lantern-alley": [-2.918, 1.9, 138.357], // Narrow blast lane
+  "custom:petal-storm-pass": [0.391, 1.9, 184.535], // Staggered nitro chicane
+  "custom:summit-shrine-run": [26, 7.4, 15.3], // Jump onto the lone plank
+  "custom:sakura-springs-dream": [-18.18, 1.9, 222.363], // Narrow blast lane
 
   // Farm Frenzy
-  "custom:barnyard-dash": [41.01, 1.95, 195.97], // hay guard
-  "custom:corn-maze-chase": [8.65, 1.9, 60], // Windmill sweep
-  "custom:mud-pit-run": [-6.45, 1.95, 31.3], // mud tide
-  "custom:windmill-way": [-32.56, 1.95, 141.62], // fork press
+  "custom:barnyard-dash": [34.892, 8.9, 35.642], // Plank bridge over explosives
+  "custom:corn-maze-chase": [-29.498, 1.9, 117.201], // Narrow blast lane
+  "custom:mud-pit-run": [21, 1.9, 13.3], // Staggered nitro chicane
+  "custom:windmill-way": [-43.94, 7.4, 123.918], // Jump onto the lone plank
   "custom:harvest-haul": [4, 1.95, 110], // pitchfork
-  "custom:silo-summit-sprint": [-4.2, 1.95, 50.7], // fork press
-  "custom:farm-frenzy-dream": [-11.52, 1.9, 125.93], // mill pendulum
+  "custom:silo-summit-sprint": [-31.867, 8.9, 41.307], // Plank bridge over explosives
+  "custom:farm-frenzy-dream": [20.137, 1.9, 142.766], // Narrow blast lane
 
   // Underwater Kingdom
-  "custom:coral-causeway": [3.75, 1.95, 34.16], // clam press
-  "custom:electric-eel-alley": [-61.3, 1.95, 156.86], // bolt press
-  "custom:sunken-palace": [5.25, 1.95, 55.1], // column drop
-  "custom:tidal-trench": [-27.35, 1.95, 160.46], // vent rise
+  "custom:coral-causeway": [-26, 1.9, 15.3], // Staggered nitro chicane
+  "custom:electric-eel-alley": [13.414, 7.4, 135.11], // Jump onto the lone plank
+  "custom:sunken-palace": [-21, 1.9, 15.3], // Narrow blast lane
+  "custom:tidal-trench": [-44.793, 8.9, 123.444], // Plank bridge over explosives
   "custom:abyssal-descent": [5.2, 7.3, 69.2], // Jump at the sweeping arm
-  "custom:leviathan-lair": [32.36, 1.95, 140.27], // wave rise
-  "custom:underwater-kingdom-dream": [8.51, 1.9, 352.26], // shoal dive
+  "custom:leviathan-lair": [61.1, 1.9, 178.5], // Staggered nitro chicane
+  "custom:underwater-kingdom-dream": [63.537, 7.4, 413.838], // Jump onto the lone plank
 
   // Insect Kingdom
-  "custom:backyard-blitz": [-1.19, 1.95, 49.82], // hose sweep
-  "custom:ant-colony-assault": [9.54, 1.9, 61.72], // ant sweep
-  "custom:lily-pad-leap": [4, 1.9, 70], // centipede
-  "custom:honeycomb-havoc": [17.6, 1.95, 129.54], // honey tide
-  "custom:mantis-meadow": [-22.46, 1.95, 147.12], // mantis sweep
-  "custom:firefly-hollow": [-37.35, 1.95, 154.3], // worm chase
-  "custom:insect-kingdom-dream": [38.29, 1.95, 359.8], // bee dive
+  "custom:backyard-blitz": [34.802, 1.9, 35.456], // Narrow blast lane
+  "custom:ant-colony-assault": [23.787, 8.9, 65.244], // Plank bridge over explosives
+  "custom:lily-pad-leap": [21, 1.9, 15.3], // Narrow blast lane
+  "custom:honeycomb-havoc": [-29.482, 1.9, 50.643], // Staggered nitro chicane
+  "custom:mantis-meadow": [-4.1, 7.4, 182.9], // Jump onto the lone plank
+  "custom:firefly-hollow": [-61.1, 1.9, 178.5], // Narrow blast lane
+  "custom:insect-kingdom-dream": [48.271, 8.9, 425.655], // Plank bridge over explosives
 
   // Clockwork Kingdom
-  "custom:gearshift": [14.06, 1.9, 58.33], // gear rise
-  "custom:pendulum-panic": [53.38, 1.95, 167.13], // weight pendulum
-  "custom:piston-passage": [98.76, 1.95, 153.84], // oil tide
-  "custom:against-the-clock": [36.65, 1.95, 146.64], // hand sweep
+  "custom:gearshift": [-26, 1.9, 8.3], // Narrow blast lane
+  "custom:pendulum-panic": [30.589, 1.9, 118.532], // Staggered nitro chicane
+  "custom:piston-passage": [156.645, 7.4, 158.531], // Jump onto the lone plank
+  "custom:against-the-clock": [52.557, 1.9, 130.056], // Narrow blast lane
   "custom:midnight-mechanism": [-5.1, 6.5, 62.2], // Bell jump over the gap
-  "custom:mainspring-mile": [-33.18, 1.95, 171.04], // spring rise
-  "custom:clockwork-kingdom-dream": [4.03, 1.95, 71.17], // gear pendulum
+  "custom:mainspring-mile": [-61.1, 1.9, 178.5], // Narrow blast lane
+  "custom:clockwork-kingdom-dream": [17.229, 1.9, 88.278], // Staggered nitro chicane
 
   // Kitchen Catastrophe
-  "custom:countertop-chaos": [13.62, 1.9, 148.56], // pin sweep
-  "custom:blender-bend": [-105.3, 1.9, 143.33], // fruit drop
-  "custom:sink-or-swim": [-85.68, 1.95, 164.25], // faucet press
-  "custom:toaster-takeoff": [14.71, 1.9, 67.56], // toast rise
-  "custom:stovetop-sprint": [-20.5, 1.9, 140.89], // pan pendulum
-  "custom:the-final-course": [-45.13, 1.9, 121.85], // plate guard
-  "custom:kitchen-catastrophe-dream": [-11.04, 1.9, 96.4], // apple dive
+  "custom:countertop-chaos": [31.853, 1.9, 153.53], // Narrow blast lane
+  "custom:blender-bend": [19.747, 8.9, 122.396], // Plank bridge over explosives
+  "custom:sink-or-swim": [-145.534, 1.9, 162.243], // Narrow blast lane
+  "custom:toaster-takeoff": [28.553, 1.9, 75.151], // Staggered nitro chicane
+  "custom:stovetop-sprint": [-56.1, 7.4, 182.9], // Jump onto the lone plank
+  "custom:the-final-course": [-21.237, 1.9, 151.835], // Narrow blast lane
+  "custom:kitchen-catastrophe-dream": [26, 8.9, 22.4], // Plank bridge over explosives
 
   // Digital Dimension
-  "custom:circuit-breaker": [-13.16, 1.9, 59.12], // beam press
-  "custom:memory-leak": [-81.87, 1.9, 145.74], // bit sweep
-  "custom:firewall-frenzy": [-56.81, 1.95, 140.94], // beam press
-  "custom:corrupted-sector": [-7.95, 1.95, 39.27], // rack guard
-  "custom:fatal-exception": [-37.55, 1.95, 159.02], // glitch chase
-  "custom:kernel-panic": [-3.97, 1.95, 62.03], // spark chase
-  "custom:digital-dimension-dream": [17, 1.9, 318], // Inside the glitch mortar blast, clear of the fence
+  "custom:circuit-breaker": [26, 1.9, 15.3], // Narrow blast lane
+  "custom:memory-leak": [13.619, 1.9, 134.788], // Staggered nitro chicane
+  "custom:firewall-frenzy": [-7.276, 7.4, 154.143], // Jump onto the lone plank
+  "custom:corrupted-sector": [-21, 1.9, 15.3], // Narrow blast lane
+  "custom:fatal-exception": [5.89, 8.9, 176.741], // Plank bridge over explosives
+  "custom:kernel-panic": [12.178, 1.9, 124.303], // Narrow blast lane
+  "custom:digital-dimension-dream": [63.437, 1.9, 413.938], // Staggered nitro chicane
 
   // Egyptian Empire
-  "custom:pharaohs-freeway": [-7.76, 1.95, 147.97], // slab press
-  "custom:scarab-sprint": [49.14, 1.95, 167.46], // beetle chase
+  "custom:pharaohs-freeway": [-26, 7.4, 15.3], // Jump onto the lone plank
+  "custom:scarab-sprint": [-13.619, 1.9, 134.788], // Narrow blast lane
   "custom:pyramid-panic": [-37.1, 1.9, 87], // Half a truck length short of waking the first mummy
   "custom:curse-of-anubis": [-40.1, 1.9, 27], // First mummy hall
-  "custom:tomb-of-the-sun": [31.44, 1.95, 179.22], // mirror pendulum
-  "custom:sphinx-sprint": [44.71, 1.95, 129.01], // paw drop
-  "custom:egyptian-empire-dream": [-1.92, 1.95, 83.83], // step rise
+  "custom:tomb-of-the-sun": [-0.657, 1.9, 188.794], // Staggered nitro chicane
+  "custom:sphinx-sprint": [21.449, 7.4, 140.553], // Jump onto the lone plank
+  "custom:egyptian-empire-dream": [-17.229, 1.9, 88.278], // Narrow blast lane
 
   // Magical Mines
   "custom:claim-jumper": [402, -0.15, 548.02], // low-hazard-18--10-6

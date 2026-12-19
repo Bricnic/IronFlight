@@ -801,7 +801,21 @@
       "kind": "barrel",
       "x": -4,
       "z": 620
-    }
+    },
+    {"id": "bonus-charge-0", "kind": "nitro-barrel", "x": -21.01946, "z": 204.55918, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-1", "kind": "nitro-barrel", "x": -11.63318, "z": 205.56486, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-2", "kind": "tnt-pile", "x": -22.14445, "z": 210.27184, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-3", "kind": "nitro-barrel", "x": -12.43999, "z": 211.31161, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-4", "kind": "nitro-barrel", "x": -21.87741, "z": 216.13365, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-5", "kind": "tnt-pile", "x": -12.55079, "z": 217.13294, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-6", "kind": "nitro-barrel", "x": -22.30638, "z": 221.92089, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-7", "kind": "nitro-barrel", "x": -14.05362, "z": 222.80511, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-8", "kind": "tnt-pile", "x": -23.80921, "z": 227.59306, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-9", "kind": "nitro-barrel", "x": -14.48259, "z": 228.59235, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-10", "kind": "nitro-barrel", "x": -23.92001, "z": 233.41439, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-11", "kind": "tnt-pile", "x": -14.21555, "z": 234.45416, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-12", "kind": "nitro-barrel", "x": -24.72682, "z": 239.16114, "yaw": -0.106736, "y": 0},
+    {"id": "bonus-charge-13", "kind": "nitro-barrel", "x": -15.34054, "z": 240.16682, "yaw": -0.106736, "y": 0}
   ],
   "medals": {
     "gold": 87,

@@ -583,7 +583,21 @@
       "kind": "sign",
       "x": -2,
       "z": 360
-    }
+    },
+    {"id": "bonus-charge-0", "kind": "nitro-barrel", "x": 16.28, "z": 19, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-1", "kind": "tnt-pile", "x": 26.42, "z": 19, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-2", "kind": "nitro-barrel", "x": 16.47, "z": 24.8, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-3", "kind": "nitro-barrel", "x": 25.53, "z": 24.8, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-4", "kind": "tnt-pile", "x": 15.96, "z": 30.6, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-5", "kind": "nitro-barrel", "x": 25.34, "z": 30.6, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-6", "kind": "nitro-barrel", "x": 16.85, "z": 36.4, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-7", "kind": "nitro-barrel", "x": 25.15, "z": 36.4, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-8", "kind": "nitro-barrel", "x": 16.66, "z": 42.2, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-9", "kind": "nitro-barrel", "x": 25.34, "z": 42.2, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-10", "kind": "tnt-pile", "x": 15.77, "z": 48, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-11", "kind": "nitro-barrel", "x": 25.53, "z": 48, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-12", "kind": "nitro-barrel", "x": 16.28, "z": 53.8, "yaw": 0, "y": 0},
+    {"id": "bonus-charge-13", "kind": "tnt-pile", "x": 26.42, "z": 53.8, "yaw": 0, "y": 0}
   ],
   "medals": {
     "gold": 65,

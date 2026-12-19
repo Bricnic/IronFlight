@@ -1052,7 +1052,9 @@
       "d": 2,
       "color": 9075302,
       "texture": "toy_table_wood"
-    }
+    },
+    {"id": "bonus-up", "kind": "ramp", "x": 21.30888, "z": 100.52949, "y": 3.28887279871615, "yaw": -0.071307, "angle": -0.35299038782691045, "w": 7.5, "h": 0.45, "d": 20.248456731316587, "color": 16569719, "texture": "toy_table_wood"},
+    {"id": "bonus-down", "kind": "ramp", "x": 18.18512, "z": 144.26251, "y": 3.28887279871615, "yaw": -0.071307, "angle": 0.35299038782691045, "w": 7.5, "h": 0.45, "d": 20.248456731316587, "color": 16569719, "texture": "toy_table_wood"}
   ],
   "prefabs": [
     {
@@ -1183,7 +1185,27 @@
       "kind": "barrel",
       "x": -140,
       "z": 160
-    }
+    },
+    {"id": "bonus-board-0", "kind": "rickety-plank", "x": 20.45947, "z": 112.42141, "y": 6.98, "yaw": -0.071307},
+    {"id": "bonus-board-1", "kind": "rickety-plank", "x": 20.10323, "z": 117.40871, "y": 6.98, "yaw": -0.071307},
+    {"id": "bonus-board-2", "kind": "rickety-plank", "x": 19.747, "z": 122.396, "y": 6.98, "yaw": -0.071307},
+    {"id": "bonus-board-3", "kind": "rickety-plank", "x": 19.39077, "z": 127.38329, "y": 6.98, "yaw": -0.071307},
+    {"id": "bonus-board-4", "kind": "rickety-plank", "x": 19.03453, "z": 132.37059, "y": 6.98, "yaw": -0.071307},
+    {"id": "bonus-charge-5", "kind": "nitro-barrel", "x": 15.9709, "z": 112.1008, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-6", "kind": "nitro-barrel", "x": 20.45947, "z": 112.42141, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-7", "kind": "nitro-barrel", "x": 24.94803, "z": 112.74202, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-8", "kind": "tnt-pile", "x": 15.61467, "z": 117.0881, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-9", "kind": "nitro-barrel", "x": 20.10323, "z": 117.40871, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-10", "kind": "tnt-pile", "x": 24.5918, "z": 117.72932, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-11", "kind": "nitro-barrel", "x": 15.25844, "z": 122.07539, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-12", "kind": "nitro-barrel", "x": 19.747, "z": 122.396, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-13", "kind": "nitro-barrel", "x": 24.23556, "z": 122.71661, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-14", "kind": "tnt-pile", "x": 14.9022, "z": 127.06268, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-15", "kind": "nitro-barrel", "x": 19.39077, "z": 127.38329, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-16", "kind": "tnt-pile", "x": 23.87933, "z": 127.7039, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-17", "kind": "nitro-barrel", "x": 14.54597, "z": 132.04998, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-18", "kind": "nitro-barrel", "x": 19.03453, "z": 132.37059, "yaw": -0.071307, "y": 0},
+    {"id": "bonus-charge-19", "kind": "nitro-barrel", "x": 23.5231, "z": 132.6912, "yaw": -0.071307, "y": 0}
   ],
   "medals": {
     "gold": 79,
