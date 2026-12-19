@@ -284,6 +284,10 @@ const ivory = 0xffefdc,
   wood = 0x623526;
 function populate(k: Kit, tour: Tour, run: TrackRun) {
   if (run.track.id === "haunted-hollow") return;
+  if (run.track.id==="custom:fairground" || run.track.id==="custom:ring-chase"){
+    // Authored rides and collectible rings are the navigation markers here.
+    return;
+  }
   if (run.track.legacy) {
     for(const side of [-1,1]){
       for(let z=-95;z<=115;z+=30)k.at({x:65*side,y:0,z,yaw:0},()=>{
