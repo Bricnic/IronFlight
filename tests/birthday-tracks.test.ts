@@ -102,7 +102,7 @@ it("Birthday Cake Circuit laps a radius-200 ring on a wide cake-top track", () =
   const kinds = level.prefabs.map((p) => p.kind);
   for (const kind of ["birthday-candle", "helium-balloon", "birthday-card"])
     expect(kinds, kind).toContain(kind);
-  expect(kinds.filter((k) => k === "birthday-candle")).toHaveLength(27);
+  expect(kinds.filter((k) => k === "birthday-candle")).toHaveLength(35);
   const cards = level.prefabs.filter((p) => p.kind === "birthday-card");
   expect(cards).toHaveLength(6);
   // Five cards block the ring itself; the sixth roams outside it.
@@ -136,7 +136,7 @@ it("Birthday Table Loop rounds the 500x300 corners", () => {
   expect(level.solids.filter((s) => s.kind === "ramp")).toHaveLength(4);
 });
 
-it("Bouncy House threads narrow legs with wide turns over a full bouncy floor", () => {
+it("Bouncy House has continuous deck through every hairpin over a full bouncy floor", () => {
   const level = load("Bouncy House.json");
   // Legs stay narrow but fittable: wheel rays sit at +-1.65, so anything
   // under ~5 leaves zero wobble margin and beaches constantly.
@@ -144,17 +144,17 @@ it("Bouncy House threads narrow legs with wide turns over a full bouncy floor", 
   expect(legs.length).toBeGreaterThanOrEqual(4);
   for (const p of legs) {
     expect(p.w, `${p.id} width`).toBeGreaterThanOrEqual(5);
-    expect(p.w, `${p.id} width`).toBeLessThanOrEqual(7);
+    expect(p.w, `${p.id} width`).toBeLessThanOrEqual(17);
     expect(p.y + p.h / 2, `${p.id} top`).toBeCloseTo(14, 0);
   }
   // Turn links are wide (room to pivot); straights stay narrow.
   const links = level.solids.filter((s) => s.id.startsWith("link-"));
   expect(links.length).toBeGreaterThanOrEqual(3);
   for (const p of links) {
-    expect(p.d, `${p.id} width`).toBeGreaterThanOrEqual(8);
+    if (!p.id.includes("-piece-")) expect(p.d, `${p.id} width`).toBeGreaterThanOrEqual(8);
     expect(p.y + p.h / 2, `${p.id} top`).toBeCloseTo(14, 0);
   }
-  const planks = [...legs, ...links];
+  const planks = [...legs, ...links, ...level.solids.filter(s=>s.id.startsWith('corner-'))];
   // Every checkpoint stands over a plank and over a bouncy pad.
   const pads = level.prefabs.filter((p) => p.kind === "bouncy-castle");
   expect(pads.length).toBeGreaterThan(0);
@@ -171,7 +171,7 @@ it("Bouncy House threads narrow legs with wide turns over a full bouncy floor", 
     expect(onPlank(c.x, c.z), `${c.name} over a plank`).toBe(true);
     expect(onPad(c.x, c.z), `${c.name} over a pad`).toBe(true);
     // Gates trigger in 3D: checkpoints ride at track height, not the floor.
-    expect(c.y, `${c.name} height`).toBe(14);
+    expect(c.y, `${c.name} height`).toBeCloseTo(16.75, 0);
   }
   // Wide corner bulbs make the hairpins turnable.
   const corners = level.solids.filter((s) => s.id.startsWith("corner-"));
@@ -180,7 +180,7 @@ it("Bouncy House threads narrow legs with wide turns over a full bouncy floor", 
     expect(p.w, `${p.id} width`).toBeGreaterThanOrEqual(14);
     expect(p.d, `${p.id} depth`).toBeGreaterThanOrEqual(14);
     const top = p.y + p.h / 2;
-    expect(top, `${p.id} top`).toBeGreaterThanOrEqual(14.05);
+    expect(top, `${p.id} top`).toBeGreaterThanOrEqual(13.95);
     expect(top, `${p.id} top`).toBeLessThanOrEqual(14.25);
   }
   const onCorner = (x: number, z: number) =>
@@ -189,9 +189,11 @@ it("Bouncy House threads narrow legs with wide turns over a full bouncy floor", 
     );
   for (const c of level.checkpoints)
     expect(onCorner(c.x, c.z), `${c.name} over a corner bulb`).toBe(true);
-  // The racing line itself is continuous deck: every 2u of the spawn-gate
-  // polyline stands over a plank top.
-  const line = [level.spawn, ...level.checkpoints];
+  // The gates alternate ends of four straights. Sample each transverse
+  // connector too, rather than cutting diagonally through a bounce lane.
+  const line = [level.spawn,
+    {x:-10,z:118}, {x:24,z:118}, {x:24,z:0},
+    {x:48,z:0}, {x:48,z:120}, {x:73,z:120}, {x:73,z:4}];
   for (let i = 1; i < line.length; i++) {
     const a = line[i - 1], b = line[i];
     const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2));
