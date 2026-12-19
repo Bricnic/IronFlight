@@ -64,6 +64,7 @@ import {
   dragonAim,
   dragonExposureAt,
   loopSolids,
+  loopX,
   loopScenerySolids,
 } from "./loop";
 import { hammerStrike, type HammerImpact } from "./hammer-impact";
@@ -288,6 +289,39 @@ export class Simulation {
   hammerPhase = 0;
   skidStrokes: { wheel: number; points: Vector3[]; heat?:number[] }[] = [];
   private activeSkids = new Map<number, number>();
+  private loopRide?: {angle:number;x:number;speed:number;offset:number;height:number};
+  private guideLoop() {
+    if (!this.trackRun?.track.legacy || this.status==="wrecked" || this.loopCompleted) return false;
+    const p=this.body.translation(),v=this.body.linvel();
+    if(!this.loopRide){
+      const lane=ROUTES.find(r=>Math.abs(p.x-r.x)<6.5);
+      if(!lane || v.z<0.5 || p.z<LOOP.z-3 || p.z>LOOP.z+3 || p.y<0 || p.y>4.5)return false;
+      this.loopRide={angle:(p.z-LOOP.z)/(LOOP.radius-1.85),x:lane.x,
+        speed:Math.max(30,Math.min(58,v.z)),offset:p.x-lane.x,height:p.y};
+      this.body.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased,true);
+    }
+    const ride=this.loopRide;
+    const r=LOOP.radius-1.85;
+    const exit=2*Math.PI;
+    if(ride.angle>=exit+2/r){
+      this.body.setBodyType(RAPIER.RigidBodyType.Dynamic,true);
+      this.body.setLinvel({x:0,y:0,z:ride.speed},true);
+      this.body.setAngvel({x:0,y:0,z:0},true);
+      this.loopRide=undefined;
+      this.loopCompleted=true;
+      return false;
+    }
+    ride.angle+=DT*ride.speed*(.88+.12*Math.cos(ride.angle))/r;
+    const theta=Math.max(0,Math.min(exit,ride.angle));
+    const t=Math.min(1,Math.max(0,(ride.angle+3/r)/0.95));
+    const blend=1-t*t*(3-2*t);
+    const z=LOOP.z+r*(Math.sin(theta)+ride.angle-theta);
+    this.body.setNextKinematicTranslation({x:loopX(ride.x,theta)+blend*ride.offset,
+      y:1.85+(ride.height-1.85)*blend+r*(1-Math.cos(theta)),z});
+    this.body.setNextKinematicRotation(new Quaternion().setFromAxisAngle(new Vector3(1,0,0),-theta));
+    if(theta>=Math.PI)this.loopApex=true;
+    return true;
+  }
   loopApex = false;
   loopCompleted = false;
   bounced = false;
@@ -600,6 +634,7 @@ export class Simulation {
     this.hammerPhase = 0;
     this.skidStrokes = [];
     this.activeSkids.clear();
+    this.loopRide=undefined;
     this.loopApex = false;
     this.loopCompleted = false;
     this.bounced = false;
@@ -870,7 +905,7 @@ export class Simulation {
     const controls=this.scripts.before(this,input);
     if(!controls)return;
     input=controls;
-    let guided = this.guidedPipe.beforeStep();
+    let guided = this.guideLoop() || this.guidedPipe.beforeStep();
     input = this.fairground.controls(input);
     for (const prefab of this.resizedPrefabs) input = prefab.controls(input);
     guided ||= this.resizedPrefabs.some(p => p.guided);
@@ -1007,7 +1042,7 @@ export class Simulation {
     )
       this.loopApex = true;
     if (
-      this.loopApex &&
+      this.loopApex && !this.loopRide &&
       position.y < 3 &&
       longitudinal > 0 &&
       loopFrame.z > -8 &&
@@ -2128,6 +2163,7 @@ export class Simulation {
     this.mailboxCorrupted =
       this.mailboxCorruptionEnabled && this.mailboxDeathPending;
     this.mailboxDeathPending = false;
+    this.loopRide=undefined;
     this.scripts.respawn();
     this.dungeon.resetLatchedHazards();
     this.lastRespawnAt = this.time;

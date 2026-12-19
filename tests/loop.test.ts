@@ -132,3 +132,18 @@ it("the boost pad does not accelerate a truck flying over it", () => {
   expect(s.boostTicks).toBe(0);
   s.dispose();
 });
+it("guides each official lane through inverted travel even with full brake and steering",()=>{
+  for(const [lane,x] of [["easy",-24],["medium",0],["hard",24]] as const){
+    const s=new Simulation();
+    try{
+      s.startTrack("triple-loop",lane);
+      s.body.setTranslation({x,y:2,z:LOOP.z-2},true);
+      s.body.setLinvel({x:0,y:0,z:13},true);
+      for(let j=0;j<1800&&!s.loopCompleted;j++)s.step({brake:1,steer:-1});
+      expect(s.loopCompleted).toBe(true);
+      expect(s.loopApex).toBe(true);
+      expect(s.body.translation().x).toBeCloseTo(x+12,0);
+      expect(s.body.isDynamic()).toBe(true);
+    }finally{s.dispose();}
+  }
+});
