@@ -116,3 +116,57 @@ it("keeps the candle crossing deployed while occupied and folds it after the dri
   platform.update(offset(platform.pose, 0, 0, 67), 1);
   expect(platform.fraction).toBe(0);
 });
+function story(id: string) {
+  return Tour.forTrack(officialTracks.find((t) => t.id === id)!)!;
+}
+function driveThrough(tour: Tour, i: number, time: number, dx = 0) {
+  const e = tour.events[i],
+    [x, , z] = movement(e, time);
+  tour.step(
+    offset(e.pose, x + dx, 0, z - 1),
+    offset(e.pose, x + dx, 0, z + 1),
+    time,
+  );
+}
+it("ties safe openings to moving gift rows", () => {
+  const t = story("custom:birthday-table-loop");
+  driveThrough(t, 0, 0.6);
+  expect(t.events[0].success).toBe(true);
+  driveThrough(t, 1, 3, 7);
+  expect(t.lastHit).toBe(t.events[1]);
+});
+it("keeps opposing weights in phase through the swing", () => {
+  const [, a, b] = story("custom:pendulum-panic").events;
+  for (const t of [1, 4.8, 7.1])
+    expect(movement(a, t)[0] + movement(b, t)[0]).toBeCloseTo(0);
+});
+it("limits each coolant pickup to the associated furnace", () => {
+  const t = story("inferno-vault");
+  driveThrough(t, 0, 1);
+  expect(t.events[1].inactive).toBe(true);
+  expect(t.events.slice(2).every((e) => e.time === undefined)).toBe(true);
+  driveThrough(t, 2, 2, 8);
+  expect(t.events[3].inactive).toBeFalsy();
+});
+it("only the tomato can jam the pin and never skips the spoon", () => {
+  const t = story("custom:countertop-chaos");
+  driveThrough(t, 0, 1);
+  expect(t.events[1].inactive).toBe(true);
+  expect(t.events[2].time).toBeUndefined();
+  const miss = story("custom:countertop-chaos");
+  driveThrough(miss, 0, 1, -9);
+  driveThrough(miss, 1, 2, 5);
+  expect(miss.events[2].time).toBeUndefined();
+});
+it("protects the driver without spending their shield during an all-clear", () => {
+  const t = story("custom:fairground");
+  driveThrough(t, 0, 0.2);
+  expect(t.lastHit).toBe(t.events[0]);
+  expect(t.clearUntil).toBeCloseTo(3.2);
+  t.shield = true;
+  driveThrough(t, 2, 1.8);
+  expect(t.lastHit).toBeUndefined();
+  expect(t.shield).toBe(true);
+  expect(t.hint(t.path[0], 2)).toContain("ALL CLEAR");
+  expect(t.hint(t.path[0], 4)).not.toContain("ALL CLEAR");
+});

@@ -225,6 +225,7 @@ export class Tour {
           : Math.abs(side - x) < (e.motion === "press" ? 4.5 : 3.3);
       const danger = isRisk(e.motion);
       const hit =
+        (e.pausedUntil ?? 0) <= time &&
         over &&
         Math.abs(height + 1.53 - y) < (e.motion === "tide" ? 2.2 : 2.75);
       const success = danger
@@ -262,11 +263,6 @@ export class Tour {
       if (this.scene === "fault" && !success && e.asset === "glitch") {
         const gate = this.events.find((a) => a.motion === "press");
         if (gate) gate.period *= 0.72;
-      }
-      if (e.asset === "bumper" && danger && hit && time < this.clearUntil) {
-        e.success = true;
-        this.cleared++;
-        continue;
       }
       const blocked = danger && hit && this.shield;
       if (blocked) this.shield = false;
