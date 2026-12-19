@@ -100,7 +100,7 @@ export function buildPropModel(definition: PropState["definition"]) {
   root.name = definition.id;
   root.scale.setScalar(definition.scale ?? 1);
   fire.name = `${definition.id}-flames`;
-  // Visual-only pitch/roll inside the physics-driven root (yaw only).
+  // The local collider uses this same tilt inside the yawed body.
   const tilt = new T.Group();
   tilt.name = "prop-tilt";
   tilt.rotation.set(definition.angle ?? 0, 0, definition.roll ?? 0);

@@ -71,3 +71,33 @@ it("supports multi-edit and rejects collision modes on unrelated gameplay contro
     }),
   ).toThrow(/collision mode/);
 });
+
+it("matches scaled and tilted local colliders to the prop model", () => {
+  const world = new R.World({ x: 0, y: -9.81, z: 0 });
+  try {
+    const props = new Destructibles(world, false, [
+      {
+        id: "wall",
+        kind: "wall-piece",
+        x: 0,
+        z: 0,
+        ground: 0,
+        scale: 1.25,
+        angle: 0.5,
+      },
+      { id: "bale", kind: "hay-bale", x: 5, z: 0, ground: 0, scale: 1.5 },
+      { id: "snow", kind: "snowman", x: 10, z: 0, ground: 0, scale: 2 },
+    ]);
+    const [wall, bale, snow] = props.props;
+    expect(wall.colliders[0].halfExtents().x).toBeCloseTo(1.875);
+    expect(wall.colliders[0].rotationWrtParent()?.x).toBeCloseTo(
+      Math.sin(0.25),
+    );
+    expect(wall.body.translation().y).toBeCloseTo(1.875);
+    expect(bale.colliders[0].radius()).toBeCloseTo(0.65 * 1.5);
+    expect(bale.colliders[0].halfHeight()).toBeCloseTo(0.7 * 1.5);
+    expect(snow.colliders[0].radius()).toBeCloseTo(2.6);
+  } finally {
+    world.free();
+  }
+});

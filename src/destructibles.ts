@@ -1,5 +1,5 @@
 import RAPIER from "@dimforge/rapier3d-compat";
-import { Quaternion, Vector3 } from "three";
+import { Euler, Quaternion, Vector3 } from "three";
 import { ROUTES } from "./routes.ts";
 import { PARTS, type PartState } from "./damage.ts";
 export type PropKind =
@@ -182,14 +182,14 @@ export class Destructibles {
         sign = kind === "sign",
         lollipop = kind === "lollipop-stand",
         stone = kind === "gravestone",
-        scale = kind === "snowman" || stone ? (definition.scale ?? 1) : 1,
-        height = propHeight(kind) * scale;
+        scale = definition.scale ?? 1,
+        height = propHeight(kind);
       const body = world.createRigidBody(
         (mode !== "destructible" || kind === "snowman" || kind === "snowball"
           ? RAPIER.RigidBodyDesc.fixed()
           : RAPIER.RigidBodyDesc.dynamic()
         )
-          .setTranslation(x, ground + height, z)
+          .setTranslation(x, ground + height * scale, z)
           .setRotation(
             new Quaternion().setFromAxisAngle(
               new Vector3(0, 1, 0),
@@ -281,7 +281,7 @@ export class Destructibles {
       } else if (kind === "snowman")
         colliders.push(
           world.createCollider(
-            RAPIER.ColliderDesc.ball(1.3 * scale).setSensor(true),
+            RAPIER.ColliderDesc.ball(1.3).setSensor(true),
             body,
           ),
         );
@@ -295,7 +295,7 @@ export class Destructibles {
       else if (stone)
         colliders.push(
           world.createCollider(
-            RAPIER.ColliderDesc.cuboid(0.7 * scale, 0.9 * scale, 0.25 * scale)
+            RAPIER.ColliderDesc.cuboid(0.7, 0.9, 0.25)
               .setMass(120)
               .setFriction(0.7),
             body,
@@ -478,6 +478,25 @@ export class Destructibles {
             body,
           ),
         );
+      // PropView applies scale to the root and pitch/roll to the inner
+      // group. Keep the body yaw (and any anchors) in world space.
+      if (scale !== 1 || definition.angle || definition.roll) {
+        const tilt = new Quaternion().setFromEuler(
+          new Euler(definition.angle ?? 0, 0, definition.roll ?? 0),
+        );
+        for (const c of colliders) {
+          const center = new Vector3().copy(c.translationWrtParent()!).multiplyScalar(scale).applyQuaternion(tilt);
+          c.setTranslationWrtParent(center);
+          c.setRotationWrtParent(tilt);
+          if (scale === 1) continue;
+          if (c.shapeType() === RAPIER.ShapeType.Cuboid) {
+            c.setHalfExtents(new Vector3().copy(c.halfExtents()).multiplyScalar(scale));
+          } else {
+            c.setRadius(c.radius()*scale);
+            if (c.shapeType() === RAPIER.ShapeType.Cylinder) c.setHalfHeight(c.halfHeight()*scale);
+          }
+        }
+      }
       if (mode === "intangible") for (const c of colliders) c.setEnabled(false);
       if (mode === "solid") for (const c of colliders) c.setSensor(false);
       this.props.push({
@@ -498,10 +517,7 @@ export class Destructibles {
     const prop = this.props.find((p) => p.definition.id === id);
     if (!prop) return;
     prop.definition = { ...prop.definition, x, z, ground };
-    const sc =
-      prop.definition.kind === "snowman" || prop.definition.kind === "gravestone"
-        ? (prop.definition.scale ?? 1)
-        : 1;
+    const sc = prop.definition.scale ?? 1;
     prop.body.setTranslation(
       { x, y: ground + propHeight(prop.definition.kind) * sc, z },
       true,
@@ -754,12 +770,7 @@ export class Destructibles {
     }
   }
   private rubble(prop: PropState) {
-    const sc =
-      prop.definition.kind === "snowman" || prop.definition.kind === "gravestone"
-        ? (prop.definition.scale ?? 1)
-        : prop.definition.kind === "snowball"
-          ? 3
-          : 1;
+    const sc = prop.definition.kind === "snowball" ? 3 : (prop.definition.scale ?? 1);
     const position = prop.body.translation(),
       velocity = prop.body.linvel();
     for (
