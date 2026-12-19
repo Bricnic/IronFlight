@@ -32,11 +32,13 @@ function customLine(track: Track) {
   });
 }
 export class RaceGifts {
+  readonly trackId: string;
   readonly boxes: (Position & { taken: boolean })[];
   count = 0;
   awarded = false;
   restored?: { part: string; at: number };
   constructor(track: Track) {
+    this.trackId = track.id;
     const official = !track.custom || track.sourceFile;
     const positions =
       track.mode !== "race"
