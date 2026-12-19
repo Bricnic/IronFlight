@@ -220,6 +220,21 @@ export function landmark(k: Kit, f: Theme, seed: number, big: boolean) {
   const [c, b, d] = f.palette;
   const w = f.landscape;
   const both = [-1, 1];
+  if (!["cloud", "gorge", "volcano", "ocean"].includes(w))
+    k.part(
+      "footprint",
+      0x24182a,
+      0,
+      0.26,
+      0,
+      big ? 39 : 23,
+      big ? 31 : 17,
+      1,
+      -pi / 2,
+      0,
+      0,
+      "contact",
+    );
   if (w === "party") {
     if (!big) {
       for (let i = 0; i < 3; i++) {

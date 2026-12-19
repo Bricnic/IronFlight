@@ -4,6 +4,7 @@ import { diffuseMap } from "../materials";
 import type { Frame } from "./tour";
 const pi = Math.PI;
 const geometries = {
+  footprint: new T.PlaneGeometry(),
   slab: new T.BoxGeometry(),
   block: new RoundedBoxGeometry(1, 1, 1, 2, 0.09),
   orb: new T.SphereGeometry(0.5, 18, 12),
@@ -33,10 +34,31 @@ const dummy = new T.Object3D(),
   world = new T.Matrix4();
 const glow = new T.MeshBasicMaterial({ toneMapped: false });
 const enamel = new T.MeshStandardMaterial({ roughness: 0.64, metalness: 0.09 });
+function contact() {
+  const surface = document.createElement("canvas");
+  surface.width = surface.height = 64;
+  const g = surface.getContext("2d")!;
+  const fade = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  fade.addColorStop(0, "rgba(255,255,255,0.62)");
+  fade.addColorStop(0.45, "rgba(255,255,255,0.35)");
+  fade.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = fade;
+  g.fillRect(0, 0, 64, 64);
+  return new T.MeshBasicMaterial({
+    map: new T.CanvasTexture(surface),
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+}
 const materials = new Map<string, T.Material>();
 function finish(texture: string) {
   if (!texture) return enamel;
   if (texture === "lit") return glow;
+  if (texture === "contact" && !materials.has(texture))
+    materials.set(texture, contact());
   if (!materials.has(texture))
     materials.set(
       texture,
@@ -213,6 +235,14 @@ export class Kit extends T.Group {
         dx = p.x - focus.x,
         dz = p.z - focus.z;
       if (dx * dx + dz * dz > (s.distance * far) ** 2) continue;
+      const forwardX = focus.x - camera.x,
+        forwardZ = focus.z - camera.z;
+      // Omit sites fully behind the chase camera, retaining a margin for wide landmarks.
+      if (
+        (p.x - camera.x) * forwardX + (p.z - camera.z) * forwardZ <
+        -(s.distance > 300 ? 64 : 32) * Math.hypot(forwardX, forwardZ)
+      )
+        continue;
       s.animate?.(t, n);
       if (!n.visible) continue;
       n.updateMatrixWorld();

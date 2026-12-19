@@ -9,7 +9,7 @@ const gold = 0xffc24d,
   iron = 0x273043,
   wood = 0x944525,
   pi = Math.PI;
-function prop(k: Kit, a: string, c: number, b: number, d: number) {
+export function prop(k: Kit, a: string, c: number, b: number, d: number) {
   const is = (words: string) => words.split(" ").includes(a);
   const { ball, box, light, rod, ring } = k;
   const both = [-1, 1];
@@ -504,7 +504,7 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
           moving.rotation.y = Math.sin(t) * 0.21;
         if (!hazard && !["race", "jump", "launch"].includes(e.motion))
           moving.position.y += 0.22 * Math.sin(t * 3);
-        warning.position.set(x, -1.81, z);
+        warning.position.set(x, -1.81, e.motion === "race" ? 0 : z);
         warning.scale.setScalar(0.94 + Math.sin(t * 8) * 0.06);
         warning.visible = dt < 0 && !e.inactive;
         moving.scale.setScalar(

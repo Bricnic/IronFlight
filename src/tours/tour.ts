@@ -40,6 +40,7 @@ export type Encounter = {
   time?: number;
   scene?: string;
   inactive?: boolean;
+  approachTime?: number;
   success?: boolean;
 };
 export const wave = (time: number, period: number) =>
@@ -62,16 +63,22 @@ export function movement(e: Encounter, time: number) {
       return [s * 3, -4 + 8 * Math.max(0, a + 0.2), 0];
     case "tide":
       return [s * (5 + 5 * a), 0.1, 0];
-    case "chase":
-      return [s * (3 + 2 * a), 1.7, 19 * wave(time, e.period * 2)];
+    case "chase": {
+      const t =
+        e.approachTime === undefined ? 0 : Math.max(0, time - e.approachTime);
+      return [s * Math.max(0.5, 6 - t * 2.2), 1.7, Math.max(-17, 15 - 9 * t)];
+    }
     case "dive":
       return [8 * a, 5 + 3 * wave(time * 2, e.period), 0];
     case "high":
       return [s * 2, 4.2 + 1.8 * a, 0];
     case "launch":
       return [s * 6, 0, 0];
-    case "race":
-      return [s * 5, 1.5, 12 * a];
+    case "race": {
+      const t =
+        e.approachTime === undefined ? 0 : Math.max(0, time - e.approachTime);
+      return [s * 5, 1.5, Math.min(26, -49 + 13.4112 * t)];
+    }
     case "slalom":
       return [s * 4, 2.6, 0];
     case "catch":
@@ -148,14 +155,23 @@ export class Tour {
       const a = e.pose,
         dx = q.x - a.x,
         dz = q.z - a.z;
+      if (
+        e.approachTime === undefined &&
+        Math.hypot(dx, dz) < 49 &&
+        Math.abs(q.y - a.y) < 16
+      )
+        e.approachTime = time;
       if (Math.abs(dx) > 32 || Math.abs(dz) > 32) continue;
       const c = Math.cos(a.yaw),
         s = Math.sin(a.yaw),
         side = dx * c - dz * s;
       const [x, y, z] = movement(e, time);
+      const race = e.motion === "race";
       const before =
-        (p.x - a.x) * s + (p.z - a.z) * c - movement(e, time - dt)[2];
-      const after = dx * s + dz * c - z;
+        (p.x - a.x) * s +
+        (p.z - a.z) * c -
+        (race ? 0 : movement(e, time - dt)[2]);
+      const after = dx * s + dz * c - (race ? 0 : z);
       if (
         before > 0 ||
         after <= 0 ||
@@ -174,7 +190,7 @@ export class Tour {
         : e.motion === "jump"
           ? height >= 1.25
           : e.motion === "race"
-            ? Math.hypot(q.x - p.x, q.z - p.z) / dt >= 13.4112
+            ? time - (e.approachTime ?? 0) <= 49 / 13.4112
             : e.motion === "launch"
               ? Math.abs(side - x) < 2.6
               : hit;
@@ -219,7 +235,7 @@ export class Tour {
       tip = isRisk(e.motion)
         ? "DODGE"
         : e.motion === "race"
-          ? "BEAT 30 MPH"
+          ? "OUTRUN 30 MPH"
           : e.motion === "jump"
             ? "JUMP"
             : e.motion === "high"

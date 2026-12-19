@@ -1,6 +1,7 @@
 import * as T from "three";
 import { alternateLane } from "./routes";
 import { habitat } from "./habitat";
+import { approach } from "./approach";
 import { Kit } from "./kit";
 import { stage } from "./actors";
 import { landmark } from "./scenery";
@@ -309,6 +310,23 @@ function populate(k: Kit, tour: Tour, run: TrackRun) {
     });
   }
   habitat(k, tour, solids, rand);
+  if (
+    [
+      "party",
+      "snow",
+      "crypt",
+      "toys",
+      "plant",
+      "park",
+      "gorge",
+      "orbit",
+      "volcano",
+      "spring",
+      "fields",
+      "kitchen",
+    ].includes(w)
+  )
+    approach(k, tour);
   const occupied: Frame[] = [];
   const indoor = ["party", "toys", "kitchen"].includes(w);
   const stride = Math.max(2, Math.ceil(p.length / 60));
@@ -318,7 +336,7 @@ function populate(k: Kit, tour: Tour, run: TrackRun) {
       const seed = rand(),
         big = (i / stride + (s > 0 ? 0 : 1)) % 3 === 0;
       const terrain = ["volcano", "west", "gorge"].includes(w);
-      const range = (big ? (indoor ? 64 : 46) : 22) + seed * (big ? 16 : 7);
+      const range = (big ? (indoor ? 64 : 46) : 30) + seed * (big ? 16 : 7);
       const b = offset(a, s * range, 0, rand() * 7);
       if (
         safe(b, big ? 23 : 14) &&

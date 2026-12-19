@@ -100,7 +100,7 @@ export function habitat(
   }
   const start = p[Math.min(14, p.length - 1)];
   if (w === "orbit") {
-    const centre = offset(start, 38, 30, 66);
+    const centre = offset(start, 53, 77, 66);
     place(
       centre,
       () => {
@@ -130,7 +130,7 @@ export function habitat(
         }
         k.animate(
           (time, node) =>
-            (node.rotation.z = 0.44 + 0.2 * Math.sin(time * 0.16)),
+            (node.rotation.z = 0.24 + 0.09 * Math.sin(time * 0.16)),
         );
       },
       400,
@@ -231,7 +231,29 @@ export function habitat(
       );
     for (const s of sides) {
       const r = rand();
-      const at = offset(a, (w === "city" ? 25 : 11.6) * s, -1.94);
+      const at = offset(a, (w === "city" ? 25 : 12.8) * s, -1.94);
+      const end = p[i + stride];
+      if (
+        end &&
+        Math.abs(end.y - a.y) > 2.5 &&
+        ["plant", "works", "west", "fields", "spring"].includes(w)
+      )
+        continue;
+      const bend = end ? Math.abs(Math.sin(end.yaw - a.yaw)) : 0;
+      if (
+        bend > 0.35 &&
+        [
+          "plant",
+          "works",
+          "west",
+          "fields",
+          "spring",
+          "jungle",
+          "castle",
+          "desert",
+        ].includes(w)
+      )
+        continue;
       if (p.some((u) => Math.hypot(u.x - at.x, u.z - at.z) < 8)) continue;
       place(
         at,
