@@ -60,3 +60,29 @@ export function alternateLane(track: Track): CourseSolid[] {
   }
   return pieces;
 }
+export function roomWalls(track: Track): CourseSolid[] {
+  const r = Tour.forTrack(track)?.room;
+  if (!r) return [];
+  const walls: CourseSolid[] = [];
+  for (const xAxis of [true, false])
+    for (const far of [true, false]) {
+      const { minX, maxX, minZ, maxZ, floor } = r;
+      const span = xAxis ? maxZ - minZ : maxX - minX;
+      const length = Math.ceil(span / 48) * 48;
+      walls.push({
+        id: "room-wall-" + walls.length,
+        kind: "barrier",
+        color: 0xffd5ac,
+        x: xAxis ? (far ? maxX : minX) : minX + length / 2,
+        z: xAxis ? minZ + length / 2 : far ? maxZ : minZ,
+        y: floor + 30,
+        w: xAxis ? 2 : length,
+        d: xAxis ? length : 2,
+        h: 100,
+        invisible: true,
+        enableHitbox: true,
+        cameraCollision: true,
+      });
+    }
+  return walls;
+}

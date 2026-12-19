@@ -168,11 +168,36 @@ export class Tour {
   message = "";
   until = 0;
   lastHit?: Encounter;
+  room?: {
+    minX: number;
+    maxX: number;
+    minZ: number;
+    maxZ: number;
+    floor: number;
+  };
   static forTrack(track: Track) {
     const def = courses[track.id];
     if (!def || !themes[def.theme] || (track.custom && !track.sourceFile))
       return;
-    return new Tour(def);
+    const tour = new Tour(def);
+    if (["party", "toys", "kitchen"].includes(tour.theme.landscape)) {
+      const points = [
+        ...tour.path,
+        ...(track.goldStars ?? []),
+        ...track.collectibles,
+        ...(track.demolish ?? []),
+      ];
+      const xs = points.map((p) => p.x),
+        zs = points.map((p) => p.z);
+      tour.room = {
+        minX: Math.min(...xs) - 75,
+        maxX: Math.max(...xs) + 75,
+        minZ: Math.min(...zs) - 75,
+        maxZ: Math.max(...zs) + 75,
+        floor: Math.min(...tour.path.map((p) => p.y)) - 5,
+      };
+    }
+    return tour;
   }
   constructor(def: Definition) {
     this.title = def.name;
@@ -183,7 +208,9 @@ export class Tour {
         b = line[Math.min(line.length - 1, i + 1)];
       return { x, y, z, yaw: Math.atan2(b[0] - a[0], b[2] - a[2]) };
     });
-    for (const spec of def.theme === "crypt" && def.scene === "chase" ? [] : def.events) {
+    for (const spec of def.theme === "crypt" && def.scene === "chase"
+      ? []
+      : def.events) {
       const [asset, motion, pct, side, period] = spec.split(" ");
       const pose =
         this.path[Math.round(((this.path.length - 1) * Number(pct)) / 100)];

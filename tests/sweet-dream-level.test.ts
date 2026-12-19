@@ -1,3 +1,4 @@
+import {roomWalls} from "../src/tours/routes";
 import { beforeAll, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { Simulation, initPhysics } from "../src/simulation";
@@ -40,6 +41,11 @@ it("drives to completion, collecting wings late", () => {
 });
 
 it("flaps from flat ground to collect the relocated star on the cake's red cherry without a ramp", () => {
+  const track=officialFileTracks.find(t=>t.id===id)!;
+  const walls=roomWalls(track);
+  expect(walls).toHaveLength(4);
+  expect(walls.every(s=>s.enableHitbox && s.cameraCollision)).toBe(true);
+  expect(walls[0].x).toBeLessThan(track.goldStars![0].x-20);
   const result = flySweetDreamToCherry();
   expect(result.stars).toContain("gold-star-1");
   expect(result.flaps).toBeGreaterThan(1);

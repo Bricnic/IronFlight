@@ -54,12 +54,8 @@ export function habitat(
               );
         });
     }
-  if (["toys", "kitchen", "party"].includes(w)) {
-    const floor = Math.min(...p.map((a) => a.y)) - 5;
-    const minX = Math.min(...p.map((a) => a.x)) - 75,
-      maxX = Math.max(...p.map((a) => a.x)) + 75,
-      minZ = Math.min(...p.map((a) => a.z)) - 75,
-      maxZ = Math.max(...p.map((a) => a.z)) + 75;
+  if (t.room) {
+    const {floor,minX,maxX,minZ,maxZ}=t.room;
     for (const s of sides)
       for (const axis of [0, 1]) {
         const start = axis ? minX : minZ,
