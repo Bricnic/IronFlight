@@ -94,7 +94,9 @@ export function pyramid(k:Kit, tour:Tour, tomb:Tomb, solids:readonly CustomSolid
   }
   // A stepped, hollow shell leaves the entire route open under its roof.
   for(let i=0;i<35;i++){
-    const r=215-i*6;
+    // The ceiling ends at the gate plane. Project this course past the
+    // lintel as a stone eave so there is only one exposed facade here.
+    const r=i===0?217:215-i*6;
     k.at(pose(0,gate+sign*215,0,24+i*4.5),()=>{
       k.box(i>31?gold:0xebbb70,0,0,0,r*2,4.55,r*2,0,"temple_stone_01");
     },840);
