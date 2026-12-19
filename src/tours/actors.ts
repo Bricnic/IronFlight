@@ -496,7 +496,6 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
     return;
   }
   const parade = e.motion === "parade";
-  const col = parade ? 0x49ffd7 : 0xff6037;
   k.at(
     e.pose,
     () => {
@@ -539,7 +538,7 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
         k.animate((t) => {
           const age = impactAge(e, t);
           heat.position.set(e.side * 3, -1.87, 0);
-          heat.visible = age >= 0 && age < 1.25 && e.time === undefined;
+          heat.visible = age >= 0 && age < 1.25 && !e.inactive;
           heat.scale.y = Math.min(1, Math.max(0.01, (1.25 - age) * 3));
         });
       }
@@ -567,7 +566,7 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
         });
         k.animate((t) => {
           const age = impactAge(e, t);
-          cloud.visible = e.time === undefined;
+          cloud.visible = !e.inactive;
           charge.visible = cloud.visible && age > -1.4 && age < 0.16;
           charge.scale.setScalar(Math.max(0.01, 1 + age * 0.56));
           flash.visible = cloud.visible && age >= 0 && age < 0.16;
@@ -592,27 +591,10 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
           jam.visible = !!e.inactive;
         });
       }
-      const sparks = Array.from({ length: 14 }, (_, j) =>
-        k.group(0, 0, 0, 0, () =>
-          k.part(
-            "gem",
-            j % 2 ? col : gold,
-            0,
-            0,
-            0,
-            0.28,
-            0.73,
-            0.32,
-            0,
-            0,
-            j,
-            "lit",
-          ),
-        ),
-      );
       k.animate((t) => {
-        const [x, y, z] = movement(e, t),
-          dt = e.time === undefined ? -1 : t - e.time;
+        const [x, y, z] = movement(e, t);
+        // Passing or ramming an obstacle never consumes its model.
+        moving.scale.setScalar(e.inactive || (e.pausedUntil ?? 0) > t ? 0.0001 : 1);
         moving.position.set(x, y - 1.53, z);
         if (e.motion === "impact") {
           const age = impactAge(e, t);
@@ -639,26 +621,6 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
           moving.rotation.z = t * 1.4;
         if (["race", "chase"].includes(e.motion))
           moving.rotation.y = Math.sin(t) * 0.21;
-        const paused = (e.pausedUntil ?? 0) > t;
-        moving.scale.setScalar(
-          e.inactive || paused
-            ? 0.0001
-            : dt < 0
-              ? 1
-              : Math.max(0.0001, 1 - dt * 3),
-        );
-        for (let i = 0; i < sparks.length; i++) {
-          const part = sparks[i];
-          part.visible = dt >= 0 && dt < 0.91;
-          if (part.visible) {
-            part.position.set(
-              x + Math.sin(i * 4) * dt * 8,
-              2 + dt * (6 + (i % 6)) - 10 * dt * dt,
-              z + Math.cos(i * 4) * dt * 8,
-            );
-            part.scale.setScalar(1 - dt);
-          }
-        }
       });
     },
     165,

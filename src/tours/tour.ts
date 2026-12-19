@@ -49,6 +49,8 @@ export type Encounter = {
   pausedUntil?: number;
   approachTime?: number;
   success?: boolean;
+  /** One blow per contact, independent of first-pass scoring. */
+  touching?: boolean;
 };
 export const wave = (time: number, period: number) =>
   Math.sin((2 * Math.PI * time) / period);
@@ -273,9 +275,10 @@ export class Tour {
       }
     }
     for (const e of this.events) {
-      if (e.time !== undefined || e.inactive) continue;
+      const danger = isRisk(e.motion);
+      if (e.inactive || (!danger && e.time !== undefined)) continue;
       if (
-        !isRisk(e.motion) &&
+        !danger &&
         !["launch", "race"].includes(e.motion) &&
         this.scene !== "jam"
       )
@@ -289,7 +292,10 @@ export class Tour {
         Math.abs(q.y - a.y) < 16
       )
         e.approachTime = time;
-      if (Math.abs(dx) > 32 || Math.abs(dz) > 32) continue;
+      if (Math.abs(dx) > 32 || Math.abs(dz) > 32) {
+        e.touching = false;
+        continue;
+      }
       const c = Math.cos(a.yaw),
         s = Math.sin(a.yaw),
         side = dx * c - dz * s;
@@ -300,23 +306,30 @@ export class Tour {
         (p.z - a.z) * c -
         (race ? 0 : movement(e, time - dt)[2]);
       const after = dx * s + dz * c - (race ? 0 : z);
-      if (
-        before > 0 ||
-        after <= 0 ||
-        Math.abs(side) > 13 ||
-        Math.abs(q.y - a.y) > 17
-      )
+      const forward = before <= 0 && after > 0;
+      const crossing = forward || (before >= 0 && after < 0);
+      const stamp = e.motion === "press" || e.motion === "drop";
+      // A driver can stop under a raised stamp and get caught on its descent.
+      // Other encounters retain their existing crossing plane.
+      const inReach = crossing || (stamp && Math.abs(after) < 2.6);
+      if (!inReach || Math.abs(side) > 13 || Math.abs(q.y - a.y) > 17) {
+        e.touching = false;
         continue;
+      }
       const height = q.y - a.y;
       const over =
         e.motion === "parade"
           ? Math.abs(side - x) > 3.35 && Math.abs(side - x) < 15.6
           : Math.abs(side - x) < (e.motion === "press" ? 4.5 : 3.3);
-      const danger = isRisk(e.motion);
       const hit =
         (e.pausedUntil ?? 0) <= time &&
         over &&
         Math.abs(height + 1.53 - y) < (e.motion === "tide" ? 2.2 : 2.75);
+      const newHit = danger && hit && !e.touching;
+      e.touching = danger && hit;
+      if (newHit) this.hit(e, time);
+      // Only a first forward pass can score, unlock a puzzle or start a chain.
+      if (e.time !== undefined || !forward) continue;
       const success = danger
         ? !hit
         : e.motion === "jump"
@@ -353,18 +366,12 @@ export class Tour {
         const gate = this.events.find((a) => a.motion === "press");
         if (gate) gate.period *= 0.72;
       }
-      const blocked = danger && hit && this.shield;
-      if (blocked) this.shield = false;
-      else if (danger && hit) this.lastHit = e;
-      this.message = blocked
-        ? "SHIELD USED"
-        : success
-          ? this.streak > 1
-            ? "CHAIN ×" + this.streak
-            : "CLEAN PASS"
-          : danger
-            ? "IMPACT"
-            : "MISSED";
+      if (danger && hit) continue;
+      this.message = success
+        ? this.streak > 1
+          ? "CHAIN ×" + this.streak
+          : "CLEAN PASS"
+        : "MISSED";
       if (
         this.scene === "coolant" &&
         e.asset === "core" &&
@@ -378,14 +385,24 @@ export class Tour {
         e.asset === "tomato"
       )
         this.message = "ROLLING PIN JAMMED";
-      if (this.lastHit?.asset === "bumper" && this.scene === "pulse") {
-        this.clearUntil = time + 3;
-        for (const b of this.events)
-          if (b.asset === "bumper" && isRisk(b.motion))
-            b.pausedUntil = this.clearUntil;
-        this.message = "ALL CLEAR";
-      }
       this.until = time + 1.35;
+    }
+  }
+  private hit(e: Encounter, time: number) {
+    this.until = time + 1.35;
+    if (this.shield) {
+      this.shield = false;
+      this.message = "SHIELD USED";
+      return;
+    }
+    this.lastHit = e;
+    this.message = "IMPACT";
+    if (e.asset === "bumper" && this.scene === "pulse") {
+      this.clearUntil = time + 3;
+      for (const b of this.events)
+        if (b.asset === "bumper" && isRisk(b.motion))
+          b.pausedUntil = this.clearUntil;
+      this.message = "ALL CLEAR";
     }
   }
   hint(pos: Position, time: number) {

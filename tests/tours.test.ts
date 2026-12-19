@@ -68,7 +68,7 @@ function testTour() {
     ],
   });
 }
-it("sweeps a rotated crossing once and ignores the overpass and reverse approach", () => {
+it("scores only a first forward crossing, but hazards survive ramming", () => {
   const tour = testTour(),
     e = tour.events[0],
     pos = (z: number, y = 0) => offset(e.pose, 4, y, z);
@@ -79,8 +79,13 @@ it("sweeps a rotated crossing once and ignores the overpass and reverse approach
   expect(tour.lastHit).toBe(e);
   expect(e.success).toBe(false);
   tour.step(pos(-1), pos(1), 4);
-  expect(tour.lastHit).toBeUndefined();
+  expect(tour.lastHit).toBeUndefined(); // Still touching the same obstacle.
   expect(e.time).toBe(3);
+  tour.step(pos(5), pos(12), 5);
+  tour.step(pos(12), pos(-1), 6);
+  expect(tour.lastHit).toBe(e);
+  expect(e.time).toBe(3);
+  expect(tour.cleared).toBe(0);
 });
 it("rewards a clean pass without carrying the reward to the next tick", () => {
   const tour = testTour(),
@@ -129,6 +134,22 @@ function driveThrough(tour: Tour, i: number, time: number, dx = 0) {
     time,
   );
 }
+it("Foundry hammers strike again after a clean pass or a collision, once per contact", () => {
+  const t = story("foundry-run");
+  const stamp = t.events.find(e => e.motion === "press")!;
+  const at = (z: number) => offset(stamp.pose, 0, 0, z);
+  t.step(at(-1), at(1), stamp.period * 0.25);
+  expect(t.reward).toBe(stamp);
+  t.step(at(1), at(1), stamp.period * 0.75);
+  expect(t.lastHit).toBe(stamp);
+  t.step(at(1), at(1), stamp.period * 0.76);
+  expect(t.lastHit).toBeUndefined();
+  t.step(at(1), at(1), stamp.period * 1.25);
+  t.step(at(1), at(-1), stamp.period * 1.75);
+  expect(t.lastHit).toBe(stamp);
+  expect(t.cleared).toBe(1);
+  expect(t.reward).toBeUndefined();
+});
 it("ties safe openings to moving crate rows", () => {
   const t = story("custom:birthday-table-loop");
   driveThrough(t, 0, 0.6);
