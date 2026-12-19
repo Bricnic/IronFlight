@@ -18,7 +18,7 @@ const PACE_HI = 12.7;
 const TRACKS = [
   { file: "Mystic Caverns.json", gold: 85, limit: 230, bg: "mystic-cave", caterpillars: 1, moths: 1 },
   { file: "Firefly Grotto.json", gold: 75, limit: 200, bg: "mystic-cave", caterpillars: 1, moths: 1 },
-  { file: "Lavabridge Abyss.json", gold: 85, limit: 230, bg: "mystic-cave", caterpillars: 1, moths: 2 },
+  { file: "Lavabridge Abyss.json", gold: 85, limit: 230, bg: "mystic-cave", caterpillars: 2, moths: 2 },
 ];
 
 const MYSTIC_DECOR = ["glow-mushroom", "cave-fairy", "firefly", "cave-bat"];

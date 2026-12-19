@@ -194,7 +194,7 @@ it("Firefly Grotto: sprints the plank bridge, collects the approach star, finish
 
 it("Lavabridge Abyss: crosses the arch, collects the loop star, finishes", { timeout: 180000 }, () => {
   const file = "Lavabridge Abyss.json";
-  const star = expectStarGeometry(file, { x: 40, y: 1.9, z: 210 }, "la-grove-b-mush-0");
+  const star = expectStarGeometry(file, { x: 40, y: 1.9, z: 210 }, "la-grove-b-fire-0");
   const sim = race(file);
   try {
     const route: Waypoint[] = [
@@ -203,7 +203,7 @@ it("Lavabridge Abyss: crosses the arch, collects the loop star, finishes", { tim
       [20, -36, 6, 3], [20, -27, 6, 3], [20, -20, 6, 3], [20, -10, 6, 4],
       [20, 0, 6, 4], [20, 10, 6, 4], [20, 20, 6, 4], [20, 30, 6, 4],
       [20, 40, 6, 4], [20, 50, 6, 4], [20, 60, 6, 4], [20, 70, 6, 4], [20, 80, 6, 4],
-      [20, 100, 7, 5], [50, 120, 8, 6], [80, 140, 9, 8], [110, 155, 9, 8],
+      [19, 101, 8, 3], [18, 118, 8, 4], [50, 132, 8, 6], [80, 140, 9, 8], [110, 155, 9, 8],
       [140, 170, 9, 8], [110, 190, 9, 8], [70, 205, 9, 6], [40, 210, 8, 5],
       [0, 200, 9, 8], [-60, 190, 9, 0],
     ];
