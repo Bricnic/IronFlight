@@ -1,4 +1,5 @@
 import R from "@dimforge/rapier3d-compat";
+import { CRUSHER_REACH, GIFT_CRUSHER } from "./gift-crusher";
 import {
   BIRTHDAY_CARD,
   birthdayCakeTops,
@@ -167,6 +168,17 @@ export class BirthdayLandings {
     for (const item of s.courseTrack?.custom?.prefabs ?? []) {
       if (item.kind === "birthday-card" || item.kind === "water") continue;
       const scale = item.resizeScale ?? 1;
+      if (item.kind === "gift-crusher") {
+        // The moving boxes have no permanent collider. Reserve their full sweep.
+        const angle = (item.yaw ?? 0) / 2;
+        const halfHeight = (GIFT_CRUSHER.height + 1.7) * scale / 2;
+        if (box.intersectsShape(center, rotation,
+          new R.Cuboid(CRUSHER_REACH * scale, halfHeight, GIFT_CRUSHER.box * scale / 2),
+          { x: item.x, y: (item.y ?? 0) + halfHeight, z: item.z },
+          { x: 0, y: Math.sin(angle), z: 0, w: Math.cos(angle) },
+        )) return false;
+        continue;
+      }
       // The cherry clears a truck roof but can still intersect the open lid.
       if (isBirthdayCake(item.kind)) {
         const top = birthdayCakeTops(item.kind).at(-1)!;

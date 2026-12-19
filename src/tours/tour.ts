@@ -64,8 +64,6 @@ export function movement(e: Encounter, time: number) {
   const a = wave(time, e.period),
     s = e.side;
   switch (e.motion) {
-    case "parade":
-      return [s * 4 * a, 1.6, 0];
     case "sweep":
       return [9 * a, 1.6, 0];
     case "press":
@@ -119,7 +117,6 @@ export function movement(e: Encounter, time: number) {
 export function isRisk(motion: string) {
   return [
     "sweep",
-    "parade",
     "press",
     "drop",
     "impact",
@@ -317,10 +314,7 @@ export class Tour {
         continue;
       }
       const height = q.y - a.y;
-      const over =
-        e.motion === "parade"
-          ? Math.abs(side - x) > 3.35 && Math.abs(side - x) < 15.6
-          : Math.abs(side - x) < (e.motion === "press" ? 4.5 : 3.3);
+      const over = Math.abs(side - x) < (e.motion === "press" ? 4.5 : 3.3);
       const hit =
         (e.pausedUntil ?? 0) <= time &&
         over &&

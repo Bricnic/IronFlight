@@ -57,16 +57,16 @@ export function approach(k: Kit, t: Tour) {
       });
     }
   }
-  const focus = t.events.find((e) => e.scene)!;
-  const model = () => prop(k, focus.asset, c, b, d);
+  const focus = t.events.find((e) => e.scene);
   const indoor = w === "toys" || w === "kitchen" || w === "party";
   const tiny = t.title === "Torch trail" || t.title === "Stitched landings";
   let count = 0;
   for (
     let i = 4;
-    !isMarker(focus.asset) && i < p.length - 2;
+    focus && !isMarker(focus.asset) && i < p.length - 2;
     i += Math.max(8, Math.round(p.length / 8))
   ) {
+    const model = () => prop(k, focus.asset, c, b, d);
     const a = p[i],
       s = (count % 2 ? 1 : -1) * focus.side;
     count++;

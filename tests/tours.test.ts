@@ -14,7 +14,7 @@ it("keeps scripted passes on shipped tracks, separate from community edits", () 
     expect(track, id).toBeDefined();
     const tour = Tour.forTrack(track)!;
     expect(tour, id).toBeDefined();
-    if (id === "haunted-hollow" || track.legacy || tour.crossing || tour.tomb || ["custom:fairground","custom:ring-chase"].includes(id)) {
+    if (id === "haunted-hollow" || track.legacy || tour.crossing || tour.tomb || ["custom:fairground","custom:ring-chase","custom:birthday-table-loop"].includes(id)) {
       expect(tour.events).toHaveLength(0);
       titles.add(tour.title);
       continue;
@@ -150,12 +150,10 @@ it("Foundry hammers strike again after a clean pass or a collision, once per con
   expect(t.cleared).toBe(1);
   expect(t.reward).toBeUndefined();
 });
-it("ties safe openings to moving crate rows", () => {
-  const t = story("custom:birthday-table-loop");
-  driveThrough(t, 0, 0.6);
-  expect(t.events[0].success).toBe(true);
-  driveThrough(t, 1, 3, 7);
-  expect(t.lastHit).toBe(t.events[1]);
+it("uses placeable crushers instead of scripted crate passes on Birthday Table Loop", () => {
+  const level = officialTracks.find(t => t.id === "custom:birthday-table-loop")!;
+  expect(Tour.forTrack(level)!.events).toEqual([]);
+  expect(level.custom!.prefabs.filter(p => p.kind === "gift-crusher")).toHaveLength(9);
 });
 it("keeps opposing weights in phase through the swing", () => {
   const [, a, b] = story("custom:pendulum-panic").events;

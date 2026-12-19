@@ -495,21 +495,11 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
       );
     return;
   }
-  const parade = e.motion === "parade";
   k.at(
     e.pose,
     () => {
-      if (e.scene && !parade)
-        backdrop(k, e, f, () => prop(k, e.asset, c, b, d));
-      const moving = k.group(0, 0, 0, 0, () => {
-        if (parade) {
-          for (const side of [-1, 1])
-            for (const j of [0, 1])
-              k.group(side * (7.2 + 4.93 * j), 0, 0, 0, () =>
-                prop(k, "crate", 0x963616, 0x281e28, 0xff8b42),
-              );
-        } else prop(k, e.asset, c, b, d);
-      });
+      if (e.scene) backdrop(k, e, f, () => prop(k, e.asset, c, b, d));
+      const moving = k.group(0, 0, 0, 0, () => prop(k, e.asset, c, b, d));
       if (e.motion === "impact") {
         const heat = k.group(0, 0, 0, 0, () => {
           if (e.asset === "bolt") {

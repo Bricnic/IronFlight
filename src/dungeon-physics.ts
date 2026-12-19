@@ -2,6 +2,7 @@ import { customHurtbox, touches, manifoldTouches, PASS_THROUGH_CAR } from "./con
 import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
+import { giftCrusherPose } from "./gift-crusher";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
 import { isBayDecor, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isDigitalDecor, isEgyptDecor, isKitchenDecor, isCloudDecor, isDinosaur, isFarmDecor, isGauntletMachine, isInsectDecor, isMedievalDecor, isMystic, isNeonDecor, isSakuraDecor, isUnderwaterDecor, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isSpace, isTempleDecor, isWestDecor, isWestHazard, type DinosaurKind } from "./custom-level";
@@ -3322,6 +3323,36 @@ export class DungeonPhysics {
     for (const m of this.mechanisms) {
       if(m.h.kind!=="boulder" && m.settings && (m.settings.enableHurtbox===false || !touches(m.settings,p))) continue;
       const h = m.h;
+      if (h.kind === "gift-crusher") {
+        // A custom hurtbox was already checked above. No solid collider or
+        // breakable body, so ramming the boxes cannot disarm the mechanism.
+        if (s.status !== "driving") continue;
+        const pose = giftCrusherPose(s.time + h.phase);
+        if (!pose.striking || pose.cycle === m.lastCycle) continue;
+        if (!m.settings && !touches(h, p)) continue;
+        m.contacts++;
+        m.lastCycle = pose.cycle;
+        const attached = s.partDefs.filter(d => !s.parts.get(d.id)?.body);
+        s.damage("chassis-front", 10000);
+        // Squeeze newly detached pieces out of the jaws, not into the boxes.
+        const forwardX = Math.sin(h.yaw ?? 0), forwardZ = Math.cos(h.yaw ?? 0);
+        for (const d of attached) {
+          const body = s.parts.get(d.id)?.body;
+          if (!body) continue;
+          const at = body.translation();
+          const along = (at.x - p.x) * forwardX + (at.z - p.z) * forwardZ;
+          const kick = (along > 0 ? 1 : -1) * (5 + Math.abs(along));
+          const mass = body.mass();
+          body.applyImpulse({
+            x: mass * kick * forwardX,
+            y: mass * (6 + Math.max(0, at.y - p.y) * 2),
+            z: mass * kick * forwardZ,
+          }, true);
+          body.setAngvel({ x: kick * forwardZ, y: 1, z: -kick * forwardX }, true);
+        }
+        s.damageEvents.push({ source: h.kind, part: "chassis-front", time: s.time });
+        continue;
+      }
       if (h.kind === "lime-chomper") {
         if (s.status !== "driving" || !limeJawPose(s.time + h.phase).striking) continue;
         const yaw = h.yaw ?? 0;
@@ -3743,7 +3774,9 @@ export class DungeonPhysics {
           z: machine?.z ?? bodyPos?.z ?? m.pelican?.pos.z ?? m.card?.pos.z ?? m.caterpillar?.pos.z ?? m.moth?.pos.z ?? m.h.z,
           colliders: m.colliders.length + (machine?.colliders ?? 0),
           contacts: machine?.contacts ?? m.contacts,
-          striking: machine?.striking ?? (m.h.kind === "lime-chomper"
+          striking: machine?.striking ?? (m.h.kind === "gift-crusher"
+            ? giftCrusherPose(this.sim.time + m.h.phase).striking
+            : m.h.kind === "lime-chomper"
             ? limeJawPose(this.sim.time + m.h.phase).striking
             : isDinosaur(m.h.kind)
               ? !!m.bite && dinosaurPose(this.sim.time - m.bite.started).striking

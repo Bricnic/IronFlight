@@ -7,6 +7,7 @@ import {
   BIRTHDAY_PREFAB_KINDS,
   DUNGEON_PREFAB_KINDS,
   PREFAB_KINDS,
+  prefabSection,
   registerCustomTrack,
   toTrack,
   validateCustomLevel,
@@ -19,6 +20,8 @@ import {
   dungeonHazards,
 } from "../src/dungeon-hazards";
 import { buildDungeonModel } from "../src/dungeon-view";
+import { GIFT_CRUSHER, giftCrusherPose } from "../src/gift-crusher";
+import { touches } from "../src/contacts";
 
 beforeAll(initPhysics);
 
@@ -52,6 +55,99 @@ function fixture(name: string, prefabs: CustomPrefab[]) {
   sim.startTrack(track.id);
   return sim;
 }
+
+it("builds an editor-placeable lethal gift crusher with two synchronized pairs", () => {
+  expect(prefabSection("gift-crusher")).toBe("lethal");
+  const model = buildDungeonModel({ id: "trap", kind: "gift-crusher", x: 0, z: 0, phase: 0 });
+  const left = model.root.getObjectByName("left-gifts")!;
+  const right = model.root.getObjectByName("right-gifts")!;
+  for (const t of [0, 2, 2.4, 2.58, 2.6, 2.7, 3, 3.6, 6.18]) {
+    model.giftCrusher!(t);
+    const pose = giftCrusherPose(t);
+    expect(right.position.x).toBeCloseTo(GIFT_CRUSHER.box + pose.gap);
+    expect(left.position.x).toBeCloseTo(-right.position.x);
+    expect(pose.striking).toBe([2.58, 2.6, 6.18].includes(t));
+  }
+  expect(giftCrusherPose(GIFT_CRUSHER.impact).gap).toBeCloseTo(0);
+});
+
+it("ignores parked boxes, closing edges, the closed hold, reopening and overflights, then wrecks at center", () => {
+  const sim = fixture("Devil gifts", [
+    { id: "trap", kind: "gift-crusher", x: 0, y: 2, z: 40, yaw: Math.PI / 2 },
+  ]);
+  try {
+    const check = (time: number, x = 0, z = 40, y = 4) => {
+      sim.time = time;
+      sim.body.setTranslation({ x, y, z }, true);
+      sim.dungeon.after();
+    };
+    check(0, 0, 48);
+    check(1);
+    check(2.4);
+    check(2.58, 0, 44);
+    check(2.58, 5);
+    check(2.58, 0, 40, 9);
+    check(2.69);
+    check(3);
+    expect(sim.snapshot().integrity).toBe(1);
+    expect(sim.dungeon.mechanisms[0].contacts).toBe(0);
+    check(6.18);
+    expect(sim.status).toBe("wrecked");
+    expect(sim.snapshot().integrity).toBe(0);
+    expect(sim.damageEvents.some(e => e.source === "gift-crusher")).toBe(true);
+    expect(sim.dungeon.mechanisms[0].contacts).toBe(1);
+    expect(sim.parts.get("chassis-front")!.body!.linvel().y).toBeGreaterThan(0);
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("honors a disabled crusher hurtbox", () => {
+  const sim = fixture("Harmless gifts", [
+    { id: "trap", kind: "gift-crusher", x: 0, z: 40, enableHurtbox: false },
+  ]);
+  try {
+    sim.time = GIFT_CRUSHER.impact;
+    sim.body.setTranslation({ x: 0, y: 2, z: 40 }, true);
+    sim.dungeon.after();
+    expect(sim.snapshot().integrity).toBe(1);
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("keeps real pickups distinct and re-arms Birthday Table Loop's crushers after a safe pass", () => {
+  const track = officialFileTracks.find(t => t.id === "custom:birthday-table-loop")!;
+  registerCustomTrack(track);
+  const sim = new Simulation();
+  sim.startTrack(track.id);
+  try {
+    const traps = sim.dungeon.mechanisms.filter(m => m.h.kind === "gift-crusher");
+    expect(traps).toHaveLength(9);
+    const run = sim.trackRun!;
+    expect(run.gifts.boxes).toHaveLength(5);
+    expect(touches(traps[4].h, run.gifts.bonus!)).toBe(true);
+    for (const m of traps) {
+      expect(m.colliders).toHaveLength(0);
+      for (const box of run.gifts.boxes) expect(touches(m.h, box)).toBe(false);
+    }
+    const first = traps[0];
+    sim.body.setTranslation({ x: first.h.x, y: 1.8, z: first.h.z + 5 }, true);
+    sim.body.setLinvel({ x: 0, y: 0, z: -20 }, true);
+    for (let i = 0; i < 60; i++) sim.step({});
+    expect(sim.body.translation().z).toBeLessThan(first.h.z);
+    expect(sim.status).toBe("driving");
+    expect(run.gifts.count).toBe(0);
+    sim.body.setTranslation({ x: first.h.x, y: 1.8, z: first.h.z }, true);
+    sim.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    for (let i = 0; i < 450 && sim.status === "driving"; i++) sim.step({ brake: 1 });
+    expect(first.contacts).toBe(1);
+    expect(sim.status).toBe("wrecked");
+    expect(run.gifts.count).toBe(0);
+  } finally {
+    sim.dispose();
+  }
+});
 
 it("registers the birthday prefabs with models and no strike entries", () => {
   for (const kind of ["birthday-candle", "helium-balloon"]) {

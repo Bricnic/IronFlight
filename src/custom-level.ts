@@ -248,7 +248,7 @@ export function isToybox(kind: string): kind is ToyboxKind {
   return (TOYBOX_PREFAB_KINDS as readonly string[]).includes(kind);
 }
 /** Birthday prefabs: the toppling candle, the car-napping balloon, the jumping card, the part-shaking bouncy castle, the drivable cake centerpieces. */
-export const BIRTHDAY_PREFAB_KINDS = ["birthday-candle", "helium-balloon", "birthday-card", "bouncy-castle", "birthday-cake-grand", "birthday-cake-table"] as const;
+export const BIRTHDAY_PREFAB_KINDS = ["birthday-candle", "helium-balloon", "birthday-card", "gift-crusher", "bouncy-castle", "birthday-cake-grand", "birthday-cake-table"] as const;
 export type BirthdayKind = (typeof BIRTHDAY_PREFAB_KINDS)[number];
 export function isBirthday(kind: string): kind is BirthdayKind {
   return (BIRTHDAY_PREFAB_KINDS as readonly string[]).includes(kind);
@@ -767,6 +767,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
   "spider",
   "mailbox",
   "birthday-card",
+  "gift-crusher",
   "asteroid",
   "meteor",
   "train",

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { CRUSHER_REACH } from "../gift-crusher";
 import { goldGifts } from "../gold-gifts";
 import { alternateLane } from "./routes";
 import { pyramid } from "./pyramid";
@@ -608,12 +609,27 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
     ...(track.goldStars ?? []),
     ...(track.demolish ?? []),
   ];
-  // Breakable scenery can also hide a bonus or knock the car off its approach.
-  const bonusRoute: Position[] = [];
+  // Reserve these areas against breakable scenery as well as solid scenery.
+  const clearances: Position[] = [];
+  // Leave room for the whole crusher stroke, including both road shoulders.
+  for (const p of track.custom?.prefabs ?? []) {
+    if (p.kind !== "gift-crusher") continue;
+    const yaw = p.yaw ?? 0, y = (p.y ?? 0) + 2;
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const reach = CRUSHER_REACH * (p.resizeScale ?? 1);
+    const steps = Math.ceil(reach / 8);
+    for (let i = -steps; i <= steps; i++) {
+      const side = (i / steps) * reach;
+      clearances.push({ x: p.x + side * c, y, z: p.z - side * s });
+    }
+    // Keep the warning visible from the driver's approach.
+    for (const back of [8, 16, 24])
+      clearances.push({ x: p.x - back * s, y, z: p.z - back * c });
+  }
   const bonus = goldGifts[track.id];
   if (bonus && !track.legacy) {
     const [x, y, z] = bonus;
-    bonusRoute.push({ x, y, z });
+    clearances.push({ x, y, z });
   }
   for (const s of track.custom?.solids ?? []) {
     if (s.kind !== "road" && s.kind !== "ramp") continue;
@@ -628,7 +644,7 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
       };
       route.push(point);
       if (s.id === "frosting-detour" || s.id === "frosting-ledge")
-        bonusRoute.push(point);
+        clearances.push(point);
     }
   }
   if (track.id === "canyon-plunge") {
@@ -652,7 +668,7 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
     for (let j = 0; j <= count; j++)
       route.push({ x: x + (dx * j) / count, y: 2, z: z + (dz * j) / count });
   }
-  route.push(...bonusRoute);
+  route.push(...clearances);
   const model = new T.Box3(),
     unit = new T.Box3(
       new T.Vector3(-0.5, -0.5, -0.5),
@@ -663,7 +679,7 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
   for (const prop of kit.props) {
     const { node, pose } = prop;
     const solid = prop.defaultMode === "solid";
-    if (!solid && !bonusRoute.some(p =>
+    if (!solid && !clearances.some(p =>
       Math.abs(p.x - pose.x) < 32 && Math.abs(p.z - pose.z) < 32
     )) continue;
     node.updateMatrixWorld(true);
@@ -683,7 +699,7 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
           p.y >= model.min.y - 4 &&
           p.y <= model.max.y + 4,
       );
-    const conflict = obstruction(0, 0, solid ? route : bonusRoute);
+    const conflict = obstruction(0, 0, solid ? route : clearances);
     if (!solid && !conflict) continue;
     let dx = 0,
       dz = 0;

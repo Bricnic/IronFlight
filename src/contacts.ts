@@ -1,5 +1,6 @@
 import { Euler, Quaternion, Vector3 } from "three";
 import type { CustomLevel, CustomSolid, CustomPrefab } from "./custom-level";
+import { GIFT_CRUSHER } from "./gift-crusher";
 import { prefabY } from "./custom-level";
 import type R from "@dimforge/rapier3d-compat";
 import type { Position } from "./track-run";
@@ -35,6 +36,7 @@ export function hurtSize(p: CustomPrefab, physical = false) {
   const scale = p.scale ?? 1;
   const [w, h, d] = (
     {
+      "gift-crusher": [2 * GIFT_CRUSHER.crushGap, GIFT_CRUSHER.height, GIFT_CRUSHER.box],
       "nitro-barrel": [2.6, 3.6, 2.6],
       hammer: [12, 3, 3],
       axe: [5, 6, 3],

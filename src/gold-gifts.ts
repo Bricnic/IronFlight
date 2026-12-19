@@ -2,7 +2,7 @@
 export const goldGifts: Readonly<Record<string, readonly [number, number, number] | undefined>> = {
   // Sweet Celebrations
   "custom:birthday-cake-circuit": [-135, 1.9, 126], // Fallen candle flame
-  "custom:birthday-table-loop": [246.45, 1.95, -58.4], // crate parade
+  "custom:birthday-table-loop": [247.65, 1.95, -58.4], // inside the fifth gift crusher's strike zone
   "custom:bouncy-house": [30, 15.9, 57], // Edge of the raised bounce lane
   "custom:gumdrop-meadows": [-143.8, 1.93, -66.3], // bar guard
   "custom:lollipop-loop": [-36.5, 1.93, -64.3], // pop pendulum

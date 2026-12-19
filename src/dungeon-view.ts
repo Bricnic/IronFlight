@@ -1,3 +1,4 @@
+import { buildGiftCrusher } from "./gift-crusher-view";
 import { markObjectHelp } from "./object-help";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -68,6 +69,7 @@ type Model = {
   triangles: number;
   dinosaur?: ReturnType<typeof buildDinosaur>;
   machine?: ReturnType<typeof buildGauntletMachine>;
+  giftCrusher?: ReturnType<typeof buildGiftCrusher>;
   laser?: T.Group;
   pelican?: ReturnType<typeof buildPelican>;
   anchor?: ReturnType<typeof buildAnchor>;
@@ -179,6 +181,7 @@ const labelMessages: Record<string, [string, string]> = {
   "speed-tube": ["SPEED TUBE", "NO STEERING / 1.5X OUT"],
   "teeter-totter": ["TEETER-TOTTER", "TIMED CROSSING / MIND THE GAP"],
   mailbox: ["EVIL MAILBOX", "DO NOT TOUCH / SERIOUSLY"],
+  "gift-crusher": ["DEVIL GIFTS", "FLASHING EYES / CLEAR THE CENTER"],
   "birthday-candle": ["BIRTHDAY CANDLE", "KNOCK IT OVER / MIND THE FLAME"],
   "helium-balloon": ["HELIUM BALLOON", "HOOKS A PART / HOLD ON TIGHT"],
   "birthday-card": ["BIRTHDAY CARD", "JUMPS WHEN IT OPENS / RIDE IT TO FLY"],
@@ -1282,6 +1285,9 @@ export function buildDungeonModel(h: DungeonHazard): Model {
   } else if (h.kind === "mailbox") {
     model.mailbox = buildMailbox(root);
     root.add(buildDungeonLabel(h, 9));
+  } else if (h.kind === "gift-crusher") {
+    model.giftCrusher = buildGiftCrusher(root);
+    root.add(buildDungeonLabel(h, 7.5));
   } else if (h.kind === "birthday-candle") {
     model.pivots = buildBirthdayCandle(root);
     root.add(buildDungeonLabel(h, 6));
@@ -1434,6 +1440,10 @@ export class DungeonView extends T.Group {
       this.add(m.root);
     }
     for (const m of this.models) {
+      if (m.giftCrusher) {
+        m.giftCrusher(s.time + m.h.phase);
+        continue;
+      }
       if (m.machine) {
         m.machine(s.time, s.dungeon.gauntlet.machines.get(m.h.id)?.state);
         continue;

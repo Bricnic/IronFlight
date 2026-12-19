@@ -1667,6 +1667,78 @@
       "z": -12.942170622921367
     },
     {
+      "id": "gift-crusher-1",
+      "kind": "gift-crusher",
+      "x": -250,
+      "y": 0.03,
+      "z": -60,
+      "yaw": 3.141592653589793
+    },
+    {
+      "id": "gift-crusher-2",
+      "kind": "gift-crusher",
+      "x": -170,
+      "y": 0.045,
+      "z": -150,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "id": "gift-crusher-3",
+      "kind": "gift-crusher",
+      "x": -31,
+      "y": 0.045,
+      "z": -150,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "id": "gift-crusher-4",
+      "kind": "gift-crusher",
+      "x": 157,
+      "y": 0.045,
+      "z": -150,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "id": "gift-crusher-5",
+      "kind": "gift-crusher",
+      "x": 250,
+      "y": 0.06,
+      "z": -61,
+      "yaw": 0
+    },
+    {
+      "id": "gift-crusher-6",
+      "kind": "gift-crusher",
+      "x": 250,
+      "y": 0.06,
+      "z": 105,
+      "yaw": 0
+    },
+    {
+      "id": "gift-crusher-7",
+      "kind": "gift-crusher",
+      "x": 26,
+      "y": 0.075,
+      "z": 150,
+      "yaw": -1.5707963267948966
+    },
+    {
+      "id": "gift-crusher-8",
+      "kind": "gift-crusher",
+      "x": -156,
+      "y": 0.075,
+      "z": 150,
+      "yaw": -1.5707963267948966
+    },
+    {
+      "id": "gift-crusher-9",
+      "kind": "gift-crusher",
+      "x": -250,
+      "y": 0.03,
+      "z": 60,
+      "yaw": 3.141592653589793
+    },
+    {
       "id": "splash-boost",
       "kind": "water",
       "x": -1,
