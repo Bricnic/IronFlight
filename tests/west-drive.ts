@@ -29,14 +29,22 @@ export const WEST_ROUTES: Record<string, number[][]> = {
 };
 
 /** Drive one Wild West race level to completion. Returns elapsed sim seconds. */
-export function driveWestLevelToCompletion(id: `custom:${string}`): {
+export function driveWestLevelToCompletion(id: `custom:${string}`, objective: "star" | "demolition" = "star"): {
   elapsed: number;
   stars: string[];
   destroyed: string[];
 } {
   registerCustomTrack(officialFileTracks.find((t) => t.id === id)!);
   const sim = new Simulation();
-  const route = WEST_ROUTES[id];
+  const route = id === "custom:desperado-ridge" && objective === "star" ? [
+    // The star is over the mine shaft. Loop around to the foot of
+    // the westbound rock ramp, jump past the shaft, then rejoin at gate 2.
+    [0, 33, 10, 3], [34, 26, 10, 7], [72, 26, 11, 7],
+    [90, 36, 7, 5], [92, 55, 7, 6], [76, 64.4, 10, 7],
+    [45, 64.4, 14, 5], [22, 65, 14, 6], [5, 75, 8, 6],
+    [0, 95, 9, 5], [-4, 120, 8, 3], [-2, 140, 8, 4],
+    ...WEST_ROUTES[id].slice(3),
+  ] : WEST_ROUTES[id];
   let next = 0;
   const out = { elapsed: 0, stars: [] as string[], destroyed: [] as string[] };
   sim.startTrack(id);

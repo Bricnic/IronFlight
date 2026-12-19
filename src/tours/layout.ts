@@ -556,6 +556,10 @@ function populate(k: Kit, tour: Tour, track: TrackRun["track"]) {
 }
 
 const detours: Record<string, number[][]> = {
+  "custom:desperado-ridge": [
+    [0, 33], [32, 42], [77, 42], [91, 50], [91, 64], [76, 64], [23, 65], [0, 85],
+    [0, 33], [38, 28], [75, 30], [90, 41], [94, 55], [85, 65],
+  ],
   "inferno-vault": [
     [0, -90],
     [18, -76],

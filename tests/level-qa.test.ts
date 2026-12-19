@@ -67,7 +67,7 @@ function driveSkilled(entry: (typeof LEVELS)[number]): { destroyed: string[] } {
   if (collection === "temple")
     return dream ? driveTempleDreamToCompletion() : driveTempleLevelToCompletion(id);
   if (collection === "west")
-    return dream ? driveWestDreamToCompletion() : driveWestLevelToCompletion(id);
+    return dream ? driveWestDreamToCompletion() : driveWestLevelToCompletion(id, "demolition");
   if (collection === "bay")
     return dream ? driveBayDreamToCompletion() : driveBayLevelToCompletion(id);
   if (collection === "cloud")
