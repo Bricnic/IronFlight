@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve, sep } from "node:path";
 import type { IncomingMessage } from "node:http";
 import { validateTuning, TUNING_KEYS, type Tuning } from "./src/tuning-schema";
+import { validateSavedPrefab } from "./src/prefab-library";
 import { validateCustomLevel } from "./src/custom-level";
 const configPath = fileURLToPath(
   new URL("./src/tuning-defaults.json", import.meta.url),
@@ -135,6 +136,58 @@ function gameCopy(): Plugin {
     name: "local-game-copy",
     async configureServer() {
       await writeGameCopy();
+    },
+  };
+}
+const prefabDir = fileURLToPath(new URL("./prefabs/", import.meta.url));
+function prefabLibrary():Plugin {
+  async function loadLibrary(){
+    const result=[];
+    for (const entry of await readdir(prefabDir,{withFileTypes:true})){
+      if(!entry.isFile()||!entry.name.endsWith(".json"))continue;
+      const file=resolve(prefabDir,entry.name);
+      try {
+        result.push(validateSavedPrefab(JSON.parse(await readFile(file,"utf8"))));
+      } catch (error) {
+        console.warn("Skipping invalid prefab",entry.name,error);
+      }
+    }
+    return result.sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  return {
+    name:"prefab-library",
+    handleHotUpdate(ctx){
+      if(resolve(ctx.file).startsWith(resolve(prefabDir)+sep))return [];
+    },
+    async generateBundle(){
+      this.emitFile({type:"asset",fileName:"prefab-library.json",source:JSON.stringify(await loadLibrary())});
+    },
+    configureServer(server){
+      server.middlewares.use("/__prefabs",async(req,res)=>{
+        res.setHeader("Content-Type","application/json");
+        res.setHeader("Cache-Control","no-store");
+        try {
+          if(req.method==="GET"){res.end(JSON.stringify(await loadLibrary()));return;}
+          if(req.method!=="POST"){res.statusCode=405;res.end("{}");return;}
+          if(!localRequest(req)){res.statusCode=403;res.end(JSON.stringify({error:"Save from the local editor."}));return;}
+          let body="";
+          req.setEncoding("utf8");
+          for await(const chunk of req){
+            body+=chunk;
+            if(body.length>4*1024*1024)throw new Error("Prefab is too large.");
+          }
+          const def=validateSavedPrefab(JSON.parse(body));
+          const file=resolve(prefabDir,def.name+".json");
+          // Exclusive creation keeps a second save from overwriting a library item.
+          await writeFile(file,JSON.stringify(def,null,2)+"\n",{flag:"wx"});
+          res.statusCode=201;
+          res.end(JSON.stringify(def));
+        }catch(error){
+          const duplicate=(error as NodeJS.ErrnoException).code==="EEXIST";
+          res.statusCode=duplicate?409:400;
+          res.end(JSON.stringify({error:duplicate?"That prefab already exists. Choose another name.":error instanceof Error?error.message:"Unable to save prefab."}));
+        }
+      });
     },
   };
 }
@@ -311,7 +364,7 @@ if (process.env.XRCERT === "1") {
 }
 
 export default defineConfig({
-  plugins: [tuningDefaults(), customLevels(), gameCopy(), ...httpsPlugins, {
+  plugins: [prefabLibrary(), tuningDefaults(), customLevels(), gameCopy(), ...httpsPlugins, {
     name: "local-controller-diagnostics",
     configureServer(server) {
       let latest: unknown = null;

@@ -1,4 +1,5 @@
-import {isMine} from "./custom-level";
+import type { SavedPrefab } from "./prefab-library";
+import {groundHeightAt,isMine} from "./custom-level";
 import { hurtSize, scriptFiles } from "./contacts";
 import * as T from "three";
 import { partitionListKinds } from "./editor-list";
@@ -238,6 +239,53 @@ export function createLevelEditor(
   pasteButton.title = "Paste copied items (Ctrl+V)";
   const groupActions = el("div", { class: "editor-group-actions" });
   groupActions.append(groupButton, ungroupButton, copyButton, pasteButton);
+  const library=el("details",{id:"editor-library"});
+  const libraryName=el("input",{id:"editor-library-name",type:"text",maxlength:"64","aria-label":"New prefab name",placeholder:"New prefab name"}) as HTMLInputElement;
+  const savePrefab=el("button",{id:"editor-library-save"},"Save selection as prefab") as HTMLButtonElement;
+  const libraryPicker=el("select",{id:"editor-library-picker","aria-label":"Saved prefab"}) as HTMLSelectElement;
+  const insertPrefab=el("button",{id:"editor-library-insert"},"Place saved prefab") as HTMLButtonElement;
+  const libraryHint=el("p",{class:"prop-hint"},"Select solids and prefabs together. New copies appear at the camera target.");
+  library.append(el("summary",{},"Saved prefabs"),libraryPicker,insertPrefab,libraryName,savePrefab,libraryHint);
+  let definitions:SavedPrefab[]=[];
+  async function refreshLibrary(selected=libraryPicker.value){
+    try{
+      const reply=await fetch(import.meta.env.DEV?"/__prefabs":import.meta.env.BASE_URL+"prefab-library.json",{cache:"no-store"});
+      if(!reply.ok)throw new Error("Cannot load the prefab library.");
+      definitions=await reply.json();
+      libraryPicker.replaceChildren(...definitions.map(item=>new Option(item.name,item.name)));
+      if(!definitions.length)libraryPicker.add(new Option("No saved prefabs",""));
+      if(definitions.some(d=>d.name===selected))libraryPicker.value=selected;
+      insertPrefab.disabled=!!store.clip||!definitions.length;
+    }catch(e){libraryHint.textContent=(e as Error).message;}
+  }
+  library.addEventListener("toggle",()=>{if(library.open)void refreshLibrary()});
+  savePrefab.onclick=async()=>{
+    try{
+      const def=store.saveSelection(libraryName.value);
+      savePrefab.disabled=true;
+      const res=await fetch("/__prefabs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(def)});
+      if(!res.ok)throw new Error((await res.json()).error||"Unable to save the prefab.");
+      await refreshLibrary(def.name);
+      libraryName.value="";
+      libraryHint.textContent="Saved prefabs/"+def.name+".json";
+      showStatus("Saved "+def.name);
+    }catch(e){libraryHint.textContent=(e as Error).message;showError((e as Error).message);}
+    finally{refreshLibraryControls()}
+  };
+  insertPrefab.onclick=()=>{
+    const def=definitions.find(d=>d.name===libraryPicker.value);
+    if(!def||store.clip)return;
+    const {x,z}=viewport.cameraTarget();
+    store.insertSavedPrefab(def,{x,y:groundHeightAt(store.level,x,z),z});
+    viewport.frameSelection();
+    showStatus("Placed "+def.name+" as an editable group");
+  };
+  function refreshLibraryControls(){
+    const entries=store.selectedEntries();
+    savePrefab.disabled=!import.meta.env.DEV||!!store.clip||!entries.length||entries.some(s=>s.kind!=="solid"&&s.kind!=="prefab");
+    insertPrefab.disabled=!!store.clip||!definitions.length;
+    if(!import.meta.env.DEV)libraryHint.textContent="Use the local editor to save new prefabs.";
+  }
   const removeButton = el("button", { id: "editor-remove", title: "Delete selected (Delete / Backspace)", "aria-keyshortcuts": "Delete Backspace" }, "Delete selected");
   const spawnButton = el("button", { id: "editor-select-spawn" }, "Edit spawn");
   listPane.append(
@@ -246,6 +294,7 @@ export function createLevelEditor(
     prefabSearch,
     prefabPicker,
     addPrefab,
+    library,
     addCheckpoint,
     addTarget,
     addRing,
@@ -1332,6 +1381,7 @@ export function createLevelEditor(
     }
   }
   function refresh() {
+    refreshLibraryControls();
     groupButton.disabled = !!store.clip || store.selectedEntries().length < 2;
     ungroupButton.disabled = !!store.clip || !store.selectedEntries().some(s => store.selectedItem(s)?.item.group);
     copyButton.disabled = !!store.clip || !store.selectedEntries().some(s => s.kind !== "spawn");

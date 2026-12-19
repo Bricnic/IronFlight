@@ -1738,6 +1738,11 @@ kbd {
 }
 
 .editor-group-header { display: flex; align-items: center; gap: 4px; width: 100%; }
+#editor-library { border:1px solid #68b8d04d; padding:8px; background:#12232c; border-radius:6px; }
+#editor-library summary { cursor:pointer; color:#a6e5ec; font-weight:600; }
+#editor-library :is(input,button,select) { display:block; width:100%; min-width:0; margin-top:7px; box-sizing:border-box; }
+#editor-library input { color:#edf6ff; background:#1d3038; border:1px solid #ffffff38; padding:7px; font:inherit; }
+#editor-library .prop-hint { overflow-wrap:anywhere; }
 .editor-group-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .editor-group-name { flex: 1; min-width: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .editor-group-header > button:first-child { flex: 0 0 24px; padding: 4px 6px; }

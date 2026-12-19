@@ -17,6 +17,7 @@ import { autoClipOrder, previewAutoClip, previewClip, type ClipRect } from "./ed
 import { editableProperties, objectKindKey, propertyValue } from "./editor-properties";
 import { Euler, Quaternion, Vector3 } from "three";
 import { DEFAULT_EDITOR_GRID, snapCoordinate, type EditorGridSettings, type GridAxis } from "./editor-grid";
+import {makeSavedPrefab,validateSavedPrefab,type SavedPrefab} from "./prefab-library";
 import { validPrefabLightPatch } from "./prefab-lights";
 export type EditorSelection =
   | { kind: "solid"; id: string }
@@ -763,6 +764,50 @@ export class EditorStore {
     if (this.level.mode === "demolition") this.level.demolish = targets;
     else this.level.collectibles = targets;
     this.selection = null;
+    this.emit();
+  }
+  saveSelection(name:string){
+    const solids:CustomSolid[]=[],prefabs:CustomPrefab[]=[];
+    for(const s of this.selectedEntries()){
+      const current=this.selectedItem(s);
+      if(current?.kind==="solid")solids.push(current.item);
+      else if(current?.kind==="prefab")prefabs.push(current.item);
+      else throw new Error("Select only solids and prefabs to add to the library.");
+    }
+    return makeSavedPrefab(name,solids,prefabs);
+  }
+  insertSavedPrefab(raw:SavedPrefab,at:{x:number;y:number;z:number}){
+    if(this.clip)return;
+    const def=validateSavedPrefab(structuredClone(raw));
+    const group=this.uniqueGroup(def.name);
+    const taken=new Set([...this.level.solids,...this.level.prefabs].map(i=>i.id));
+    const exits=new Set(this.level.prefabs.filter(p=>p.kind==="magic-portal-exit").map(p=>p.name||p.id));
+    const renamed=new Map<string,string>();
+    const selections:Selection[]=[];
+    for(const member of [...def.solids,...def.prefabs]){
+      const key=member.name||member.id;
+      member.id=this.nextId(member.kind,taken);
+      taken.add(member.id);
+      member.x+=at.x;member.y=(member.y??0)+at.y;member.z+=at.z;
+      member.group=group;
+      delete member.locked;
+      if(member.kind==="magic-portal-exit"){
+        let name=key,i=2;
+        while(exits.has(name))name=key.slice(0,70)+" "+i++;
+        if(name!==member.id)member.name=name;
+        exits.add(name);
+        renamed.set(key,name);
+      }
+      selections.push({kind:"w" in member?"solid":"prefab",id:member.id});
+    }
+    for(const p of def.prefabs)if(p.destination&&renamed.has(p.destination))p.destination=renamed.get(p.destination);
+    this.pushHistory();
+    this.level.solids.push(...def.solids);
+    this.level.prefabs.push(...def.prefabs);
+    this.selectionKindFilter=undefined;
+    this.selections=selections;
+    this.selection=selections[0];
+    this.tool="select";
     this.emit();
   }
   copySelected() {
