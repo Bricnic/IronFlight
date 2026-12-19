@@ -195,6 +195,15 @@ for (const [
       drop - 3,
     );
   }
+  function breach(sides, center, d, dy) {
+    // At scale 1.25 the cracked face sits 1.5 units forward of its pivot.
+    for (const side of sides)
+      prop("millipede-wall", side * 16.44, center, (dy * center) / d - 2, {
+        yaw: yaw - (side * PI) / 2,
+        scale: 1.25,
+      });
+    return { sides, center };
+  }
   function advance(d, dy = 0, gap = false, w = 30, off = 0) {
     pieces.push({ x, y, z, yaw, d, dy, w, off, gap, station });
     x += sin(yaw) * d;
@@ -352,6 +361,7 @@ for (const [
       advance(20);
       const len = span - 88;
       const height = (d) => (dy * d) / len;
+      let opening;
       if (hazard === "rock")
         box(
           "block-" + i,
@@ -364,13 +374,9 @@ for (const [
           11,
           "mine_rock",
         );
-      else if (hazard === "millipede-wall") {
-        // At scale 1.25 the cracked face sits 1.5 units forward of its pivot.
-        prop(hazard, side * 16.44, len * 0.54, height(len * 0.54) - 2, {
-          yaw: yaw - (side * PI) / 2,
-          scale: 1.25,
-        });
-      } else if (hazard === "boulder")
+      else if (hazard === "millipede-wall")
+        opening = breach([side], len * 0.54, len, dy);
+      else if (hazard === "boulder")
         prop(hazard, side * 8, len * 0.5, height(len * 0.5), {
           yaw: yaw - (side * PI) / 2,
         });
@@ -402,8 +408,7 @@ for (const [
         );
       }
       advance(len, dy);
-      if (hazard === "millipede-wall")
-        pieces.at(-1).breach = { side, center: len * 0.54 };
+      if (opening) pieces.at(-1).breach = opening;
       advance(68);
     }
     if (i % 2 === n % 2 || i === 0) checkpoints.push(at(0, -32, 2));
@@ -417,6 +422,23 @@ for (const [
       advance(arc[i] / steps);
     }
   }
+  if (chase) {
+    // Straight lane and distance from its start. Stagger with existing
+    // obstacles, leaving room to land after the two jumps.
+    const encounters = [
+      [9, 160], [26, 16], [35, 75],
+      [49, 160], [66, 16], [74, 131],
+      [90, 17], [101, 64], [117, 135],
+    ];
+    const pattern = [[1], [-1], [1, -1]]; // Local +X is left.
+    for (const [i, [lane, center]] of encounters.entries()) {
+      const p = pieces[lane];
+      if (p.gap || Math.min(center, p.d - center) < 10)
+        throw Error("Invalid millipede opening on lane " + lane);
+      ({ x, y, z, yaw } = p);
+      p.breach = breach(pattern[i % pattern.length], center, p.d, p.dy);
+    }
+  }
   const finishY = checkpoints.at(-1).y;
   // Clip both ends to the common angle bisector, including the wall offsets.
   let nextTorch = 10,
@@ -428,6 +450,20 @@ for (const [
     const { d, dy, off, w, gap } = p;
     const a = tan((yaw - (pieces[k - 1]?.yaw ?? yaw)) / 2);
     const b = tan(((pieces[k + 1]?.yaw ?? yaw) - yaw) / 2);
+    // Only the ends adjoining a bend need clipping. The edges of the
+    // recessed opening itself stay square to the lane.
+    function clippedEnds(c, width, depth, start = a, finish = b) {
+      if (!start && !finish) return {};
+      const edge = (sign, end) => ({
+        x: (sign * width) / 2,
+        z: end
+          ? depth / 2 - (c + (sign * width) / 2) * finish
+          : -depth / 2 + (c + (sign * width) / 2) * start,
+      });
+      return {
+        footprint: [edge(-1, false), edge(1, false), edge(1, true), edge(-1, true)],
+      };
+    }
     function slab(
       id,
       kind,
@@ -446,12 +482,6 @@ for (const [
         d / 2 - (h / 2) * sin(angle),
         bottom + (h / 2) * (1 - cos(angle)),
       );
-      const edge = (sign, end) => ({
-        x: (sign * width) / 2,
-        z: end
-          ? depth / 2 - (c + (sign * width) / 2) * b
-          : -depth / 2 + (c + (sign * width) / 2) * a,
-      });
       solids.push({
         id,
         kind,
@@ -462,16 +492,7 @@ for (const [
         color,
         texture,
         angle,
-        ...(a || b
-          ? {
-              footprint: [
-                edge(-1, false),
-                edge(1, false),
-                edge(1, true),
-                edge(-1, true),
-              ],
-            }
-          : {}),
+        ...clippedEnds(c, width, depth),
       });
     }
     if (!gap)
@@ -539,29 +560,32 @@ for (const [
           0xc5a377,
         );
       }
-      if (p.breach?.side === side) {
+      if (p.breach?.sides.includes(side)) {
         // Recess with a real back wall. The cavity stays sealed after the face breaks.
         const { center } = p.breach;
         const cut = 13 * 1.25;
         const lintel = (dy * center) / d - 2 + 9 * 1.25;
-        const wall = (tag, from, to, low, high, inner = 15, outer = 19) =>
+        const wall = (tag, from, to, low, high, inner = 15, outer = 19) => {
+          const offset = (side * (inner + outer)) / 2;
           box(
             "wall-" + k + "-" + side + "-" + tag,
             "barrier",
-            (side * (inner + outer)) / 2,
+            offset,
             (from + to) / 2,
             (low + high) / 2,
             outer - inner,
             to - from,
             high - low,
             tex,
+            clippedEnds(offset, outer - inner, to - from, from === 0 ? a : 0, to === d ? b : 0),
           );
+        };
         wall("before", 0, center - cut / 2, base, top);
         wall("after", center + cut / 2, d, base, top);
         wall("lintel", center - cut / 2, center + cut / 2, lintel, top);
         wall("back", center - cut / 2, center + cut / 2, base, lintel, 18, 19);
         box(
-          "sill-" + k,
+          "sill-" + k + (p.breach.sides.length > 1 ? "-" + side : ""),
           "ground",
           side * 16.5,
           center,
@@ -588,7 +612,7 @@ for (const [
     if (tunnel && !gap && d > 10) {
       for (const dir of [-1, 1]) {
         const pitch = -Math.atan2(dy, d);
-        const center = p.breach?.side === dir ? p.breach.center : null;
+        const center = p.breach?.sides.includes(dir) ? p.breach.center : null;
         const runs =
           center === null
             ? [[0, d]]
@@ -653,7 +677,7 @@ for (const [
             "mine-torch",
             side * 14.5,
             dist,
-            p.breach?.side === side && Math.abs(dist - p.breach.center) < 9
+            p.breach?.sides.includes(side) && Math.abs(dist - p.breach.center) < 9
               ? 10.4 + (p.breach.center * dy) / d
               : 4 + (dist * dy) / d,
             {
@@ -692,7 +716,7 @@ for (const [
         w === 30 &&
         nextVein > 38 &&
         dy !== 4.1 &&
-        !(p.breach?.side === side && Math.abs(dist - p.breach.center) < 11)
+        !(p.breach?.sides.includes(side) && Math.abs(dist - p.breach.center) < 11)
       )
         prop("ore-cluster", side * 13.9, dist, (dy * dist) / d - 0.2, {
           scale: 1.25 + 0.42 * sin(nextVein * 0.24),

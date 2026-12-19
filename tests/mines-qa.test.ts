@@ -223,6 +223,62 @@ for (const t of courses)
     150000,
   );
 
+it("repeats left, right, both across nine evenly spaced Nightmare encounters", () => {
+  const t = courses.find((t) => t.name === "Magical Mines Nightmare")!;
+  const walls = t.custom!.prefabs.filter((p) => p.kind === "millipede-wall");
+  expect(walls).toHaveLength(12);
+  registerCustomTrack(t);
+  const s = new Simulation();
+  try {
+    s.startTrack(t.id);
+    const encounters: string[][] = [];
+    let distance = 0,
+      last = 0;
+    for (const lane of t.custom!.solids) {
+      if (lane.kind !== "road" && lane.kind !== "ramp") continue;
+      const yaw = lane.yaw ?? 0;
+      const length = lane.d * Math.cos(lane.angle ?? 0);
+      const forward = new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+      const left = new Vector3(forward.z, 0, -forward.x);
+      const here = walls.filter((p) => {
+        const offset = new Vector3(p.x - lane.x, 0, p.z - lane.z);
+        return (
+          Math.abs(Math.abs(offset.dot(left)) - 16.44) < 0.01 &&
+          Math.abs(offset.dot(forward)) < length / 2
+        );
+      });
+      if (here.length) {
+        const along = new Vector3(
+          here[0].x - lane.x,
+          0,
+          here[0].z - lane.z,
+        ).dot(forward);
+        const station = distance + length / 2 + along;
+        expect(station - last).toBeGreaterThan(450);
+        expect(station - last).toBeLessThan(650);
+        last = station;
+        const center = new Vector3().copy(lane).addScaledVector(forward, along);
+        center.y = here[0].y! + 4;
+        const sides = here.map((p) => {
+          const offset = new Vector3(p.x - center.x, 0, p.z - center.z);
+          expect(offset.dot(forward)).toBeCloseTo(0, 3);
+          return offset.dot(left) > 0 ? "left" : "right";
+        });
+        encounters.push(sides.sort());
+        s.body.setTranslation(center, true);
+        const before = s.mines.broken.size;
+        s.mines.step(s);
+        expect(s.mines.broken.size - before).toBe(here.length);
+      }
+      distance += length;
+    }
+    const cycle = [["left"], ["right"], ["left", "right"]];
+    expect(encounters).toEqual([...cycle, ...cycle, ...cycle]);
+  } finally {
+    s.dispose();
+  }
+});
+
 it("holds the Nightmare boulders on slopes and releases them across the lane", () => {
   const t = courses.at(-1)!;
   registerCustomTrack(t);
