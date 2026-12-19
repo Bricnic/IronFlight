@@ -61,7 +61,7 @@ export function movement(e: Encounter, time: number) {
     case "drop":
       return [s * 3, 1 + 15 * Math.pow(0.5 + 0.5 * a, 2), 0];
     case "pendulum":
-      return [8 * a, 1.7 + 4 * a * a, 0];
+      return [8 * a * (e.scene === "counter" ? e.side : 1), 1.7 + 4 * a * a, 0];
     case "rise":
       return [s * 3, -4 + 8 * Math.max(0, a + 0.2), 0];
     case "tide":
