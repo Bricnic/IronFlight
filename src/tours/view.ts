@@ -60,7 +60,10 @@ function waterLevel(key: string) {
 // Follow the two longitudinal edges, including the outside of tight hairpins.
 function trimBend(k: Kit, r: CustomSolid, t: Tour) {
   const points = r.footprint!;
-  if (points.length !== 4 || r.invisible || !/^(r-|road-)|-curve-/.test(r.id)) return;
+  // Editor cuts also use four-point footprints. Their cut faces are
+  // internal seams, not a joined pair of road cross-sections.
+  if (points.length !== 4 || r.invisible || r.yaw || r.angle || r.roll ||
+      r.id.includes("-piece-") || !/^(r-)|-curve-/.test(r.id)) return;
   const [base, stripe] = t.theme.palette;
   for (const side of [0,2]) {
     const a=points[side+1], b=points[(side+2)%4];
