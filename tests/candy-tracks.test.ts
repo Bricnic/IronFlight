@@ -110,13 +110,16 @@ for (const spec of TRACKS) {
     const lethals = level.prefabs.filter((p) =>
       (CANDY_LETHAL_PREFAB_KINDS as readonly string[]).includes(p.kind),
     );
-    expect(lethals).toHaveLength(spec.lethals);
+    const underBridge = lethals.filter(p => p.id.startsWith("bonus-jaw-"));
+    expect(underBridge).toHaveLength(spec.file === "Gumdrop Meadows.json" ? 9 : 0);
+    expect(lethals).toHaveLength(spec.lethals + underBridge.length);
     for (const l of lethals) {
       expect(l.y ?? 0, `${l.id} deck height`).toBe(0);
       expect(
         DUNGEON_STRIKE[l.kind as keyof typeof DUNGEON_STRIKE],
         `${l.id} insta-lethal strike entry`,
       ).toBeDefined();
+      if (underBridge.includes(l)) continue;
       expect(
         distToPath(l.x, l.z, path),
         `${l.id} centered on the ideal line`,

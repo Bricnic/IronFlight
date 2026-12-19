@@ -613,6 +613,7 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
   const clearances: Position[] = [];
   // Leave room for the whole crusher stroke, including both road shoulders.
   for (const p of track.custom?.prefabs ?? []) {
+    if (p.id.startsWith("bonus-")) clearances.push({ x: p.x, y: p.y ?? 0, z: p.z });
     if (p.kind !== "gift-crusher") continue;
     const yaw = p.yaw ?? 0, y = (p.y ?? 0) + 2;
     const c = Math.cos(yaw), s = Math.sin(yaw);
@@ -635,6 +636,16 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
     if (s.kind !== "road" && s.kind !== "ramp") continue;
     const n = Math.ceil(s.d / 7),
       yaw = s.yaw ?? 0;
+    if (s.id.startsWith("bonus-")) {
+      // Leave room for the run-up, the chase camera and a rolling landing.
+      for (let d = -s.d/2 - 25; d <= s.d/2 + 25; d += 5) {
+        for (const side of [-7,0,7]) clearances.push({
+          x: s.x + d*Math.sin(yaw) + side*Math.cos(yaw),
+          y: s.y,
+          z: s.z + d*Math.cos(yaw) - side*Math.sin(yaw),
+        });
+      }
+    }
     for (let i = 0; i < n; i++) {
       const d = ((i + 0.5) / n - 0.5) * s.d;
       const point = {
