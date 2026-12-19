@@ -78,7 +78,7 @@ export class TrackRun {
   /** Elapsed time at each checkpoint crossing, one entry per checkpoint. */
   splits: number[] = [];
   collected = new Set<string>();
-  /** Elapsed time of the most recent ring/chest collection; drives idle guidance. */
+  /** Elapsed time of the most recent arena collection. */
   collectElapsed = 0;
   /** Gold-star ids banked this run; stars never gate completion. */
   stars = new Set<string>();

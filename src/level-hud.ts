@@ -10,14 +10,7 @@ import type { GoldStars } from "./gold-stars";
 import { isStarRelocated } from "./gold-star-migrations";
 
 type Marker = Point & {
-  kind:
-    | "spawn"
-    | "checkpoint"
-    | "finish"
-    | "collectible"
-    | "star"
-    | "wings"
-    | "target";
+  kind: "spawn" | "checkpoint" | "finish" | "collectible" | "target";
   id?: string;
   index?: number;
   ringIndex?: number;
@@ -94,9 +87,9 @@ export function buildMinimap(track: Track, variant?: string) {
             : "checkpoint",
       }),
     ),
-    ...track.collectibles.map((p): Marker => ({ ...p, kind: "collectible" })),
-    ...(track.goldStars ?? []).map((p): Marker => ({ ...p, kind: "star" })),
-    ...(track.wings ?? []).map((p): Marker => ({ ...p, kind: "wings" })),
+    ...track.collectibles
+      .filter((p) => track.mode === "arena" && (p.kind ?? "ring") === "ring")
+      .map((p): Marker => ({ ...p, kind: "collectible" })),
     ...(track.demolish ?? []).map((p): Marker => ({ ...p, kind: "target" })),
     ...(track.rings ?? []).map(
       (p, ringIndex): Marker => ({
@@ -191,56 +184,6 @@ function paintMinimapBase(
   ctx.setLineDash([]);
 }
 
-/** Idle seconds without a ring/chest collection before arena guidance appears. */
-export const GUIDE_IDLE_SECONDS = 15;
-
-export interface GuideRun {
-  status: string;
-  elapsed: number;
-  collectElapsed: number;
-  collected: string[];
-  ringsDone: number[];
-}
-/**
- * Bearing arrow toward the nearest uncollected arena ring or chest, once the
- * run has gone idle. Angle is a clockwise CSS rotation (0 points ahead).
- */
-export function guideTarget(
-  track: Pick<Track, "mode" | "collectibles" | "rings">,
-  run: GuideRun,
-  position: Point,
-  forward: readonly [number, number, number] | readonly number[],
-): { angle: number; distance: number; label: string } | null {
-  if (track.mode !== "arena" || run.status !== "running") return null;
-  if (run.elapsed - run.collectElapsed <= GUIDE_IDLE_SECONDS) return null;
-  const collected = new Set(run.collected);
-  const ringsDone = new Set(run.ringsDone);
-  const candidates: { x: number; z: number; label: string }[] = [
-    ...(track.collectibles ?? [])
-      .filter((p) => !collected.has(p.id))
-      .map((p) => ({ x: p.x, z: p.z, label: p.kind === "chest" ? "CHEST" : "RING" })),
-    ...(track.rings ?? [])
-      .filter((_, i) => !ringsDone.has(i))
-      .map((r) => ({ x: r.x, z: r.z, label: "RING" })),
-  ];
-  if (!candidates.length) return null;
-  let best = candidates[0];
-  let bestDist = Math.hypot(best.x - position.x, best.z - position.z);
-  for (const c of candidates.slice(1)) {
-    const d = Math.hypot(c.x - position.x, c.z - position.z);
-    if (d < bestDist) {
-      best = c;
-      bestDist = d;
-    }
-  }
-  const yaw = Math.atan2(forward[0], forward[2]);
-  const bearing = Math.atan2(best.x - position.x, best.z - position.z);
-  let angle = (-(bearing - yaw) * 180) / Math.PI;
-  while (angle > 180) angle -= 360;
-  while (angle <= -180) angle += 360;
-  return { angle, distance: bestDist, label: best.label };
-}
-
 export function levelRecords(
   track: Track,
   variant: string,
@@ -277,16 +220,8 @@ export function createLevelHUD(
   panel.id = "level-hud";
   panel.hidden = true;
   panel.setAttribute("aria-label", "Level map and records");
-  panel.innerHTML = `<canvas id="hud-minimap" width="480" height="480" role="img" aria-label="Rotating level minimap"></canvas><div class="map-key"><span>● Spawn</span><span>○ Gates</span><span>◇ Pickups</span><span>⚑ Finish</span></div><dl><div><dt>Best time</dt><dd id="hud-best-time"></dd></div><div><dt>Best medal</dt><dd id="hud-best-medal"></dd></div><div><dt>★ Gold star</dt><dd id="hud-gold-star"></dd></div></dl>`;
+  panel.innerHTML = `<canvas id="hud-minimap" width="480" height="480" role="img" aria-label="Rotating level minimap"></canvas><div class="map-key"><span>● Spawn</span><span>○ Gates</span><span>◇ Rings & targets</span><span>⚑ Finish</span></div><dl><div><dt>Best time</dt><dd id="hud-best-time"></dd></div><div><dt>Best medal</dt><dd id="hud-best-medal"></dd></div><div><dt>★ Gold star</dt><dd id="hud-gold-star"></dd></div></dl>`;
   host.append(panel);
-  const guide = document.createElement("div");
-  guide.id = "hud-guide";
-  guide.hidden = true;
-  guide.setAttribute("role", "status");
-  guide.innerHTML = `<span id="hud-guide-arrow">▲</span><span id="hud-guide-label"></span>`;
-  host.append(guide);
-  const guideArrow = guide.querySelector<HTMLElement>("#hud-guide-arrow")!,
-    guideLabel = guide.querySelector<HTMLElement>("#hud-guide-label")!;
   const canvas = panel.querySelector("canvas")!,
     ctx = canvas.getContext("2d")!;
   const time = panel.querySelector<HTMLElement>("#hud-best-time")!,
@@ -303,7 +238,6 @@ export function createLevelHUD(
     ) {
       panel.hidden = !visible || !track || !state.run;
       if (panel.hidden || !track || !state.run) {
-        guide.hidden = true;
         return;
       }
       if (source !== track) {
@@ -328,7 +262,7 @@ export function createLevelHUD(
       canvas.dataset.heading = String(yaw);
       canvas.setAttribute(
         "aria-label",
-        `Level minimap: ${track.name}. Spawn, roads, ${track.checkpoints.length} checkpoints, collectibles and finish. Rotates with your heading.`,
+        `Level minimap: ${track.name}. Spawn, roads, ${track.checkpoints.length} checkpoints and finish. Rotates with your heading.`,
       );
       ctx.setTransform(2, 0, 0, 2, 0, 0);
       ctx.clearRect(0, 0, 240, 240);
@@ -343,17 +277,13 @@ export function createLevelHUD(
         const collected =
           marker.ringIndex !== undefined
             ? state.run.ringsDone.includes(marker.ringIndex)
-            : marker.kind === "star"
-              ? state.run.stars.includes(marker.id!)
-              : marker.kind === "wings"
-                ? state.run.wings
-                : marker.kind === "collectible"
-                  ? state.run.collected.includes(marker.id!)
-                  : marker.kind === "target"
-                    ? state.run.destroyed.includes(marker.id!)
-                    : marker.index !== undefined &&
-                      marker.index < state.run.checkpoint;
-        // Arena chests and rings vanish once collected instead of dimming.
+            : marker.kind === "collectible"
+              ? state.run.collected.includes(marker.id!)
+              : marker.kind === "target"
+                ? state.run.destroyed.includes(marker.id!)
+                : marker.index !== undefined &&
+                  marker.index < state.run.checkpoint;
+        // Arena rings vanish once collected instead of dimming.
         if (
           track.mode === "arena" &&
           collected &&
@@ -368,31 +298,16 @@ export function createLevelHUD(
               ? "#ff986c"
               : marker.kind === "checkpoint"
                 ? "#e8f3f5"
-                : marker.kind === "wings"
-                  ? "#a9b9ff"
-                  : "#ffdb53";
+                : "#ffdb53";
         ctx.strokeStyle = "#101e25";
         ctx.lineWidth = 1;
-        if (marker.kind === "star") {
-          ctx.beginPath();
-          for (let i = 0; i < 10; i++) {
-            const a = (i * Math.PI) / 5 - Math.PI / 2,
-              r = i % 2 ? 2.2 : 5;
-            const x = p.x + Math.cos(a) * r,
-              y = p.y + Math.sin(a) * r;
-            if (i) ctx.lineTo(x, y);
-            else ctx.moveTo(x, y);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        } else if (marker.kind === "finish") {
+        if (marker.kind === "finish") {
           ctx.fillRect(p.x - 3, p.y - 4, 7, 7);
           ctx.strokeRect(p.x - 3, p.y - 4, 7, 7);
           ctx.fillStyle = "#172930";
           ctx.fillRect(p.x - 3, p.y - 4, 3.5, 3.5);
           ctx.fillRect(p.x + 0.5, p.y - 0.5, 3.5, 3.5);
-        } else if (["collectible", "wings", "target"].includes(marker.kind)) {
+        } else if (["collectible", "target"].includes(marker.kind)) {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y - 4);
           ctx.lineTo(p.x + 4, p.y);
@@ -430,12 +345,6 @@ export function createLevelHUD(
       ctx.lineWidth = 1.5;
       ctx.fill();
       ctx.stroke();
-      const target = guideTarget(track, state.run, state.position, state.forward);
-      guide.hidden = !target;
-      if (target) {
-        guideArrow.style.transform = `rotate(${target.angle}deg)`;
-        guideLabel.textContent = `${target.label} ${Math.round(target.distance)}m`;
-      }
     },
   };
 }

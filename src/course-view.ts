@@ -531,7 +531,7 @@ export class CourseView extends T.Group {
       }
     }
   }
-  update(sim: Simulation, camera?: T.Camera) {
+  update(sim: Simulation, _camera?: T.Camera) {
     this.hazardTime = sim.time;
     const run = sim.trackRun;
     const key = run ? `${run.track.id}:${run.variant}` : "";
@@ -839,18 +839,12 @@ export class CourseView extends T.Group {
         }
         for (const [i, gate] of track.checkpoints.entries())
           this.addGateModel(this.buildGate(track, gate, i, track.checkpoints.length));
-        for (const [i, p] of track.collectibles.entries()) {
+        for (const p of track.collectibles) {
           const g = new T.Group();
           g.position.set(p.x, p.y, p.z);
           g.name = p.id;
           if ((p.kind ?? "ring") === "chest") {
             g.add(buildTreasureChest());
-            const beam = new T.Mesh(
-              new T.CylinderGeometry(0.35, 0.5, 3, 12, 1, true),
-              new T.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.32, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }),
-            );
-            beam.position.y = 2;
-            g.add(beam);
             g.userData.spin = 0.5;
           } else {
             const token = new T.Mesh(
@@ -866,10 +860,6 @@ export class CourseView extends T.Group {
             g.add(token);
             g.userData.spin = 1;
           }
-          const label = this.label(String(i + 1), track.color);
-          label.scale.setScalar(0.3);
-          label.position.y = (p.kind ?? "ring") === "chest" ? 2.4 : 1.4;
-          g.add(label);
           this.add(g);
           this.pickupModels.set(p.id, g);
         }
@@ -958,7 +948,6 @@ export class CourseView extends T.Group {
       g.visible = !run.collected.has(p.id);
       g.position.y = p.y + Math.sin(sim.time * 3) * 0.2;
       g.children[0].rotation.y = sim.time * (g.userData.spin ?? 1);
-      if (camera) g.children[1].quaternion.copy(camera.quaternion);
     }
     for (const s of run.track.goldStars ?? []) {
       const g = this.starModels.get(s.id);
@@ -1289,20 +1278,7 @@ export function buildGoldStar(scale = 1) {
     }),
   );
   star.castShadow = star.receiveShadow = true;
-  const glow = new T.Sprite(
-    new T.SpriteMaterial({
-      map: makeGlowTexture(),
-      color: 0xffd76a,
-      transparent: true,
-      opacity: 0.55,
-      blending: T.AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
-  glow.scale.setScalar(6);
-  // Non-interactive shine: the camera-less contact-shadow ray skips sprites.
-  glow.raycast = () => {};
-  group.add(star, glow);
+  group.add(star);
   group.scale.setScalar(scale);
   return group;
 }

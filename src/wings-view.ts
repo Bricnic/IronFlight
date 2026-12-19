@@ -92,51 +92,12 @@ export function poseWings(group: T.Group, time: number, mode: WingPose) {
   }
 }
 
-let glowTexture: T.DataTexture | null = null;
-function wingsGlowTexture(): T.DataTexture {
-  if (glowTexture) return glowTexture;
-  const size = 64;
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
-      const dx = (x - size / 2) / (size / 2);
-      const dy = (y - size / 2) / (size / 2);
-      const d = Math.min(1, Math.hypot(dx, dy));
-      const a = Math.round(255 * Math.pow(1 - d, 2.2));
-      const i = (y * size + x) * 4;
-      data[i] = 255;
-      data[i + 1] = 236;
-      data[i + 2] = 180;
-      data[i + 3] = a;
-    }
-  glowTexture = new T.DataTexture(data, size, size);
-  glowTexture.needsUpdate = true;
-  return glowTexture;
-}
-
-/** World pickup: flapping wings over a gold ring with an additive glow. */
+/** The flapping wings themselves identify the flight pickup. */
 export function buildWingsPickup(scale = 1) {
   const group = new T.Group();
   const wings = buildWings(1);
   wings.position.y = 1.2;
-  const glow = new T.Sprite(
-    new T.SpriteMaterial({
-      map: wingsGlowTexture(),
-      color: 0xffe9a8,
-      transparent: true,
-      opacity: 0.6,
-      blending: T.AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
-  glow.scale.setScalar(7);
-  glow.raycast = () => {};
-  const ring = new T.Mesh(
-    new T.TorusGeometry(1.8, 0.12, 12, 40),
-    new T.MeshBasicMaterial({ color: 0xf0c96a }),
-  );
-  ring.rotation.x = Math.PI / 2;
-  group.add(wings, glow, ring);
+  group.add(wings);
   group.scale.setScalar(scale);
   return group;
 }

@@ -85,7 +85,9 @@ it("ignores unknown levels and corrupt storage", () => {
   expect(new GoldStars(junk).stars("foundry-run")).toEqual(["gold-star-1"]);
 });
 it("builds a chrome-gold high-poly star", () => {
-  const stats = goldStarStats(buildGoldStar());
+  const star = buildGoldStar();
+  expect(star.children).toHaveLength(1);
+  const stats = goldStarStats(star);
   expect(stats.meshes).toBe(1);
   expect(stats.triangles).toBeGreaterThan(200);
   expect(stats.metalness).toBe(1);

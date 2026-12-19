@@ -20,9 +20,9 @@ it("builds dense paired wings with flappable pivots", () => {
   expect(left.rotation.z).toBeCloseTo(-0.12 - Math.sin(2.2) * 0.05, 5);
 });
 
-it("builds a glowing wings pickup with a ring", () => {
+it("displays the flapping wings alone without a marker", () => {
   const pickup = buildWingsPickup(2);
-  expect(pickup.getObjectByName("dream-wings")).toBeDefined();
+  expect(pickup.children.map(o => o.name)).toEqual(["dream-wings"]);
   expect(wingsStats(pickup).triangles).toBeGreaterThan(5000);
   expect(pickup.scale.x).toBe(2);
 });
