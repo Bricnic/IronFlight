@@ -1238,7 +1238,7 @@ export class GameView {
         if (transit) portalCamera(this.camera, transit, root);
         else s.scripts.camera(this.camera, root);
       }
-      if(!presenting && !this.overview && !transit && !debris && !s.scripts.shaft && !s.scripts.train && !s.scripts.nightmare && !s.guidedPipe.snapshot() && !s.trackRun?.track.legacy) {
+      if(!presenting && !this.overview && !transit && !debris && !s.scripts.shaft && !s.scripts.train && !s.scripts.nightmare && !s.guidedPipe.snapshot() && !s.ridingLoop) {
         if(s.time+2.01<this.shoulderUntil || this.snapCamera)this.shoulderUntil=-1;
         if(this.shoulderUntil<=s.time && s.groundSeparates(root,this.camera.position)){
           const v=s.body.linvel();

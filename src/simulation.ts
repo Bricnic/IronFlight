@@ -289,6 +289,7 @@ export class Simulation {
   hammerPhase = 0;
   skidStrokes: { wheel: number; points: Vector3[]; heat?:number[] }[] = [];
   private activeSkids = new Map<number, number>();
+  get ridingLoop() { return !!this.loopRide }
   private loopRide?: {angle:number;x:number;speed:number;offset:number;height:number};
   private guideLoop() {
     if (!this.trackRun?.track.legacy || this.status==="wrecked" || this.loopCompleted) return false;
