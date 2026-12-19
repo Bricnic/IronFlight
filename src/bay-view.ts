@@ -344,22 +344,26 @@ export function buildKraken(root: T.Group): T.Group[] {
   root.add(pivot);
   const skin = mat(0x7a2a4a, 0.55);
   const pale = mat(0xd8a0b0, 0.6);
-  // Tapering arm: stacked shrinking drums rising 9 units.
-  for (let i = 0; i < 6; i++) {
-    const t = i / 6;
-    mesh(pivot, new T.CylinderGeometry(1.15 - t * 0.85, 1.3 - t * 0.85, 1.7, 40),
-      i % 2 ? skin : mat(0x8a3458, 0.55), 0, 0.85 + i * 1.55, 0);
+  // Each child starts at its parent's upper joint, with overlapping rounded skin.
+  const joints=[pivot];
+  const cupGeo=new T.TorusGeometry(0.22,0.092,10,24);
+  for(let i=0;i<16;i++){
+    const t=i/16, radius=1.48*(1-t)+0.18, joint=joints[i];
+    mesh(joint,new T.CylinderGeometry(radius-0.09,radius,0.71,32),skin,0,0.32,0);
+    mesh(joint,new T.SphereGeometry(radius,32,14),skin,0,0,0);
+    for(const side of [-1,1]){
+      const cup=mesh(joint,cupGeo,pale,side*radius*0.36,0.28,radius*0.9);
+      cup.scale.setScalar(1-t*0.68);
+      cup.rotation.y=side*0.33;
+    }
+    if(i<15){
+      const child=new T.Group();
+      child.position.y=0.64;
+      joint.add(child);
+      joints.push(child);
+    }
   }
-  mesh(pivot, new T.ConeGeometry(0.35, 1.4, 32), skin, 0, 10.6, 0);
-  // Suckers marching up the front face.
-  for (let i = 0; i < 9; i++) {
-    const y = 1.2 + i * 1.0;
-    const rr = 1.25 - (y / 11) * 0.85;
-    const cup = mesh(pivot, new T.TorusGeometry(0.28, 0.12, 10, 28), pale, 0, y, rr);
-    cup.rotation.x = 0;
-    mesh(pivot, new T.SphereGeometry(0.14, 16, 12), mat(0x5a1a30, 0.6), 0, y, rr + 0.1);
-  }
-  return [pivot];
+  return joints;
 }
 
 export function buildBayHazard(root: T.Group, kind: BayHazardKind): T.Group[] {
@@ -373,8 +377,11 @@ export function buildBayHazard(root: T.Group, kind: BayHazardKind): T.Group[] {
  */
 export function poseBayHazard(kind: BayHazardKind, pivots: T.Group[], open: number, time: number) {
   if (kind === "kraken-tentacle" && pivots[0]) {
-    pivots[0].position.y = 0.8 + open * 2.5;
-    pivots[0].rotation.x = (1 - open) * 1.05;
-    pivots[0].rotation.z = Math.sin(time * 2.2) * 0.08 * open;
+    pivots[0].rotation.x=(1-open)*1.43;
+    for(let i=0;i<pivots.length;i++){
+      const part=pivots[i];
+      if(i>0)part.rotation.x=open*0.15*Math.cos(time*2.9-i*0.32)+(1-open)*(i<5?0.049:-0.006);
+      part.rotation.z=open*0.1*Math.sin(time*2.2-i*0.37);
+    }
   }
 }

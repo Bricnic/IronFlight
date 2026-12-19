@@ -2144,6 +2144,7 @@ export class DungeonView extends T.Group {
       } else if (isCandyLethal(m.h.kind)) {
         poseCandyLethal(m.h.kind, m.pivots, open);
       } else if (m.h.kind === "kraken-tentacle") {
+        m.root.rotation.y=m.h.yaw ?? (m.h.x<0 ? Math.PI/2 : -Math.PI/2);
         poseBayHazard(m.h.kind, m.pivots, open, s.time + m.h.phase);
       } else if (isSweetDream(m.h.kind)) {
         poseSweetDream(m.h.kind, m.pivots, s.time + m.h.phase);

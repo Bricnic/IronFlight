@@ -3559,7 +3559,12 @@ export class DungeonPhysics {
       if (!snapStriking(shifted) || cycle === m.lastCycle) continue;
       const dx = p.x - h.x,
         dz = p.z - h.z;
-      if (dx * dx + dz * dz > strike.radius * strike.radius) continue;
+      if(h.kind==="kraken-tentacle"){
+        const yaw=h.yaw??(h.x<0?Math.PI/2:-Math.PI/2);
+        const reach=Math.min(9.6,Math.max(0,dx*Math.sin(yaw)+dz*Math.cos(yaw)));
+        const dist=Math.hypot(dx-reach*Math.sin(yaw),dz-reach*Math.cos(yaw));
+        if(shifted-cycle*SNAP_CYCLE<1.89 || dist>3.1-reach*0.15)continue;
+      } else if (dx * dx + dz * dz > strike.radius * strike.radius) continue;
       // Same-story only: deck traps ignore the undercroft and vice versa.
       if (Math.abs(p.y - ((h.y ?? 0) + 1.5)) > 4) continue;
       m.lastCycle = cycle;
