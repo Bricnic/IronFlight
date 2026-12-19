@@ -1,6 +1,6 @@
 {
   "themes": {
-
+    "party": {"landscape":"party","palette":[16623036,16770464,5619421],"landmark":"kitchen","verge":"frosting","texture":"pink_frosting_01","sky":[6860769,16773084],"feature":"cake"}
   },
   "courses": {
 
