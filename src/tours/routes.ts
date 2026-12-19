@@ -33,9 +33,11 @@ export function alternateLane(track: Track): CourseSolid[] {
   function segment(z: number, span: number, rise: number, mid: number) {
     const pos = offset(a, lateral, -1.96 + mid + slope * z, z);
     const pitch = -Math.atan(rise / span + slope);
+    const id = "tour-lane-" + pieces.length;
     pieces.push({
       ...pos,
-      id: "tour-lane-" + pieces.length,
+      id,
+      ...(tour?.platform?.id === id && { invisible: true }),
       kind: rise ? "ramp" : "road",
       angle: pitch,
       y: pos.y - 0.16,

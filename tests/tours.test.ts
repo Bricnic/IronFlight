@@ -97,3 +97,22 @@ it("loads harvested crates independently of the cart race and rewards the full d
     expect(tour.shield).toBe(i === 1);
   }
 });
+it("keeps the candle crossing deployed while occupied and folds it after the driver clears it", () => {
+  const track = officialTracks.find(
+    (t) => t.id === "custom:birthday-cake-circuit",
+  )!;
+  const platform = Tour.forTrack(track)!.platform!;
+  const lane = alternateLane(track);
+  expect(lane.filter((d) => d.invisible).map((d) => d.id)).toEqual([
+    platform.id,
+  ]);
+  expect(platform.ready).toBe(false);
+  platform.update(track.spawn, 0.4);
+  expect(platform.ready).toBe(false);
+  platform.update(platform.pose, 0.5);
+  expect(platform.ready).toBe(true);
+  platform.update(platform.pose, 10);
+  expect(platform.ready).toBe(true);
+  platform.update(offset(platform.pose, 0, 0, 67), 1);
+  expect(platform.fraction).toBe(0);
+});

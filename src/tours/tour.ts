@@ -17,6 +17,7 @@ type Definition = {
   name: string;
   focus: string;
   scene: string;
+  platform?: string;
 };
 const themes: Record<string, Theme> = catalog.themes;
 const courses: Record<string, Definition> = catalog.courses;
@@ -107,11 +108,36 @@ export function isRisk(motion: string) {
   ].includes(motion);
 }
 
+// A folding deck uses the same deployment clock for collision and drawing.
+// Keep the deck down when the driver brakes or reverses on it.
+export class Platform {
+  fraction = 0;
+  constructor(
+    readonly skin: string,
+    readonly pose: Frame,
+    readonly launch: boolean,
+  ) {}
+  update(p: Position, dt: number) {
+    const distance = Math.hypot(p.x - this.pose.x, p.z - this.pose.z);
+    const direction = distance < 54 ? 1 : distance > 60 ? -1 : 0;
+    this.fraction = Math.max(
+      0,
+      Math.min(1, this.fraction + (direction * dt) / 0.88),
+    );
+  }
+  get id() {
+    return this.launch ? "tour-lane-0" : "tour-lane-1";
+  }
+  get ready() {
+    return this.fraction === 1;
+  }
+}
 export class Tour {
   readonly theme: Theme;
   readonly path: Frame[];
   readonly events: Encounter[] = [];
   readonly title: string;
+  readonly platform?: Platform;
   readonly scene: string;
   reward?: Encounter;
   streak = 0;
@@ -148,6 +174,13 @@ export class Tour {
         period: Number(period),
       });
     }
+    const focus = this.events.find((e) => e.scene);
+    if (def.platform && focus)
+      this.platform = new Platform(
+        def.platform,
+        focus.pose,
+        this.scene === "launch",
+      );
   }
   step(p: Position, q: Position, time: number, dt = 1 / 120) {
     this.lastHit = this.reward = undefined;

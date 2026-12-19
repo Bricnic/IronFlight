@@ -3,6 +3,7 @@ import { alternateLane } from "./routes";
 import { habitat } from "./habitat";
 import { approach } from "./approach";
 import { Kit } from "./kit";
+import { movingDeck } from "./platform";
 import { trailer } from "./trailer";
 import { stage } from "./actors";
 import { landmark } from "./scenery";
@@ -300,6 +301,10 @@ function populate(k: Kit, tour: Tour, run: TrackRun) {
   for (const deck of alternateLane(run.track)) {
     const at = { ...deck, yaw: deck.yaw ?? 0 };
     k.at(at, () => {
+      if (tour.platform?.id === deck.id) {
+        movingDeck(k, deck, tour.platform);
+        return;
+      }
       const surface = k.group(0, 0, 0, 0, () => {
         for (const x of [-2.52, 2.52]) {
           k.light(0x39ffdf, x, 0.2, 0, 0.18, 0.06, deck.d);

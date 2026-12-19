@@ -13,7 +13,13 @@ export function prop(k: Kit, a: string, c: number, b: number, d: number) {
   const is = (words: string) => words.split(" ").includes(a);
   const { ball, box, light, rod, ring } = k;
   const both = [-1, 1];
-  if (is("cloud clam paw boot blanket bale toast slice")) {
+  if (a === "candle") {
+    rod(0xff6388, 0, -0.45, 0, 2.25, 4.45);
+    for (let j = 0; j < 4; j++) rod(ivory, 0, -2 + j * 1.02, 0, 2.31, 0.46);
+    rod(iron, 0, 2.05, 0, 0.14, 0.77);
+    ball(gold, 0, 2.78, 0, 0.88, 1.5, 0.88, true);
+    ball(ivory, 0, 2.52, -0.27, 0.57, 0.84, 0.51, true);
+  } else if (is("cloud clam paw boot blanket bale toast slice")) {
     if (a === "cloud" || a === "paw") {
       for (let i = 0; i < 5; i++)
         ball(

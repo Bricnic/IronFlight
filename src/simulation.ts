@@ -1332,6 +1332,12 @@ export class Simulation {
     this.dungeon.gauntlet.before();
     this.dungeon.before();
     for (const prefab of this.resizedPrefabs) prefab.before();
+    const platform = this.trackRun?.tour?.platform;
+    if (platform) {
+      platform.update(position, this.world.timestep);
+      const floor = this.solidColliders.get(platform.id);
+      if (floor && floor.isEnabled() !== platform.ready) floor.setEnabled(platform.ready);
+    }
     this.world.step(this.events, this.hammerHooks);
     this.comic.after();
     const screwHit = this.dungeon.after();
