@@ -110,6 +110,7 @@ export class PrefabLights extends T.Group {
     collected?: ReadonlySet<string>,
   ) {
     const sources: Source[] = [];
+    let bankedLights = 0;
     // Weight the stretch visible ahead of the truck, especially with a small
     // light budget. At the default spacing one pair stays behind the driver.
     const center = mine
@@ -126,12 +127,15 @@ export class PrefabLights extends T.Group {
     const visit = (p: CustomPrefab | CustomSolid, kind: "prefab" | "solid") => {
       if (p.invisible || (p.lightLumens ?? DEFAULTS[p.kind]?.lumens ?? 0) <= 0)
         return;
-      if (
-        p.kind === "gold-star" &&
-        (collected?.has(p.id) ||
-          (mine && Math.hypot(p.x - focus.x, p.z - focus.z) > 150))
-      )
-        return;
+      if (p.kind === "gold-star") {
+        // Removing the light recompiles every lit material in the frame.
+        // Reuse the slot for another nearby fixture, or leave it dark.
+        if (collected?.has(p.id)) {
+          bankedLights++;
+          return;
+        }
+        if (mine && Math.hypot(p.x - focus.x, p.z - focus.z) > 150) return;
+      }
       if (p.kind === "mine-torch" || p.kind === "ore-cluster") {
         if (Math.abs(p.x - focus.x) <= 85 && Math.abs(p.z - focus.z) <= 85)
           sources.push(fixture(p as CustomPrefab));
@@ -178,7 +182,7 @@ export class PrefabLights extends T.Group {
           budget,
           mine.fixtures.length + mine.prefabs.length + mine.solids.length,
         )
-      : Math.min(sources.length, PrefabLights.capacity);
+      : Math.min(sources.length + bankedLights, PrefabLights.capacity);
     // Smoothly fade the outer torches before their slots change hands. Use
     // the next fixture's distance so this also works around bends and forks.
     const edge = mine

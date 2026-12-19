@@ -79,3 +79,14 @@ it("bulk light changes resolve mixed defaults, undo together and reject invalid 
   store.updateSelectionProperties({ lightLumens: -5 }); expect(a.lightLumens).toBe(400);
   store.undo(); expect(store.level.prefabs.every(p => p.lightLumens === undefined)).toBe(true);
 });
+it("banks gold stars without changing the shader light count", () => {
+  const star = { id: "s", kind: "gold-star", x: 0, z: 0, y: 2 };
+  const lights = new PrefabLights();
+  lights.update([star], new T.Vector3());
+  const slot = lights.children[0] as T.PointLight;
+  expect(slot.intensity).toBeGreaterThan(0);
+  lights.update([star], new T.Vector3(), undefined, [], undefined, 12, new Set(["s"]));
+  expect(slot.visible).toBe(true);
+  expect(slot.intensity).toBe(0);
+  expect(slot.userData.prefabId).toBeUndefined();
+});
