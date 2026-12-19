@@ -381,7 +381,11 @@ export function landmark(k: Kit, f: Theme, seed: number, big: boolean) {
       house(k, 0xc77235, wood);
       box(wood, 0, 10, -8, 17, 3, 1);
       for (const s of both) rod(wood, 6 * s, 5, -8, 0.53, 10);
-    } else if (w === "gorge") tree(k, false, false, true);
+    } else if (w === "gorge") {
+      for(let j=0;j<5;j++) k.part("taper",j%2 ? 0x955642 : 0xc0784a,0,-9-j*18,0,15+j*5,18.25,16+j*5,0,seed+j*0.28,0,"rock_06");
+      ball(0x788042,0,-0.16,0,11,0.76,10);
+      tree(k, false, false, true);
+    }
     else
       for (let i = 0; i < 6; i++) {
         const h = 4 + ((seed * i * 31) % 11);
