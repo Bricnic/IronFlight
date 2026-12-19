@@ -173,7 +173,7 @@ it("keeps christmas prefabs visually separated", () => {
       for (let j = i + 1; j < level.prefabs.length; j++) {
         const a = level.prefabs[i], b = level.prefabs[j];
         const need = ((PREFAB_RADII[a.kind] ?? 2) + (PREFAB_RADII[b.kind] ?? 2)) * 0.7;
-        const dist = Math.hypot(a.x - b.x, a.z - b.z);
+        const dist = Math.hypot(a.x - b.x, a.z - b.z, (a.y ?? 0) - (b.y ?? 0));
         if (dist < need) {
           violations.push(
             `${spec.file}: ${a.id} overlaps ${b.id} (dist ${dist.toFixed(1)} < ${need.toFixed(1)})`,
