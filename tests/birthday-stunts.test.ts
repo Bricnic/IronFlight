@@ -18,14 +18,14 @@ const CIRCUIT_LINE = {
   aim: { x: 0, z: 0 },
   entry: 8,
 };
-const TABLE_STEERED = {
-  start: { x: -71.3, z: -186.2, yaw: 0.4027 },
-  aim: { x: 8, z: 0 },
+const TABLE_ALIGNED = {
+  start: { x: 3.2, z: -170, yaw: 0 },
+  aim: { x: 3.2, z: 0 },
   entry: 30,
 };
 const TABLE_STRAIGHT = {
-  start: { x: -38, z: -190, yaw: 0 },
-  aim: { x: -38, z: 100 },
+  start: { x: -4.5, z: -170, yaw: 0 },
+  aim: { x: -4.5, z: 0 },
   entry: 30,
 };
 
@@ -174,9 +174,9 @@ function driveTableLine(
       const p = sim.body.translation();
       const v = sim.body.linvel();
       diag.maxPace = Math.max(diag.maxPace, Math.hypot(v.x, v.z));
-      if (!diag.sensorEntry && p.x > -49 && p.x < -35 && p.z > -123 && p.z < -109)
+      if (!diag.sensorEntry && p.x > -8 && p.x < 6 && p.z > -148 && p.z < -120)
         diag.sensorEntry = `(${p.x.toFixed(1)},${Math.hypot(v.x, v.z).toFixed(1)})`;
-      if (!diag.rampEntryPace && p.z >= -115)
+      if (!diag.rampEntryPace && p.z >= -87)
         diag.rampEntryPace = Math.hypot(v.x, v.z);
       const pace = Math.hypot(v.x, v.z);
       if (!diag.boostStart && pace > 33)
@@ -217,8 +217,8 @@ function driveTableLine(
   }
 }
 
-it("Table Loop steered water-boost line lands on the table cake top and banks the star", () => {
-  const { diag, stars } = driveTableLine(TABLE_STEERED.start, TABLE_STEERED.aim, TABLE_STEERED.entry);
+it("Table Loop aligned water-boost line lands on the table cake top and banks the star", () => {
+  const { diag, stars } = driveTableLine(TABLE_ALIGNED.start, TABLE_ALIGNED.aim, TABLE_ALIGNED.entry);
   expect(diag.boosted, `boost never fired; ${JSON.stringify(diag)}`).toBe(true);
   expect(diag.touchdown, `never reached the top; ${JSON.stringify(diag)}`).not.toBe("");
   const m = diag.touchdown.match(/\(([-\d.]+),([-\d.]+),([-\d.]+)\)/)!;
@@ -226,7 +226,7 @@ it("Table Loop steered water-boost line lands on the table cake top and banks th
   expect(stars, `stars ${JSON.stringify(diag)}`).toContain("gold-star-1");
 });
 
-it("Table Loop straight water-boost line misses the top, proving the steering skill", () => {
+it("Table Loop misaligned water-boost line misses the top", () => {
   const { diag, stars } = driveTableLine(TABLE_STRAIGHT.start, TABLE_STRAIGHT.aim, TABLE_STRAIGHT.entry);
   expect(diag.boosted, `dud run, boost never fired; ${JSON.stringify(diag)}`).toBe(true);
   expect(diag.minTopR, `straight line hit the top; ${JSON.stringify(diag)}`).toBeGreaterThan(32);
