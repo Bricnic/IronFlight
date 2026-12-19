@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { Quaternion, Vector3 } from "three";
 import { beforeAll, expect, it } from "vitest";
 import { officialFileTracks } from "../src/official-levels";
 import { registerCustomTrack } from "../src/custom-level";
@@ -104,6 +105,58 @@ it("ships eight descents with clipped turns, full-width jumps and staggered haza
   }
   expect(Math.max(...jumps)).toBeGreaterThanOrEqual(2);
 });
+for (const t of courses)
+  for (const shaft of t.custom!.solids.filter((p) => p.script === "shaft.ts"))
+    it(`keeps control reversing over the lip and catches a later fall in ${t.name} ${shaft.id}`, () => {
+      const yaw = shaft.yaw!;
+      const forward = new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+      const endWall = t.custom!.solids.find(
+        (p) => p.id === shaft.id + "-end-1",
+      )!;
+      // The shaft lining is tucked 0.95 units into the landing.
+      const deck = endWall.y + endWall.h / 2 + 0.95;
+      registerCustomTrack(t);
+      const s = new Simulation();
+      try {
+        s.startTrack(t.id);
+        const place = (distance: number, y: number) => {
+          const pos = new Vector3(shaft.x, y, shaft.z).addScaledVector(
+            forward,
+            distance,
+          );
+          s.body.setTranslation(pos, true);
+          s.body.setRotation(
+            new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw),
+            true,
+          );
+          s.body.setLinvel(new Vector3(), true);
+          s.body.setAngvel(new Vector3(), true);
+          s.previousPosition.copy(pos);
+        };
+        const contact = shaft.d / 2 + 1.8;
+        place(contact + 0.15, deck + 2);
+        s.run(0.4, { throttle: -0.25 });
+        const edge = new Vector3().copy(s.body.translation());
+        expect(edge.clone().sub(shaft).dot(forward)).toBeLessThan(contact);
+        expect(edge.y).toBeGreaterThan(deck);
+        expect(s.scripts.shaft).toBeUndefined();
+        s.run(0.6, { throttle: 1 });
+        expect(
+          new Vector3().copy(s.body.translation()).sub(edge).dot(forward),
+        ).toBeGreaterThan(1);
+
+        place(0, deck);
+        s.run(0.2);
+        expect(s.scripts.shaft).toBeUndefined();
+        s.run(0.85);
+        expect(s.scripts.shaft?.trigger.id).toBe(shaft.id);
+        s.run(3);
+        expect(s.damageEvents.some((e) => e.source === "shaft")).toBe(true);
+      } finally {
+        s.dispose();
+      }
+    }, 30000);
+
 for (const t of courses)
   it(
     "cannot coast straight through " + t.name,

@@ -31,7 +31,13 @@ export class LevelScripts extends Triggers {
       s.status !== "driving"
     )
       return input;
-    this.step(s.previousPosition, s.body.translation(), this.fire);
+    this.step(
+      s.previousPosition,
+      s.body.translation(),
+      this.fire,
+      (trigger, car) =>
+        trigger.script !== "shaft.ts" || Shaft.canStart(trigger, car.y),
+    );
     if (this.train?.advance(s)) return null;
     if (this.shaft) {
       this.shaft.step(s);

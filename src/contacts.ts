@@ -128,10 +128,15 @@ export class Triggers {
   solid(name: string) {
     return this.level?.solids.find((p) => p.name === name || p.id === name);
   }
-  step(a: Position, b: Position, fire: (s: CustomSolid) => void) {
+  step(
+    a: Position,
+    b: Position,
+    fire: (s: CustomSolid) => void,
+    canFire?: (s: CustomSolid, current: Position) => boolean,
+  ) {
     for (let i = this.pending.length - 1; i >= 0; i--) {
       const s = this.pending[i];
-      if (crossed(s, a, b)) {
+      if ((!canFire || canFire(s, b)) && crossed(s, a, b)) {
         this.pending.splice(i, 1);
         fire(s);
       }
