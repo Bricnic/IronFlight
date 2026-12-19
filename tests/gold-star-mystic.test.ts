@@ -154,7 +154,9 @@ it("Mystic Caverns: climbs the rock pass, collects the peak star, finishes", { t
     const route: Waypoint[] = [
       [0, -150, 10, 8], [0, -100, 10, 8], [35, -65, 9, 8], [70, -40, 9, 8],
       [100, 5, 9, 8], [120, 50, 8, 6], [132, 72, 6, 4], [140, 90, 6, 4],
-      [130, 98, 5, 4], [120, 106, 5, 4], [110, 114, 6, 4], [100, 120, 7, 5],
+      // Clear the spike lane before turning across the summit. Take both
+      // downhill ramps through their centres to avoid clipping the edge.
+      [138, 104, 5, 4], [125, 114, 6, 4], [117, 118, 6, 4], [104, 125, 7, 5],
       [90, 130, 8, 6], [45, 145, 9, 8], [0, 150, 9, 8],
       [-50, 135, 9, 8], [-90, 100, 13, 8], [-113, 76, 14, 5], [-108, 50, 12, 8], [-110, 0, 9, 8],
       [-95, -45, 9, 8], [-80, -80, 9, 0],
