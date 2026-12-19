@@ -235,11 +235,13 @@ export class Kit extends T.Group {
         p = n.position,
         dx = p.x - focus.x,
         dz = p.z - focus.z;
-      if (dx * dx + dz * dz > (s.distance * far) ** 2) continue;
+      if (dx * dx + dz * dz > (s.distance * far) ** 2 &&
+          (p.x-camera.x)**2 + (p.z-camera.z)**2 > (s.distance*far)**2) continue;
       const forwardX = focus.x - camera.x,
         forwardZ = focus.z - camera.z;
       // Omit sites fully behind the chase camera, retaining a margin for wide landmarks.
       if (
+        forwardX*forwardX + forwardZ*forwardZ > 4 &&
         (p.x - camera.x) * forwardX + (p.z - camera.z) * forwardZ <
         -(s.distance > 300 ? 64 : 32) * Math.hypot(forwardX, forwardZ)
       )

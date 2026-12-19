@@ -1233,7 +1233,7 @@ export class GameView {
     // Object3D.lookAt faces +Z toward the car, headsets look down -Z.
     if (presenting) this.xrRig.rotateY(Math.PI);
     this.snapCamera = false;
-    this.tourView.update(s.trackRun,root,this.camera.position,this.simpleMaterials,q);
+    this.tourView.update(s.trackRun,focus,this.camera.position,this.simpleMaterials,q);
     this.officialCourse.fadeGhosts(this.camera);
     for (const models of [this.officialCourse, this.comic, this.dungeon, this.fairground, this.resizedPrefabs, this.props, this.looseBlocks, this.fragileIce]) configureShadowSurfaces(models);
     const prefabs = s.courseTrack?.custom?.prefabs ?? (s.courseTrack?.goldStars ?? []).map(p => ({ ...p, kind: "gold-star" }));
