@@ -1131,6 +1131,7 @@ export function createLevelEditor(
       };
       toggle("invisible","Invisible",trigger);
       toggle("enableHitbox","Enable hitbox",!trigger);
+      if (current.kind === "solid") toggle("cameraCollision","Camera collision",false);
       if (current.kind === "prefab") {
         toggle("enableHurtbox","Enable hurtbox",true);
         toggle("showHurtbox","Show hurtbox",false);

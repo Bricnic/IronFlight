@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { Quaternion, Vector3 } from "three";
+import { CameraCollision } from "../src/camera-collision";
+import { PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { beforeAll, expect, it } from "vitest";
 import { officialFileTracks } from "../src/official-levels";
 import { registerCustomTrack } from "../src/custom-level";
@@ -105,6 +106,46 @@ it("ships eight descents with clipped turns, full-width jumps and staggered haza
   }
   expect(Math.max(...jumps)).toBeGreaterThanOrEqual(2);
 });
+it("keeps the camera inside every mine when struck against either side of the gallery", () => {
+  for (const t of courses) {
+    const solids = t.custom!.solids;
+    const camera = new PerspectiveCamera();
+    const collision = new CameraCollision();
+    const walls = solids.filter(
+      (p) => p.kind === "barrier" || p.id.startsWith("vault-"),
+    );
+    expect(
+      walls.every((w) => w.cameraCollision),
+      t.name,
+    ).toBe(true);
+    const lane = solids.find(
+      (p) =>
+        p.kind === "road" &&
+        p.d > 40 &&
+        p.w === 30 &&
+        [-1, 1].every((side) =>
+          solids.some(
+            (w) =>
+              w.id === p.id.replace("lane-", "wall-") + "-" + side && w.h > 15,
+          ),
+        ),
+    )!;
+    const side = new Vector3(Math.cos(lane.yaw!), 0, -Math.sin(lane.yaw!));
+    const center = new Vector3(lane.x, lane.y + 3, lane.z);
+    for (const sign of [-1, 1]) {
+      const car = center.clone().addScaledVector(side, sign * 12);
+      camera.position.copy(car).addScaledVector(side, sign * 14);
+      camera.position.y += 5;
+      collision.constrain(camera, car, solids);
+      expect(
+        Math.abs(camera.position.clone().sub(center).dot(side)),
+        t.name,
+      ).toBeLessThan(15);
+      expect(camera.position.distanceTo(car)).toBeGreaterThan(4);
+    }
+  }
+});
+
 for (const t of courses)
   for (const shaft of t.custom!.solids.filter((p) => p.script === "shaft.ts"))
     it(`keeps control reversing over the lip and catches a later fall in ${t.name} ${shaft.id}`, () => {

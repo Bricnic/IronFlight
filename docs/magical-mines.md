@@ -53,6 +53,8 @@ Below 40 mph of forward progress the centipede closes at 10 mph. Accelerating ca
 
 ## Editor guide
 
+Select a solid and open **Advanced → Camera collision** to keep the camera on the player's side of it. This works independently of **Enable hitbox**. New solids default to off. Magical Mines enables it for the cave walls, floors, shaft linings and ceilings.
+
 Add a trigger solid and expand **Advanced**. Pick a bundled script in **On first contact**. Triggers start invisible and nonblocking. The engine sweeps between physics positions to catch thin volumes. Level files store script names only.
 
 | Script | Setup | Result |

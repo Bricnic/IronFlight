@@ -791,6 +791,11 @@ for (const [
       },
     );
   }
+  // Keep the camera inside the gallery, including clipped bends and shaft linings.
+  for (const solid of solids)
+    if (solid.kind === "barrier" || solid.id.startsWith("vault-") ||
+        solid.kind === "road" || solid.kind === "ramp" || solid.kind === "ground")
+      solid.cameraCollision = true;
   const level = {
     name,
     mode: "race",

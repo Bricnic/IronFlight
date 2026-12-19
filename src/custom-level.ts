@@ -841,6 +841,7 @@ interface ContactSettings {
   enableHurtbox?: boolean;
 }
 export interface CustomSolid extends ContactSettings {
+  cameraCollision?: boolean;
   script?: string;
   lightLumens?: number;
   lightColor?: number;
@@ -1139,6 +1140,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     "solid",
   );
   for (const [i, s] of solids.entries()) {
+    check(errors, s?.cameraCollision === undefined || typeof s.cameraCollision === "boolean", `solid ${s?.id ?? i} needs a boolean cameraCollision`);
     check(errors, s?.lightLumens === undefined || finite(s.lightLumens) && s.lightLumens >= 0, `solid ${s?.id ?? i} needs nonnegative finite light lumens`);
     check(errors, s?.lightColor === undefined || Number.isInteger(s.lightColor) && s.lightColor >= 0 && s.lightColor <= 0xffffff, `solid ${s?.id ?? i} needs a valid light color`);
     check(errors, s?.uvOffsetX === undefined || finite(s.uvOffsetX), `solid ${s?.id ?? i} needs a finite UV X offset`);

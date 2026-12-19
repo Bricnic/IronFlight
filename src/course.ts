@@ -29,6 +29,7 @@ export function onBoostPad(
 import { loopRingSolids, loopSupportSolids } from "./loop.ts";
 import { clipFootprint } from "./solid-clip.ts";
 export type CourseSolid = {
+  cameraCollision?: boolean;
   invisible?: boolean;
   enableHitbox?: boolean;
   enableHurtbox?: boolean;

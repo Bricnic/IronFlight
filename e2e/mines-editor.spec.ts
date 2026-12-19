@@ -20,6 +20,9 @@ test("Advanced keeps triggers and resizable hurtboxes out of Preview", async ({
   await summary.click();
   await expect(field("invisible")).toBeChecked();
   await expect(field("enableHitbox")).not.toBeChecked();
+  await expect(field("cameraCollision")).not.toBeChecked();
+  await field("cameraCollision").check();
+  expect(await state()).toMatchObject({ cameraCollision: true, enableHitbox: false });
   await field("script").selectOption("nightmare.ts");
   expect((await state()).script).toBe("nightmare.ts");
   const trigger = (await state()).id;
@@ -30,6 +33,7 @@ test("Advanced keeps triggers and resizable hurtboxes out of Preview", async ({
     .click();
   await page.locator("#editor-add-prefab").click();
   await summary.click();
+  await expect(field("cameraCollision")).toHaveCount(0);
   await field("enableHurtbox").uncheck();
   await field("enableHitbox").uncheck();
   await field("showHurtbox").check();

@@ -27,6 +27,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildSkyEnvScene } from "./sky-env";
 import { arenaSolids } from "./arena";
 import { ChaseCamera } from "./camera";
+import { CameraCollision } from "./camera-collision";
 import { XRHud } from "./xr-hud";
 import type { CourseSolid } from "./course";
 import type { Checkpoint } from "./tracks";
@@ -58,6 +59,7 @@ export class GameView {
   readonly camera = new T.PerspectiveCamera(55, 1, 0.1, 650);
   readonly renderer: T.WebGLRenderer;
   readonly chase = new ChaseCamera(this.camera);
+  private readonly cameraCollision = new CameraCollision();
   /**
    * XR camera rig. The headset owns the camera's local pose while presenting,
    * so the chase follow runs against the rig instead (same math, same feel).
@@ -1081,24 +1083,22 @@ export class GameView {
     }
     const presenting = this.renderer.xr.isPresenting;
     const follow = presenting ? this.xrChase : this.chase;
-    // QA overhead shots freeze the chase camera via window.__captureFreeze.
-    if (!(globalThis as Record<string, unknown>).__captureFreeze)
+    const focus = debris ? new T.Vector3().copy(debris.translation()) : root;
+    const roll = poisonMix * Math.PI + confuseMix * 0.25 * Math.sin(renderTime * 6);
+    const frozen = (globalThis as Record<string, unknown>).__captureFreeze;
+    if (!frozen)
       follow.update(
-        debris ? new T.Vector3().copy(debris.translation()) : root,
+        focus,
         debris ? new T.Quaternion().copy(debris.rotation()) : q,
         elapsed,
         this.snapCamera || snap,
         // Any lava sink pans the camera above the surface (was inferno-only).
         !!s.parts.get("chassis-front")?.lava,
-        poisonMix * Math.PI +
-          confuseMix * 0.25 * Math.sin(renderTime * 6),
+        roll,
         // Chassis debris means the truck is wrecked: freeze the follow angles
         // so tumbling chunks can't whip the camera under the stage.
         !!debris,
       );
-    // lookAt faces the rig's +Z at the car, but headsets look down -Z: yaw
-    // the rig half a turn so a recentered headset faces the car, not away.
-    if (presenting) this.xrRig.rotateY(Math.PI);
     // Inspection framings are desktop QA harnesses; in-headset the rig follow
     // above is the only camera authority.
     if (!presenting) {
@@ -1178,7 +1178,12 @@ export class GameView {
       }
     }
     }
-    if(!presenting && !(globalThis as Record<string, unknown>).__captureFreeze) s.scripts.camera(this.camera,root);
+    if (!frozen) {
+      if (!presenting) s.scripts.camera(this.camera, root);
+      this.cameraCollision.constrain(follow.camera, focus, s.courseTrack?.custom?.solids, roll);
+    }
+    // Object3D.lookAt faces +Z toward the car, headsets look down -Z.
+    if (presenting) this.xrRig.rotateY(Math.PI);
     this.snapCamera = false;
     for (const models of [this.officialCourse, this.comic, this.dungeon, this.fairground, this.resizedPrefabs, this.props, this.looseBlocks, this.fragileIce]) configureShadowSurfaces(models);
     const prefabs = s.courseTrack?.custom?.prefabs ?? (s.courseTrack?.goldStars ?? []).map(p => ({ ...p, kind: "gold-star" }));
