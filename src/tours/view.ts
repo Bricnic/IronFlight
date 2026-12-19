@@ -1,5 +1,6 @@
 import * as T from "three";
 import { alternateLane } from "./routes";
+import { TombArrows } from "./arrows";
 import { pyramid } from "./pyramid";
 import { habitat } from "./habitat";
 import { approach } from "./approach";
@@ -479,6 +480,7 @@ function populate(k: Kit, tour: Tour, run: TrackRun) {
 export class TourView extends T.Group {
   private run?: TrackRun;
   private kit?: Kit;
+  private arrows?: TombArrows;
   private trailer?: T.Object3D;
   private water?: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>;
   update(
@@ -489,6 +491,8 @@ export class TourView extends T.Group {
     rotation: T.Quaternion,
   ) {
     if (run !== this.run) {
+      this.arrows?.dispose();
+      this.arrows=undefined;
       this.kit?.dispose();
       this.water?.geometry.dispose();
       this.water?.material.dispose();
@@ -505,6 +509,7 @@ export class TourView extends T.Group {
         if (tour.scene === "delivery") this.trailer = trailer(this.kit, tour);
         this.kit.build();
         this.add(this.kit);
+        if(tour.tomb)this.add(this.arrows=new TombArrows(tour.tomb));
         const colors = waterLevel(tour.theme.landscape);
         if (
           colors &&
@@ -536,6 +541,7 @@ export class TourView extends T.Group {
       this.trailer.quaternion.copy(rotation);
       this.trailer.visible = !run.awaitingRespawn && run.status !== "failed";
     }
+    this.arrows?.update(run.elapsed);
     this.kit?.update(run.elapsed, focus, camera, low);
   }
 }

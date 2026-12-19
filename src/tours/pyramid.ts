@@ -149,20 +149,11 @@ export function pyramid(k:Kit, tour:Tour, tomb:Tomb, solids:readonly CustomSolid
     k.at(pose(t.x,t.z),()=>{
       if(t.id.startsWith("arrows-")){
         for(const s of sides)k.box(obsidian,s*t.w/2,2,0,.85,2.85,3);
-        const dart=k.group(0,2,0,0,()=>{
-          for(let i=-1;i<=1;i++){
-            k.box(gold,0,i*.74,0,4.4,.16,.16);
-            k.part("cone",ivory,2.6,i*.74,0,.69,1.29,.68,0,0,-pi/2);
-          }
-        });
         const warn=sides.map(side=>k.group(side*(t.w/2-.51),2,0,0,()=>{
           for(let j=-1;j<=1;j++) k.light(0xff491b,0,.74*j,0,.21,.34,2.5);
         }));
         k.animate(time=>{
           const shot=arrowFlight(time,t);
-          dart.position.x=shot.x-t.x;
-          dart.rotation.y=shot.direction>0?0:pi;
-          dart.visible=shot.flying;
           warn.forEach((lamp,i)=>{
             lamp.visible=sides[i]===-shot.direction && shot.age<0 && shot.age>-.62;
           });
