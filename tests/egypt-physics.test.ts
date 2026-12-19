@@ -85,11 +85,25 @@ it("spares a truck parked clear of the mortar target", () => {
   }
 });
 
+// Tomb of the Sun's first sweeper stands on the right shoulder. Exercise
+// the real blade and the safe lane on the same stretch of road.
+function parkBySweeper(lateral: number) {
+  const id = "custom:tomb-of-the-sun";
+  const track = officialFileTracks.find((t) => t.id === id)!;
+  const hub = track.custom!.prefabs.find((p) => p.kind === "anubis-sweeper")!;
+  const yaw = hub.yaw ?? 0;
+  const sim = startLevel(id);
+  sim.body.setTranslation({
+    x: hub.x + lateral * Math.cos(yaw),
+    y: (hub.y ?? 0) + 2,
+    z: hub.z - lateral * Math.sin(yaw),
+  }, true);
+  return sim;
+}
+
 it("wrecks a truck parked under the anubis when a blade sweeps down", () => {
-  const sim = startLevel("custom:pyramid-panic");
+  const sim = parkBySweeper(0);
   try {
-    // Sweeper-1 sweeps z=70 at x=8: park under the hub.
-    sim.body.setTranslation({ x: 8, y: 2, z: 70 }, true);
     for (let i = 0; i < Math.ceil(6 / DT); i++) {
       sim.step({});
       if (sim.trackRun!.status !== "running") break;
@@ -105,9 +119,8 @@ it("wrecks a truck parked under the anubis when a blade sweeps down", () => {
 });
 
 it("spares a truck parked clear of the anubis reach", () => {
-  const sim = startLevel("custom:pyramid-panic");
+  const sim = parkBySweeper(-8);
   try {
-    sim.body.setTranslation({ x: 0, y: 2, z: 70 }, true);
     for (let i = 0; i < Math.ceil(6 / DT); i++) sim.step({});
     expect(sim.trackRun!.status).toBe("running");
     expect(
