@@ -54,7 +54,29 @@ function waterLevel(key: string) {
       return undefined;
   }
 }
-function trimRoad(k: Kit, r: CustomSolid, t: Tour) {
+// Curve slabs store the two cross-sections as [left, right, right, left].
+// Follow the two longitudinal edges, including the outside of tight hairpins.
+function trimBend(k: Kit, r: CustomSolid, t: Tour) {
+  const points = r.footprint!;
+  if (points.length !== 4 || r.invisible || !/^(r-|road-)|-curve-/.test(r.id)) return;
+  const [base, stripe] = t.theme.palette;
+  for (const side of [0,2]) {
+    const a=points[side+1], b=points[(side+2)%4];
+    const x=(a.x+b.x)/2, z=(a.z+b.z)/2;
+    const len=Math.hypot(b.x-a.x,b.z-a.z);
+    if (len < .01) continue;
+    const yaw=Math.atan2(b.x-a.x,b.z-a.z);
+    const inset=Math.sign(z*Math.sin(yaw)-x*Math.cos(yaw))*.28;
+    k.at({x:r.x+x+Math.cos(yaw)*inset,y:r.y+r.h/2,z:r.z+z-Math.sin(yaw)*inset,yaw},()=>{
+      k.box(base,0,.05,0,.59,.11,len+.08);
+      k.box(stripe,0,.129,0,.57,.09,len*.57);
+    });
+  }
+}
+
+function trimRoad(k: Kit, r: CustomSolid, t: Tour, roads: CustomSolid[]) {
+  if (r.footprint) return trimBend(k,r,t);
+  if (r.id.includes("-pad-")) return;
   const {
     landscape: w,
     palette: [c, b, d],
@@ -69,7 +91,11 @@ function trimRoad(k: Kit, r: CustomSolid, t: Tour) {
   )
     return;
   const pose = { x: r.x, y: r.y, z: r.z, yaw: r.yaw ?? 0 };
-  const count = Math.ceil(r.d / 24);
+  const joins = roads.filter(other => other!==r && !other.footprint && other.w>=5 &&
+    !other.invisible && Math.abs(other.y+other.h/2-r.y-r.h/2)<.18 &&
+    Math.abs(Math.sin((other.yaw??0)-pose.yaw))>.08 &&
+    Math.hypot(other.x-r.x,other.z-r.z)<(other.d+other.w+r.w+r.d)*.5);
+  const count = Math.ceil(r.d / (joins.length ? 4 : 24));
   for (let j = 0; j < count; j++) {
     const length = r.d / count,
       u = (j + 0.5) * length - r.d / 2;
@@ -83,6 +109,12 @@ function trimRoad(k: Kit, r: CustomSolid, t: Tour) {
         const seg = k.group(0, 0, 0, 0, () => {
           for (const s of both) {
             const x = s * (r.w / 2 - 0.28);
+            // At branches and crossover pads the shared pavement must stay clear.
+            if (joins.some(other=>{
+              const dx=loc.x+x*Math.cos(pose.yaw)-other.x, dz=loc.z-x*Math.sin(pose.yaw)-other.z;
+              const c=Math.cos(other.yaw??0), s=Math.sin(other.yaw??0);
+              return Math.abs(dx*c-dz*s)<other.w/2+.12 && Math.abs(dx*s+dz*c)<other.d/2+.12;
+            })) continue;
             const electric = [
               "orbit",
               "city",
@@ -328,9 +360,8 @@ function populate(k: Kit, tour: Tour, run: TrackRun) {
   const safe = (a: Frame, r: number) =>
     !p.some((v) => (a.x - v.x) ** 2 + (a.z - v.z) ** 2 < r * r);
   const solids = run.track.custom?.solids ?? [];
-  for (const s of solids)
-    if (s.kind === "road" || s.kind === "ramp" || s.kind === "tile")
-      trimRoad(k, s, tour);
+  const roads = solids.filter(s=>s.kind==="road" || s.kind==="ramp" || s.kind==="tile");
+  for (const s of roads) trimRoad(k, s, tour, roads);
   for (const deck of alternateLane(run.track)) {
     const at = { ...deck, yaw: deck.yaw ?? 0 };
     k.at(at, () => {
