@@ -136,7 +136,7 @@ const labelMessages: Record<string, [string, string]> = {
   train: ["IRON HORSE", "THUNDERS THROUGH ONCE / CROSS FIRST"],
   cannon: ["CANNON BATTERY", "FIRES DOWNRANGE / TIME THE GAPS"],
   "kraken-tentacle": ["KRAKEN", "SLAMS SHUT / NEVER SWERVE WIDE"],
-  "storm-cloud": ["STORM CELL", "LIGHTNING EVERY 6S / KEEP MOVING"],
+  "storm-cloud": ["STORM CELL", "TWO STRIKES / AVOID THE SHADOW"],
   catapult: ["SIEGE ENGINE", "LOBS STONES / MIND THE SHADOW"],
   "laser-grid": ["LASER GRID", "BEAMS CYCLE / CROSS WHEN DARK"],
   "leaping-koi": ["LEAPING KOI", "ARCS ACROSS / TIME THE SPLASH"],
@@ -1508,8 +1508,16 @@ export class DungeonView extends T.Group {
         const mech = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id);
         const bolt = m.pivots[0];
         if (bolt) {
-          const last = mech?.storm?.last ?? -Infinity;
-          bolt.visible = s.time - last < STORM.flash;
+          const state=mech?.storm, cloud=m.pivots[1];
+          const age=state?.start===undefined ? -1 : s.time-state.start;
+          const chase=Math.max(0,Math.min(1,age*2,(STORM.period-age)*2));
+          if(cloud) {
+            cloud.position.copy(s.body.translation()).sub(m.root.position)
+              .applyQuaternion(m.root.quaternion.clone().invert()).divide(m.root.scale);
+            cloud.position.y-=1.5;
+            cloud.position.multiplyScalar(chase);
+          }
+          bolt.visible=age>=0 && s.time-(state?.last??-Infinity)<STORM.flash;
         }
         continue;
       }

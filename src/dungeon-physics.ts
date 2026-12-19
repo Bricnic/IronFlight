@@ -268,7 +268,7 @@ type Mechanism = {
   aboard?: boolean;
   train?: { launchedAt?: number };
   cannon?: { next: number; balls: { body: R.RigidBody; collider: R.Collider; until: number }[] };
-  storm?: { next: number; last: number };
+  storm?: { start?: number; hits: number; last: number; armed: boolean };
   hanabi?: { next: number; pending: number | null; lastBlast: number };
   eel?: { next: number; last: number };
   geyser?: { next: number; pending: number | null; lastBlast: number };
@@ -1161,7 +1161,7 @@ export class DungeonPhysics {
       // Snap-strike zone only (DUNGEON_STRIKE): no static collider, like the jaw traps.
     } else if (h.kind === "storm-cloud") {
       // Radial strike zone only: no static collider, like the snap traps.
-      m.storm = { next: h.delay ?? (h.phase % STORM.period), last: -Infinity };
+      m.storm = { hits: 0, last: -Infinity, armed: true };
     } else if (h.kind === "laser-grid") {
       solid(LASER_GRID.postW, LASER_GRID.postH, LASER_GRID.postD, -LASER_GRID.postX, 0);
       solid(LASER_GRID.postW, LASER_GRID.postH, LASER_GRID.postD, LASER_GRID.postX, 0);
@@ -2001,25 +2001,30 @@ export class DungeonPhysics {
     }
     m.catapult.stones = live;
   }
-  /** Storm cell: periodic lightning strike, heavy but survivable damage. */
+  /** Entry activates one chase. Camping under the same cloud cannot retrigger it. */
   private fireStorm(m: Mechanism) {
-    const s = this.sim;
-    const storm = m.storm!;
-    if (s.status !== "driving") return;
-    if (s.time < storm.next) return;
-    storm.next += STORM.period;
-    storm.last = s.time;
-    const p = s.body.translation();
-    const dx = p.x - m.h.x, dz = p.z - m.h.z;
-    if (dx * dx + dz * dz > STORM.radius * STORM.radius) return;
-    if (Math.abs(p.y - ((m.h.y ?? 0) + 1.5)) > 4) return;
+    const s = this.sim, storm = m.storm!, p = s.body.translation();
+    const inside = Math.hypot(p.x-m.h.x,p.z-m.h.z)<=STORM.radius &&
+      Math.abs(p.y-(m.h.y??0)-1.5)<=5;
+    if (s.status !== "driving" || s.trackRun?.awaitingRespawn) {
+      storm.start=undefined;
+      return;
+    }
+    if(storm.start===undefined) {
+      if(!inside) storm.armed=true;
+      if(!inside || !storm.armed) return;
+      storm.start=s.time;
+      storm.hits=0;
+      storm.armed=false;
+    }
+    const age=s.time-storm.start;
+    if(age>=STORM.period) {storm.start=undefined;return;}
+    if(storm.hits>=2 || age<(storm.hits===0 ? 1.25 : 4)) return;
+    storm.hits++;
+    storm.last=s.time;
     m.contacts++;
-    s.damage("chassis-front", STORM.damage);
-    s.damageEvents.push({
-      source: "storm",
-      part: "chassis-front",
-      time: s.time,
-    });
+    s.applyHazardDamage("storm",STORM.damage,{random:1});
+    if(storm.hits===2) s.stormSteeringUntil=s.time+1;
   }
   /** Eel arc: periodic radial discharge, lethal inside its radius. */
   private fireEel(m: Mechanism) {

@@ -193,20 +193,25 @@ export function poseCloudDecor(_kind: CloudKind, _pivots: T.Group[], _time: numb
  * pivot; the dungeon view flashes it visible for a beat after each strike.
  */
 export function buildStorm(root: T.Group): T.Group[] {
+  const cloud = new T.Group();
+  root.add(cloud);
   const r = rand(1041);
   for (let i = 0; i < 12; i++) {
     const a = r() * Math.PI * 2;
     const rr = r() * 3;
-    mesh(root, new T.SphereGeometry(1.4 + r() * 1.3, 40, 28), mat(i % 3 ? 0x3a4256 : 0x2b3245, 0.95),
+    mesh(cloud, new T.SphereGeometry(1.4 + r() * 1.3, 40, 28), mat(i % 3 ? 0x3a4256 : 0x2b3245, 0.95),
       Math.cos(a) * rr, 13 + r() * 3, Math.sin(a) * rr);
   }
-  mesh(root, new T.CylinderGeometry(3.2, 3.8, 1.5, 48), mat(0x2b3245, 0.95), 0, 11.5, 0);
+  mesh(cloud, new T.CylinderGeometry(3.2, 3.8, 1.5, 48), mat(0x2b3245, 0.95), 0, 11.5, 0);
+  cloud.scale.set(2.28,1.26,2.28);
+  const shadow=mesh(root,new T.CircleGeometry(8,72),mat(0x0e1329,1,{transparent:true,opacity:0.6,depthWrite:false}),0,0.17,0);
+  shadow.rotation.x=-Math.PI/2;
   // Scorch ring marking the strike zone.
-  const ring = mesh(root, new T.TorusGeometry(6, 0.35, 12, 72), mat(0x14161a, 0.9), 0, 0.15, 0);
+  const ring = mesh(root, new T.TorusGeometry(8, 0.35, 12, 72), mat(0x14161a, 0.9), 0, 0.15, 0);
   ring.rotation.x = Math.PI / 2;
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    mesh(root, new T.ConeGeometry(0.3, 0.8, 12), mat(0x1d2126, 0.9), Math.cos(a) * 6, 0.4, Math.sin(a) * 6);
+    mesh(root, new T.ConeGeometry(0.3, 0.8, 12), mat(0x1d2126, 0.9), Math.cos(a) * 8, 0.4, Math.sin(a) * 8);
   }
   // Jagged bolt, hidden until a strike lands.
   const bolt = new T.Group();
@@ -214,7 +219,7 @@ export function buildStorm(root: T.Group): T.Group[] {
   let bx = 0, bz = 0;
   for (let i = 0; i < 6; i++) {
     const ny = 11 - i * 1.9;
-    const nx = bx + (r() - 0.5) * 2.4, nz = bz + (r() - 0.5) * 2.4;
+    const nx = i===5?0:bx + (r() - 0.5) * 2.4, nz = i===5?0:bz + (r() - 0.5) * 2.4;
     const segLen = Math.hypot(nx - bx, 1.9, nz - bz);
     const seg = new T.Mesh(new T.CylinderGeometry(0.22, 0.3, segLen, 12), boltMat);
     seg.castShadow = true;
@@ -228,8 +233,8 @@ export function buildStorm(root: T.Group): T.Group[] {
     bz = nz;
   }
   bolt.visible = false;
-  root.add(bolt);
-  return [bolt];
+  cloud.add(bolt);
+  return [bolt,cloud];
 }
 
 export function buildCloudHazard(root: T.Group, kind: CloudHazardKind): T.Group[] {

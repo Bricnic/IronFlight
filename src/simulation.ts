@@ -269,6 +269,7 @@ export class Simulation {
   poisonTaken = 0;
   /** Alien confusion: inverted steering plus a wobble until this time. */
   confusedUntil = 0;
+  stormSteeringUntil = 0;
   inFlames = false;
   private lastSmokeAt = -Infinity;
   get scorch() {
@@ -591,6 +592,7 @@ export class Simulation {
     this.poisonRemaining = 0;
     this.poisonTaken = 0;
     this.confusedUntil = 0;
+    this.stormSteeringUntil = 0;
     this.inFlames = false;
     this.lastSmokeAt = -Infinity;
     this.steeringAngle = 0;
@@ -888,7 +890,9 @@ export class Simulation {
       brake = Math.max(0, Math.min(1, input.brake ?? 0)),
       flapButton = Math.max(0, Math.min(1, input.handbrake ?? 0)),
       handbrake = this.trackRun?.wings && this.trackRun.status === "running" ? 0 : flapButton,
-      steer = Math.max(-1, Math.min(1, input.steer ?? 0)) * (this.confused ? -1 : 1);
+      steer = this.time < this.stormSteeringUntil
+        ? Math.sin(13*(this.stormSteeringUntil-this.time)) > -0.18 ? 1 : -1
+        : Math.max(-1, Math.min(1, input.steer ?? 0)) * (this.confused ? -1 : 1);
     const flow = this.slide.flowAt(this.body.translation());
     const strafeMode = this.courseTrack?.controls === "strafe" && !!flow;
     const speed = this.body.linvel();
@@ -2131,6 +2135,7 @@ export class Simulation {
     this.poisonRemaining = 0;
     this.poisonTaken = 0;
     this.confusedUntil = 0;
+    this.stormSteeringUntil = 0;
     this.airborneTicks = 0;
     this.steeringAngle = 0;
     this.damageEvents.push({ source: "life-lost", part: "chassis-front", time: this.time });

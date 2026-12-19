@@ -275,9 +275,9 @@ export const CATAPULT = {
 } as const;
 /** Storm cell: periodic lightning strike, heavy but survivable damage. */
 export const STORM = {
-  period: 6,
-  radius: 6,
-  damage: 40,
+  period: 5,
+  radius: 8,
+  damage: 0.15,
   /** The bolt mesh lingers this long after each strike. */
   flash: 0.45,
 } as const;
