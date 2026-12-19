@@ -180,6 +180,8 @@ export class Tour {
     if (!def || !themes[def.theme] || (track.custom && !track.sourceFile))
       return;
     const tour = new Tour(def);
+    if (track.legacy || track.id === "custom:fairground" || track.id === "custom:ring-chase")
+      tour.events.length = 0;
     if (["party", "toys", "kitchen"].includes(tour.theme.landscape)) {
       const points = [
         ...tour.path,
