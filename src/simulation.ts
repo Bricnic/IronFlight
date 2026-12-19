@@ -1566,6 +1566,11 @@ export class Simulation {
       },
     );
     const run = this.trackRun;
+    if (run?.tour?.theme.landscape === "ocean" && this.body.translation().y < 0 &&
+        run.status === "running" && !run.awaitingRespawn) {
+      const v = this.body.linvel();
+      this.body.setLinvel({x:v.x*.97, y:Math.max(-6,v.y), z:v.z*.97},true);
+    }
     if (run?.tour?.lastHit && run.status === "running" && !run.awaitingRespawn) {
       // Cosmetic panels take the blow first. No control lock during a jump.
       const part = ["bumper-front", "door-left", "door-right", "hood"].find(
