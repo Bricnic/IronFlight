@@ -2,7 +2,7 @@ import { it, expect } from 'vitest';
 import { Tomb, arrowX } from "../src/tours/tomb";
 import { officialTracks } from "../src/official-levels";
 
-it.each(["custom:pyramid-panic"])("arms the trap corridors in %s", id=>{
+it.each(["custom:pyramid-panic","custom:curse-of-anubis"])("arms the trap corridors in %s", id=>{
   const solids=officialTracks.find(t=>t.id===id)!.custom!.solids;
   const tomb=new Tomb(solids);
   expect(solids.filter(s=>s.lightLumens===5000).length).toBeGreaterThanOrEqual(8);
