@@ -17,7 +17,8 @@ const palette = {
   silver: [0xc3d2e6, 0x607aa9, 0x3829ae],
 } as const;
 type Color = keyof typeof palette;
-const colors = Object.keys(palette) as Color[];
+// Only the extra-life pickup can wear gold, including in arena levels.
+const colors = (Object.keys(palette) as Color[]).filter((c) => c !== "gold");
 const patterns = ["solid", "stars", "stripes", "solid", "dots"] as const;
 type Pattern = (typeof patterns)[number];
 

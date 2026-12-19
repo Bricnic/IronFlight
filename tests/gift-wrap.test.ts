@@ -8,18 +8,23 @@ import { GiftView } from "../src/gift-view";
 import { RaceGifts } from "../src/race-gifts";
 import { officialTracks } from "../src/official-levels";
 
-it("covers every paper and ink combination across the shipped races", () => {
+it("keeps gold out of every regular gift and uses all 32 other finishes", () => {
   const finishes = new Set<string>();
-  for (const track of officialTracks.filter((t) => t.mode === "race")) {
+  for (const track of officialTracks) {
+    for (const [i, item] of track.collectibles.entries())
+      if (item.kind === "gift") expect(giftStyle(track.id, i).color).not.toBe("gold");
+    if (track.mode !== "race") continue;
     const styles = new RaceGifts(track).boxes.map((_, i) =>
       giftStyle(track.id, i),
     );
     expect(new Set(styles.map((s) => s.color)).size, track.id).toBe(5);
     expect(new Set(styles.map((s) => s.pattern)).size, track.id).toBe(4);
-    for (const { color, pattern } of styles)
+    for (const { color, pattern } of styles) {
+      expect(color, track.id).not.toBe("gold");
       finishes.add(color + "-" + pattern);
+    }
   }
-  expect(finishes.size).toBe(36);
+  expect(finishes.size).toBe(32);
 });
 
 it("renders only the box and bow, sharing geometry and mipmapped wrap across resets", () => {
