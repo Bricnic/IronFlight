@@ -1,4 +1,6 @@
 import { it, expect } from 'vitest';
+import { PARTS } from "../src/damage";
+import { TrackRun } from "../src/track-run";
 import { Tomb, arrowFlight } from "../src/tours/tomb";
 import { officialTracks } from "../src/official-levels";
 
@@ -28,4 +30,24 @@ it.each(["custom:pyramid-panic","custom:curse-of-anubis"])("arms the trap corrid
   expect(tomb.damage).toBe(0);
   tomb.step({x:spike.x,y:2,z:spike.z},3.1,1/120);
   expect(tomb.damage).toBe(1);
+});
+
+it("banks Pyramid Panic's star one car length before waking the second mummy", () => {
+  const track = officialTracks.find((t) => t.id === "custom:pyramid-panic")!;
+  const run = new TrackRun(track);
+  const mummy = run.tour!.tomb!.mummies.find((m) => m.home.id === "coffin-1")!;
+  const [star] = track.goldStars!;
+  const front = PARTS.find((p) => p.id === "bumper-front")!;
+  const rear = PARTS.find((p) => p.id === "bumper-rear")!;
+  const length = front.pos[2] - rear.pos[2] + (front.size[2] + rear.size[2]) / 2;
+
+  expect(star.z).toBe(mummy.home.z);
+  run.step(0.01, star, star, 1);
+  expect(run.stars.has(star.id)).toBe(true);
+  expect(mummy.wake).toBeUndefined();
+  const edge = { ...star, x: star.x + length };
+  run.step(0.01, star, { ...edge, x: edge.x - 0.01 }, 1);
+  expect(mummy.wake).toBeUndefined();
+  run.step(0.01, edge, { ...edge, x: edge.x + 0.01 }, 1);
+  expect(mummy.wake).toBeDefined();
 });

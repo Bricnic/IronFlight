@@ -4,7 +4,7 @@ import { registerCustomTrack } from "../src/custom-level";
 import { officialFileTracks } from "../src/official-levels";
 import { Simulation } from "../src/simulation";
 
-/** Driven routes as [x, z, speed, reach] waypoints per Egyptian Empire level. */
+/** Driven routes as [x, z, speed, reach] waypoints. Negative speed backs up. */
 export const EGYPT_ROUTES: Record<string, number[][]> = {
   "custom:pharaohs-freeway": [
     [0, 40, 14, 8], [12, 65, 10, 8], [0, 88, 14, 8], [0, 108, 18, 8],
@@ -20,8 +20,10 @@ export const EGYPT_ROUTES: Record<string, number[][]> = {
   "custom:pyramid-panic": [
     [0, 40, 14, 8], [4, 60, 10, 8], [0, 90, 14, 8], [1, 100, 10, 8], [1, 120, 10, 8],
     [18, 138, 10, 8], [55, 145, 10, 8], [90, 148, 8, 8], [112, 150, 8, 8],
-    [112, 170, 8, 6], [95, 195, 10, 8], [81, 215, 10, 8], [95, 240, 14, 8],
-    [95, 262, 18, 8], [95, 285, 12, 8], [107, 310, 6, 3], [95, 350, 10, 8],
+    [112, 170, 8, 6], [95, 195, 10, 8], [81, 215, 10, 8], [95, 240, 13, 8],
+    [95, 262, 15, 9], [117, 283, 6, 5], [131.2, 283, 5, 2.5],
+    // Reverse out of the second mummy hall, leaving room to turn toward the gate.
+    [82, 282, -5, 4], [98, 303, 7, 6], [98, 322, 9, 6], [97, 338, 10, 6], [95, 350, 10, 8],
   ],
   "custom:curse-of-anubis": [
     [4, 39, 14, 8], [12, 55, 10, 8], [0, 80, 14, 8], [22, 112, 10, 8],
@@ -77,15 +79,18 @@ export function driveEgyptLevelToCompletion(id: `custom:${string}`): {
     const forwardX = 2 * (q.x * q.z + q.w * q.y);
     const forwardZ = 1 - 2 * (q.x ** 2 + q.y ** 2);
     const aim =
-      Math.atan2(x - p.x, z - p.z) - Math.atan2(forwardX, forwardZ);
+      Math.atan2(x - p.x, z - p.z) - Math.atan2(forwardX, forwardZ) -
+      (speed < 0 ? Math.PI : 0);
     const error = Math.atan2(Math.sin(aim), Math.cos(aim));
     const v = sim.body.linvel();
     const pace = Math.hypot(v.x, v.z);
-    const cap = Math.abs(error) > 0.58 ? Math.min(6, speed) : speed;
+    const cap = Math.abs(error) > 0.58 ? Math.min(6, Math.abs(speed)) : Math.abs(speed);
+    const direction = Math.sign(speed);
+    const changingDirection = (v.x * forwardX + v.z * forwardZ) * direction < -0.1;
     sim.step({
-      steer: Math.max(-1, Math.min(1, error * 2.5)),
-      throttle: pace < cap ? 1 : 0,
-      brake: pace > cap + 0.65 ? 0.65 : 0,
+      steer: direction * Math.max(-1, Math.min(1, error * 2.5)),
+      throttle: !changingDirection && pace < cap ? direction : 0,
+      brake: changingDirection || pace > cap + 0.65 ? 0.65 : 0,
     });
   }
   expect(
