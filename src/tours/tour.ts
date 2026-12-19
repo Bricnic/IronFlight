@@ -41,6 +41,7 @@ export type Encounter = {
   time?: number;
   scene?: string;
   inactive?: boolean;
+  pausedUntil?: number;
   approachTime?: number;
   success?: boolean;
 };
@@ -145,6 +146,7 @@ export class Tour {
   reward?: Encounter;
   streak = 0;
   shield = false;
+  clearUntil = 0;
   cleared = 0;
   message = "";
   until = 0;
@@ -261,6 +263,11 @@ export class Tour {
         const gate = this.events.find((a) => a.motion === "press");
         if (gate) gate.period *= 0.72;
       }
+      if (e.asset === "bumper" && danger && hit && time < this.clearUntil) {
+        e.success = true;
+        this.cleared++;
+        continue;
+      }
       const blocked = danger && hit && this.shield;
       if (blocked) this.shield = false;
       else if (danger && hit) this.lastHit = e;
@@ -290,6 +297,13 @@ export class Tour {
         e.asset === "tomato"
       )
         this.message = "ROLLING PIN JAMMED";
+      if (this.lastHit?.asset === "bumper" && this.scene === "pulse") {
+        this.clearUntil = time + 3;
+        for (const b of this.events)
+          if (b.asset === "bumper" && isRisk(b.motion))
+            b.pausedUntil = this.clearUntil;
+        this.message = "ALL CLEAR";
+      }
       if (this.scene === "delivery" && e.asset === "crate") {
         const cargo = this.events.filter((t) => t.asset === "crate");
         const load = cargo.filter((t) => t.success).length;
@@ -303,6 +317,8 @@ export class Tour {
     }
   }
   hint(pos: Position, time: number) {
+    if (time < this.clearUntil)
+      return "ALL CLEAR " + Math.ceil(this.clearUntil - time);
     if (this.until > time) return this.message;
     let best = 65,
       tip = "";

@@ -569,9 +569,14 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
           moving.position.y += 0.22 * Math.sin(t * 3);
         warning.position.set(x, -1.81, e.motion === "race" ? 0 : z);
         warning.scale.setScalar(0.94 + Math.sin(t * 8) * 0.06);
-        warning.visible = dt < 0 && !e.inactive;
+        const paused = (e.pausedUntil ?? 0) > t;
+        warning.visible = dt < 0 && !e.inactive && !paused;
         moving.scale.setScalar(
-          e.inactive ? 0.0001 : dt < 0 ? 1 : Math.max(0.0001, 1 - dt * 3),
+          e.inactive || paused
+            ? 0.0001
+            : dt < 0
+              ? 1
+              : Math.max(0.0001, 1 - dt * 3),
         );
         for (let i = 0; i < sparks.length; i++) {
           const part = sparks[i];
