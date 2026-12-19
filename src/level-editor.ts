@@ -1079,8 +1079,8 @@ export function createLevelEditor(
             : current.kind === "target"
               ? level.mode === "demolition"
                 ? "Demolition target"
-                : (current.item as { kind?: string }).kind === "chest"
-                  ? "Treasure chest"
+                : (current.item as { kind?: string }).kind === "gift"
+                  ? "Gift"
                   : "Ring collectible"
               : current.kind === "ring"
                 ? "Ring"
@@ -1247,7 +1247,7 @@ export function createLevelEditor(
       finishRow.append(finish);
       props.append(finishRow);
     }
-    if (current.kind === "target" && level.mode !== "demolition") {
+    if (current.kind === "target" && level.mode === "arena") {
       const typeRow = el("label", { class: "prop-row" }, "Type ");
       const type = el("select", { "data-prop": "kind" }) as HTMLSelectElement;
       for (const kind of COLLECTIBLE_KINDS)
@@ -1435,7 +1435,7 @@ export function createLevelEditor(
     );
     store.targetList().forEach((t, i) =>
       row(
-        `${level.mode === "demolition" ? "Demolition target" : t.kind === "chest" ? "Treasure chest" : "Collectible"} ${i + 1} (${t.x}, ${t.z})`,
+        `${level.mode === "demolition" ? "Demolition target" : t.kind === "gift" ? "Gift" : "Collectible"} ${i + 1} (${t.x}, ${t.z})`,
         store.selection?.kind === "target" &&
           (store.selection as { index: number }).index === i,
         { kind: "target", index: i },
@@ -1520,7 +1520,7 @@ export function createLevelEditor(
     addTarget.title =
       store.level.mode === "demolition"
         ? "Place a destructible demolition target"
-        : "Place a collectible: a ring like Scrapyard Sweep, or a treasure chest";
+        : store.level.mode === "arena" ? "Place a ring or gift" : "Place a gift";
     refreshList();
     viewport.render(store.level, store.selection, store.preview);
     refreshProps();

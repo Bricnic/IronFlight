@@ -5,6 +5,16 @@ import { TrackRun } from "../src/track-run";
 import { registerCustomTrack } from "../src/custom-level";
 import positions from "../src/race-gifts.json";
 beforeAll(initPhysics);
+it("reserves rings for arena pickups and physical finish gates", () => {
+  for (const track of officialTracks) {
+    for (const p of track.collectibles) {
+      const kind = p.kind ?? "ring";
+      expect(kind === "gift" || (kind === "ring" && track.mode === "arena"), track.id).toBe(true);
+    }
+    if (track.mode !== "arena")
+      expect(track.rings?.some(r => !r.goal) ?? false, track.id).toBe(false);
+  }
+});
 it("places five distinct stationary targets on every race and none in other modes", () => {
   for (const track of officialTracks) {
     const r = new TrackRun(track),

@@ -944,7 +944,7 @@ export function groundHeightAt(level: Pick<CustomLevel, "solids">, x: number, z:
   }
   return top;
 }
-export const COLLECTIBLE_KINDS = ["ring", "chest"] as const;
+export const COLLECTIBLE_KINDS = ["ring", "gift"] as const;
 export type CollectibleKind = (typeof COLLECTIBLE_KINDS)[number];
 export interface CustomPoint {
   group?: string;
@@ -953,7 +953,7 @@ export interface CustomPoint {
   x: number;
   z: number;
   y?: number;
-  /** Collectibles only: "ring" salvage tokens or "chest" treasure chests. */
+  /** Collectibles only: "ring" arena tokens or "gift" wrapped boxes. */
   kind?: string;
 }
 export const CHECKPOINT_WIDTHS = { "yellow-jaws": 22, "blue-tile": 16 } as const;
@@ -1122,7 +1122,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     checkPoint(errors, p, `collectible ${i}`);
     check(
       errors,
-      p?.kind === undefined ||
+      p?.kind === undefined || p.kind === "chest" ||
         (COLLECTIBLE_KINDS as readonly string[]).includes(p.kind),
       `collectible ${i} has an unknown kind`,
     );
@@ -1392,7 +1392,10 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     mode,
     spawn: { ...spawn },
     checkpoints: checkpoints.map((p) => ({ ...p })),
-    ...(collectibles.length ? { collectibles: collectibles.map((p) => ({ ...p })) } : {}),
+    // Migrate old chest pickups on read without changing the source object.
+    ...(collectibles.length ? { collectibles: collectibles.map((p) =>
+      mode === "race" || p.kind === "chest" ? { ...p, kind: "gift" } : { ...p }
+    ) } : {}),
     ...(demolish.length ? { demolish: demolish.map((p) => ({ ...p })) } : {}),
     ...(rings.length ? { rings: rings.map((r) => ({ ...r })) } : {}),
     solids: solids.map((s) => ({
@@ -1514,7 +1517,7 @@ export function toTrack(level: CustomLevel): Track {
         y: p.y ?? 1.7,
         id: `pickup-${i + 1}`,
         radius: 3.5,
-        kind: (p.kind as CollectibleKind | undefined) ?? "ring",
+        kind: p.kind === "gift" || p.kind === "chest" ? "gift" : "ring",
       })),
       limit: level.limit!,
       feasibility: level.limit! * 0.75,
@@ -1545,7 +1548,7 @@ export function toTrack(level: CustomLevel): Track {
       y: p.y ?? 1.7,
       id: `pickup-${i + 1}`,
       radius: 3.5,
-      kind: (p.kind as CollectibleKind | undefined) ?? "ring",
+      kind: "gift",
     })),
     ...(level.limit === undefined
       ? {}

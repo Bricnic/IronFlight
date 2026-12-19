@@ -16,7 +16,6 @@ import {
   buildSkullMesh,
   DungeonView,
 } from "../src/dungeon-view";
-import { buildTreasureChest, chestStats } from "../src/course-view";
 import { objectiveCopy } from "../src/run-copy";
 import { validateTracks } from "../src/tracks";
 import original from "../levels/official/spooky-places/Dungeon.json";
@@ -82,7 +81,7 @@ it("knows every dungeon prefab kind the palette needs", () => {
   expect(PROP_PREFAB_KINDS).toContain("skull");
 });
 
-it("validates ring and chest collectible kinds and rejects unknown ones", () => {
+it("migrates old chests to gifts, preserves rings and rejects unknown kinds", () => {
   const level = validateCustomLevel({
     ...minimal(),
     name: "Chest Arena",
@@ -96,6 +95,7 @@ it("validates ring and chest collectible kinds and rejects unknown ones", () => 
     limit: 120,
   });
   expect(level.collectibles).toHaveLength(3);
+  expect(level.collectibles![1].kind).toBe("gift");
   expect(() =>
     validateCustomLevel({
       ...minimal(),
@@ -106,26 +106,26 @@ it("validates ring and chest collectible kinds and rejects unknown ones", () => 
       limit: 120,
     }),
   ).toThrow(/collectible/);
-  expect(COLLECTIBLE_KINDS).toEqual(["ring", "chest"]);
+  expect(COLLECTIBLE_KINDS).toEqual(["ring", "gift"]);
 });
 
-it("maps chest collectibles onto tracks with a ring default", () => {
+it("maps gift collectibles onto tracks with a ring default", () => {
   const track = toTrack(
     validateCustomLevel({
       ...minimal(),
-      name: "Chest Map",
+      name: "Gift Map",
       mode: "arena",
       checkpoints: [],
       collectibles: [
         { x: 10, z: 10 },
-        { x: -10, z: -10, kind: "chest" },
+        { x: -10, z: -10, kind: "gift" },
       ],
       limit: 120,
     }),
   );
   expect(track.collectibles).toHaveLength(2);
   expect(track.collectibles[0].kind).toBe("ring");
-  expect(track.collectibles[1].kind).toBe("chest");
+  expect(track.collectibles[1].kind).toBe("gift");
   expect(track.collectibles[1].radius).toBe(3.5);
 });
 
@@ -564,38 +564,16 @@ it("cages and cells imprison a skeleton", () => {
   expect(height).toBeLessThan(3.2);
 });
 
-it("treasure chests are dense lidded boxes with gold locks", () => {
-  const chest = buildTreasureChest();
-  const stats = chestStats(chest);
-  expect(stats.meshes).toBeGreaterThan(10);
-  expect(stats.triangles).toBeGreaterThan(800);
-  const box = new T.Box3().setFromObject(chest);
-  const size = box.getSize(new T.Vector3());
-  expect(size.x).toBeGreaterThan(1.8);
-  expect(size.x).toBeLessThan(2.6);
-  let gold = 0;
-  chest.traverse((o) => {
-    if (
-      o instanceof T.Mesh &&
-      o.material instanceof T.MeshStandardMaterial &&
-      o.material.metalness >= 0.8 &&
-      o.material.color.getHex() === 0xd8a920
-    )
-      gold++;
-  });
-  expect(gold).toBeGreaterThan(0);
-});
-
-it("ships identical official and clone dungeons with 15 chests and a five-minute timer", () => {
+it("ships six gifts in Dungeon and preserves all 15 in its older clone", () => {
   const level = validateCustomLevel(original);
   expect(level.mode).toBe("arena");
-  expect(level.collectibles).toHaveLength(15);
-  expect(
-    level.collectibles!.every((c) => c.kind === "chest"),
-  ).toBe(true);
-  expect(level.limit).toBe(300);
-  expect(level.medals).toEqual({ gold: 150, silver: 200, bronze: 260 });
-  expect({ ...clone, name: original.name }).toEqual(original);
+  expect(level.collectibles).toHaveLength(6);
+  expect(level.collectibles!.every((c) => c.kind === "gift")).toBe(true);
+  expect(level.limit).toBe(500);
+  expect(level.medals).toEqual({ gold: 200, silver: 300, bronze: 400 });
+  const old = validateCustomLevel(clone);
+  expect(old.collectibles).toHaveLength(15);
+  expect(old.collectibles!.every((c) => c.kind === "gift")).toBe(true);
   for (const kind of [
     "hands",
     "scissors",
@@ -625,8 +603,8 @@ it("ships identical official and clone dungeons with 15 chests and a five-minute
   expect(original.solids.filter((s) => s.kind === "lava")).toHaveLength(3);
   const track = toTrack(level);
   expect(validateTracks([track])).toEqual([]);
-  expect(track.collectibles.every((c) => c.kind === "chest")).toBe(true);
-  expect(objectiveCopy(track)).toContain("treasure chest");
+  expect(track.collectibles.every((c) => c.kind === "gift")).toBe(true);
+  expect(objectiveCopy(track)).toContain("gift");
   registerCustomTrack(track);
 });
 
@@ -769,7 +747,7 @@ it("west ramp climbs from the ground floor to the deck", () => {
 
 
 it(
-  "completes all 15 chests within the five-minute limit",
+  "collects all six dungeon gifts within the time limit",
   { timeout: 60000 }, // full-route sim runs ~10s idle, longer under parallel load
   () => {
     expect(driveDungeonToCompletion()).toBeLessThanOrEqual(225);

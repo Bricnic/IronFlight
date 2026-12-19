@@ -12,9 +12,11 @@ export function objectiveCopy(track: Track) {
   if(track.id==="custom:magical-mines-nightmare")return "Strafe left and right. Collect the star on the left to destroy the centipede.";
   if (track.mode === "arena")
     return track.collectibles.length &&
-      track.collectibles.every((p) => p.kind === "chest")
-      ? "Collect every treasure chest before time runs out."
-      : "Collect every token before time runs out.";
+      track.collectibles.every((p) => p.kind === "gift")
+      ? "Collect every gift before time runs out."
+      : track.collectibles.some((p) => p.kind === "gift")
+        ? "Collect every ring and gift before time runs out."
+        : "Collect every token before time runs out.";
   if (track.mode === "demolition")
     return "Smash every gravestone. Keep moving — ghosts drain parked trucks.";
   if (track.controls === "strafe")

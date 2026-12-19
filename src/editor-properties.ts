@@ -29,7 +29,7 @@ function properties(object: SelectedObject): EditorProperty[] {
 /** Only properties meaningful for every selected object are offered. */
 export function editableProperties(objects: SelectedObject[], mode?: CustomLevel["mode"]) {
   if (!objects.length) return [];
-  const result = properties(objects[0]).filter(p => !(mode === "demolition" && p.key === "kind") && objects.every(o => properties(o).some(other => other.key === p.key)));
+  const result = properties(objects[0]).filter(p => !(mode !== "arena" && p.key === "kind") && objects.every(o => properties(o).some(other => other.key === p.key)));
   if (objects.some(o => o.item.group)) result.push({ key: "group", label: "Group", type: "text" });
   return result;
 }

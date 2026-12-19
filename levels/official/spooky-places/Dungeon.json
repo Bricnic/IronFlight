@@ -13,37 +13,37 @@
       "x": 60,
       "y": 1.2,
       "z": -160,
-      "kind": "chest"
+      "kind": "gift"
     },
     {
       "x": -100,
       "y": 1.2,
       "z": -140,
-      "kind": "chest"
+      "kind": "gift"
     },
     {
       "x": 150,
       "y": 1.2,
       "z": 0,
-      "kind": "chest"
+      "kind": "gift"
     },
     {
       "x": -150,
       "y": 1.2,
       "z": 100,
-      "kind": "chest"
+      "kind": "gift"
     },
     {
       "x": 60,
       "y": 1.2,
       "z": 150,
-      "kind": "chest"
+      "kind": "gift"
     },
     {
       "x": 0,
       "y": 7.2,
       "z": 190,
-      "kind": "chest"
+      "kind": "gift"
     }
   ],
   "solids": [

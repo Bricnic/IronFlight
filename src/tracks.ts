@@ -29,7 +29,7 @@ export type Collectible = Point & {
   id: string;
   y: number;
   radius: number;
-  kind?: "ring" | "chest";
+  kind?: "ring" | "gift";
 };
 export type Demolishable = Point & { id: string; y: number; radius: number };
 /** Wings pickup: drive within WINGS_RADIUS to fly for the rest of the run. */

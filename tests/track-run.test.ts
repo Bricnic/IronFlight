@@ -93,7 +93,7 @@ it("the preserved stunt race requires actual jump and loop flags", () => {
   });
   expect(run.status).toBe("completed");
 });
-it("stamps the elapsed time of each ring and chest collection", () => {
+it("stamps the elapsed time of each ring and gift collection", () => {
   const track: Track = {
     ...race,
     mode: "arena",

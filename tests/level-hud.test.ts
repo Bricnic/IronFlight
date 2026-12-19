@@ -81,7 +81,10 @@ it("maps road footprints, spawn and gates without marking pickups", () => {
 it("keeps only arena rings among pickup markers", () => {
   const track = fixture();
   expect(buildMinimap(track).markers.map(m => m.kind).filter(k => !["spawn", "checkpoint", "finish"].includes(k))).toEqual([]);
-  const arena = { ...track, mode: "arena" as const };
+  const arena = { ...track, mode: "arena" as const, collectibles: [
+    { ...track.collectibles[0], kind: "ring" as const },
+    { ...track.collectibles[0], kind: "gift" as const, id: "gift" },
+  ] };
   expect(buildMinimap(arena).markers.filter(m => m.kind === "collectible")).toHaveLength(1);
 });
 

@@ -64,7 +64,7 @@ for (const trap of picks)
     expect(errors).toHaveLength(0);
   });
 
-test("treasure chest is collected by driving into it", async ({ page }) => {
+test("a wrapped Dungeon gift is collected by driving into it", async ({ page }) => {
   test.setTimeout(120000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -74,7 +74,8 @@ test("treasure chest is collected by driving into it", async ({ page }) => {
     window.__game!.pause(true);
     window.__game!.startTrack("custom:dungeon");
   });
-  // Chest 0 sits 10 units south of the placement; drive straight at it.
+  expect(await page.evaluate(() => window.__game!.track("custom:dungeon").collectibles.map(p=>p.kind))).toEqual(Array(6).fill("gift"));
+  // Gift 0 sits 10 units south of the placement; drive straight at it.
   const end = await page.evaluate(() => {
     const g = window.__game!;
     g.place({ x: 60, y: 2.1, z: -170 }, 0);

@@ -1149,8 +1149,8 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
           const marker = new T.Mesh(
             !collectible
               ? new T.OctahedronGeometry(1.6)
-              : t.kind === "chest"
-                ? new T.BoxGeometry(2.2, 1.6, 1.4)
+              : level.mode === "race" || t.kind === "gift"
+                ? new T.BoxGeometry(2.76, 2.4, 2.76)
                 : new T.TorusGeometry(0.85, 0.17, 12, 32),
             new T.MeshBasicMaterial({ color: 0xffd24a, wireframe: true }),
           );

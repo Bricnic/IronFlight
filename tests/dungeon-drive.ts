@@ -4,31 +4,27 @@ import {
   DUNGEON_STRIKE,
   SNAP_CYCLE,
 } from "../src/dungeon-hazards";
-import original from "../levels/official/spooky-places/Dungeon.json";
-import {
-  toTrack,
-  validateCustomLevel,
-  registerCustomTrack,
-} from "../src/custom-level";
+import { officialFileTracks } from "../src/official-levels";
+import { registerCustomTrack } from "../src/custom-level";
 
 /** Reference pace of the default truck; the matrix allows 5% over it. */
 export const DUNGEON_REFERENCE_SECONDS = 272;
 
 /** Serpentine route: south bays, maze gaps, undercroft, ramps, deck sweep. */
-export const DUNGEON_ROUTE: { x: number; z: number; chest?: number }[] = [
-  { x: 60, z: -160, chest: 0 },
-  { x: -100, z: -140, chest: 1 },
-  { x: 150, z: -80, chest: 2 },
-  { x: 150, z: 0, chest: 3 },
-  { x: 100, z: 40, chest: 4 },
+export const DUNGEON_ROUTE: { x: number; z: number; gift?: number }[] = [
+  { x: 60, z: -160, gift: 0 },
+  { x: -100, z: -140, gift: 1 },
+  { x: 150, z: -80 },
+  { x: 150, z: 0, gift: 2 },
+  { x: 100, z: 40 },
   { x: 40, z: 5 },
-  { x: -100, z: 40, chest: 5 },
+  { x: -100, z: 40 },
   { x: -140, z: 45 },
   { x: -160, z: 80 },
-  { x: -150, z: 100, chest: 6 },
-  { x: -120, z: 170, chest: 7 },
-  { x: 0, z: 185, chest: 8 },
-  { x: 60, z: 150, chest: 9 },
+  { x: -150, z: 100, gift: 3 },
+  { x: -120, z: 170 },
+  { x: 0, z: 185 },
+  { x: 60, z: 150, gift: 4 },
   { x: -100, z: 120 },
   { x: -140, z: 105 },
   { x: -170, z: 60 },
@@ -36,18 +32,18 @@ export const DUNGEON_ROUTE: { x: number; z: number; chest?: number }[] = [
   { x: -170, z: 100 },
   { x: -170, z: 120 },
   { x: -170, z: 145 },
-  { x: -140, z: 160, chest: 10 },
-  { x: -60, z: 160, chest: 11 },
+  { x: -140, z: 160 },
+  { x: -60, z: 160 },
   { x: 0, z: 180 },
-  { x: 0, z: 190, chest: 12 },
-  { x: 80, z: 195, chest: 13 },
-  { x: 140, z: 190, chest: 14 },
+  { x: 0, z: 190, gift: 5 },
+  { x: 80, z: 195 },
+  { x: 140, z: 190 },
 ];
 
-/** Collect all 15 dungeon chests. Returns the run's elapsed sim seconds. */
+/** Collect all dungeon gifts. Returns the run's elapsed sim seconds. */
 export function driveDungeonToCompletion(vehicleId?: string): number {
   let elapsed = 0;
-  const track = toTrack(validateCustomLevel(original));
+  const track = officialFileTracks.find(t => t.id === "custom:dungeon")!;
   registerCustomTrack(track);
   const sim = new Simulation();
   if (vehicleId !== undefined) sim.setVehicle(vehicleId);
@@ -60,7 +56,7 @@ export function driveDungeonToCompletion(vehicleId?: string): number {
       legSince = 0;
     for (
       let i = 0;
-      i < 120 * 300 && sim.trackRun?.status === "running";
+      i < 120 * track.limit! && sim.trackRun?.status === "running";
       i++
     ) {
       const s = sim.snapshot(false);
@@ -77,9 +73,9 @@ export function driveDungeonToCompletion(vehicleId?: string): number {
         console.log(`tr t=${s.time.toFixed(1)} leg=${leg} x=${s.position.x.toFixed(1)} z=${s.position.z.toFixed(1)} v=${s.signedSpeed.toFixed(1)}${best}`);
       }
       const wp = DUNGEON_ROUTE[Math.min(leg, DUNGEON_ROUTE.length - 1)];
-      const id = `pickup-${(wp.chest ?? 0) + 1}`;
+      const id = `pickup-${(wp.gift ?? 0) + 1}`;
       const reached =
-        wp.chest === undefined
+        wp.gift === undefined
           ? Math.hypot(wp.x - s.position.x, wp.z - s.position.z) < 12
           : (s.run?.collected.includes(id) ?? false);
       if (reached && leg < DUNGEON_ROUTE.length - 1) {
@@ -99,8 +95,8 @@ export function driveDungeonToCompletion(vehicleId?: string): number {
         (s.position.x < -182 || s.position.x > -158);
       // Drive beyond transit gates like courseDriver: aim past the gate
       // toward the next leg so hairpins carve through instead of orbiting
-      // the pin. Chest legs aim at the pickup so collection always triggers.
-      const transitGate = gate.chest === undefined;
+      // the pin. Gift legs aim at the pickup so collection always triggers.
+      const transitGate = gate.gift === undefined;
       let t = recovery ? { x: -170, z: 85 } : gate;
       if (!recovery && transitGate && leg < DUNGEON_ROUTE.length - 1) {
         const nx = DUNGEON_ROUTE[leg + 1];
@@ -160,7 +156,7 @@ export function driveDungeonToCompletion(vehicleId?: string): number {
         blockedFor = 0;
         continue;
       }
-      // Slow early for sharp turns after chest gates (avoid wide exit arcs).
+      // Slow early for sharp turns after gift gates (avoid wide exit arcs).
       let turnCap = 99;
       if (leg + 1 < DUNGEON_ROUTE.length) {
         const pv = leg === 0 ? { x: 0, z: -195 } : DUNGEON_ROUTE[leg - 1];
@@ -198,7 +194,7 @@ export function driveDungeonToCompletion(vehicleId?: string): number {
       const onDeck = s.position.y > 4;
       // Transit gates need a tight line: a human lifts off near the gate and
       // crawls if a hairpin starts to circle.
-      const transit = gate.chest === undefined;
+      const transit = gate.gift === undefined;
       const distGate = Math.hypot(gate.x - s.position.x, gate.z - s.position.z);
       let speed = climb
         ? 12
@@ -228,7 +224,7 @@ export function driveDungeonToCompletion(vehicleId?: string): number {
       sim.trackRun?.status,
       JSON.stringify({ run: sim.trackRun?.snapshot(), p: sim.body.translation(), leg, events: sim.damageEvents.slice(-4) }),
     ).toBe("completed");
-    expect(sim.trackRun?.collected.size).toBe(15);
+    expect(sim.trackRun?.collected.size).toBe(track.collectibles.length);
     expect(sim.snapshot(false).integrity).toBeGreaterThan(0.3);
     elapsed = sim.trackRun!.elapsed;
   } finally {
