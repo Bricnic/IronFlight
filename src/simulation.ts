@@ -1541,9 +1541,18 @@ export class Simulation {
         repair-=gain;
         if(repair<=0)break;
       }
-      if(reward.motion==="launch" || (reward.asset==="vent" && reward.scene==="lift")){
+      if(reward.motion==="launch"){
         const v=this.body.linvel();
         this.body.setLinvel({x:v.x,y:Math.max(v.y,8),z:v.z},true);
+      }
+    }
+    if (run?.tour?.scene === "lift" && run.tour.theme.landscape === "reef" &&
+        run.status === "running" && !run.awaitingRespawn) {
+      const star = run.track.goldStars?.[0];
+      if (star && p.y > star.y - 6 && p.y < star.y - 1 &&
+          Math.hypot(p.x - star.x, p.z - star.z) < 5.25) {
+        const v = this.body.linvel();
+        if (v.y < 5) this.body.setLinvel({x:v.x, y:Math.min(5, v.y + 30 * DT), z:v.z}, true);
       }
     }
     if (this.trackRun?.respawnRequested) {

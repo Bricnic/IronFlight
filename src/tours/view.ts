@@ -366,6 +366,24 @@ function populate(k: Kit, tour: Tour, run: TrackRun) {
       }
     }
   }
+  const star = run.track.goldStars?.[0];
+  if (star && tour.scene === "lift" && w === "reef") {
+    k.at({ ...star, yaw: 0 }, () => {
+      for (let i = 0; i < 24; i++) {
+        const a = 2.4 * i,
+          r = 2.4 + (i % 6) * 0.51;
+        const bubble = k.group(r * Math.cos(a), 0, r * Math.sin(a), 0, () => {
+          k.ball(0x71f5ff, 0, 0, 0, 0.31, 0.43, 0.31, true);
+          k.ball(0xeeffff, 0.07, 0.12, 0.09, 0.13, 0.13, 0.13, true);
+        });
+        k.animate((t) => {
+          const h = (t * 0.63 + i / 24) % 1;
+          bubble.position.y = -6.5 + 7 * h;
+          bubble.scale.setScalar(Math.sin(Math.PI * h));
+        });
+      }
+    });
+  }
   for (const e of tour.events) stage(k, e, f);
 }
 
