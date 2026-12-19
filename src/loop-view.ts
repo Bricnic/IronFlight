@@ -294,17 +294,12 @@ export class LoopView extends T.Group {
       );
       pad.position.set(r.x, 0.035, (LOOP.boostStart + LOOP.boostEnd) / 2);
       this.add(pad);
+      const stripe = new T.BoxGeometry(7, 0.035, 0.28);
+      const paint = new T.MeshBasicMaterial({ color: 0x95fff0 });
       for (let z = LOOP.boostStart + 3; z < LOOP.boostEnd; z += 6) {
-        // Chevron points in the direction of travel, visible from the rear camera.
-        for (const side of [-1, 1]) {
-          const arrow = new T.Mesh(
-            new T.BoxGeometry(3.7, 0.035, 0.35),
-            new T.MeshBasicMaterial({ color: 0x95fff0 }),
-          );
-          arrow.position.set(r.x + side * 1.35, 0.075, z);
-          arrow.rotation.y = side * 0.65;
-          this.add(arrow);
-        }
+        const bar = new T.Mesh(stripe, paint);
+        bar.position.set(r.x, 0.075, z);
+        this.add(bar);
       }
       for (const z of LOOP.dragonZ) {
         for (const side of [-1, 1]) {

@@ -669,10 +669,7 @@ export function buildComicModel(h: ComicHazard): Model {
     const boost = standard(0x22a5ca, 0.5, 0.35);
     box(10, 0.08, 12, boost, 0, 0.04, -27);
     for (let i = 0; i < 7; i++)
-      for (const side of [-1, 1]) {
-        const arrow = box(0.25, 0.08, 3, ivory, side * 1, 0.1, -32 + i * 1.5);
-        arrow.rotation.y = -side * 0.7;
-      }
+      box(6.4, 0.08, 0.25, ivory, 0, 0.1, -32 + i * 1.5);
     // Heavy pipework and rivets make the water crossing a supported industrial trough.
     for (const side of [-1, 1]) {
       const pipe = cylinder(0.25, 26, metal, side * 6.5, 0.6, 0);
@@ -719,10 +716,7 @@ export function buildComicModel(h: ComicHazard): Model {
     const boost = standard(0x22a5ca, 0.5, 0.35);
     box(10, 0.08, 12, boost, 0, 0.04, -27);
     for (let i = 0; i < 7; i++)
-      for (const side of [-1, 1]) {
-        const arrow = box(0.25, 0.08, 3, ivory, side * 1, 0.1, -32 + i * 1.5);
-        arrow.rotation.y = -side * 0.7;
-      }
+      box(6.4, 0.08, 0.25, ivory, 0, 0.1, -32 + i * 1.5);
   } else {
     box(18, 0.3, 4, metal, 0, 0.15);
     const colors = [0x27aeff, 0xb5becb, 0xa567ef, 0xf4a336];

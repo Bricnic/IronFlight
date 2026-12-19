@@ -101,7 +101,11 @@ it("ignores trucks beside, past, or above the pad", () => {
   }
 });
 
-it("builds a glowing pad with chevrons headlessly", () => {
+it("uses straight stripes instead of pointing arrows on boost pads", () => {
   const pad = buildBoostPadMesh();
   expect(pad.children).toHaveLength(5);
+  for (const stripe of pad.children.slice(1)) {
+    expect(stripe.rotation.y).toBe(0);
+    expect(stripe.position.x).toBe(0);
+  }
 });

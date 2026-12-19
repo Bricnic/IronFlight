@@ -1164,16 +1164,12 @@ export function buildBoostPadMesh() {
   );
   pad.position.y = 0.05;
   group.add(pad);
-  for (const z of [-BOOST_PAD.d / 4, BOOST_PAD.d / 4]) {
-    for (const side of [-1, 1]) {
-      const arrow = new T.Mesh(
-        new T.BoxGeometry(3.7, 0.035, 0.35),
-        new T.MeshBasicMaterial({ color: 0x95fff0 }),
-      );
-      arrow.position.set(side * 1.35, 0.1, z);
-      arrow.rotation.y = side * 0.65;
-      group.add(arrow);
-    }
+  const stripe = new T.BoxGeometry(BOOST_PAD.w * 0.64, 0.035, 0.28);
+  const paint = new T.MeshBasicMaterial({ color: 0x95fff0 });
+  for (const z of [-3, -1, 1, 3]) {
+    const bar = new T.Mesh(stripe, paint);
+    bar.position.set(0, 0.1, z);
+    group.add(bar);
   }
   return group;
 }
