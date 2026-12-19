@@ -1,7 +1,9 @@
+import { Box3, Matrix4 } from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { DT } from "../src/clock";
 import { registerCustomTrack } from "../src/custom-level";
 import { officialFileTracks } from "../src/official-levels";
+import { geometries, type SceneryProp } from "../src/tours/kit";
 import { layout } from "../src/tours/layout";
 import { Tour } from "../src/tours/tour";
 import { Simulation, initPhysics } from "../src/simulation";
@@ -29,6 +31,19 @@ function prefs(id: string) {
 function pyramidProps(id: string) {
   const track = officialFileTracks.find((t) => t.id === id)!;
   return layout(Tour.forTrack(track)!, track).props;
+}
+
+// Pyramid scenery is assembled from meshes rather than single scaled prefabs.
+function propHeight(prop: SceneryProp) {
+  const bounds = new Box3();
+  prop.node.updateMatrixWorld(true);
+  for (const part of prop.parts) {
+    const mesh = geometries[part.shape];
+    if (!mesh.boundingBox) mesh.computeBoundingBox();
+    const transform = new Matrix4().multiplyMatrices(part.parent.matrixWorld, part.local);
+    bounds.union(mesh.boundingBox!.clone().applyMatrix4(transform));
+  }
+  return bounds.max.y - bounds.min.y;
 }
 
 function distToRoute(x: number, z: number, route: number[][]) {
@@ -108,9 +123,21 @@ describe("egyptian collection constraints", () => {
     }
   });
 
-  it("varies prefab scale across every level", () => {
+  it("varies outdoor prefab scale and towers the tomb statues over their treasure", () => {
     for (const id of EGYPT_IDS) {
-      const scaled = prefs(id).filter((p) => p.scale !== undefined && p.scale !== 1);
+      if (PYRAMIDS.has(id)) {
+        const props = pyramidProps(id);
+        const statues = props.filter((p) => p.label === "Statue");
+        const chests = props.filter((p) => p.label === "Treasure");
+        expect(statues, id).toHaveLength(10);
+        expect(chests, id).toHaveLength(10);
+        const tallestChest = Math.max(...chests.map(propHeight));
+        expect(tallestChest, id).toBeGreaterThan(2);
+        for (const statue of statues)
+          expect(propHeight(statue), statue.id).toBeGreaterThan(4 * tallestChest);
+        continue;
+      }
+      const scaled = prefs(id).filter((p) => (p.scale ?? 1) * (p.resizeScale ?? 1) !== 1);
       expect(scaled.length, `${id} scaled prefabs`).toBeGreaterThanOrEqual(2);
     }
   });
