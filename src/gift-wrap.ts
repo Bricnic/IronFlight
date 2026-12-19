@@ -106,7 +106,7 @@ function shapes() {
   const { uv, normal } = lid.attributes;
   for (let i = 0; i < uv.count; i++)
     if (Math.abs(normal.getY(i)) < 0.8) uv.setY(i, (uv.getY(i) * 0.46) / 2.1);
-  const bands = [
+  const bands: T.BufferGeometry[] = [
     box(0.4, 2.03, 2.65, -0.15),
     box(2.65, 2.04, 0.4, -0.15),
     box(0.4, 0.52, 2.81, 1.03),
