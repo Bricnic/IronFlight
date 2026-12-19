@@ -1,4 +1,5 @@
 import * as T from "three";
+import { goldGifts } from "../gold-gifts";
 import { alternateLane } from "./routes";
 import { pyramid } from "./pyramid";
 import { habitat } from "./habitat";
@@ -607,17 +608,27 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
     ...(track.goldStars ?? []),
     ...(track.demolish ?? []),
   ];
+  // Breakable scenery can also hide a bonus or knock the car off its approach.
+  const bonusRoute: Position[] = [];
+  const bonus = goldGifts[track.id];
+  if (bonus && !track.legacy) {
+    const [x, y, z] = bonus;
+    bonusRoute.push({ x, y, z });
+  }
   for (const s of track.custom?.solids ?? []) {
     if (s.kind !== "road" && s.kind !== "ramp") continue;
     const n = Math.ceil(s.d / 7),
       yaw = s.yaw ?? 0;
     for (let i = 0; i < n; i++) {
       const d = ((i + 0.5) / n - 0.5) * s.d;
-      route.push({
+      const point = {
         x: s.x + d * Math.sin(yaw),
         y: s.y,
         z: s.z + d * Math.cos(yaw),
-      });
+      };
+      route.push(point);
+      if (s.id === "frosting-detour" || s.id === "frosting-ledge")
+        bonusRoute.push(point);
     }
   }
   if (track.id === "canyon-plunge") {
@@ -641,6 +652,7 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
     for (let j = 0; j <= count; j++)
       route.push({ x: x + (dx * j) / count, y: 2, z: z + (dz * j) / count });
   }
+  route.push(...bonusRoute);
   const model = new T.Box3(),
     unit = new T.Box3(
       new T.Vector3(-0.5, -0.5, -0.5),
@@ -649,8 +661,11 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
   const matrix = new T.Matrix4(),
     partBox = new T.Box3();
   for (const prop of kit.props) {
-    if (prop.defaultMode !== "solid") continue;
     const { node, pose } = prop;
+    const solid = prop.defaultMode === "solid";
+    if (!solid && !bonusRoute.some(p =>
+      Math.abs(p.x - pose.x) < 32 && Math.abs(p.z - pose.z) < 32
+    )) continue;
     node.updateMatrixWorld(true);
     model.makeEmpty();
     for (const part of prop.parts) {
@@ -658,8 +673,8 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
       model.union(partBox.copy(unit).applyMatrix4(matrix));
     }
     // These bounds only guide placement. Contact is always resolved per part.
-    const obstruction = (x: number, z: number) =>
-      route.find(
+    const obstruction = (x: number, z: number, points = route) =>
+      points.find(
         (p) =>
           p.x >= model.min.x + x - 5 &&
           p.x <= model.max.x + x + 5 &&
@@ -668,7 +683,8 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
           p.y >= model.min.y - 4 &&
           p.y <= model.max.y + 4,
       );
-    const conflict = obstruction(0, 0);
+    const conflict = obstruction(0, 0, solid ? route : bonusRoute);
+    if (!solid && !conflict) continue;
     let dx = 0,
       dz = 0;
     if (track.id === "custom:dungeon") {
