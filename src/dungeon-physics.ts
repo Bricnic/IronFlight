@@ -123,7 +123,6 @@ import {
   BAY_CRANE,
   BAY_SKULL,
   CANNON,
-  CLOUD_PUFF,
   CLOUD_RAINBOW,
   CLOUD_ROCK,
   CLOUD_KEEL,
@@ -1386,9 +1385,7 @@ export class DungeonPhysics {
       }
     } else if (isCloudDecor(h.kind)) {
       // Bumpable scenery only: cloud kinds have no strike entry, so after() never fires.
-      if (h.kind === "cloud-puff") {
-        solid(CLOUD_PUFF.w, CLOUD_PUFF.h, CLOUD_PUFF.d, 0, 0);
-      } else if (h.kind === "rainbow-arch") {
+      if (h.kind === "rainbow-arch") {
         solid(CLOUD_RAINBOW.postW, CLOUD_RAINBOW.postH, CLOUD_RAINBOW.postD, -CLOUD_RAINBOW.postX, 0);
         solid(CLOUD_RAINBOW.postW, CLOUD_RAINBOW.postH, CLOUD_RAINBOW.postD, CLOUD_RAINBOW.postX, 0);
       } else if (h.kind === "floating-rock") {
