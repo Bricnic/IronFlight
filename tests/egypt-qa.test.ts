@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { DT } from "../src/clock";
 import { registerCustomTrack } from "../src/custom-level";
 import { officialFileTracks } from "../src/official-levels";
+import { layout } from "../src/tours/layout";
 import { Tour } from "../src/tours/tour";
 import { Simulation, initPhysics } from "../src/simulation";
 
@@ -23,6 +24,11 @@ const SMASHABLE = ["sign", "barrel", ...UNIQUE_SMASH];
 
 function prefs(id: string) {
   return officialFileTracks.find((t) => t.id === id)!.custom!.prefabs;
+}
+
+function pyramidProps(id: string) {
+  const track = officialFileTracks.find((t) => t.id === id)!;
+  return layout(Tour.forTrack(track)!, track).props;
 }
 
 function distToRoute(x: number, z: number, route: number[][]) {
@@ -68,6 +74,13 @@ describe("egyptian collection constraints", () => {
 
   it("stages 5+ smashables per level with a collection-unique novelty", () => {
     for (const id of EGYPT_IDS) {
+      if (PYRAMIDS.has(id)) {
+        // The tomb builds its own breakable treasure chests in five chambers.
+        const chests = pyramidProps(id).filter((p) => p.label === "Treasure");
+        expect(chests, id).toHaveLength(10);
+        for (const chest of chests) expect(chest.mode, chest.id).toBe("destructible");
+        continue;
+      }
       const smash = prefs(id).filter((p) => SMASHABLE.includes(p.kind));
       expect(smash.length, `${id} smashable count`).toBeGreaterThanOrEqual(5);
       const novel = smash.filter((p) => UNIQUE_SMASH.includes(p.kind));
