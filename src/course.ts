@@ -651,7 +651,7 @@ export function courseSolids(track: Track): CourseSolid[] {
       solids.push({
         id: `ramp-rail-${side}`,
         kind: "barrier",
-        x: side * 11,
+        x: side * 10.28,
         y: 50.016,
         z: 357.5,
         w: 0.6,
@@ -759,18 +759,18 @@ export function courseSolids(track: Track): CourseSolid[] {
       d: 1650,
       color: 0x303e49,
     });
-    for (const side of [-1, 1])
-      solids.push({
-        id: `plunge-rail-${side}`,
-        kind: "barrier",
-        x: side * 14,
-        y: 1,
-        z: 1690,
-        w: 1,
-        h: 2,
-        d: 1620,
-        color: 0xe6c16a,
-      });
+    for (const side of [-1, 1]) {
+      for (const id of ["plunge-runout", "plunge-taper", "road-far"]) {
+        const deck = solids.find(s => s.id === id)!;
+        solids.push({
+          id: `${id}-rail-${side}`, kind: "barrier",
+          x: side * 12.48, y: deck.y + 1, w: 1, h: 2,
+          z: id === "road-far" ? 1740 : deck.z,
+          d: id === "road-far" ? 1540 : deck.d,
+          angle: deck.angle, color: 0xe6c16a,
+        });
+      }
+    }
     for (const side of [-1, 1])
       solids.push({
         id: `plunge-start-${side}`,
