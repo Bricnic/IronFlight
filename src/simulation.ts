@@ -1575,6 +1575,12 @@ export class Simulation {
       if(run.tour.tomb.damage>=1)this.damage("chassis-front",10000);
       else if(run.tour.tomb.arrowDirection){
         this.applyHazardDamage("tomb-arrow",.5,{random:3});
+        if(this.status==="driving"){
+          const sign=run.tour.tomb.arrowDirection;
+          const v=this.body.linvel();
+          this.body.setLinvel({x:sign*18,y:11,z:v.z*.36},true);
+          this.body.setAngvel({x:1.8,y:sign*1.6,z:-sign*6.8},true);
+        }
       } else this.applyHazardDamage("tomb",run.tour.tomb.damage);
       run.tour.tomb.damage=0;
     }
