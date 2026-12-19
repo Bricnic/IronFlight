@@ -107,28 +107,8 @@ export function approach(k: Kit, t: Tour) {
             0.35,
           );
         const moving = k.group(0, 2 + size * 1.8, 0, -0.43, model, size);
-        const halo = k.group(0, 2 + size * 1.8, 2, 0, () => {
-          for (let j = 0; j < 12; j++) {
-            const r = (pi * j) / 6;
-            light(
-              j % 3 ? b : gold,
-              Math.sin(r) * size * 3,
-              Math.cos(r) * size * 3,
-              0,
-              0.14,
-              size * 0.86,
-              0.14,
-              -r,
-            );
-          }
-        });
         k.animate((time) => {
-          const phase = wave(time, focus.period);
-          moving.rotation.y = -0.55 + phase * 0.45;
-          moving.position.y = 2 + size * (1.91 + 0.34 * phase);
-          halo.rotation.z = time * 0.6;
-          if (focus.time !== undefined)
-            halo.scale.setScalar(1 + 0.11 * Math.sin(8 * time));
+          moving.rotation.y = -0.55 + wave(time, focus.period) * 0.45;
         });
         if (w === "park" || w === "plant" || w === "toys") {
           for (const u of sides) {
