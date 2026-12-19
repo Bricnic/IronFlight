@@ -241,7 +241,14 @@ export class Tour {
         this.reward = e;
         this.cleared++;
         const next = this.events[this.events.indexOf(e) + 1];
-        if (next && (this.scene === "coolant" || this.scene === "jam")) {
+        if (
+          next &&
+          next.time === undefined &&
+          ((this.scene === "coolant" &&
+            e.asset === "core" &&
+            next.asset === "furnace") ||
+            this.scene === "jam")
+        ) {
           next.inactive = true;
           next.success = true;
           next.time = time;
@@ -268,6 +275,13 @@ export class Tour {
             : danger
               ? "IMPACT"
               : "MISSED";
+      if (
+        this.scene === "coolant" &&
+        e.asset === "core" &&
+        success &&
+        this.events[this.events.indexOf(e) + 1]?.inactive
+      )
+        this.message = "FURNACE COOLED";
       if (this.scene === "delivery" && e.asset === "crate") {
         const cargo = this.events.filter((t) => t.asset === "crate");
         const load = cargo.filter((t) => t.success).length;

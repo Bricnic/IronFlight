@@ -31,6 +31,37 @@ export function backdrop(k: Kit, e: Encounter, f: Theme, model: Model) {
     box(paint, 0, 10.2, z, 16, 1.8, 3);
     light(pitch, 0, 9.23, z, 13, 0.25, 2);
   };
+  if (scene === "coolant") {
+    for (const s of sides) {
+      const x = 10 * s;
+      rod(ink, x, 0.3, 0, 4.9, 4.8);
+      rod(wood, x, 3.6, 0, 3.5, 3.6);
+      const indicators = [red, 0x47fff3].map((paint) =>
+        k.group(x, 0, 0, 0, () => {
+          for (let j = 0; j < 3; j++)
+            light(paint, 0, 0.7 + j * 0.7, -2.4, 2.7, 0.36, 0.33);
+          for (let j = 0; j < 4; j++)
+            ball(
+              paint,
+              0,
+              5.7 + j * 0.65,
+              0,
+              2.7 - j * 0.6,
+              2.8,
+              2.6 - j * 0.6,
+              true,
+            );
+        }),
+      );
+      k.animate((t) => {
+        indicators[0].visible = !e.inactive;
+        indicators[0].scale.y = 1 + 0.09 * Math.sin(t * 5);
+        indicators[1].visible = !!e.inactive;
+        indicators[1].scale.y = 0.51;
+      });
+    }
+    return;
+  }
   switch (scene) {
     case "arch":
     case "tunnel":
@@ -186,8 +217,7 @@ export function backdrop(k: Kit, e: Encounter, f: Theme, model: Model) {
     case "skid":
     case "wake":
     case "gust":
-    case "jam":
-    case "coolant": {
+    case "jam": {
       for (const s of sides) {
         const fluid =
           scene === "wake"
