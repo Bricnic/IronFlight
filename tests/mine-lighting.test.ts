@@ -146,3 +146,45 @@ it("reuses nearby models after a teleport and restores full geometry after Low",
     sim.dispose();
   }
 });
+
+it("prepares the train once and waits for enabled portals before priming their effects", async () => {
+  await initPhysics();
+  const level = gallery();
+  level.solids.push({
+    ...level.solids[0],
+    id: "lift-trigger",
+    kind: "trigger",
+    script: "mine-train.ts",
+  });
+  level.prefabs.push(
+    { id: "train", kind: "mine-train", x: 0, z: 500 },
+    { id: "entry", kind: "magic-portal", x: 0, z: 50 },
+    { id: "exit", kind: "magic-portal-exit", x: 0, z: 200 },
+  );
+  const track = toTrack(validateCustomLevel(level));
+  registerCustomTrack(track);
+  const sim = new Simulation();
+  const view = new MineView();
+  const prepared: string[] = [];
+  const record = (o: T.Object3D) => prepared.push(o.name);
+  function draw(enabled: boolean) {
+    view.update(sim);
+    view.prepareCutscenes(enabled, record, record);
+  }
+  try {
+    sim.startTrack(track.id);
+    draw(false);
+    draw(false);
+    expect(prepared).toEqual(["train"]);
+    draw(true);
+    expect(prepared).toEqual(["train", "entry", "exit"]);
+    const fx = view.children.find((o) => o instanceof T.Points) as T.Points;
+    expect(fx.visible).toBe(true);
+    expect(fx.geometry.getAttribute("size").array.every((v) => v === 0)).toBe(true);
+    draw(true);
+    expect(fx.visible).toBe(false);
+    expect(prepared).toHaveLength(3);
+  } finally {
+    sim.dispose();
+  }
+});

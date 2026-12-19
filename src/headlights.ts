@@ -52,13 +52,13 @@ export function setHeadlightDim(rig: T.Group, dim: number) {
   });
 }
 /** Toggle every light and bulb in the rig together. */
-export function setHeadlightRig(rig: T.Group, on: boolean) {
+export function setHeadlightRig(rig: T.Group, on: boolean, hideBulbs = false) {
   rig.traverse((o) => {
     if (
       o instanceof T.SpotLight ||
       (o instanceof T.Mesh &&
         o.name === "headlight-bulb")
     )
-      o.visible = on;
+      o.visible = on && (!hideBulbs || o instanceof T.SpotLight);
   });
 }

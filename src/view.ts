@@ -85,7 +85,7 @@ export class GameView {
   private nitro = new T.Group();
   private spray = buildWheelSpray();
   private roomEnv: T.Texture | null = null;
-  private skyEnv: { key: string; tex: T.Texture } | null = null;
+  private skyEnv?: { key: string; target: T.WebGLRenderTarget };
   private pmrem: T.PMREMGenerator | null = null;
   private officialCourse = new CourseView();
   private resizedPrefabs = new ResizedPrefabView();
@@ -614,25 +614,27 @@ export class GameView {
   }
   /** Clear day keeps the studio room; night/rain bake a matching sky dome. */
   private applyEnvironment(mood: { sky: { top: number; horizon: number } }, baked: boolean) {
-    const key = baked ? `${mood.sky.top}:${mood.sky.horizon}` : "room";
-    if (this.skyEnv?.key === key || (!baked && !this.skyEnv)) {
-      if (!baked) this.scene.environment = this.roomEnv;
-      return;
-    }
+    // Keep just the last bake. A daylight approach can reuse it when boarding.
+    const size = this.simpleMaterials ? 128 : 256;
+    const key = `${size}:${mood.sky.top}:${mood.sky.horizon}`;
     if (!baked) {
-      if (this.skyEnv) this.skyEnv.tex.dispose();
-      this.skyEnv = null;
       this.scene.environment = this.roomEnv;
       return;
     }
+    if (this.skyEnv?.key === key) {
+      this.scene.environment = this.skyEnv.target.texture;
+      return;
+    }
     if (!this.pmrem || !this.roomEnv) return;
-    if (this.skyEnv) this.skyEnv.tex.dispose();
+    this.skyEnv?.target.dispose();
     const scene = buildSkyEnvScene(mood.sky.top, mood.sky.horizon);
-    const tex = this.pmrem.fromScene(scene, 0.04).texture;
+    const target = this.pmrem.fromScene(scene, 0.04, 0.1, 100, { size });
     (scene.children[0] as T.Mesh).geometry.dispose();
-    ((scene.children[0] as T.Mesh).material as T.Material).dispose();
-    this.skyEnv = { key, tex };
-    this.scene.environment = tex;
+    const material = (scene.children[0] as T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>).material;
+    material.map?.dispose();
+    material.dispose();
+    this.skyEnv = { key, target };
+    this.scene.environment = target.texture;
   }
 
   private lightIntensities(): [number, number] {
@@ -870,10 +872,15 @@ export class GameView {
     this.scene.environmentIntensity = mood.env;
     this.applyEnvironment(mood, s.weather.night || s.weather.rain);
     if (this.headlightRig) {
-      setHeadlightRig(this.headlightRig, s.weather.night);
+      // Hiding the hood mid-transfer used to remove two spotlights, forcing
+      // every lit material to switch programs. Keep their slots at zero power.
+      const dissolved = s.portals.trip?.carScale === 0 && !s.parts.get("hood")?.body;
+      const parent = dissolved ? this.truck : this.meshes.get("hood");
+      if (parent && this.headlightRig.parent !== parent) parent.add(this.headlightRig);
+      setHeadlightRig(this.headlightRig, s.weather.night, dissolved);
       setHeadlightDim(
         this.headlightRig,
-        s.tuning.headlightDim * (isPermanentNight(s.courseTrack?.backgroundTemplate, s.courseTrack?.custom?.forceNight) ? MYSTIC_HEADLIGHT_DIM : 1),
+        dissolved ? 0 : s.tuning.headlightDim * (isPermanentNight(s.courseTrack?.backgroundTemplate, s.courseTrack?.custom?.forceNight) ? MYSTIC_HEADLIGHT_DIM : 1),
       );
     }
     const root = s.previousPosition.clone().lerp(s.body.translation(), alpha),
@@ -1219,8 +1226,51 @@ export class GameView {
       s.courseTrack?.custom?.solids, mine,
       this.simpleMaterials ? 6 : this.videoTier === "medium" ? 8 : 12,
       s.trackRun?.stars);
-    if (draw) this.renderer.render(this.scene, this.camera);
+    if (draw) {
+      this.mineView.prepareCutscenes(s.magicPortals, this.compileEffect, this.prepareLift);
+      this.renderer.render(this.scene, this.camera);
+    }
   }
+
+  private compileEffect = (object: T.Object3D) => {
+    this.renderer.compile(object, this.camera, this.scene);
+  };
+
+  // The lift turns day into night in one tick. Prepare the night reflections
+  // and shader variants at course setup without changing the daytime frame.
+  private prepareLift = (lift: T.Group, fade: T.Mesh) => {
+    const s = this.simulation;
+    const env = this.scene.environment;
+    try {
+      if (!s.weather.night) {
+        // Rain already owns a bake of the right size for compilation.
+        if (!s.weather.rain) {
+          const template = getBackgroundTemplate(
+            s.courseTrack?.backgroundTemplate ?? s.courseTrack?.custom?.backgroundTemplate,
+          );
+          this.applyEnvironment(resolveMood(template, { ...s.weather, night: true }), true);
+        }
+        if (this.headlightRig) setHeadlightRig(this.headlightRig, true);
+      }
+      this.compileEffect(fade);
+      this.compileEffect(lift);
+      // Compiling the truck directly counts its spotlights again in addition
+      // to the scene lights. Use material samples without the light rig.
+      const bodywork = new T.Group();
+      this.truck.traverseVisible((o) => {
+        if (!(o instanceof T.Mesh || o instanceof T.Sprite)) return;
+        bodywork.add(o.clone(false));
+      });
+      this.compileEffect(bodywork);
+      this.compileEffect(this.contactShadow);
+      this.compileEffect(this.background);
+      this.compileEffect(this.officialCourse);
+    } finally {
+      this.scene.environment = env;
+      if (this.headlightRig) setHeadlightRig(this.headlightRig, s.weather.night);
+    }
+  };
+
   hazardOverview(id: string) {
     this.comicInspection = id;
     this.render(true);

@@ -115,6 +115,38 @@ export class MineView extends T.Group {
     color: 0x625868,
     roughness: 0.91,
   });
+  private trainPending = false;
+  private portalPending = false;
+
+  /** Submit shaders once with the actual scene lights, before any cutscene draws. */
+  prepareCutscenes(
+    portalsEnabled: boolean,
+    compile: (object: T.Object3D) => void,
+    prepareNight: (train: T.Group, fade: T.Mesh) => void,
+  ) {
+    if (this.portalPending && portalsEnabled) {
+      // Draw a transparent frame once so the driver also uploads the dynamic
+      // buffers and creates its points pipeline. Reset stale particles on retry.
+      if (!this.portalFx.visible) {
+        const sizes = this.portalFx.geometry.getAttribute("size");
+        sizes.array.fill(0);
+        sizes.needsUpdate = true;
+        this.portalFx.visible = true;
+        this.fade.visible = true;
+      }
+      for (const kind of ["magic-portal", "magic-portal-exit"]) {
+        const ring = this.entries.find(({ p }) => p.kind === kind);
+        if (ring) compile(ring.model);
+      }
+      this.portalPending = false;
+    }
+    if (this.trainPending) {
+      const lift = this.entries.find(({ p }) => p.kind === "mine-train");
+      if (lift) prepareNight(lift.model, this.fade);
+      this.trainPending = false;
+    }
+  }
+
   private init(s: Simulation) {
     this.clear();
     this.entries = [];
@@ -124,6 +156,8 @@ export class MineView extends T.Group {
     this.swarm.clear();
     this.source = s.mines;
     const level = s.courseTrack?.custom;
+    this.trainPending = !!level?.solids.some((p) => p.script === "mine-train.ts");
+    this.portalPending = !!s.portals.entries.length && !!s.portals.exits.length;
     this.lighting = level?.prefabs.some(
       (p) => p.kind === "mine-torch" && !p.invisible && p.lightLumens !== 0,
     )
