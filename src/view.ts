@@ -1,4 +1,5 @@
 import {GiftView} from "./gift-view";
+import { GiftTwinkles } from "./gift-twinkles";
 import { BrimstoneTrail } from "./brimstone";
 import { TourView } from "./tours/view";
 import { MineView } from "./mine-view";
@@ -78,6 +79,7 @@ export class GameView {
   private comic = new ComicView();
   private embers=new BrimstoneTrail();
   private giftView = new GiftView();
+  private giftTwinkles = new GiftTwinkles();
   private shoulderUntil=-1;
   private shoulderYaw=0;
   private tourView = new TourView();
@@ -160,6 +162,7 @@ export class GameView {
       this.mineView,
       this.tourView,
       this.giftView,
+      this.giftTwinkles,
       this.prefabLights,
       this.fairground,
       this.nitro,
@@ -1062,6 +1065,7 @@ export class GameView {
     // frame so multi-part bursts (hard landings) spread over frames instead
     // of stuttering one frame.
     this.giftView.update(s.trackRun?.gifts,s.time);
+    this.giftTwinkles.update(s.trackRun,root,s.time);
     let dentBudget = 2;
     const transit = s.portals.trip;
     const portalCenter = transit?.center;

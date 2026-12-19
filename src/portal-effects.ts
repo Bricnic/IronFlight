@@ -8,12 +8,9 @@ const seeds = Float32Array.from(
   (_, i) => ((Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1) + 1,
 );
 
-// A single additive pass for the portal vortex, starbursts and returning swarm.
-export class PortalEffects extends T.Points<
-  T.BufferGeometry,
-  T.ShaderMaterial
-> {
-  constructor() {
+// Shared point shader for portal effects and gift twinkles.
+export class Sparkles extends T.Points<T.BufferGeometry, T.ShaderMaterial> {
+  constructor(count: number) {
     const geometry = new T.BufferGeometry();
     for (const name of ["position", "tint"])
       geometry.setAttribute(
@@ -56,6 +53,13 @@ export class PortalEffects extends T.Points<
     );
     this.frustumCulled = false;
     this.renderOrder = 30;
+  }
+}
+
+// A single additive pass for the portal vortex, starbursts and returning swarm.
+export class PortalEffects extends Sparkles {
+  constructor() {
+    super(count);
   }
   update(trip: PortalTrip, car: T.Vector3, head?: T.Vector3) {
     const a = this.geometry.attributes;

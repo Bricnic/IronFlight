@@ -1,6 +1,9 @@
 import * as T from "three";
+
 import { expect, it } from "vitest";
 import { buildGift, giftStyle } from "../src/gift-wrap";
+import { GiftTwinkles } from "../src/gift-twinkles";
+import { TrackRun } from "../src/track-run";
 import { GiftView } from "../src/gift-view";
 import { RaceGifts } from "../src/race-gifts";
 import { officialTracks } from "../src/official-levels";
@@ -50,4 +53,53 @@ it("renders only the box and bow, sharing geometry and mipmapped wrap across res
   });
   view.update(run, 2);
   expect(view.children.some((o) => o.visible)).toBe(false);
+});
+
+it("twinkles once per gift in races and arenas, fades out, and clears on restart", () => {
+  const fx = new GiftTwinkles();
+  for (const id of [
+    "custom:birthday-cake-circuit",
+    "custom:dungeon",
+    "custom:tabletop-brawl",
+  ]) {
+    const track = officialTracks.find((t) => t.id === id)!;
+    const run = new TrackRun(track);
+    const gift = run.gifts.boxes[0] ?? track.collectibles[0];
+    fx.update(run, gift, 0);
+    fx.update(run, gift, 5);
+    expect(fx.visible).toBe(false);
+    run.elapsed = 6;
+    run.step(0.01, gift, gift, 1);
+    fx.update(run, gift, 6);
+    fx.update(run, gift, 6.22);
+    expect(fx.visible).toBe(!id.endsWith("brawl"));
+    if (fx.visible) {
+      expect(fx.geometry.drawRange.count).toBeGreaterThan(20);
+      const a = fx.geometry.attributes.position;
+      for (let i = 0; i < fx.geometry.drawRange.count; i++)
+        expect(Math.hypot(a.getX(i) - gift.x, a.getZ(i) - gift.z)).toBeLessThan(
+          5,
+        );
+    }
+    fx.update(run, gift, 7);
+    expect(fx.visible).toBe(false);
+    fx.update(run, gift, 8);
+    expect(fx.visible).toBe(false);
+  }
+});
+
+it("keeps simultaneous gift bursts separate and cancels both on reset", () => {
+  const track = officialTracks.find(
+    (t) => t.id === "custom:birthday-cake-circuit",
+  )!;
+  const run = new TrackRun(track);
+  const fx = new GiftTwinkles();
+  const [a, b] = run.gifts.boxes;
+  run.elapsed = 6;
+  for (const p of [a, b]) run.step(0.01, p, p, 1);
+  fx.update(run, b, 6);
+  fx.update(run, b, 6.2);
+  expect(fx.geometry.drawRange.count).toBeGreaterThan(60);
+  fx.update(new TrackRun(track), b, 6.21);
+  expect(fx.visible).toBe(false);
 });
