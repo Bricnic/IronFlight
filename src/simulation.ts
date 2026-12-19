@@ -509,6 +509,17 @@ export class Simulation {
    * Dynamic bodies (truck, debris, props) are excluded; sensors (lava)
    * count so the shadow still grounds over pools.
    */
+  groundSeparates(a:Vector3,b:Vector3) {
+    const delta=b.clone().sub(a),length=delta.length();
+    if(length<0.4)return false;
+    const hit=this.world.castRay(new RAPIER.Ray(a,delta.normalize()),length,true,
+        RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC|RAPIER.QueryFilterFlags.EXCLUDE_SENSORS,
+        undefined,undefined,this.body,c=>{
+          const k=this.surfaceKinds.get(c.handle);
+          return k==="road"||k==="ground"||k==="tile"||k==="ramp";
+        });
+    return !!hit && hit.timeOfImpact>0.05;
+  }
   groundBelow(x: number, y: number, z: number, maxDist = 12): number | null {
     const ray = new RAPIER.Ray({ x, y, z }, { x: 0, y: -1, z: 0 });
     let exclude: RAPIER.Collider | undefined;

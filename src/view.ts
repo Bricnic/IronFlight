@@ -78,6 +78,8 @@ export class GameView {
   private comic = new ComicView();
   private embers=new BrimstoneTrail();
   private giftView = new GiftView();
+  private shoulderUntil=-1;
+  private shoulderYaw=0;
   private tourView = new TourView();
   private mineView = new MineView();
   private dungeon = new DungeonView();
@@ -1235,6 +1237,23 @@ export class GameView {
       if (!presenting) {
         if (transit) portalCamera(this.camera, transit, root);
         else s.scripts.camera(this.camera, root);
+      }
+      if(!presenting && !this.overview && !transit && !debris && !s.scripts.shaft && !s.scripts.train && !s.scripts.nightmare && !s.guidedPipe.snapshot() && !s.trackRun?.track.legacy) {
+        if(s.time+2.01<this.shoulderUntil || this.snapCamera)this.shoulderUntil=-1;
+        if(this.shoulderUntil<=s.time && s.groundSeparates(root,this.camera.position)){
+          const v=s.body.linvel();
+          this.shoulderYaw=Math.atan2(v.x,v.z);
+          this.shoulderUntil=s.time+2;
+        }
+        if(s.time<this.shoulderUntil){
+          const dir=new T.Vector3(0,0,1).applyQuaternion(q);
+          if(dir.x*dir.x+dir.z*dir.z>.21 && new T.Vector3(0,1,0).applyQuaternion(q).y>.15)
+            this.shoulderYaw=Math.atan2(dir.x,dir.z);
+          const eye=this.camera.position;
+          eye.set(-Math.sin(this.shoulderYaw)*11,5,-Math.cos(this.shoulderYaw)*11).add(root);
+          for(let i=0;i<5 && s.groundSeparates(root,eye);i++)eye.lerp(root,.28).y+=1.4;
+          this.camera.lookAt(root);
+        }
       }
       this.cameraCollision.constrain(follow.camera, focus, s.courseTrack?.custom?.solids, roll);
     }
