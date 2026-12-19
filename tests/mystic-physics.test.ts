@@ -16,7 +16,7 @@ it("mushroom stems and domed caps stay the same size across positions and author
     const sim = mysticFixture([{ id: "mushroom", kind: "glow-mushroom", x, y: 5, z: 0 }]);
     try {
       const colliders = sim.dungeon.mechanisms[0].colliders;
-      expect(colliders).toHaveLength(2); expect(colliders.every(c => !c.isSensor())).toBe(true);
+      expect(colliders).toHaveLength(2); expect(colliders.every(c => c.isSensor())).toBe(true);
       const scale = 1;
       const hit = (height: number, offset: number) => colliders.some(c => c.castRay(new R.Ray({ x: x + 5, y: 5 + height * scale, z: offset * scale }, { x: -1, y: 0, z: 0 }), 10, true) >= 0);
       expect(hit(1.1, 0)).toBe(true); // stem
@@ -26,7 +26,7 @@ it("mushroom stems and domed caps stay the same size across positions and author
     } finally { sim.dispose(); }
   }
 });
-it("resized mushrooms scale their solid overhang and physically stop a driving truck", () => {
+it("resized mushrooms keep their overhang and crush without blocking a driving truck", () => {
   const sim = mysticFixture([{ id: "mushroom", kind: "glow-mushroom", x: 0, z: 0, resizeScale: 3 }], undefined, -15);
   const clear = mysticFixture([], undefined, -15);
   try {
@@ -36,7 +36,8 @@ it("resized mushrooms scale their solid overhang and physically stop a driving t
     expect([...handles].some(handle => sim.world.getCollider(handle).castRay(ray, 20, true) >= 0)).toBe(true);
     sim.run(3, { throttle: 1 }); clear.run(3, { throttle: 1 });
     expect(clear.body.translation().z).toBeGreaterThan(5);
-    expect(sim.body.translation().z).toBeLessThan(-2);
+    expect(sim.body.translation().z).toBeCloseTo(clear.body.translation().z, 1);
+    expect([...handles].every(h=>!sim.world.getCollider(h).isEnabled())).toBe(true);
   } finally { sim.dispose(); clear.dispose(); }
 });
 
