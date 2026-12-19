@@ -818,7 +818,7 @@
     {
       "id": "torch-post-qa3",
       "kind": "torch-post",
-      "x": -70,
+      "x": -90,
       "z": 190
     },
     {

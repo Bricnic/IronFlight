@@ -21,7 +21,7 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
 
   // Spooky Places
   "custom:dungeon": [-66, 1.9, -195], // Narrow blast lane
-  "haunted-hollow": [-24, 1.9, -58], // Intercept the west ghost on the way to the first stone
+  "haunted-hollow": [-46, 1.9, -95], // Timed crossing by the starting fence
   "custom:spider-hollow": [14.803, 1.9, 68.9], // Staggered nitro chicane
   "custom:mystic-caverns": [36.399, 1.9, -41.099], // Staggered nitro chicane
   "custom:firefly-grotto": [82, 8.14, 62], // Collapsing plank above the rift
@@ -62,7 +62,7 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:industrial-mayhem-dream": [21, 8.9, 22.2], // Plank bridge over explosives
 
   // Outdoor Adventures
-  "canyon-plunge": [-5.25, 23.92, 759.8], // rock drop
+  "canyon-plunge": [6.8, 23.92, 759.8], // Timed crossing before the gorge
   "sky-slide": [65.25, 44.2, 773.6], // ice rise
   "custom:sharkbite-run": [4.682, 1.9, 22.177], // Narrow blast lane
   "custom:outdoor-adventures-dream": [62.492, 1.9, 413.093], // Narrow blast lane
@@ -71,7 +71,7 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:airlock-approach": [21, 1.9, 1.2], // Staggered nitro chicane
   "custom:station-ring": [-41.745, 7.4, 178.442], // Jump onto the lone plank
   "custom:solar-array": [-21, 1.9, 15.3], // Narrow blast lane
-  "custom:reactor-core": [38, 1.9, 184], // Staggered nitro chicane
+  "custom:reactor-core": [44, 1.9, 184], // Staggered nitro chicane
   "custom:docking-bay": [-29.126, 1.9, 116.407], // Narrow blast lane
   "custom:crater-field": [21, 1.9, 1.2], // Staggered nitro chicane
   "custom:meteor-storm": [46.383, 7.4, 205.568], // Jump onto the lone plank
