@@ -1,8 +1,13 @@
+import { goldGifts } from "./gold-gifts";
+import { ROUTES } from "./routes";
 import locations from "./race-gifts.json";
 import type { Track } from "./tracks";
 import type { Position } from "./track-run";
 const routes: Record<string, number[][]> = locations;
 export const GIFT_RADIUS = 3.6;
+// A tighter sweep makes the driver commit to the hazardous line.
+export const GOLD_GIFT_RADIUS = 2.25;
+type Gift = Position & { taken: boolean };
 
 function customLine(track: Track) {
   const line = [
@@ -33,22 +38,33 @@ function customLine(track: Track) {
 }
 export class RaceGifts {
   readonly trackId: string;
-  readonly boxes: (Position & { taken: boolean })[];
+  readonly boxes: Gift[];
+  readonly bonus?: Gift;
+  readonly all: readonly Gift[];
   count = 0;
   awarded = false;
   restored?: { part: string; at: number };
-  constructor(track: Track) {
+  constructor(track: Track, variant = "default") {
     this.trackId = track.id;
     const official = !track.custom || track.sourceFile;
     const positions =
       track.mode !== "race"
         ? []
         : (official && routes[track.id]) || customLine(track);
+    const laneX = track.legacy
+      ? (ROUTES.find((r) => r.id === variant)?.x ?? track.spawn.x)
+      : 0;
     this.boxes = positions.map(([x, y, z]) => ({
-      x: track.legacy ? x + track.spawn.x : x,
+      x: laneX + x,
       y,
       z,
       taken: false,
     }));
+    const bonus = official && goldGifts[track.id];
+    if (bonus) {
+      const [x, y, z] = bonus;
+      this.bonus = { x: laneX + x, y, z, taken: false };
+    }
+    this.all = this.bonus ? [...this.boxes, this.bonus] : this.boxes;
   }
 }

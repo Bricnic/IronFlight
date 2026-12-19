@@ -178,7 +178,7 @@ export class BirthdayLandings {
       if (inside(item, r)) return false;
     }
     if (
-      s.trackRun?.gifts.boxes.some((g) => !g.taken && inside(g, 2)) ||
+      s.trackRun?.gifts.all.some((g) => !g.taken && inside(g, 2)) ||
       s.courseTrack?.collectibles.some(
         (g) => !s.trackRun?.collected.has(g.id) && inside(g, 2),
       )

@@ -1,4 +1,4 @@
-import { RaceGifts, GIFT_RADIUS } from "./race-gifts";
+import { RaceGifts, GIFT_RADIUS, GOLD_GIFT_RADIUS } from "./race-gifts";
 import { Tour } from "./tours/tour";
 import type { Track, Point, Checkpoint } from "./tracks";
 export type Position = Point & { y: number };
@@ -114,7 +114,7 @@ export class TrackRun {
     lives = 1,
   ) {
     this.lives = clampLives(lives);
-    this.gifts = new RaceGifts(track);
+    this.gifts = new RaceGifts(track, variant);
     this.tour = Tour.forTrack(track);
   }
   step(
@@ -159,6 +159,12 @@ export class TrackRun {
       this.status = "failed";
       this.reason = "timeout";
       return;
+    }
+    // The extra life belongs to this run. Respawning keeps the gift spent.
+    const bonus = this.gifts.bonus;
+    if (bonus && !bonus.taken && segmentDistance(previous, current, bonus) <= GOLD_GIFT_RADIUS) {
+      bonus.taken = true;
+      this.lives++;
     }
     if (this.elapsed > 5) for(const box of this.gifts.boxes){
       if(!box.taken && segmentDistance(previous,current,box)<=GIFT_RADIUS){

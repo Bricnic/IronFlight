@@ -8,12 +8,12 @@ export const GIFT_SPIN = 1.48;
 const palette = {
   red: [0xe72043, 0xfff5db, 0xffcf3d],
   orange: [0xff7316, 0xfff4ac, 0x2446ae],
-  yellow: [0xffdb24, 0xe85810, 0xc71257],
+  yellow: [0xffef38, 0xe85810, 0x3523a3],
   green: [0x079963, 0xc2ffce, 0xffcb36],
   blue: [0x1866da, 0xbdecff, 0xfff6e2],
   purple: [0x8334ce, 0xffbbec, 0x60f3ec],
   white: [0xfffaf2, 0xe14672, 0xe21944],
-  gold: [0xf8ad28, 0xffec9c, 0x871339],
+  gold: [0xffac12, 0xfff3ac, 0xb50929],
   silver: [0xc3d2e6, 0x607aa9, 0x3829ae],
 } as const;
 type Color = keyof typeof palette;
@@ -84,6 +84,7 @@ function materials(color: Color, pattern: Pattern) {
     const foil = color === "gold" || color === "silver";
     paper = new T.MeshStandardMaterial({
       map: paperTexture(color, pattern),
+      emissive: color === "gold" ? 0x6c3700 : 0,
       metalness: foil ? 0.52 : 0.04,
       roughness: foil ? 0.28 : 0.48,
     });
@@ -145,8 +146,10 @@ function shapes() {
 }
 
 let shared: ReturnType<typeof shapes> | undefined;
-export function buildGift(trackId: string, index: number) {
-  const { color, pattern } = giftStyle(trackId, index);
+export function buildGift(trackId: string, index: number, extraLife = false) {
+  const { color, pattern } = extraLife
+    ? ({ color: "gold", pattern: "stars" } as const)
+    : giftStyle(trackId, index);
   const { paper, ribbon } = materials(color, pattern);
   shared ??= shapes();
   const gift = new T.Group();

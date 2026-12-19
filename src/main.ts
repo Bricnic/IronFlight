@@ -134,6 +134,7 @@ async function boot() {
   let resultStartedAt = 0;
   let bannerRun: Simulation["trackRun"];
   let bannerCheckpoint = 0;
+  let lifeBannerUntil = 0;
   let bannerFiredAt = 0;
   let bannerUntil = 0;
   let starRun: Simulation["trackRun"];
@@ -575,52 +576,35 @@ async function boot() {
     confettiLast = sim.time;
     drawConfetti();
   }
-  function showDreamCarBanner(carName: string) {
+  function showGoldBanner(title: string, detail?: string, xrTitle = title) {
     const banner = $("checkpoint-banner");
     const delta = $("checkpoint-delta");
-    banner.querySelector("strong")!.textContent = carName === "Brimstone" ? "NIGHTMARE CAR UNLOCKED!" : "DREAM CAR UNLOCKED!";
+    banner.querySelector("strong")!.textContent = title;
     banner.classList.add("gold");
     banner.hidden = false;
     bannerFiredAt = sim.time;
     bannerUntil = sim.time + 2.5;
     banner.style.transform = "";
     banner.style.opacity = "";
-    delta.hidden = false;
-    delta.textContent = carName;
-    delta.className = "dream";
-    fireConfetti({ colors: GOLD_CONFETTI, count: CONFETTI_COUNT * 6 });
-    if (view.renderer.xr.isPresenting)
-      view.xrHud.flash(carName === "Brimstone" ? "NIGHTMARE CAR UNLOCKED!" : "DREAM CAR UNLOCKED!", carName, sim.time + 2.5);
-  }
-  function showStarBanner(dreamName?: string) {
-    const banner = $("checkpoint-banner");
-    const delta = $("checkpoint-delta");
-    banner.querySelector("strong")!.textContent = dreamName
-      ? dreamName.endsWith("Nightmare") ? "NIGHTMARE UNLOCKED!" : "DREAM LEVEL UNLOCKED!"
-      : "GOLD STAR!";
-    banner.classList.add("gold");
-    banner.hidden = false;
-    bannerFiredAt = sim.time;
-    bannerUntil = sim.time + 2.5;
-    banner.style.transform = "";
-    banner.style.opacity = "";
-    if (dreamName) {
-      delta.hidden = false;
-      delta.textContent = dreamName;
+    delta.hidden = !detail;
+    if (detail) {
+      delta.textContent = detail;
       delta.className = "dream";
-    } else {
-      delta.hidden = true;
     }
     fireConfetti({
       colors: GOLD_CONFETTI,
-      count: CONFETTI_COUNT * (dreamName ? 6 : 3),
+      count: CONFETTI_COUNT * (detail ? 6 : 3),
     });
     if (view.renderer.xr.isPresenting)
-      view.xrHud.flash(
-        dreamName ? dreamName.endsWith("Nightmare") ? "NIGHTMARE UNLOCKED!" : "DREAM UNLOCKED!" : "GOLD STAR!",
-        dreamName ?? "",
-        sim.time + 2.5,
-      );
+      view.xrHud.flash(xrTitle, detail ?? "", bannerUntil);
+  }
+  function showDreamCarBanner(carName: string) {
+    showGoldBanner(carName === "Brimstone" ? "NIGHTMARE CAR UNLOCKED!" : "DREAM CAR UNLOCKED!", carName);
+  }
+  function showStarBanner(dreamName?: string) {
+    if (!dreamName) return showGoldBanner("GOLD STAR!");
+    if (dreamName.endsWith("Nightmare")) return showGoldBanner("NIGHTMARE UNLOCKED!", dreamName);
+    showGoldBanner("DREAM LEVEL UNLOCKED!", dreamName, "DREAM UNLOCKED!");
   }
   function showCheckpointBanner(
     run: NonNullable<ReturnType<Simulation["snapshot"]>["run"]>,
@@ -920,12 +904,14 @@ async function boot() {
       const banner = $("checkpoint-banner");
       if (sim.trackRun !== bannerRun) {
         bannerRun = sim.trackRun;
+        lifeBannerUntil = 0;
         bannerCheckpoint = s.run.checkpoint;
         banner.hidden = true;
       } else if (s.run.status === "running") {
         if (s.run.checkpoint > bannerCheckpoint) {
           bannerCheckpoint = s.run.checkpoint;
-          showCheckpointBanner(s.run);
+          // Don't replace the life celebration at the next nearby gate.
+          if (sim.time >= lifeBannerUntil) showCheckpointBanner(s.run);
         }
         // Bank each newly collected star and celebrate it like a checkpoint.
         if (sim.trackRun !== starRun) {
@@ -966,6 +952,10 @@ async function boot() {
             showDreamCarBanner(getVehicle(dreamCarLockedThisRun).name);
             dreamCarLockedThisRun = null;
           }
+        }
+        if (gifts?.bonus?.taken && !lifeBannerUntil) {
+          showGoldBanner("Extra life!");
+          lifeBannerUntil = bannerUntil;
         }
         // Pop and fade on sim time so pausing freezes the celebration
         // mid-show (and headless captures catch it at full opacity).

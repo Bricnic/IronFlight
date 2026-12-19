@@ -6,6 +6,7 @@ import type { RaceGifts } from "./race-gifts";
 export class GiftView extends T.Group {
   private boxes: T.Group[] = [];
   private trackId?: string;
+  private hasBonus = false;
   // Only the repaired vehicle part gets a brief soft glow on delivery.
   private delivery = new T.Sprite(
     new T.SpriteMaterial({
@@ -26,16 +27,20 @@ export class GiftView extends T.Group {
     this.delivery.visible = false;
     if (
       this.trackId !== gifts?.trackId ||
-      this.boxes.length !== (gifts?.boxes.length ?? 0)
+      this.hasBonus !== !!gifts?.bonus ||
+      this.boxes.length !== (gifts?.all.length ?? 0)
     ) {
       for (const box of this.boxes) this.remove(box);
       this.trackId = gifts?.trackId;
+      this.hasBonus = !!gifts?.bonus;
       this.boxes =
-        gifts?.boxes.map((_, i) => buildGift(gifts.trackId, i)) ?? [];
+        gifts?.all.map((box, i) =>
+          buildGift(gifts.trackId, i, box === gifts.bonus),
+        ) ?? [];
       for (const box of this.boxes) this.add(box);
     }
     this.boxes.forEach((g, i) => {
-      const box = gifts?.boxes[i];
+      const box = gifts?.all[i];
       g.visible = !!box && !box.taken;
       if (!g.visible || !box) return;
       g.position.copy(box);

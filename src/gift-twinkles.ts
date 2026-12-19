@@ -42,7 +42,7 @@ export class GiftTwinkles extends Sparkles {
     }
     this.visible = false;
     if (!run) return;
-    for (const box of run.gifts.boxes) if (box.taken) this.collect(box, time);
+    for (const box of run.gifts.all) if (box.taken) this.collect(box, time);
     for (const p of run.track.collectibles)
       if (
         (p.kind === "gift" || run.track.mode !== "arena") &&
