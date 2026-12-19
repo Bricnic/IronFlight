@@ -1,3 +1,4 @@
+import { PrefabStroke, tilePitch } from "./editor-paint";
 import { hurtSize } from "./contacts";
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -450,17 +451,45 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   let clipDrag: { x: number; z: number; y: number; before: ClipRect[] } | null = null;
   let resizing: { solid: CustomSolid; box: ResizeBox; handle: ResizeHandle; q: T.Quaternion; plane: T.Plane; start: T.Vector3; changed: boolean; lastFactor: number } | null = null;
   let prefabResize: { original: import("./custom-level").CustomPrefab; matrix: T.Matrix4; inverse: T.Matrix4; box: ResizeBox; handle: ResizeHandle; plane: T.Plane; start: T.Vector3; changed: boolean; lastFactor: number } | null = null;
+  let paint: { stroke: PrefabStroke; pointer: number; changed: boolean } | undefined;
+  function paintAt(e: PointerEvent) {
+    if (!paint || paint.pointer !== e.pointerId) return;
+    raycaster.setFromCamera(ndcAt(e.clientX,e.clientY), camera);
+    const points = paint.stroke.sample(raycaster.ray);
+    if (points.length) {
+      paint.changed = true;
+      store.paintPrefabs(points);
+    }
+  }
   const canStart = (e: PointerEvent) => {
     shiftClick = null;
     pendingClick = null;
     discardObjectMove();
     if (e.button === 1 || (e.buttons & 4)) {
       if (!middleOrbit) store.endGesture();
+      paint = undefined;
       drag = null; rotateAxis = null; pan = false; resizing = null; prefabResize = null; clipDrag = null;
       middleOrbit = true;
       downEmpty = false;
       cycle.reset();
       return true;
+    }
+    if (store.tool === "paint" && e.button === 0 && !e.altKey && store.paintSource) {
+      const p = store.paintSource;
+      const pitch = tilePitch(p);
+      let width = pitch, depth = pitch;
+      if (!pitch) {
+        const model = buildEditorPrefab({...p, x:0, y:0, z:0, yaw:0, angle:0, roll:0}, true);
+        const size = new T.Box3().setFromObject(model,true).getSize(new T.Vector3());
+        disposeSubtree(model);
+        width = size.x; depth = size.z;
+      }
+      if (!width || !depth) return false;
+      paint = { stroke: new PrefabStroke(p,store.level.prefabs,width,depth), pointer:e.pointerId, changed:false };
+      store.beginGesture();
+      renderer.domElement.setPointerCapture(e.pointerId);
+      paintAt(e);
+      return false;
     }
     if (e.button === 0 && e.shiftKey && (e.ctrlKey || e.metaKey)) {
       const selection = pickAt(e.clientX, e.clientY, true).stack[0]?.selection;
@@ -593,6 +622,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   );
   renderer.domElement.addEventListener("pointermove", (e) => {
     if (middleOrbit) return;
+    if (paint) { paintAt(e); return; }
     if (shiftClick) {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) < 4) return;
       const { selection, point } = shiftClick; shiftClick = null; moved = true;
@@ -741,6 +771,14 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   });
   const endGesture = (e: PointerEvent) => {
     flushObjectMove();
+    if (paint && paint.pointer === e.pointerId) {
+      if (e.type === "pointerup") paintAt(e);
+      const cancel = e.type === "pointercancel" && paint.changed;
+      paint = undefined;
+      store.endGesture();
+      if (cancel) store.undo();
+      return;
+    }
     if (middleOrbit) { middleOrbit = false; return; }
     if (shiftClick) {
       if (e.type === "pointerup" && e.button === 0) store.select(shiftClick.selection, true);

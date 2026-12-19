@@ -124,7 +124,7 @@ export function createLevelEditor(
   const backButton = el("button", { id: "editor-back" }, "Back");
   const frameButton = el("button", { id: "editor-frame-selection" }, "Frame selection");
   const toolButtons = (
-    ["select", "pan", "eyedropper", "rotator", "resize", "clip", "look"] as const
+    ["select", "pan", "eyedropper", "rotator", "resize", "clip", "look", "paint"] as const
   ).map((tool) => {
     const button = el(
       "button",
@@ -133,6 +133,7 @@ export function createLevelEditor(
     ) as HTMLButtonElement;
     if (tool === "clip") button.title = "Clip selected horizontal solids, including tiles. Shift/Ctrl click list rows to select several.";
     if (tool === "resize") button.title = "Drag the nearest edge or corner of the clicked face to resize. The opposite edge stays fixed.";
+    if (tool === "paint") button.title = "Copy one prefab, then drag to tile copies on its plane. Undo removes the stroke.";
     if (tool === "look") button.title = "Point the selected prefab at the cursor. Click the viewport to finish.";
     button.addEventListener("click", () => store.setTool(tool));
     return { tool, button };
@@ -1343,6 +1344,7 @@ export function createLevelEditor(
     showStatus(store.dirty ? "Unsaved changes" : "Saved");
     for (const { tool, button } of toolButtons) {
       button.classList.toggle("selected", store.tool === tool);
+      if (tool === "paint") button.disabled = !store.paintSource || !!store.clip;
       if (tool === "look") button.disabled = store.selection?.kind !== "prefab";
     }
     previewButton.classList.toggle("selected", store.preview);

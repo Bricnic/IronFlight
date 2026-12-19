@@ -1,6 +1,7 @@
-import { Euler, Quaternion, Vector3 } from "three";
+import { Euler, Quaternion, Vector3, MathUtils } from "three";
 import type { CustomLevel, CustomPrefab } from "./custom-level";
 import type { Simulation } from "./simulation";
+import { DT } from "./clock";
 
 const rotation = (p: CustomPrefab) =>
   new Quaternion().setFromEuler(
@@ -9,7 +10,58 @@ const rotation = (p: CustomPrefab) =>
 const origin = (p: CustomPrefab) => new Vector3(p.x, p.y ?? 0, p.z);
 const scale = (p: CustomPrefab) => (p.resizeScale ?? 1) * (p.scale ?? 1);
 
+const smooth = MathUtils.smoothstep;
+
+// Cutscene time advances in fixed ticks while the race and physics are paused.
+export class PortalTrip {
+  age = 0;
+  arrived = false;
+  constructor(
+    readonly entry: CustomPrefab,
+    readonly exit: CustomPrefab,
+    readonly pursuer?: Vector3,
+  ) {}
+  get transferTime() {
+    return this.pursuer ? 1.85 : 0.88;
+  }
+  get exitTime() {
+    return this.age - this.transferTime;
+  }
+  get duration() {
+    return this.transferTime + (this.pursuer ? 1.85 : 1.05);
+  }
+  get portal() {
+    return this.arrived ? this.exit : this.entry;
+  }
+  get rotation() {
+    return rotation(this.portal);
+  }
+  get center() {
+    return new Vector3(0, 4.6 * scale(this.portal), 0)
+      .applyQuaternion(this.rotation)
+      .add(origin(this.portal));
+  }
+  get flash() {
+    return 1 - smooth(Math.abs(this.exitTime), 0.03, 0.24);
+  }
+  get carScale() {
+    return this.arrived
+      ? smooth(this.exitTime, 0.07, 0.48)
+      : 1 - smooth(this.age, 0.08, 0.64);
+  }
+  get creatureScale() {
+    return this.arrived
+      ? smooth(this.exitTime, 0.88, 1.2)
+      : 1 - smooth(this.age, 1.04, 1.64);
+  }
+  creaturePosition(head: Vector3) {
+    if (!this.pursuer || this.arrived) return head;
+    return this.pursuer.clone().lerp(this.center, smooth(this.age, 0.43, 1.58));
+  }
+}
+
 export class MagicPortals {
+  trip?: PortalTrip;
   readonly entries: CustomPrefab[];
   readonly exits: CustomPrefab[];
   lastUse = -Infinity;
@@ -50,23 +102,45 @@ export class MagicPortals {
           ? this.exits[Math.floor(Math.random() * this.exits.length)]
           : this.exits.find((e) => (e.name || e.id) === p.destination);
       if (!exit) continue;
-      const q = rotation(exit);
-      const forward = new Vector3(0, 0, 1).applyQuaternion(q);
-      const velocity = s.body.linvel();
-      const speed = Math.hypot(velocity.x, velocity.z);
-      const landing = new Vector3(0, 2, 0).applyQuaternion(q).add(origin(exit));
-      // Only sweep the last half-unit across the exit gate. Nothing between
-      // the portals (stars, gates, shaft triggers) should register as a hit.
-      s.previousPosition.copy(landing).addScaledVector(forward, -0.25);
-      s.previousRotation.copy(q);
-      s.body.setTranslation(landing.addScaledVector(forward, 0.25), true);
-      s.body.setRotation(q, true);
-      s.body.setLinvel(forward.multiplyScalar(speed), true);
-      s.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      s.scripts.nightmare?.relocate(landing, exit.yaw ?? 0);
-      this.lastUse = s.time;
+      const chase = s.scripts.nightmare;
+      this.trip = new PortalTrip(
+        p,
+        exit,
+        chase && !chase.done ? chase.head.clone() : undefined,
+      );
+      s.previousPosition.copy(s.body.translation());
+      s.previousRotation.copy(s.body.rotation());
       return true;
     }
     return false;
+  }
+  advance(s: Simulation) {
+    const trip = this.trip!;
+    trip.age += DT;
+    if (trip.age >= trip.duration) {
+      this.trip = undefined;
+      return;
+    }
+    if (trip.arrived || trip.exitTime < 0) return;
+    trip.arrived = true;
+    const q = trip.rotation;
+    const forward = new Vector3(0, 0, 1).applyQuaternion(q);
+    const velocity = s.body.linvel();
+    const speed = Math.hypot(velocity.x, velocity.z);
+    const landing = new Vector3(0, 2, 0)
+      .applyQuaternion(q)
+      .add(origin(trip.exit));
+    // Complete the entry tick with a short sweep across only the exit gate.
+    s.previousPosition.copy(landing).addScaledVector(forward, -0.25);
+    s.previousRotation.copy(q);
+    landing.addScaledVector(forward, 0.25);
+    s.body.setTranslation(landing, true);
+    s.body.setRotation(q, true);
+    s.body.setLinvel(forward.multiplyScalar(speed), true);
+    s.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    s.scripts.nightmare?.relocate(landing, trip.exit.yaw ?? 0);
+    this.lastUse = s.time;
+    s.trackRun?.step(DT, s.previousPosition, landing, s.integrity);
+    s.previousPosition.copy(landing);
   }
 }

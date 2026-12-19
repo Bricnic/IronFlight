@@ -97,6 +97,21 @@ for (const [
     [0x9ea5ad, 0xff822e, 0x36f2d3],
     [0xb1909d, 0xff833c, 0xff4183],
   ][n];
+  // Seed each course independently so regenerating an official file is stable.
+  let seed = (n + 1) * 15839;
+  const random = () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+  // Long straight sections clear of jump approaches, portal rings and exits.
+  const forks = [
+    [18, 52],
+    [35, 88],
+    [46, 72],
+    [37, 100, 145],
+    [38, 87, 134, 180],
+    [18, 62, 105, 148],
+    [28, 92, 139, 230],
+    [42, 108],
+  ][n];
   const blastStations = [];
   const solids = [],
     prefabs = [],
@@ -153,21 +168,25 @@ for (const [
       enableHitbox: false,
     });
   }
-  function shaft(id, off, d, w, depth, drop) {
+  function shaft(id, off, d, w, depth, drop, bridge = false, lava = false) {
     // Tuck the lining into the 1.2-unit deck and into the rock floor.
     // Stagger the inner faces slightly so the outer track wall never shimmers.
     const bottom = -drop - 0.25;
     box(id + "-floor", "ground", off, d, -drop - 1, w, depth, 2, "mine_rock");
     for (const side of [-1, 1]) {
-      const rim = -0.95;
-      const lip = id.startsWith("chasm-") && side > 0 ? rim - 5.2 : rim;
+      const rim = bridge ? -0.26 : -0.95;
+      const lip = bridge
+        ? rim - 0.05
+        : id.startsWith("chasm-") && side > 0
+          ? rim - 5.2
+          : rim;
       box(
         id + "-rim-" + side,
         "barrier",
-        off + side * (w / 2 + 0.46),
+        off + side * (w / 2 + (bridge ? -0.22 : 0.46)),
         d,
         (bottom + rim) / 2,
-        1,
+        bridge ? 0.4 : 1,
         depth + 0.4,
         rim - bottom,
         "mine_gold",
@@ -184,13 +203,17 @@ for (const [
         "mine_rock",
       );
     }
+    if (lava) {
+      box(id + "-pool", "lava", off, d, -drop + 4, w, depth, 8);
+      return;
+    }
     trigger(
       id,
       "shaft.ts",
       off,
       d,
       -drop / 2 - 1.5,
-      w - 0.3,
+      w - (bridge ? 2.4 : 0.3),
       depth - 0.3,
       drop - 3,
     );
@@ -361,8 +384,10 @@ for (const [
       advance(20);
       const len = span - 88;
       const height = (d) => (dy * d) / len;
-      let opening;
-      if (hazard === "rock")
+      const fork = forks.includes(pieces.length);
+      if (fork) {
+        blastStations.push(station + 25, station + len - 20);
+      } else if (hazard === "rock")
         box(
           "block-" + i,
           "barrier",
@@ -374,13 +399,11 @@ for (const [
           11,
           "mine_rock",
         );
-      else if (hazard === "millipede-wall")
-        opening = breach([side], len * 0.54, len, dy);
       else if (hazard === "boulder")
         prop(hazard, side * 8, len * 0.5, height(len * 0.5), {
           yaw: yaw - (side * PI) / 2,
         });
-      else {
+      else if (hazard !== "millipede-wall") {
         if (
           !day &&
           (hazard === "nitro-barrel" || (chase && hazard === "tnt-pile"))
@@ -408,7 +431,12 @@ for (const [
         );
       }
       advance(len, dy);
-      if (opening) pieces.at(-1).breach = opening;
+      if (fork) {
+        pieces.at(-1).fork = {
+          lane: Math.floor(random() * 3) - 1,
+          lava: random() < 0.5,
+        };
+      } else pieces.at(-1).hazard = hazard !== "millipede-wall";
       advance(68);
     }
     if (i % 2 === n % 2 || i === 0) checkpoints.push(at(0, -32, 2));
@@ -422,21 +450,98 @@ for (const [
       advance(arc[i] / steps);
     }
   }
+  if (forks.some((k) => !pieces[k]?.fork))
+    throw Error("Invalid fork in " + name);
+  const pattern = [[1], [-1], [1, -1]]; // Local +X is left.
   if (chase) {
     // Straight lane and distance from its start. Stagger with existing
     // obstacles, leaving room to land after the two jumps.
     const encounters = [
-      [9, 160], [26, 16], [35, 75],
-      [49, 160], [66, 16], [74, 131],
-      [90, 17], [101, 64], [117, 135],
+      [9, 160],
+      [26, 16],
+      [35, 75],
+      [49, 160],
+      [66, 16],
+      [74, 131],
+      [90, 17],
+      [101, 64],
+      [117, 135],
     ];
-    const pattern = [[1], [-1], [1, -1]]; // Local +X is left.
     for (const [i, [lane, center]] of encounters.entries()) {
       const p = pieces[lane];
       if (p.gap || Math.min(center, p.d - center) < 10)
         throw Error("Invalid millipede opening on lane " + lane);
       ({ x, y, z, yaw } = p);
       p.breach = breach(pattern[i % pattern.length], center, p.d, p.dy);
+    }
+  } else if (!day) {
+    // Count paired openings twice. Fit the repeating pattern to the nearest
+    // available stretches, avoiding ramps, other hazards and the final star.
+    const sides = [];
+    for (let count = 0; count < checkpoints.length * 3; ) {
+      const group = pattern[sides.length % 3];
+      sides.push(group);
+      count += group.length;
+    }
+    const candidates = [];
+    for (const p of pieces) {
+      if (p.gap || p.fork || p.d < 20 || p.station > station - 300) continue;
+      for (let center = 10; center <= p.d - 10; center += 4) {
+        if (p.hazard && Math.abs(center - p.d / 2) < 40) continue;
+        const at = p.station + center;
+        if (
+          pieces.some(
+            (other) =>
+              (other.gap && Math.abs(at - other.station - other.d / 2) < 46) ||
+              (other.fork &&
+                other.fork.lane !== 0 &&
+                at > other.station - 62 &&
+                at < other.station + other.d + 30),
+          )
+        )
+          continue;
+        const tight = pieces.some((other) =>
+          other.fork
+            ? at > other.station - 74 && at < other.station + other.d + 65
+            : other.hazard && Math.abs(at - other.station - other.d / 2) < 75,
+        );
+        candidates.push({ p, center, at, tight });
+      }
+    }
+    // Minimize spacing error over the whole course so a late fork can't
+    // crowd the final few pairs. Leave room for each chase to finish.
+    let paths = [];
+    const interval = (station - 260) / sides.length;
+    for (const [i, group] of sides.entries()) {
+      const target = (i + 0.7) * interval;
+      const next = [];
+      for (const c of candidates) {
+        if (c.at < 90 || Math.abs(c.at - target) > interval * 1.3) continue;
+        let prev;
+        for (const path of paths) {
+          if (c.p === path.p || c.at - path.at < interval * 0.55) continue;
+          if (!prev || path.cost < prev.cost) prev = path;
+        }
+        if (i && !prev) continue;
+        next.push({
+          ...c,
+          group,
+          prev,
+          cost:
+            (prev?.cost ?? 0) +
+            (c.at - target) ** 2 +
+            (c.tight ? interval ** 2 : 0),
+        });
+      }
+      paths = next;
+    }
+    let best = paths.sort((a, b) => a.cost - b.cost)[0];
+    if (!best) throw Error("No millipede layout in " + name);
+    const layout = [];
+    for (; best; best = best.prev) layout.push(best);
+    for (const { p, center, group } of layout.reverse()) {
+      ({ x, y, z, yaw } = p);
+      p.breach = breach(group, center, p.d, p.dy); // Recess both sides at the same station.
     }
   }
   const finishY = checkpoints.at(-1).y;
@@ -461,7 +566,12 @@ for (const [
           : -depth / 2 + (c + (sign * width) / 2) * start,
       });
       return {
-        footprint: [edge(-1, false), edge(1, false), edge(1, true), edge(-1, true)],
+        footprint: [
+          edge(-1, false),
+          edge(1, false),
+          edge(1, true),
+          edge(-1, true),
+        ],
       };
     }
     function slab(
@@ -495,7 +605,68 @@ for (const [
         ...clippedEnds(c, width, depth),
       });
     }
-    if (!gap)
+    if (p.fork) {
+      const high = p.fork.lane * 10;
+      const up = dy > 0 ? 55 : 32,
+        span = 30,
+        down = d - up - span;
+      const rise = dy > 0 ? dy + 2.5 : 3.25;
+      const road = (id, kind, lane, start, length, bottom, climb, color) => {
+        const angle = -Math.atan2(climb, length);
+        box(
+          id,
+          kind,
+          lane,
+          start + length / 2 - 0.6 * sin(angle),
+          bottom + climb / 2 - 0.6 * cos(angle),
+          10,
+          hypot(length, climb),
+          1.2,
+          day ? "mine_dirt" : "mine_rock",
+          { angle, color },
+        );
+      };
+      road("high-up-" + k, "ramp", high, 0, up, 0, rise, 0xffcb74);
+      road(
+        "high-down-" + k,
+        "ramp",
+        high,
+        up + span,
+        down,
+        rise,
+        dy - rise,
+        0xffcb74,
+      );
+      for (let j = 0; j < span; j += 5)
+        for (const side of [-1, 1])
+          prop("rickety-plank", high + side * 2.5, up + j + 2.5, rise);
+      y = p.y + rise;
+      shaft(
+        "bridge-" + k,
+        high,
+        up + span / 2,
+        10,
+        span,
+        p.fork.lava ? 22 : 65,
+        true,
+        p.fork.lava,
+      );
+      y = p.y;
+      for (const lane of [-10, 0, 10]) {
+        if (lane === high) continue;
+        road("low-" + k + "-" + lane, "ground", lane, 0, d, 0, dy, floor);
+        const angle = -Math.atan2(dy, d);
+        for (let j = 0; j < 7; j++) {
+          const z = (d * (j + 1)) / 8;
+          const kind =
+            j % 2 === 0 ? "tnt-pile" : j === 3 ? "mine-rubble" : "mole-hole";
+          prop(kind, lane + (j % 4 < 2 ? 1.8 : -1.8), z, (dy * z) / d, {
+            angle,
+            id: "low-hazard-" + k + "-" + lane + "-" + j,
+          });
+        }
+      }
+    } else if (!gap)
       slab(
         "lane-" + k,
         dy > 0 ? "ramp" : "road",
@@ -577,7 +748,13 @@ for (const [
             to - from,
             high - low,
             tex,
-            clippedEnds(offset, outer - inner, to - from, from === 0 ? a : 0, to === d ? b : 0),
+            clippedEnds(
+              offset,
+              outer - inner,
+              to - from,
+              from === 0 ? a : 0,
+              to === d ? b : 0,
+            ),
           );
         };
         wall("before", 0, center - cut / 2, base, top);
@@ -677,7 +854,8 @@ for (const [
             "mine-torch",
             side * 14.5,
             dist,
-            p.breach?.sides.includes(side) && Math.abs(dist - p.breach.center) < 9
+            p.breach?.sides.includes(side) &&
+              Math.abs(dist - p.breach.center) < 9
               ? 10.4 + (p.breach.center * dy) / d
               : 4 + (dist * dy) / d,
             {
@@ -714,9 +892,19 @@ for (const [
       if (
         !gap &&
         w === 30 &&
+        !p.fork &&
+        !forks.some(
+          (k) =>
+            pieces[k].fork.lane === side &&
+            nextVein > pieces[k].station - 60 &&
+            nextVein < pieces[k].station + pieces[k].d + 48,
+        ) &&
         nextVein > 38 &&
         dy !== 4.1 &&
-        !(p.breach?.sides.includes(side) && Math.abs(dist - p.breach.center) < 11)
+        !(
+          p.breach?.sides.includes(side) &&
+          Math.abs(dist - p.breach.center) < 11
+        )
       )
         prop("ore-cluster", side * 13.9, dist, (dy * dist) / d - 0.2, {
           scale: 1.25 + 0.42 * sin(nextVein * 0.24),
@@ -729,6 +917,7 @@ for (const [
       if (
         tunnel &&
         !gap &&
+        !p.fork &&
         dist > 6 &&
         dist < d - 6 &&
         (!p.breach || Math.abs(dist - p.breach.center) > 10)
@@ -768,7 +957,7 @@ for (const [
       [10, 178, -1.35],
     ],
     [
-      [2, 16, 4.6],
+      [2, 16, 4.6, -6], // Line up with the approach to the right-hand ramp.
       [5, 70, 0.04],
       [8, 121, -2.02],
       [11, 174, 7.33],
@@ -785,7 +974,7 @@ for (const [
       [8, 116, 0.41],
     ],
   ][n];
-  for (const [gate, lane, along] of shortcuts) {
+  for (const [gate, lane, along, offset = 0] of shortcuts) {
     const segment = pieces[lane];
     const dist = segment.d / 2 + along;
     const exit = checkpoints[gate];
@@ -797,9 +986,9 @@ for (const [
         id: "shortcut-" + gate,
         name: "Shortcut after gate " + gate,
         kind: "magic-portal",
-        x: segment.x + sin(segment.yaw) * dist,
+        x: segment.x + sin(segment.yaw) * dist + cos(segment.yaw) * offset,
         y: segment.y + (segment.dy * dist) / segment.d,
-        z: segment.z + cos(segment.yaw) * dist,
+        z: segment.z + cos(segment.yaw) * dist - sin(segment.yaw) * offset,
         yaw: segment.yaw,
         angle: -Math.atan2(segment.dy, segment.d),
         destination,
@@ -817,8 +1006,13 @@ for (const [
   }
   // Keep the camera inside the gallery, including clipped bends and shaft linings.
   for (const solid of solids)
-    if (solid.kind === "barrier" || solid.id.startsWith("vault-") ||
-        solid.kind === "road" || solid.kind === "ramp" || solid.kind === "ground")
+    if (
+      solid.kind === "barrier" ||
+      solid.id.startsWith("vault-") ||
+      solid.kind === "road" ||
+      solid.kind === "ramp" ||
+      solid.kind === "ground"
+    )
       solid.cameraCollision = true;
   const level = {
     name,

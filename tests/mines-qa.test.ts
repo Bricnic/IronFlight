@@ -146,8 +146,12 @@ it("keeps the camera inside every mine when struck against either side of the ga
   }
 });
 
+// Open pits have a fixed landing lip. Plank bridges have a separate
+// collapse-and-fall test below, with the deck intact until the wheels arm it.
 for (const t of courses)
-  for (const shaft of t.custom!.solids.filter((p) => p.script === "shaft.ts"))
+  for (const shaft of t.custom!.solids.filter(
+    (p) => p.script === "shaft.ts" && !p.id.startsWith("bridge-"),
+  ))
     it(`keeps control reversing over the lip and catches a later fall in ${t.name} ${shaft.id}`, () => {
       const yaw = shaft.yaw!;
       const forward = new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
@@ -222,6 +226,106 @@ for (const t of courses)
     },
     150000,
   );
+
+for (const t of courses) {
+  const l = t.custom!;
+  const ramps = l.solids.filter((p) => p.id.startsWith("high-up-"));
+  it(
+    "provides split lanes and the intended millipede count on " + t.name,
+    () => {
+      expect(ramps.length).toBeGreaterThanOrEqual(2);
+      expect(l.prefabs.filter((p) => p.kind === "rickety-plank")).toHaveLength(
+        ramps.length * 12,
+      );
+      const walls = l.prefabs.filter((p) => p.kind === "millipede-wall");
+      if (t === courses[0]) expect(walls).toHaveLength(0);
+      else if (t !== courses.at(-1)) {
+        expect(
+          Math.abs(walls.length - l.checkpoints.length * 3),
+        ).toBeLessThanOrEqual(1);
+        const openings = l.solids.filter(
+          (p) => p.id.startsWith("wall-") && p.id.endsWith("-back"),
+        );
+        const sides = new Map<string, number[]>();
+        for (const p of openings) {
+          const [, lane, side] = p.id.match(/^wall-(\d+)-(-?1)-back$/)!;
+          sides.set(lane, [...(sides.get(lane) ?? []), Number(side)]);
+        }
+        expect(openings).toHaveLength(walls.length);
+        [...sides.values()].forEach((group, i) =>
+          expect(group).toEqual([[1], [-1], [-1, 1]][i % 3]),
+        );
+      }
+      for (const ramp of ramps) {
+        const k = ramp.id.slice(8);
+        expect(ramp.w).toBe(10);
+        const lows = l.solids.filter((p) => p.id.startsWith("low-" + k + "-"));
+        expect(lows).toHaveLength(2);
+        for (const lane of lows) {
+          expect(lane.w).toBe(10);
+          const hazards = l.prefabs.filter((p) =>
+            p.id.startsWith("low-hazard-" + lane.id.slice(4) + "-"),
+          );
+          expect(hazards.map((p) => p.kind)).toEqual([
+            "tnt-pile",
+            "mole-hole",
+            "tnt-pile",
+            "mine-rubble",
+            "tnt-pile",
+            "mole-hole",
+            "tnt-pile",
+          ]);
+        }
+      }
+    },
+  );
+  for (const ramp of ramps) {
+    const id = "bridge-" + ramp.id.slice(8);
+    const shaft = l.solids.find((p) => p.id === id);
+    const lava = l.solids.find((p) => p.id === id + "-pool");
+    it(
+      "drops a stopped car through " +
+        id +
+        " into " +
+        (lava ? "lava" : "a shaft") +
+        " on " +
+        t.name,
+      () => {
+        expect(Boolean(shaft)).not.toBe(Boolean(lava));
+        const pit = (shaft ?? lava)!;
+        registerCustomTrack(t);
+        const s = new Simulation();
+        try {
+          s.startTrack(t.id);
+          const y =
+            ramp.y +
+            (ramp.h / 2) * Math.cos(ramp.angle!) -
+            (ramp.d / 2) * Math.sin(ramp.angle!);
+          s.body.setTranslation({ x: pit.x, y: y + 2, z: pit.z }, true);
+          s.body.setRotation(
+            new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), ramp.yaw!),
+            true,
+          );
+          s.previousPosition.copy(s.body.translation());
+          s.run(0.45);
+          expect(s.fragileIce.tiles.some((tile) => tile.armed)).toBe(true);
+          expect(s.scripts.shaft).toBeUndefined();
+          expect(s.body.translation().y).toBeGreaterThan(y);
+          s.run(0.4);
+          expect(s.fragileIce.tiles.some((tile) => tile.shattered)).toBe(true);
+          s.run(3.4);
+          if (shaft)
+            expect(s.damageEvents.some((e) => e.source === "shaft")).toBe(true);
+          else expect(s.parts.get("chassis-front")?.lava).toBeDefined();
+          expect(s.status).toBe("wrecked");
+        } finally {
+          s.dispose();
+        }
+      },
+      30000,
+    );
+  }
+}
 
 it("repeats left, right, both across nine evenly spaced Nightmare encounters", () => {
   const t = courses.find((t) => t.name === "Magical Mines Nightmare")!;

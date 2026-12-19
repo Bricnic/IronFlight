@@ -928,7 +928,13 @@ export class CourseView extends T.Group {
         g.lookAt(truck.x, g.position.y, truck.z);
       });
     this.gateModels.forEach((g, i) => {
+      const trip = sim.portals.trip;
+      if (trip?.arrived && Math.hypot(g.position.x-trip.exit.x, g.position.z-trip.exit.z) < 8) {
+        g.visible = false;
+        return;
+      }
       if (g.userData.keepFrame) {
+        g.visible = true;
         const label = g.getObjectByName("gate-label");
         if (label) label.visible = i >= run.checkpoint;
       } else g.visible = i >= run.checkpoint;

@@ -26,7 +26,7 @@ export type EditorSelection =
   | { kind: "ring"; index: number }
   | { kind: "spawn" }
   | null;
-export type EditorTool = "select" | "pan" | "eyedropper" | "rotator" | "resize" | "clip" | "look";
+export type EditorTool = "select" | "pan" | "eyedropper" | "rotator" | "resize" | "clip" | "look" | "paint";
 type Selection = NonNullable<EditorSelection>;
 export const selectionKey = (s: Selection) => `${s.kind}:${"id" in s ? s.id : "index" in s ? s.index : ""}`;
 type Snapshot = { level: CustomLevel; selection: EditorSelection; solidSelection: string[]; selections: Selection[]; selectionKindFilter?: string };
@@ -388,6 +388,7 @@ export class EditorStore {
     this.emit();
   }
   setTool(tool: EditorTool) {
+    if (tool === "paint" && !this.paintSource) return;
     if (tool === "clip") { this.startClip(); return; }
     this.clip = null;
     this.tool = tool;
@@ -769,7 +770,27 @@ export class EditorStore {
     if (!entries.length) return false;
     this.clipboard = entries.map(s => ({ kind: s.kind, item: structuredClone(this.selectedItem(s)!.item) }));
     this.pasteCount = 0;
+    if (this.tool === "paint" && !this.paintSource) this.tool = "select";
     return true;
+  }
+  get paintSource() {
+    const entry = this.clipboard[0];
+    return this.clipboard.length === 1 && entry.kind === "prefab" ? entry.item as CustomPrefab : undefined;
+  }
+  paintPrefabs(points: Vector3[]) {
+    const source = this.paintSource;
+    if (!source || !points.length || this.clip || this.tool !== "paint") return;
+    this.pushHistory();
+    const taken = new Set(this.level.prefabs.map(p=>p.id));
+    for (const {x,y,z} of points) {
+      const copy = structuredClone(source);
+      copy.id = this.nextId(copy.kind,taken);
+      taken.add(copy.id);
+      delete copy.group;
+      delete copy.name;
+      this.level.prefabs.push({...copy, x,y,z});
+    }
+    this.emit();
   }
   get canPaste() { return this.clipboard.length > 0; }
   private pasteItems(source: typeof this.clipboard, dx: number, dz: number) {

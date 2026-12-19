@@ -28,17 +28,18 @@ for (const [n, t] of courses.entries())
           id: string;
         }[] = [];
         const obstacles = [
-          ...l.prefabs.filter((p) =>
-            [
-              "gold-star",
-              "nitro-barrel",
-              "mine-rubble",
-              "tnt-pile",
-              "mole-hole",
-              "boulder",
-              "skull",
-              "millipede-wall",
-            ].includes(p.kind),
+          ...l.prefabs.filter(
+            (p) =>
+              !p.id.startsWith("low-hazard-") &&
+              [
+                "gold-star",
+                "nitro-barrel",
+                "mine-rubble",
+                "tnt-pile",
+                "mole-hole",
+                "boulder",
+                "skull",
+              ].includes(p.kind),
           ),
           ...l.solids.filter((s) => s.id.startsWith("block-")),
         ];
@@ -47,20 +48,33 @@ for (const [n, t] of courses.entries())
         )) {
           const yaw = s.yaw ?? 0,
             d = s.d * cos(s.angle ?? 0);
-          for (let i = 0; i < d; i += 3) {
+          // Follow the high lane across its plank span. Move into the
+          // selected lane before reaching the foot of each ramp.
+          if (s.id.startsWith("high-up-")) {
+            const x = s.x - (sin(yaw) * d) / 2,
+              z = s.z - (cos(yaw) * d) / 2;
+            for (const point of path.slice(-24)) {
+              const dz = (x - point.x) * sin(yaw) + (z - point.z) * cos(yaw);
+              const dx = (x - point.x) * cos(yaw) - (z - point.z) * sin(yaw);
+              const shift = dx * min(1, max(0, (58 - dz) / 48));
+              point.x += shift * cos(yaw);
+              point.z -= shift * sin(yaw);
+            }
+          }
+          for (
+            let i = 0;
+            i < d + (s.id.startsWith("high-up-") ? 30 : 0);
+            i += 3
+          ) {
             const x = s.x + sin(yaw) * (i - d / 2),
               z = s.z + cos(yaw) * (i - d / 2);
             let off = 0;
-            for (const p of obstacles) {
+            for (const p of s.id.startsWith("high-") ? [] : obstacles) {
               const dx = p.x - x,
                 dz = p.z - z,
                 along = dx * sin(yaw) + dz * cos(yaw),
                 side = dx * cos(yaw) - dz * sin(yaw);
-              if (
-                Math.abs(side) > (p.kind === "millipede-wall" ? 16 : 10) ||
-                Math.abs(along) > 62
-              )
-                continue;
+              if (Math.abs(side) > 10 || Math.abs(along) > 62) continue;
               const goal =
                 p.kind === "gold-star"
                   ? side

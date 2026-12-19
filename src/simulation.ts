@@ -861,6 +861,10 @@ export class Simulation {
     }
   }
   step(input: Input = {}) {
+    if (this.portals.trip) {
+      this.portals.advance(this);
+      return;
+    }
     const controls=this.scripts.before(this,input);
     if(!controls)return;
     input=controls;
@@ -1488,7 +1492,10 @@ export class Simulation {
       }
     }
     this.mines.step(this);
-    if (this.magicPortals && this.portals.step(this)) this.activeSkids.clear();
+    if (this.magicPortals && this.portals.step(this)) {
+      this.activeSkids.clear();
+      return;
+    }
     this.trackRun?.step(
       DT,
       this.previousPosition,

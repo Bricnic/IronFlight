@@ -27,6 +27,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildSkyEnvScene } from "./sky-env";
 import { arenaSolids } from "./arena";
 import { ChaseCamera } from "./camera";
+import { portalCamera } from "./portal-effects";
 import { CameraCollision } from "./camera-collision";
 import { XRHud } from "./xr-hud";
 import type { CourseSolid } from "./course";
@@ -1014,6 +1015,8 @@ export class GameView {
     // frame so multi-part bursts (hard landings) spread over frames instead
     // of stuttering one frame.
     let dentBudget = 2;
+    const transit = s.portals.trip;
+    const portalCenter = transit?.center;
     for (const def of this.simulation.partDefs) {
       const state = s.parts.get(def.id)!,
         g = this.meshes.get(def.id)!;
@@ -1045,6 +1048,12 @@ export class GameView {
           g.rotateY(s.vehicle.wheelSteering(wi) ?? 0);
           g.rotateX(s.vehicle.wheelRotation(wi) ?? 0);
         }
+      }
+      if (!state.body && transit && portalCenter) {
+        const size = transit.carScale;
+        g.visible &&= size > 0;
+        g.scale.multiplyScalar(size);
+        g.position.lerp(portalCenter, 1 - size);
       }
       const old = this.dentCounts.get(def.id) ?? 0;
       const fresh = Math.min(state.dents.length - old, dentBudget);
@@ -1084,6 +1093,10 @@ export class GameView {
     const presenting = this.renderer.xr.isPresenting;
     const follow = presenting ? this.xrChase : this.chase;
     const focus = debris ? new T.Vector3().copy(debris.translation()) : root;
+    if (transit) {
+      this.nitro.visible = this.spray.visible = this.contactShadow.visible = false;
+      if (this.truckWings) this.truckWings.visible = false;
+    }
     const roll = poisonMix * Math.PI + confuseMix * 0.25 * Math.sin(renderTime * 6);
     const frozen = (globalThis as Record<string, unknown>).__captureFreeze;
     if (!frozen)
@@ -1179,7 +1192,10 @@ export class GameView {
     }
     }
     if (!frozen) {
-      if (!presenting) s.scripts.camera(this.camera, root);
+      if (!presenting) {
+        if (transit) portalCamera(this.camera, transit, root);
+        else s.scripts.camera(this.camera, root);
+      }
       this.cameraCollision.constrain(follow.camera, focus, s.courseTrack?.custom?.solids, roll);
     }
     // Object3D.lookAt faces +Z toward the car, headsets look down -Z.

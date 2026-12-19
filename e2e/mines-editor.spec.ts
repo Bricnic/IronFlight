@@ -22,7 +22,10 @@ test("Advanced keeps triggers and resizable hurtboxes out of Preview", async ({
   await expect(field("enableHitbox")).not.toBeChecked();
   await expect(field("cameraCollision")).not.toBeChecked();
   await field("cameraCollision").check();
-  expect(await state()).toMatchObject({ cameraCollision: true, enableHitbox: false });
+  expect(await state()).toMatchObject({
+    cameraCollision: true,
+    enableHitbox: false,
+  });
   await field("script").selectOption("nightmare.ts");
   expect((await state()).script).toBe("nightmare.ts");
   const trigger = (await state()).id;
@@ -86,6 +89,46 @@ test("Advanced keeps triggers and resizable hurtboxes out of Preview", async ({
   expect(barrel.max[0] - barrel.min[0]).toBeLessThan(5);
   await field("invisible").check();
   expect((await probe()).prefabs.some((o) => o.id === p.id)).toBe(false);
+});
+
+test("Paint lays a row of copied planks with one drag and one undo", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.__game);
+  await page.getByRole("button", { name: "Level editor", exact: true }).click();
+  await page.locator("#editor-name").fill("Plank paint");
+  await page.locator("#editor-new").click();
+  const paint = page.locator("#editor-tool-paint");
+  await expect(paint).toBeDisabled();
+  await page.locator("#editor-prefab-search").fill("rickety-plank");
+  await page
+    .locator('#editor-prefab-picker button[data-kind="rickety-plank"]')
+    .click();
+  await page.locator("#editor-add-prefab").click();
+  await page.locator("#editor-copy").click();
+  await paint.click();
+  const [a, b] = await page.evaluate(() => {
+    const game = window.__game!;
+    const p = game.editor().selectedObject!;
+    return [0, 15].map((d) =>
+      game.editorProject({
+        x: Number(p.x) + d,
+        y: Number(p.y ?? 0),
+        z: Number(p.z),
+      }),
+    );
+  });
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 3 });
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.up();
+  const count = () => page.evaluate(() => window.__game!.editor().prefabs);
+  expect(await count()).toBe(4);
+  await page.locator("#editor-undo").click();
+  expect(await count()).toBe(1);
 });
 
 test("Magic portals default off, save the toggle and link the editor to a named exit or random", async ({

@@ -5,6 +5,7 @@ import { MineLighting } from "./prefab-lights";
 import { mineModel } from "./mine-models";
 import { moleRise, type Burst } from "./mine-hazards";
 import { buildGoldStar } from "./course-view";
+import { PortalEffects } from "./portal-effects";
 import { sunstone } from "./level-scripts/sunstone";
 
 const dark = new T.MeshStandardMaterial({ color: 0x120f18, roughness: 1 });
@@ -90,16 +91,17 @@ export class MineView extends T.Group {
     dark,
     94,
   );
+  private portalFx = new PortalEffects();
   private fade = new T.Mesh(
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
-      uniforms: { amount: { value: 0 } },
+      uniforms: { amount: { value: 0 }, tint: { value: new T.Color() } },
       transparent: true,
       depthTest: false,
       depthWrite: false,
       vertexShader: "void main(){gl_Position=vec4(position.xy,0.,1.);}",
       fragmentShader:
-        "uniform float amount;void main(){gl_FragColor=vec4(0.,0.,0.,amount);}",
+        "uniform float amount;uniform vec3 tint;void main(){gl_FragColor=vec4(tint,amount);}",
     }),
   );
   private pebble = new T.DodecahedronGeometry(1, 1);
@@ -155,6 +157,7 @@ export class MineView extends T.Group {
       this.chunks,
       this.flash,
       this.fade,
+      this.portalFx,
     );
   }
   private crawl(model: T.Group, t: number) {
@@ -209,7 +212,10 @@ export class MineView extends T.Group {
     const pos = s.body.translation(),
       train = s.scripts.train,
       nm = s.scripts.nightmare;
+    const trip = s.portals.trip;
     const t = s.time;
+    this.portalFx.visible = !!trip;
+    if (trip) this.portalFx.update(trip, new T.Vector3().copy(pos), nm?.head);
     this.updateTorches(pos, t, simple, Math.min(225, fogFar + 30));
     if (this.lighting) this.lighting.flashes.length = 0;
     this.fill.position.set(pos.x, pos.y + 5, pos.z);
@@ -224,16 +230,20 @@ export class MineView extends T.Group {
         Math.abs(p.z - pos.z) < 225 &&
         !s.mines.broken.has(p.id);
       if (p.kind === "magic-portal" || p.kind === "magic-portal-exit") {
-        model.visible &&= s.magicPortals;
+        model.visible &&= s.magicPortals || !!trip;
         if (model.visible)
           model.getObjectByName("portal-orbit")!.rotation.z =
-            t * (p.kind === "magic-portal" ? 1.35 : -1.35);
+            (t + (trip?.age ?? 0)) * (p.kind === "magic-portal" ? 1.35 : -1.35);
       }
       if (p.kind === "nightmare-centipede" && nm) {
         model.visible = !nm.done && nm.cinematic < 3.24;
-        model.position.copy(nm.head);
+        const size = trip?.creatureScale ?? 1;
+        model.visible &&= size > 0;
+        model.position.copy(trip ? trip.creaturePosition(nm.head) : nm.head);
+        model.scale.setScalar((p.scale ?? 1) * (p.resizeScale ?? 1) * size);
+        model.scale.z *= size;
         model.rotation.y = nm.yaw;
-        this.crawl(model, t);
+        this.crawl(model, t + (trip?.age ?? 0));
       }
       if (
         p.kind === "mine-arch" &&
@@ -379,8 +389,9 @@ export class MineView extends T.Group {
       });
     }
     this.fade.visible =
-      !!train && train.fade > 0 && s.trackRun?.status === "running";
-    this.fade.material.uniforms.amount.value = train?.fade ?? 0;
+      !!trip || (!!train && train.fade > 0 && s.trackRun?.status === "running");
+    this.fade.material.uniforms.amount.value = trip?.flash ?? train?.fade ?? 0;
+    this.fade.material.uniforms.tint.value.setHex(trip ? 0xd6fffe : 0);
     this.star!.visible =
       this.beam.visible =
       this.flash.visible =

@@ -26,22 +26,28 @@ The fixed-step driver uses the stock monster truck with full throttle and steeri
 
 | Course | Race clock | With portals | Finish Y | Turns | Jumps | Star side |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Claim Jumper | 1:59.99 | 1:09.18 | −107.80 | 10 | 1 | Left |
-| Gilded Fault | 2:29.98 | 1:40.43 | −161.49 | 13 | 1 | Right |
-| Burrow Bend | 2:59.96 | 2:10.06 | −160.09 | 16 | 2 | Left |
-| Amethyst Drift | 3:29.95 | 2:47.52 | −175.81 | 19 | 1 | Right |
-| Powder Keg | 3:59.99 | 2:52.95 | −197.66 | 22 | 2 | Left |
-| The Long Drop | 4:29.89 | 3:25.12 | −226.56 | 25 | 3 | Right |
-| Heart of the Mountain | 4:59.91 | 3:55.19 | −262.59 | 28 | 3 | Right |
-| Magical Mines Nightmare | 2:59.95 | 2:08.08 | −178.71 | 16 | 2 | Left |
+| Claim Jumper | 2:00.32 | 1:09.32 | −107.80 | 10 | 1 | Left |
+| Gilded Fault | 2:30.27 | 1:40.50 | −161.49 | 13 | 1 | Right |
+| Burrow Bend | 3:00.21 | 2:10.13 | −160.09 | 16 | 2 | Left |
+| Amethyst Drift | 3:30.52 | 2:48.05 | −175.81 | 19 | 1 | Right |
+| Powder Keg | 4:00.64 | 2:53.09 | −197.66 | 22 | 2 | Left |
+| The Long Drop | 4:30.50 | 3:25.55 | −226.56 | 25 | 3 | Right |
+| Heart of the Mountain | 5:00.44 | 3:55.60 | −262.59 | 28 | 3 | Right |
+| Magical Mines Nightmare | 3:00.19 | 2:08.29 | −178.71 | 16 | 2 | Left |
 
-With steering disabled, three trucks wrecked. Five were still at the first checkpoint after 320 seconds. Half of each course’s Nitro barrels sit 1.2 units from the centerline, the other half sit 12 units out. The maximum heading change at a road seam is under 9.34°. The paired wall lights are 20 units apart along the route. Torch intensity is calibrated to 15,000 lux at one game unit. During gameplay, torch courses use a stable pool of 6 local lights on Low and in VR, 8 on Medium and 12 on High. The pool favors fixtures ahead of the driver. Distant lights fade before their slots move, and flashes borrow slots. The editor's preview still uses up to 16 sources.
+The driver takes the high road at each split. Half of each course’s Nitro barrels sit 1.2 units from the centerline, the other half sit 12 units out. The maximum heading change at a road seam is under 9.34°. The paired wall lights are 20 units apart along the route. Torch intensity is calibrated to 15,000 lux at one game unit. During gameplay, torch courses use a stable pool of 6 local lights on Low and in VR, 8 on Medium and 12 on High. The pool favors fixtures ahead of the driver. Distant lights fade before their slots move, and flashes borrow slots. The editor's preview still uses up to 16 sources.
+
+## Split routes
+
+The eight courses contain 23 splits. The amber ramp takes up one of three lanes. Each plank deck is two tiles wide and six long. A wheel starts a 0.6-second countdown on its tile, so keep moving. The two lower lanes each have four TNT piles, two mole holes and one rubble pile. The generator uses a repeatable seed for the ramp lane and the lava or shaft under each deck.
+
+Claim Jumper has no millipedes. Gilded Fault through Heart of the Mountain average three walls per checkpoint, counting the two sides of a paired ambush separately. The openings repeat left, right, then both sides. Nightmare keeps its nine encounters and twelve walls.
 
 ## Magic portals
 
 Press the backquote key and check **Magic portals**. It starts off, saves in this browser and turns off with **Reset tuning**. Both kinds of portal are hidden and inactive during normal gameplay. The editor shows the models so you can place them.
 
-Drive through a turquoise ring to emerge at the gold ring facing down the next stretch of track. Driving around a ring leaves you on the normal route. The 27 entrances sit five seconds after selected checkpoints on the stock truck's clean line. Other vehicles and driving speeds change that interval. Each shortcut crosses only the next gate. The last stretch of each race stays intact.
+Drive through a turquoise ring to dissolve into sparkles and emerge at the gold ring facing down the next stretch of track. The race clock pauses during the transfer. In Nightmare the centipede dives into the portal after the car, then reappears behind it in a second burst. Driving around a ring leaves you on the normal route. The 27 entrances sit five seconds after selected checkpoints on the stock truck's clean line. Other vehicles and driving speeds change that interval. Each shortcut crosses only the next gate. The last stretch of each race stays intact.
 
 To add one, place a `magic-portal-exit` on the road, give it a unique **Name** and set **Yaw** in the direction of travel. Put a `magic-portal` at the start of the shortcut and choose the exit in **Destination**. The default `random` picks from all exits in this level on each traversal. An unnamed exit uses its ID. Renaming an exit updates linked entrances. Avoid naming an exit `random`, which is reserved.
 
@@ -52,6 +58,8 @@ TNT launches the car three vehicle heights and still removes two parts and half 
 Below 40 mph of forward progress the centipede closes at 10 mph. Accelerating can reopen the gap to 26 units. The last gallery guides the truck to the Sunstone even at full opposite strafe. A pickup across the width of the lane covers late approaches. After the beam cinematic, drive freely to the finish.
 
 ## Editor guide
+
+Select one prefab, copy it and choose **Paint**. Click or drag to place copies on the original's plane. The grid follows the copied object's orientation and scale. Plank and ice tiles use a five-unit pitch before resizing. Other prefabs use the bounds of their models. Retracing the stroke skips occupied cells. Undo removes a whole stroke at once.
 
 Select a solid and open **Advanced → Camera collision** to keep the camera on the player's side of it. This works independently of **Enable hitbox**. New solids default to off. Magical Mines enables it for the cave walls, floors, shaft linings and ceilings.
 
