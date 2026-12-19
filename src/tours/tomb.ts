@@ -2,7 +2,18 @@ import type { CustomSolid } from "../custom-level";
 import type { Position } from "../track-run";
 
 export const spikeHeight = (t:number) => 4.4*Math.min(1, Math.max(0, Math.sin(t*2.4)*3));
-export const arrowX = (t:number, width:number) => ((t/2.3)%1-.5)*width;
+export const ARROW_PERIOD = 2.6;
+export const ARROW_FLIGHT = .4;
+export const ARROW_LAUNCH = 1.8;
+
+export function arrowFlight(time:number,trap:CustomSolid) {
+  const volley=Math.floor(time/ARROW_PERIOD);
+  const age=time-volley*ARROW_PERIOD-ARROW_LAUNCH;
+  const direction=volley%2===0 ? 1 : -1;
+  return {volley,age,direction,
+    x:trap.x+direction*(age/ARROW_FLIGHT-.5)*trap.w,
+    flying:age>=0 && age<ARROW_FLIGHT};
+}
 
 type Mummy = {x:number; z:number; yaw:number; wake?:number; home:CustomSolid; trail:Position[]};
 export class Tomb {
@@ -41,8 +52,9 @@ export class Tomb {
     for(const s of this.traps) {
       if((this.lastHit.get(s.id)??-2)+1.1>time)continue;
       const arrows=s.id.startsWith("arrows-");
-      const hit=arrows
-        ? Math.abs(p.z-s.z)<2.6 && Math.abs(p.x-(s.x+arrowX(time,s.w)))<3 && Math.abs(p.y-2)<2
+      const shot=arrows ? arrowFlight(time,s) : undefined;
+      const hit=shot
+        ? shot.flying && Math.abs(p.z-s.z)<2.75 && Math.abs(p.x-shot.x)<4.5 && Math.abs(p.y-2)<2
         : Math.abs(p.x-s.x)<s.w/2+1 && Math.abs(p.z-s.z)<s.d/2+1 && p.y<spikeHeight(time)+.9;
       if(hit){
         this.lastHit.set(s.id,time);

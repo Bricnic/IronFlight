@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { Tomb, arrowX } from "../src/tours/tomb";
+import { Tomb, arrowFlight } from "../src/tours/tomb";
 import { officialTracks } from "../src/official-levels";
 
 it.each(["custom:pyramid-panic","custom:curse-of-anubis"])("arms the trap corridors in %s", id=>{
@@ -14,9 +14,12 @@ it.each(["custom:pyramid-panic","custom:curse-of-anubis"])("arms the trap corrid
     expect(run.damage).toBe(1);
   }
   const arrow=tomb.traps.find(s=>s.id.startsWith("arrows-"))!;
-  tomb.step({x:arrow.x+arrowX(.9,arrow.w),y:2,z:arrow.z},.9,1/120);
+  expect(arrowFlight(1.79,arrow).flying).toBe(false);
+  expect(arrowFlight(2.21,arrow).flying).toBe(false);
+  expect(arrowFlight(2,arrow).x).toBeCloseTo(arrow.x);
+  tomb.step({x:arrow.x,y:2,z:arrow.z},2,1/120);
   expect(tomb.damage).toBe(.10);
-  tomb.step({x:arrow.x+arrowX(.91,arrow.w),y:2,z:arrow.z},.91,1/120);
+  tomb.step({x:arrow.x,y:2,z:arrow.z},2.01,1/120);
   expect(tomb.damage).toBe(0);
   const spike=tomb.traps.find(s=>s.id.startsWith("spikes-"))!;
   tomb.step({x:spike.x,y:2,z:spike.z},.4,1/120);
