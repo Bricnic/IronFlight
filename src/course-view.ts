@@ -520,6 +520,17 @@ export class CourseView extends T.Group {
     });
     instances.instanceMatrix.needsUpdate = true;
   }
+  fadeGhosts(camera:T.Camera) {
+    for(const ghost of this.ghostGroup?.children??[]){
+      const distance=camera.position.distanceTo(ghost.position);
+      const fade=T.MathUtils.smoothstep(distance,5,15);
+      if (fade<.02)ghost.visible=false;
+      for(const part of ghost.children){
+        if(part.name==="eye")part.visible=fade>.48;
+        else (part as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>).material.opacity=.6*fade;
+      }
+    }
+  }
   update(sim: Simulation, camera?: T.Camera) {
     this.hazardTime = sim.time;
     const run = sim.trackRun;
@@ -927,7 +938,6 @@ export class CourseView extends T.Group {
           ghosts[i].z,
         );
         const truck = sim.body.translation();
-        if (run.tour && camera && camera.position.distanceTo(g.position) < 7) g.visible = false;
         g.lookAt(truck.x, g.position.y, truck.z);
       });
     this.gateModels.forEach((g, i) => {

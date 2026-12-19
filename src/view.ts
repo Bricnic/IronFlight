@@ -919,7 +919,6 @@ export class GameView {
     this.comic.update(basePrefabs);
     this.dungeon.update(basePrefabs);
     this.mineView.update(s, this.simpleMaterials, fog.far);
-    this.tourView.update(s.trackRun, root, this.camera.position, this.simpleMaterials);
     this.fairground.update(basePrefabs);
     this.resizedPrefabs.update(s, this.camera);
     this.nitro.visible = s.activeComic.effect === "nitro";
@@ -1233,6 +1232,8 @@ export class GameView {
     // Object3D.lookAt faces +Z toward the car, headsets look down -Z.
     if (presenting) this.xrRig.rotateY(Math.PI);
     this.snapCamera = false;
+    this.tourView.update(s.trackRun,root,this.camera.position,this.simpleMaterials);
+    this.officialCourse.fadeGhosts(this.camera);
     for (const models of [this.officialCourse, this.comic, this.dungeon, this.fairground, this.resizedPrefabs, this.props, this.looseBlocks, this.fragileIce]) configureShadowSurfaces(models);
     const prefabs = s.courseTrack?.custom?.prefabs ?? (s.courseTrack?.goldStars ?? []).map(p => ({ ...p, kind: "gold-star" }));
     for (const p of s.courseTrack?.custom?.prefabs ?? []) if(p.invisible) {
