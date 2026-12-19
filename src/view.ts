@@ -1,4 +1,5 @@
 import {GiftView} from "./gift-view";
+import { PrizeTrapView } from "./prize-trap-view";
 import { GiftTwinkles } from "./gift-twinkles";
 import { BrimstoneTrail } from "./brimstone";
 import { TourView } from "./tours/view";
@@ -79,6 +80,7 @@ export class GameView {
   private comic = new ComicView();
   private embers=new BrimstoneTrail();
   private giftView = new GiftView();
+  private prizeTraps = new PrizeTrapView();
   private giftTwinkles = new GiftTwinkles();
   private shoulderUntil=-1;
   private shoulderYaw=0;
@@ -163,6 +165,7 @@ export class GameView {
       this.tourView,
       this.giftView,
       this.giftTwinkles,
+      this.prizeTraps,
       this.prefabLights,
       this.fairground,
       this.nitro,
@@ -1066,6 +1069,7 @@ export class GameView {
     // of stuttering one frame.
     this.giftView.update(s.trackRun?.gifts,s.time);
     this.giftTwinkles.update(s.trackRun,root,s.time);
+    this.prizeTraps.update(s.trackRun?.traps,s.time);
     let dentBudget = 2;
     const transit = s.portals.trip;
     const portalCenter = transit?.center;

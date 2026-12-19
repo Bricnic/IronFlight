@@ -387,12 +387,12 @@ it("Screwball Run: rides the tube and teeter, threads screws, collects west of t
     // SCREWBALL_ROUTE prefix (tests/screwball-drive.ts) with its timed
     // teeter-totter release, then west around the screwfield (12u
     // clear of every station — the x=0 line threads live screws),
-    // south past the field, and east to the star south of it.
+    // then swing wide enough to enter the star's eastbound spike lane.
     const route: Waypoint[] = [
       [0, 445, 14, 8], [0, 420, 18, 8], [0, 400, 20, 8], [0, 380, 20, 8],
       [0, 350, 15, 8], [0, 330, 15, 8], [0, 318, 12, 6], [0, 300, 12, 8],
       [0, 282, 12, 6], [0, 255, 12, 8], [-15, 245, 10, 6],
-      [-33, 240, 10, 6], [-33, 200, 10, 6], [-20, 200, 6, 0],
+      [-43, 240, 10, 6], [-43, 201, 8, 7], [-32, 200, 7, 5], [-20, 200, 6, 0],
     ];
     let next = 0;
     let minDist = Infinity;

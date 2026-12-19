@@ -1,6 +1,7 @@
 import { CAR_SOLVER, PASS_THROUGH_CAR, allowsDamage } from "./contacts";
 import { LevelScripts } from "./level-scripts";
 import { MagicPortals } from "./magic-portals";
+import { touching } from "./prize-traps";
 import { MineHazards } from "./mine-hazards";
 import { ComicPhysics } from "./comic-physics";
 import { solidContainsXZ, twiceArea } from "./solid-clip";
@@ -1567,6 +1568,20 @@ export class Simulation {
       }
     }
     this.mines.step(this);
+    const race = this.trackRun;
+    if (race?.status === "running" && !race.awaitingRespawn) {
+      const car = this.body.translation();
+      for (const trap of race.traps) {
+        // Crossing a bank of teeth costs one hit until the truck leaves it.
+        if (Number.isFinite(trap.lastHit)) {
+          if (Math.hypot(car.x-trap.origin.x,car.z-trap.origin.z)>24) trap.lastHit = -Infinity;
+          else continue;
+        }
+        if (!touching(trap, car, this.time)) continue;
+        trap.lastHit = this.time;
+        this.applyHazardDamage("floor-" + trap.style, trap.damage);
+      }
+    }
     if (this.magicPortals && this.portals.step(this)) {
       this.activeSkids.clear();
       return;

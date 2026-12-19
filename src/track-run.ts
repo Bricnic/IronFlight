@@ -1,3 +1,4 @@
+import { prizeTraps, type Trap } from "./prize-traps";
 import { RaceGifts, GIFT_RADIUS, GOLD_GIFT_RADIUS } from "./race-gifts";
 import { Tour } from "./tours/tour";
 import type { Track, Point, Checkpoint } from "./tracks";
@@ -71,6 +72,7 @@ export function respawnPose(
 export class TrackRun {
   readonly tour?: Tour;
   readonly gifts: RaceGifts;
+  readonly traps: Trap[];
   status: "running" | "completed" | "failed" = "running";
   reason: "timeout" | "wrecked" | null = null;
   elapsed = 0;
@@ -115,6 +117,7 @@ export class TrackRun {
   ) {
     this.lives = clampLives(lives);
     this.gifts = new RaceGifts(track, variant);
+    this.traps = prizeTraps(track, this.gifts.bonus);
     this.tour = Tour.forTrack(track);
   }
   step(
