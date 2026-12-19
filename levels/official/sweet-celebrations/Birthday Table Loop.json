@@ -1150,6 +1150,54 @@
           "z": -2.97318
         }
       ]
+    },
+    {
+      "id": "stunt-sponge",
+      "kind": "road",
+      "x": 3.62,
+      "y": 9.7,
+      "z": -41.5,
+      "w": 13.2,
+      "h": 3.4,
+      "d": 14,
+      "color": 16777215,
+      "texture": "pink_frosting_01"
+    },
+    {
+      "id": "stunt-filling",
+      "kind": "road",
+      "x": 3.62,
+      "y": 11.75,
+      "z": -41.5,
+      "w": 13.2,
+      "h": 0.7,
+      "d": 14,
+      "color": 16777215,
+      "texture": "candy_cream_01"
+    },
+    {
+      "id": "stunt-top",
+      "kind": "road",
+      "x": 3.62,
+      "y": 13.8,
+      "z": -41.5,
+      "w": 13.2,
+      "h": 3.4,
+      "d": 14,
+      "color": 16777215,
+      "texture": "pink_frosting_01"
+    },
+    {
+      "id": "stunt-icing",
+      "kind": "road",
+      "x": 3.62,
+      "y": 15.75,
+      "z": -41.5,
+      "w": 13.2,
+      "h": 0.5,
+      "d": 14,
+      "color": 16777215,
+      "texture": "candy_cream_01"
     }
   ],
   "prefabs": [

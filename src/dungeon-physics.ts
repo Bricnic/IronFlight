@@ -18,7 +18,6 @@ import {
   isBirthdayCake,
   BOUNCY_CASTLE,
   birthdayCardCycle,
-  birthdayCardDestination,
   birthdayCardLocal,
   birthdayCardSeed,
   birthdayCardStriking,
@@ -334,6 +333,8 @@ type Mechanism = {
     done: number;
     jumps: number;
     next?: { x: number; z: number };
+    planned?: number;
+    waiting?: boolean;
   };
   bouncy?: {
     bounces: number;
@@ -1627,6 +1628,7 @@ export class DungeonPhysics {
       m.card.home.z += dz;
       m.card.pos.x += dx;
       m.card.pos.z += dz;
+      m.card.next = m.card.planned = undefined;
     }
     if (m.caterpillar) {
       m.caterpillar.home.x += dx;
@@ -3190,16 +3192,32 @@ export class DungeonPhysics {
     const h = m.h;
     const sc = h.scale ?? 1;
     const baseY = h.y ?? 0;
-    const seed = birthdayCardSeed(
-      s.courseTrack?.custom?.name ?? s.courseTrack?.id ?? "",
-      h.id,
-    );
     const shifted = s.time + h.phase;
     const cycle = birthdayCardCycle(shifted);
-    if (birthdayCardLocal(shifted) >= BIRTHDAY_CARD.jumpAt && c.done !== cycle) {
+    if (c.waiting) {
+      if (c.done === cycle) return;
       c.done = cycle;
+      const dest = s.cardLandings.choose(m, cycle);
+      if (!dest) return;
+      c.waiting = false;
+      c.pos = dest;
+      m.body!.setTranslation({ ...dest, y: baseY }, true);
+      m.body!.setEnabled(true);
+      return;
+    }
+    const jumping = birthdayCardLocal(shifted) >= BIRTHDAY_CARD.jumpAt;
+    if (c.done !== cycle && c.planned !== cycle && (birthdayCardTelegraphing(shifted) || jumping)) {
+      c.next = s.cardLandings.choose(m, cycle);
+      c.planned = cycle;
+    }
+    if (jumping && c.done !== cycle) {
+      c.done = cycle;
+      const dest = c.next;
+      c.next = undefined;
+      // A moving object may enter the reserved space after the shadow appears.
+      // Skip this jump instead of squashing a player at an unannounced spot.
+      if (!dest || !s.cardLandings.clear(m, dest)) return;
       c.jumps++;
-      const dest = birthdayCardDestination(c.home.x, c.home.z, seed, cycle);
       // Riders stand on the closed card in its yaw frame when the jump fires.
       let launched = false;
       if (s.status === "driving") {
@@ -3247,11 +3265,6 @@ export class DungeonPhysics {
         }
       }
     }
-    // Closed dwell telegraphs the upcoming landing spot for the view.
-    c.next =
-      birthdayCardTelegraphing(shifted) && c.done !== cycle
-        ? birthdayCardDestination(c.home.x, c.home.z, seed, cycle)
-        : undefined;
     // The snap shut squashes ground-level overlap, once per cycle.
     if (
       s.status === "driving" &&

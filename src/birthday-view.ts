@@ -498,6 +498,7 @@ export function poseBirthdayCard(
   sim: Simulation,
 ) {
   const c = mech?.card;
+  root.visible = !c?.waiting;
   const pos = c?.pos ?? { x: h.x, z: h.z };
   root.position.set(pos.x, h.y ?? 0, pos.z);
   root.rotation.y = h.yaw ?? 0;

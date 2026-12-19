@@ -74,6 +74,22 @@ export class SceneryPhysics {
       .map((prop) => ({ prop, radius: range(prop) }));
   }
 
+  // A landing can be outside the streamed physics radius. Check the
+  // individual scenery parts there as well, using oriented bounds.
+  overlapsBox(at: RAPIER.Vector, yaw: RAPIER.Rotation, box: RAPIER.Cuboid) {
+    const reach = Math.hypot(box.halfExtents.x, box.halfExtents.z);
+    for (const { prop, radius } of this.regions) {
+      if (prop.brokenAt !== undefined ||
+          Math.hypot(prop.pose.x-at.x, prop.pose.z-at.z) > radius+reach) continue;
+      for (const part of prop.parts) {
+        locate(part);
+        const bounds = new RAPIER.Cuboid(size.x/2, size.y/2, size.z/2);
+        if (box.intersectsShape(at, yaw, bounds, center, rotation)) return true;
+      }
+    }
+    return false;
+  }
+
   private create(prop: SceneryProp) {
     const sensor = prop.mode === "destructible";
     const colliders = prop.parts.map((part) => {

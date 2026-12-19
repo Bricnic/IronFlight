@@ -5,6 +5,7 @@ import { MineHazards } from "./mine-hazards";
 import { ComicPhysics } from "./comic-physics";
 import { solidContainsXZ, twiceArea } from "./solid-clip";
 import { PrefabSpace, basePrefabSimulation, basePrefabTrack } from "./prefab-space";
+import { BirthdayLandings } from "./birthday-landings";
 import { ResizedPrefab } from "./resized-prefabs";
 import { DungeonPhysics } from "./dungeon-physics";
 import { GuidedPipe } from "./guided-pipe";
@@ -249,6 +250,7 @@ export class Simulation {
   private hammerContacts = new Set<string>();
   private hammerColliderOwners = new Map<number, string>();
   private scenery?: SceneryPhysics;
+  readonly cardLandings = new BirthdayLandings(this, () => this.scenery);
   private surfaceKinds = new Map<number, string>();
   private lavaPools: (CourseSolid | ArenaSolid)[] = [];
   private solidColliders = new Map<string, RAPIER.Collider>();
@@ -384,6 +386,7 @@ export class Simulation {
       const kit = layout(this.trackRun.tour, this.trackRun.track);
       this.scenery = new SceneryPhysics(this.world, kit.props, this.surfaceKinds);
     }
+    this.cardLandings.placeStarts();
   }
   private stageRoadChunk(s: {
     id?: string;

@@ -21,6 +21,7 @@ import {
   dungeonHazards,
 } from "../src/dungeon-hazards";
 import { buildDungeonModel } from "../src/dungeon-view";
+import { officialFileTracks } from "../src/official-levels";
 import { poseBirthdayCard } from "../src/birthday-view";
 
 beforeAll(initPhysics);
@@ -48,6 +49,8 @@ beforeEach(() => {
 
 function fixture(name: string, prefabs: CustomPrefab[]) {
   const level = blankLevel(name);
+  // Give the full 100-unit jump disc a floor for deterministic cycle tests.
+  level.solids[0].w = level.solids[0].d = 400;
   level.prefabs = prefabs;
   const track = toTrack(validateCustomLevel(level));
   registerCustomTrack(track);
@@ -67,8 +70,16 @@ it("registers the birthday card with a model and standard-only placement", () =>
   expect(PREFAB_KINDS).toContain("birthday-card");
   expect(DUNGEON_PREFAB_KINDS).toContain("birthday-card");
   expect(BIRTHDAY_PREFAB_KINDS).toContain("birthday-card");
-  expect((DUNGEON_STRIKE as Record<string, unknown>)["birthday-card"]).toBeUndefined();
-  const model = buildDungeonModel({ id: "card", kind: "birthday-card" as never, x: 0, z: 0, phase: 0 });
+  expect(
+    (DUNGEON_STRIKE as Record<string, unknown>)["birthday-card"],
+  ).toBeUndefined();
+  const model = buildDungeonModel({
+    id: "card",
+    kind: "birthday-card" as never,
+    x: 0,
+    z: 0,
+    phase: 0,
+  });
   expect(model.triangles).toBeGreaterThan(0);
   expect(model.card?.lid).toBeDefined();
   expect(model.card?.shadow.visible).toBe(false);
@@ -108,7 +119,12 @@ it("mirrors the chomp-book cycle and deals deterministic disc jumps", () => {
     birthdayCardDestination(10, 40, seed, 3),
   );
   expect(birthdayCardDestination(10, 40, seed, 3)).not.toEqual(
-    birthdayCardDestination(10, 40, birthdayCardSeed("Other Level", "card-1"), 3),
+    birthdayCardDestination(
+      10,
+      40,
+      birthdayCardSeed("Other Level", "card-1"),
+      3,
+    ),
   );
 });
 
@@ -133,15 +149,18 @@ it("jumps on opening through the telegraphed spots", () => {
     expect(mech.card!.next!.x).toBeCloseTo(dest[0].x, 6);
     expect(mech.card!.next!.z).toBeCloseTo(dest[0].z, 6);
     expect(
-      sim.snapshot().dungeon.hazards.find((h) => h.kind === "birthday-card")!.telegraphing,
+      sim.snapshot().dungeon.hazards.find((h) => h.kind === "birthday-card")!
+        .telegraphing,
     ).toBe(true);
     // Opening jumps to the telegraphed spot, then the next cycle repeats.
-    for (let i = 0; i < 120 && mech.card!.jumps < 1; i++) sim.step({ brake: 1 });
+    for (let i = 0; i < 120 && mech.card!.jumps < 1; i++)
+      sim.step({ brake: 1 });
     expect(mech.card!.jumps).toBe(1);
     expect(mech.card!.pos.x).toBeCloseTo(dest[0].x, 6);
     expect(mech.card!.pos.z).toBeCloseTo(dest[0].z, 6);
     expect(mech.card!.next).toBeUndefined();
-    for (let i = 0; i < 1200 && mech.card!.jumps < 2; i++) sim.step({ brake: 1 });
+    for (let i = 0; i < 1200 && mech.card!.jumps < 2; i++)
+      sim.step({ brake: 1 });
     expect(mech.card!.jumps).toBe(2);
     expect(mech.card!.pos.x).toBeCloseTo(dest[1].x, 6);
     expect(mech.card!.pos.z).toBeCloseTo(dest[1].z, 6);
@@ -162,9 +181,12 @@ it("landing squashes trucks that ignore the telegraph", () => {
     for (let i = 0; i < 348; i++) sim.step({ brake: 1 });
     expect(mech.card!.next!.x).toBeCloseTo(dest.x, 6);
     park(sim, dest.x, 2, dest.z);
-    for (let i = 0; i < 240 && sim.status === "driving"; i++) sim.step({ brake: 1 });
+    for (let i = 0; i < 240 && sim.status === "driving"; i++)
+      sim.step({ brake: 1 });
     expect(sim.status).toBe("wrecked");
-    expect(sim.damageEvents.some((e) => e.source === "birthday-card")).toBe(true);
+    expect(sim.damageEvents.some((e) => e.source === "birthday-card")).toBe(
+      true,
+    );
     expect(mech.card!.jumps).toBe(1);
   } finally {
     sim.dispose();
@@ -180,9 +202,12 @@ it("closing lid squashes ground overlap but the open card is safe", () => {
     for (let i = 0; i < 180; i++) sim.step({ brake: 1 });
     expect(sim.time).toBeLessThan(BIRTHDAY_CARD.shutStart);
     expect(sim.status).toBe("driving");
-    for (let i = 0; i < 240 && sim.status === "driving"; i++) sim.step({ brake: 1 });
+    for (let i = 0; i < 240 && sim.status === "driving"; i++)
+      sim.step({ brake: 1 });
     expect(sim.status).toBe("wrecked");
-    expect(sim.damageEvents.some((e) => e.source === "birthday-card")).toBe(true);
+    expect(sim.damageEvents.some((e) => e.source === "birthday-card")).toBe(
+      true,
+    );
   } finally {
     sim.dispose();
   }
@@ -210,7 +235,9 @@ it("boarding the closed card launches the rider skyward", () => {
     expect(after.x).toBeCloseTo(before.x, 0);
     expect(after.z).toBeCloseTo(before.z, 0);
     expect(sim.status).toBe("driving");
-    expect(sim.damageEvents.some((e) => e.source === "birthday-card-launch")).toBe(true);
+    expect(
+      sim.damageEvents.some((e) => e.source === "birthday-card-launch"),
+    ).toBe(true);
   } finally {
     sim.dispose();
   }
@@ -234,9 +261,16 @@ it("card view follows jumps and shades the landing without a warning ring", () =
     expect(model.card!.shadow.geometry.type).toBe("PlaneGeometry");
     const next = mech.card!.next!;
     expect(model.root.position.x).toBeCloseTo(10, 6);
-    expect(model.root.position.x + model.card!.shadow.position.x).toBeCloseTo(next.x, 4);
-    expect(model.root.position.z + model.card!.shadow.position.z).toBeCloseTo(next.z, 4);
-    for (let i = 0; i < 120 && mech.card!.jumps < 1; i++) sim.step({ brake: 1 });
+    expect(model.root.position.x + model.card!.shadow.position.x).toBeCloseTo(
+      next.x,
+      4,
+    );
+    expect(model.root.position.z + model.card!.shadow.position.z).toBeCloseTo(
+      next.z,
+      4,
+    );
+    for (let i = 0; i < 120 && mech.card!.jumps < 1; i++)
+      sim.step({ brake: 1 });
     poseBirthdayCard(model.card!, model.root, mech, mech.h, sim);
     expect(model.root.position.x).toBeCloseTo(next.x, 6);
     expect(model.root.position.z).toBeCloseTo(next.z, 6);
@@ -258,9 +292,167 @@ it("trucks flying over the card at jump time are left alone", () => {
     for (let i = 0; i < 120 && mech.card!.jumps < 1; i++) sim.step({});
     expect(mech.card!.jumps).toBe(1);
     expect(sim.status).toBe("driving");
-    expect(sim.damageEvents.some((e) => e.source === "birthday-card-launch")).toBe(false);
+    expect(
+      sim.damageEvents.some((e) => e.source === "birthday-card-launch"),
+    ).toBe(false);
     expect(sim.body.linvel().y).toBeLessThan(BIRTHDAY_CARD.launch);
   } finally {
     sim.dispose();
   }
 });
+
+it("reserves clear space around other cards and the full size of a raised prop", () => {
+  const name = "Card clearance";
+  const dest = birthdayCardDestination(
+    10,
+    40,
+    birthdayCardSeed(name, "card-1"),
+    0,
+  );
+  const sim = fixture(name, [
+    { id: "card-1", kind: "birthday-card", x: 10, z: 40 },
+    {
+      id: "card-2",
+      kind: "birthday-card",
+      x: 10,
+      z: 40,
+      resizeScale: 1.4,
+      yaw: Math.PI / 4,
+    },
+    {
+      id: "obstacle",
+      kind: "gift-box",
+      x: dest.x + 8,
+      z: dest.z,
+      y: 6,
+      resizeScale: 2,
+    },
+  ]);
+  try {
+    const m = cardOf(sim);
+    const other = sim.resizedPrefabs.find((p) => p.prefab.id === "card-2")!;
+    const second = cardOf(other.sim);
+    const first = m.card!.pos;
+    const at = other.space.toWorld({ ...second.card!.pos, y: 0 });
+    expect(Math.hypot(first.x - at.x, first.z - at.z)).toBeGreaterThan(14);
+    sim.run(3);
+    expect(sim.cardLandings.clear(m, dest)).toBe(false);
+    expect(m.card!.next).toBeDefined();
+    expect(m.card!.next).not.toEqual(dest);
+    const target = m.card!.next!;
+    // A second card cannot choose a reserved point, even across scale groups.
+    expect(
+      sim.cardLandings.clear(second, other.space.toLocal({ ...target, y: 0 })),
+    ).toBe(false);
+    sim.run(0.7);
+    expect(m.card!.pos).toEqual(target);
+    expect(m.body!.translation().x).toBeCloseTo(target.x, 4);
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("cancels a warned jump if its reserved space becomes blocked", () => {
+  const sim = fixture("Late obstacle", [
+    { id: "card-1", kind: "birthday-card", x: 10, z: 40 },
+  ]);
+  try {
+    sim.run(3);
+    const c = cardOf(sim).card!;
+    const p = c.next!;
+    sim.dungeon.addHazard({
+      id: "late",
+      kind: "gift-box",
+      x: p.x,
+      z: p.z,
+      phase: 0,
+    });
+    sim.run(0.8);
+    expect(c.next).toBeUndefined();
+    expect(c.jumps).toBe(0);
+    expect(c.pos).toEqual(c.home);
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("keeps a completely blocked card inactive until a clear spot is available", () => {
+  const level = blankLevel("Blocked card");
+  level.prefabs = [{ id: "blocked", kind: "birthday-card", x: 0, z: 0 }];
+  level.solids.push({
+    id: "ceiling",
+    kind: "road",
+    x: 0,
+    y: 6,
+    z: 0,
+    w: 240,
+    d: 240,
+    h: 1,
+    color: 0xffffff,
+  });
+  const track = toTrack(validateCustomLevel(level));
+  registerCustomTrack(track);
+  const sim = new Simulation();
+  try {
+    sim.startTrack(track.id);
+    const card = cardOf(sim);
+    sim.step({});
+    expect(card.card!.waiting).toBe(true);
+    expect(card.body!.isEnabled()).toBe(false);
+    expect(card.contacts).toBe(0);
+    sim.removeSolidCollider("ceiling");
+    sim.time = BIRTHDAY_CARD.cycle;
+    sim.step({});
+    expect(card.card!.waiting).toBe(false);
+    expect(card.body!.isEnabled()).toBe(true);
+  } finally {
+    sim.dispose();
+  }
+});
+
+it.each([
+  "custom:birthday-cake-circuit",
+  "custom:birthday-table-loop",
+] as const)(
+  "%s keeps all six cards clear at spawn and through multiple jumps",
+  { timeout: 60000 },
+  (id) => {
+    const track = officialFileTracks.find((t) => t.id === id)!;
+    registerCustomTrack(track);
+    const sim = new Simulation();
+    try {
+      sim.startTrack(id);
+      const cards = sim.dungeon.mechanisms.filter((m) => m.card);
+      expect(cards).toHaveLength(6);
+      for (const m of cards) expect(m.card!.waiting).toBeFalsy();
+      // Step through one preview and one landing per cycle.
+      for (let i = 0; i < 24; i++) {
+        sim.time = i * 0.75;
+        sim.step({});
+        for (const m of cards) {
+          const c = m.card!;
+          expect(
+            sim.cardLandings.clear(m, c.pos),
+            m.h.id + " at " + JSON.stringify(c.pos) + " time " + sim.time,
+          ).toBe(true);
+          if (m.h.y === 16 && Math.hypot(c.pos.x, c.pos.z) >= 30) {
+            // The water-boost line lands on the jumping card on this step.
+            const step = track.custom!.solids.find(
+              (s) => s.id === "stunt-icing",
+            )!;
+            expect(
+              Math.abs(c.pos.x - step.x) + BIRTHDAY_CARD.w / 2,
+            ).toBeLessThan(step.w / 2);
+            expect(
+              Math.abs(c.pos.z - step.z) + BIRTHDAY_CARD.d / 2,
+            ).toBeLessThan(step.d / 2);
+          }
+        }
+      }
+      for (const m of cards)
+        expect(m.card!.jumps, m.h.id).toBeGreaterThanOrEqual(2);
+    } finally {
+      sim.dispose();
+    }
+  },
+);
