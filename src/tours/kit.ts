@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { diffuseMap } from "../materials";
-import type { Frame } from "./tour";
+import type { Frame, Tour } from "./tour";
 const pi = Math.PI;
 const geometries = {
   footprint: new T.PlaneGeometry(),
@@ -26,6 +26,7 @@ type Stamp = {
 type Batch = { mesh: T.InstancedMesh; items: Stamp[] };
 type Site = {
   node: T.Object3D;
+  collider?: Tour["scenery"][number];
   items: Stamp[];
   animate?: (time: number, node: T.Object3D) => void;
   distance: number;
@@ -85,6 +86,28 @@ export class Kit extends T.Group {
     this.sites.push(this.site);
     this.anchor = node;
     build();
+    return node;
+  }
+  breakable(tour: Tour, a: Frame, build: () => void, distance = 210) {
+    const node = this.at(a,build,distance);
+    node.updateMatrixWorld(true);
+    const total = new T.Box3(), bounds = new T.Box3(), parts: number[][] = [];
+    const pack = (box:T.Box3) => [...box.min.toArray(),...box.max.toArray()];
+    for (const part of this.site.items) {
+      world.multiplyMatrices(part.parent.matrixWorld,part.local);
+      bounds.min.setScalar(-.5);
+      bounds.max.setScalar(.5);
+      bounds.applyMatrix4(world);
+      // Ground decals and painted stripes must never break an entire site.
+      if (bounds.max.y-bounds.min.y < .4 || bounds.max.y < a.y+.4) continue;
+      bounds.expandByScalar(1.62);
+      total.union(bounds);
+      parts.push(pack(bounds));
+    }
+    if (parts.length) {
+      this.site.collider = {bounds:pack(total),parts};
+      tour.scenery.push(this.site.collider);
+    }
     return node;
   }
   group(
@@ -246,13 +269,25 @@ export class Kit extends T.Group {
         -(s.distance > 300 ? 64 : 32) * Math.hypot(forwardX, forwardZ)
       )
         continue;
+      const age = t - (s.collider?.brokenAt ?? Infinity);
+      if (age >= 1.3) continue;
       s.animate?.(t, n);
       if (!n.visible) continue;
       n.updateMatrixWorld();
+      let piece = 0;
       for (const { b, local, color, parent } of s.items) {
         if (!parent.visible) continue;
         world.multiplyMatrices(parent.matrixWorld, local);
         const m = world.elements;
+        if (age >= 0) {
+          const a = piece++ * 2.4, v = 5 + piece%8;
+          world.multiply(dummy.matrix.makeRotationX(age*v));
+          const scale=Math.max(0,1-age/1.3);
+          world.scale(dummy.scale.setScalar(scale));
+          m[12]+=Math.sin(a)*age*v;
+          m[13]+=age*(v+3-age*12);
+          m[14]+=Math.cos(a)*age*v;
+        }
         if (
           (m[12] - camera.x) ** 2 +
             (m[13] - camera.y) ** 2 +

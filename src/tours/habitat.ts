@@ -251,7 +251,7 @@ export function habitat(
       )
         continue;
       if (p.some((u) => Math.hypot(u.x - at.x, u.z - at.z) < 8)) continue;
-      place(
+      k.breakable(t,
         at,
         () => {
           if (w === "west" || w === "plant" || w === "works") {

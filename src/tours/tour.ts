@@ -163,6 +163,9 @@ export class Tour {
   readonly events: Encounter[] = [];
   crossing?: { pose: Frame; cars: PassingCar[] };
   trafficHit = false;
+  // The instanced scenery supplies its bounds once. Breakage is resolved on
+  // the fixed physics clock, independently of rendering distance and FPS.
+  readonly scenery: {bounds: number[]; parts: number[][]; brokenAt?: number}[] = [];
   readonly title: string;
   readonly platform?: Platform;
   readonly scene: string;
@@ -251,6 +254,11 @@ export class Tour {
   step(p: Position, q: Position, time: number, dt = 1 / 120) {
     this.lastHit = this.reward = undefined;
     this.trafficHit = false;
+    const touches = (b: number[]) => q.x >= b[0] && q.x <= b[3] &&
+      q.y >= b[1] && q.y <= b[4] && q.z >= b[2] && q.z <= b[5];
+    for (const site of this.scenery)
+      if (site.brokenAt === undefined && touches(site.bounds) && site.parts.some(touches))
+        site.brokenAt = time;
     if (this.crossing) {
       const {pose, cars} = this.crossing;
       const dx = q.x-pose.x, dz = q.z-pose.z;

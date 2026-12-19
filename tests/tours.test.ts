@@ -111,6 +111,13 @@ it("keeps the candle crossing deployed while occupied and folds it after the dri
   platform.update(offset(platform.pose, 0, 0, 67), 1);
   expect(platform.fraction).toBe(0);
 });
+it("breaks a scenery group once on contact, leaving the open space between uprights clear", () => {
+  const tour=story("custom:fairground");
+  const obstacle={bounds:[-6,0,10,6,8,14],parts:[[-6,0,10,-3,8,14],[3,0,10,6,8,14]],brokenAt:undefined as number|undefined};
+  tour.scenery.push(obstacle);
+  for(const x of [0,4,5])tour.step({x,y:2,z:11},{x,y:2,z:12},x);
+  expect(obstacle.brokenAt).toBe(4);
+});
 function story(id: string) {
   return Tour.forTrack(officialTracks.find((t) => t.id === id)!)!;
 }

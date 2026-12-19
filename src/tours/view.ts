@@ -418,7 +418,7 @@ function populate(k: Kit, tour: Tour, run: TrackRun) {
           w === "cloud" ? -12 : terrain ? a.y - 6 : Math.min(a.y - 2, 0) - 0.15;
         b.yaw += s * (1.54 + (rand() - 0.5) * 1.1);
         occupied.push(b);
-        k.at(b, () => landmark(k, f, seed, big), big ? 300 : 175);
+        k.breakable(tour, b, () => landmark(k, f, seed, big), big ? 300 : 175);
       }
       const small = offset(a, s * (14 + rand() * 3), -2.26);
       if (
@@ -426,7 +426,7 @@ function populate(k: Kit, tour: Tour, run: TrackRun) {
         !["chompworks", "bouncy-house"].includes(run.track.id.slice(7))
       ) {
         small.yaw -= (s * pi) / 2;
-        k.at(small, () => detail(k, tour, a, i / stride, s, seed), 115);
+        k.breakable(tour, small, () => detail(k, tour, a, i / stride, s, seed), 115);
       }
     }
   }
@@ -495,6 +495,7 @@ export class TourView extends T.Group {
       if (run?.tour) {
         const tour = run.tour;
         this.kit = new Kit();
+        tour.scenery.length = 0;
         populate(this.kit, tour, run);
         if (tour.scene === "delivery") this.trailer = trailer(this.kit, tour);
         this.kit.build();

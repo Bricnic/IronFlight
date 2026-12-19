@@ -72,7 +72,7 @@ export function approach(k: Kit, t: Tour) {
     at.yaw += (s * pi) / 2;
     const size = tiny ? 1 : 1.8;
     const n = count;
-    k.at(
+    k.breakable(t,
       at,
       () => {
         const base = indoor
@@ -155,7 +155,7 @@ export function approach(k: Kit, t: Tour) {
     for (const s of sides) {
       const at = offset(a, 10 * s, -1.9);
       if (p.some((b) => Math.hypot(b.x - at.x, b.z - at.z) < 7.4)) continue;
-      k.at(
+      k.breakable(t,
         at,
         () => {
           if (w === "snow") {
