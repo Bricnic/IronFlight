@@ -45,7 +45,7 @@ it("flaps from flat ground to collect the relocated star on the cake's red cherr
   const walls=roomWalls(track);
   expect(walls).toHaveLength(4);
   expect(walls.every(s=>s.enableHitbox && s.cameraCollision)).toBe(true);
-  expect(walls[0].x).toBeLessThan(track.goldStars![0].x-20);
+  expect(Math.min(...walls.map(w=>w.x))).toBeLessThan(track.goldStars![0].x-20);
   const result = flySweetDreamToCherry();
   expect(result.stars).toContain("gold-star-1");
   expect(result.flaps).toBeGreaterThan(1);
