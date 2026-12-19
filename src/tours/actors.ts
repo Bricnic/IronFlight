@@ -489,6 +489,16 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
       });
       if (e.motion === "impact") {
         const heat = k.group(0, 0, 0, 0, () => {
+          if (e.asset === "bolt") {
+            for (let j = 0; j < 7; j++) {
+              k.group(0, 0, 0, j * 0.8976, () => {
+                k.light(0x83dcff, 0, 0.07, 1.5, 0.19, 0.12, 2.99);
+                k.light(0xeaebff, 0.24, 0.06, 1.65, 0.79, 0.14, 0.15);
+              });
+            }
+            k.ring(0x72a8ff, 0, 0.07, 0, 6.1, 6.1, true);
+            return;
+          }
           k.ball(0xff6314, 0, 0, 0, 6, 0.13, 4.5, true);
           k.ball(0x56291d, 0, 0.05, 0, 4.9, 0.14, 3.65);
           for (let j = 0; j < 10; j++)
@@ -508,6 +518,36 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
           heat.position.set(e.side * 3, -1.87, 0);
           heat.visible = age >= 0 && age < 1.25 && e.time === undefined;
           heat.scale.y = Math.min(1, Math.max(0.01, (1.25 - age) * 3));
+        });
+      }
+      if (e.asset === "bolt" && e.motion === "impact") {
+        const cloud = k.group(e.side * 3, 11, 0, 0, () => {
+          for (let j = -2; j <= 2; j++)
+            k.ball(0x343560, 2.25 * j, 1 - Math.abs(j) * 0.5, 0, 5.5, 5.3, 6);
+        });
+        const charge = k.group(e.side * 3, 9, 0, 0, () =>
+          k.ball(0xb8f6ff, 0, 0, 0, 9, 2.1, 5, true),
+        );
+        const flash = k.group(e.side * 3, 0, 0, 0, () => {
+          for (let j = 0; j < 7; j++)
+            k.box(
+              0xcbffff,
+              0,
+              j * 1.61,
+              0,
+              0.32,
+              2.24,
+              0.37,
+              j % 2 ? 0.54 : -0.54,
+              "lit",
+            );
+        });
+        k.animate((t) => {
+          const age = impactAge(e, t);
+          cloud.visible = e.time === undefined;
+          charge.visible = cloud.visible && age > -1.4 && age < 0.16;
+          charge.scale.setScalar(Math.max(0.01, 1 + age * 0.56));
+          flash.visible = cloud.visible && age >= 0 && age < 0.16;
         });
       }
       if (e.asset === "pin" && e.scene === "jam") {
