@@ -531,12 +531,12 @@ export function landmark(k: Kit, f: Theme, seed: number, big: boolean) {
             s * r * 0.25,
             y + 3.55,
             0,
-            r * 0.59,
+            r * 0.535,
             1.28,
-            r,
+            r + (s > 0 ? 0.08 : 0),
             -s * 0.27,
           );
-          box(c, s * r * 0.5, y + 2.4, 0, 1.58, 0.81, r, s * 0.7);
+          box(c, s * r * 0.5, y + 2.4, 0, 1.58, 0.81, r + 0.28, s * 0.7);
         }
       }
   } else if (w === "reef") {
