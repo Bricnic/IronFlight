@@ -1,6 +1,7 @@
 import * as T from "three";
 import type { Simulation } from "./simulation";
 import { isMine, type CustomPrefab } from "./custom-level";
+import { MineLighting } from "./prefab-lights";
 import { mineModel } from "./mine-models";
 import { moleRise, type Burst } from "./mine-hazards";
 import { buildGoldStar } from "./course-view";
@@ -64,6 +65,7 @@ function clone(kind: string, lightColor?: number) {
 type Entry = { p: CustomPrefab; model: T.Group };
 export class MineView extends T.Group {
   private source?: Simulation["mines"];
+  lighting?: MineLighting;
   private entries: Entry[] = [];
   private swarm = new Map<object, T.Group>();
   private blasts = new Map<Burst, T.Group>();
@@ -106,6 +108,12 @@ export class MineView extends T.Group {
     this.blasts.clear();
     this.swarm.clear();
     this.source = s.mines;
+    const level = s.courseTrack?.custom;
+    this.lighting = level?.prefabs.some(
+      (p) => p.kind === "mine-torch" && !p.invisible && p.lightLumens !== 0,
+    )
+      ? new MineLighting(level)
+      : undefined;
     for (const p of s.courseTrack?.custom?.prefabs ?? []) {
       if (!isMine(p.kind) || p.invisible) continue;
       const model = clone(p.kind, p.lightColor);
@@ -127,7 +135,7 @@ export class MineView extends T.Group {
     this.add(
       this.star,
       this.fill,
-      this.glow,
+      ...(this.lighting ? [] : [this.glow]),
       this.beam,
       this.chunks,
       this.flash,
@@ -149,6 +157,7 @@ export class MineView extends T.Group {
       train = s.scripts.train,
       nm = s.scripts.nightmare;
     const t = s.time;
+    if (this.lighting) this.lighting.flashes.length = 0;
     this.fill.position.set(pos.x, pos.y + 5, pos.z);
     this.fill.intensity = s.weather.night ? 105 : 0;
     if (nm?.frozen) {
@@ -265,6 +274,11 @@ export class MineView extends T.Group {
       g.children.forEach((m, i) => {
         if (m instanceof T.PointLight) {
           m.intensity = 1800 * Math.max(0, 1 - a * 2);
+          if (this.lighting) {
+            m.visible = false;
+            m.position.copy(g.position);
+            if (m.intensity > 0) this.lighting.flashes.push(m);
+          }
           return;
         }
         if (breach) {
@@ -333,5 +347,6 @@ export class MineView extends T.Group {
         flash: this.flash,
         chunks: this.chunks,
       });
+    if (this.glow.visible) this.lighting?.flashes.unshift(this.glow);
   }
 }

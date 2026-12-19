@@ -1186,8 +1186,18 @@ export class GameView {
       const model = this.scene.getObjectByName(p.id);
       if(model) model.visible = false;
     }
-    this.prefabLights.update(prefabs.filter(p => p.kind !== "gold-star" || !s.trackRun?.stars.has(p.id)), root,
-      (id, kind) => kind === "solid" ? this.officialCourse.getObjectByName(id) : this.scene.getObjectByName(id), s.courseTrack?.custom?.solids);
+    const mine = this.mineView.lighting;
+    if (mine) {
+      const camera = presenting ? this.xrRig : this.camera;
+      camera.getWorldDirection(mine.aim);
+      if (presenting) mine.aim.negate();
+      mine.aim.y = 0;
+    }
+    this.prefabLights.update(prefabs, root,
+      (id, kind) => kind === "solid" ? this.officialCourse.getObjectByName(id) : this.scene.getObjectByName(id),
+      s.courseTrack?.custom?.solids, mine,
+      this.simpleMaterials ? 6 : this.videoTier === "medium" ? 8 : 12,
+      s.trackRun?.stars);
     if (draw) this.renderer.render(this.scene, this.camera);
   }
   hazardOverview(id: string) {

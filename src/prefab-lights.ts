@@ -1,5 +1,10 @@
 import * as T from "three";
-import { prefabY, type CustomPrefab, type CustomSolid } from "./custom-level";
+import {
+  prefabY,
+  type CustomLevel,
+  type CustomPrefab,
+  type CustomSolid,
+} from "./custom-level";
 
 const DEFAULTS: Record<
   string,
@@ -42,6 +47,49 @@ export function validPrefabLightPatch(patch: Record<string, unknown>) {
         patch.lightColor <= 0xffffff))
   );
 }
+type Source = {
+  id: string;
+  position: T.Vector3;
+  torch: boolean;
+  lumens: number;
+  color: number;
+};
+
+function fixture(p: CustomPrefab): Source {
+  const torch = p.kind === "mine-torch";
+  const settings = prefabLightSettings(p);
+  const position = new T.Vector3(
+    0,
+    torch ? settings.height : 2.6,
+    torch ? 0.83 : 0,
+  )
+    .multiplyScalar((p.scale ?? 1) * (p.resizeScale ?? 1))
+    .applyEuler(new T.Euler(p.angle ?? 0, p.yaw ?? 0, p.roll ?? 0, "YXZ"))
+    .add(new T.Vector3(p.x, p.y ?? 0, p.z));
+  return { id: p.id, position, torch, ...settings };
+}
+
+/** Gameplay-only index. Rebuild on a new run so editor changes are picked up. */
+export class MineLighting {
+  readonly fixtures: Source[] = [];
+  readonly prefabs: CustomPrefab[] = [];
+  readonly solids: CustomSolid[] = [];
+  readonly flashes: T.PointLight[] = [];
+  readonly aim = new T.Vector3();
+  readonly center = new T.Vector3();
+  constructor(level: CustomLevel) {
+    for (const p of level.prefabs) {
+      if (p.invisible || prefabLightSettings(p).lumens <= 0) continue;
+      if (p.kind === "mine-torch" || p.kind === "ore-cluster")
+        this.fixtures.push(fixture(p));
+      else this.prefabs.push(p);
+    }
+    this.solids = level.solids.filter(
+      (p) => !p.invisible && (p.lightLumens ?? 0) > 0,
+    );
+  }
+}
+
 /** Bound shader cost while keeping the nearest emitters active. Power is in lumens. */
 export class PrefabLights extends T.Group {
   static readonly capacity = 16;
@@ -54,27 +102,40 @@ export class PrefabLights extends T.Group {
       kind: "solid" | "prefab",
     ) => T.Object3D | undefined,
     solids: CustomSolid[] = [],
+    mine?: MineLighting,
+    budget = PrefabLights.capacity,
+    collected?: ReadonlySet<string>,
   ) {
-    // Discard distant sconces and unlit geometry before allocating candidates.
-    const sources: {
-      id: string;
-      position: T.Vector3;
-      torch: boolean;
-      lumens: number;
-      color: number;
-    }[] = [];
+    const sources: Source[] = [];
+    // Weight the stretch visible ahead of the truck, especially with a small
+    // light budget. At the default spacing one pair stays behind the driver.
+    const center = mine
+      ? mine.center
+          .copy(focus)
+          .addScaledVector(mine.aim, Math.min(24, budget * 2.5))
+      : focus;
+    if (mine) {
+      for (const source of mine.fixtures) {
+        if (source.position.distanceToSquared(center) < 100 * 100)
+          sources.push(source);
+      }
+    }
     const visit = (p: CustomPrefab | CustomSolid, kind: "prefab" | "solid") => {
       if (p.invisible || (p.lightLumens ?? DEFAULTS[p.kind]?.lumens ?? 0) <= 0)
         return;
-      const torch = p.kind === "mine-torch";
-      const gem = p.kind === "ore-cluster";
       if (
-        (torch || gem) &&
-        (Math.abs(p.x - focus.x) > 85 || Math.abs(p.z - focus.z) > 85)
+        p.kind === "gold-star" &&
+        (collected?.has(p.id) ||
+          (mine && Math.hypot(p.x - focus.x, p.z - focus.z) > 150))
       )
         return;
+      if (p.kind === "mine-torch" || p.kind === "ore-cluster") {
+        if (Math.abs(p.x - focus.x) <= 85 && Math.abs(p.z - focus.z) <= 85)
+          sources.push(fixture(p as CustomPrefab));
+        return;
+      }
       const settings = prefabLightSettings(p);
-      const anchor = torch || gem ? undefined : anchorFor?.(p.id, kind);
+      const anchor = anchorFor?.(p.id, kind);
       if (anchor && !anchor.visible) return;
       const origin =
         kind === "prefab"
@@ -98,39 +159,67 @@ export class PrefabLights extends T.Group {
                   height * ((p as CustomPrefab).resizeScale ?? 1),
                 p.z,
               );
-      if (torch || gem) {
-        const scale =
-          ((p as CustomPrefab).scale ?? 1) *
-          ((p as CustomPrefab).resizeScale ?? 1);
-        position
-          .set(0, torch ? height : 2.6, torch ? 0.83 : 0)
-          .multiplyScalar(scale)
-          .applyEuler(new T.Euler(p.angle ?? 0, p.yaw ?? 0, p.roll ?? 0, "YXZ"))
-          .add(new T.Vector3(p.x, p.y ?? 0, p.z));
-      }
-      sources.push({ id: p.id, position, torch, ...settings });
+      sources.push({ id: p.id, position, torch: false, ...settings });
     };
-    for (const p of prefabs) visit(p, "prefab");
-    for (const s of solids) visit(s, "solid");
+    for (const p of mine?.prefabs ?? prefabs) visit(p, "prefab");
+    for (const s of mine?.solids ?? solids) visit(s, "solid");
     sources.sort(
       (a, b) =>
-        a.position.distanceToSquared(focus) -
-        b.position.distanceToSquared(focus),
+        a.position.distanceToSquared(center) -
+        b.position.distanceToSquared(center),
     );
-    sources.length = Math.min(sources.length, PrefabLights.capacity);
-    while (this.pool.length < sources.length) {
+    // Three includes the number of visible lights in its shader cache key.
+    // Reserve the same slots for the entire run, even at an unlit entrance.
+    const slots = mine
+      ? Math.min(
+          budget,
+          mine.fixtures.length + mine.prefabs.length + mine.solids.length,
+        )
+      : Math.min(sources.length, PrefabLights.capacity);
+    // Smoothly fade the outer torches before their slots change hands. Use
+    // the next fixture's distance so this also works around bends and forks.
+    const edge = mine
+      ? Math.min(100, sources[slots]?.position.distanceTo(center) ?? 100)
+      : Infinity;
+    while (this.pool.length < slots) {
       const light = new T.PointLight(0xffffff, 0, 40, 2);
+      light.castShadow = false;
       this.pool.push(light);
       this.add(light);
     }
     this.pool.forEach((light, i) => {
+      light.visible = i < slots;
+      if (!light.visible) return;
+      // Brief flashes borrow the farthest slots instead of creating a shader
+      // variant for every possible number of simultaneous explosions.
+      const flash = mine?.flashes[slots - 1 - i];
+      if (flash) {
+        light.userData.prefabId = undefined;
+        light.position.copy(flash.position);
+        light.color.copy(flash.color);
+        light.intensity = flash.intensity;
+        light.distance = flash.distance;
+        light.decay = flash.decay;
+        return;
+      }
       const source = sources[i];
-      light.visible = !!source;
-      if (!source) return;
+      if (!source) {
+        light.userData.prefabId = undefined;
+        light.intensity = 0;
+        return;
+      }
       light.userData.prefabId = source.id;
       light.position.copy(source.position);
       light.color.setHex(source.color);
-      light.power = source.lumens;
+      const fade =
+        mine && source.torch
+          ? T.MathUtils.smoothstep(
+              edge - source.position.distanceTo(center),
+              0,
+              9,
+            )
+          : 1;
+      light.power = source.lumens * fade;
       light.decay = source.torch ? 4.4 : 2;
       light.distance = source.torch
         ? 30
@@ -139,7 +228,7 @@ export class PrefabLights extends T.Group {
   }
   inspect() {
     return this.pool
-      .filter((o) => o.visible)
+      .filter((o) => o.visible && o.userData.prefabId !== undefined)
       .map((o) => ({
         id: o.userData.prefabId as string,
         lumens: o.power,
