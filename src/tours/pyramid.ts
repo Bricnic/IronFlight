@@ -79,6 +79,19 @@ function treasure(k:Kit) {
 
 export function pyramid(k:Kit, tour:Tour, tomb:Tomb, solids:readonly CustomSolid[], panic:boolean){
   const gate=panic?22:312, sign=panic?1:-1;
+  if (panic) for (const side of sides) {
+    for(let j=0;j<6;j++){
+      k.at(pose(side*31,-120+24*j),()=>{
+        k.rod(ochre,0,1.6,0,.46,3.4);
+        k.box(0x482915,0,3.12,0,3,1.78,.42);
+        for (const dz of sides) {
+          k.box(0xffbc31,0,3.38,dz*.24,1.8,.53,.14);
+          for (const x of sides) k.ball(obsidian,x*.58,3.16,dz*.29,.44);
+          for (let r=-2;r<=2;r++) k.box(ivory,r*.47,2.75,dz*.25,.61,.14,.17,r%2?.37:-.37);
+        }
+      });
+    }
+  }
   // A stepped, hollow shell leaves the entire route open under its roof.
   for(let i=0;i<35;i++){
     const r=215-i*6;
