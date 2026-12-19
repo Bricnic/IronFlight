@@ -381,6 +381,7 @@ export class GameView {
         this.arena,
       );
       m.position.set(s.x, s.y, s.z);
+      m.name="practice-stand";
     }
     for (const x of [-57, 57])
       for (const z of [-90, 0, 95]) {
@@ -914,6 +915,7 @@ export class GameView {
         .clone()
         .slerp(new T.Quaternion().copy(s.body.rotation()), alpha);
     this.labFloor.visible = s.stage === "lab";
+    for(const mesh of this.arena.children)if(mesh.name==="practice-stand")mesh.visible=!s.trackRun?.track.legacy;
     this.arena.visible = s.stage !== "lab" && !s.courseTrack;
     this.course.visible = s.stage !== "lab" && !s.courseTrack;
     this.hazards.visible = s.stage !== "lab" && !s.courseTrack;

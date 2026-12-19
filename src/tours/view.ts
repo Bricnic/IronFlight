@@ -284,6 +284,23 @@ const ivory = 0xffefdc,
   wood = 0x623526;
 function populate(k: Kit, tour: Tour, run: TrackRun) {
   if (run.track.id === "haunted-hollow") return;
+  if (run.track.legacy) {
+    for(const side of [-1,1]){
+      for(let z=-95;z<=115;z+=30)k.at({x:65*side,y:0,z,yaw:0},()=>{
+        for(let row=0;row<7;row++){
+          const x=side*row*3,y=row*1.6;
+          k.box(0x293358,x,y-1,0,4.96,1.2,30);
+          for(let j=0;j<12;j++){
+            const color=[0xf46747,0xf7cb50,0x65d7da,0xf5eee0,0x5c7deb][(j+row*2)%5];
+            k.ball(color,x,y+.3,j*2.5-14,1.28,1.68,1.29);
+            k.ball(0xffc495,x,y+1.39,j*2.5-14,.9);
+          }
+        }
+      },240);
+      k.at({x:side*92,y:0,z:204,yaw:-side*.84},()=>landmark(k,tour.theme,0.5,true),370);
+    }
+    return;
+  }
   const f = tour.theme,
     w = f.landscape,
     p = tour.path;
