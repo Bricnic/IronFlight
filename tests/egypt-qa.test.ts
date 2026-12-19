@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { DT } from "../src/clock";
 import { registerCustomTrack } from "../src/custom-level";
 import { officialFileTracks } from "../src/official-levels";
+import { Tour } from "../src/tours/tour";
 import { Simulation, initPhysics } from "../src/simulation";
 
 beforeAll(initPhysics);
@@ -15,12 +16,13 @@ const EGYPT_IDS = [
   "custom:sphinx-sprint",
 ] as const;
 
+const PYRAMIDS = new Set(["custom:pyramid-panic", "custom:curse-of-anubis"]);
 const LETHAL = ["sandstone-crusher", "anubis-sweeper", "scarab-mortar"];
 const UNIQUE_SMASH = ["canopic-jar", "scarab-idol"];
 const SMASHABLE = ["sign", "barrel", ...UNIQUE_SMASH];
 
 function prefs(id: string) {
-  return (officialFileTracks.find((t) => t.id === id)!.custom!.prefabs as any[]);
+  return officialFileTracks.find((t) => t.id === id)!.custom!.prefabs;
 }
 
 function distToRoute(x: number, z: number, route: number[][]) {
@@ -36,14 +38,27 @@ function distToRoute(x: number, z: number, route: number[][]) {
 }
 
 describe("egyptian collection constraints", () => {
-  it("ramps lethals 1..6 with at least half blocking the drive line", () => {
+  it("guards the route with outdoor hazards or the pyramid's trap corridors", () => {
     EGYPT_IDS.forEach((id, i) => {
       const track = officialFileTracks.find((t) => t.id === id)!;
+      const line = [track.spawn, ...track.checkpoints].map((p) => [p.x, p.z]);
+      if (PYRAMIDS.has(id)) {
+        const tomb = Tour.forTrack(track)!.tomb!;
+        const spikes = tomb.traps.filter((s) => s.id.startsWith("spikes-"));
+        const arrows = tomb.traps.filter((s) => s.id.startsWith("arrows-"));
+        expect(spikes, id).toHaveLength(3);
+        expect(arrows, id).toHaveLength(2);
+        expect(tomb.mummies, id).toHaveLength(2);
+        for (const trap of arrows)
+          expect(distToRoute(trap.x, trap.z, line), trap.id).toBeLessThan(trap.w / 2);
+        for (const trap of spikes) {
+          tomb.step({ x: trap.x, y: 2, z: trap.z }, 0.5, DT);
+          expect(tomb.damage, trap.id).toBe(1);
+        }
+        return;
+      }
       const lethals = prefs(id).filter((p) => LETHAL.includes(p.kind));
       expect(lethals.length, `${id} lethal count`).toBe(i + 1);
-      // Course centerline from spawn + checkpoints.
-      const line = [{ x: 0, z: -20 }, ...(track.custom!.checkpoints as any[])]
-        .map((p) => [p.x, p.z]);
       const blocking = lethals.filter(
         (p) => distToRoute(p.x, p.z, line) < 9,
       ).length;
@@ -63,7 +78,7 @@ describe("egyptian collection constraints", () => {
   it("requires jumps: a ramp gap per level, two in Tomb of the Sun", () => {
     for (const id of EGYPT_IDS) {
       const track = officialFileTracks.find((t) => t.id === id)!;
-      const ramps = (track.custom!.solids as any[]).filter((s) => s.kind === "ramp");
+      const ramps = track.custom!.solids.filter((s) => s.kind === "ramp");
       // Curse of Anubis also climbs to the pyramid deck on a ramp.
       const need = id === "custom:tomb-of-the-sun" ? 2 : 1;
       expect(ramps.length, `${id} jump ramps`).toBeGreaterThanOrEqual(need);
@@ -90,7 +105,7 @@ describe("egyptian collection constraints", () => {
   it("turns every level (no straight-line courses)", () => {
     for (const id of EGYPT_IDS) {
       const track = officialFileTracks.find((t) => t.id === id)!;
-      const pts = [{ x: 0, z: -20 }, ...(track.custom!.checkpoints as any[])];
+      const pts = [track.spawn, ...track.checkpoints];
       let maxTurn = 0;
       for (let i = 1; i < pts.length - 1; i++) {
         const a = Math.atan2(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
