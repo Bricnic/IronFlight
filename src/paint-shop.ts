@@ -5,6 +5,7 @@ import {
   MAX_CUSTOMS,
   MAX_DABS,
   activeCustomization,
+  activeFinishId,
   applyCustomization,
   deleteCustomization,
   listCustomizations,
@@ -26,7 +27,7 @@ const SWATCHES = [
 export function createPaintShop(
   host: HTMLElement,
   onBack: () => void,
-  onUseNow: (vehicleId: string) => void,
+  onUseNow: (vehicleId: string) => Promise<void>,
 ) {
   const screen = document.createElement("main");
   screen.id = "paint-shop";
@@ -405,14 +406,26 @@ export function createPaintShop(
     rebuildPreview();
     status("Factory finish restored.");
   };
+  async function storeChange<T>(write: () => Promise<T>): Promise<T | undefined> {
+    screen.inert = true;
+    try {
+      return await write();
+    } catch {
+      status("Could not save changes. Check browser storage and try again.");
+    } finally {
+      screen.inert = false;
+    }
+  }
+
   $("paint-save").onclick = async () => {
     const nameInput = $("paint-name") as HTMLInputElement;
-    const saved = saveCustomization(vehicleId, nameInput.value || `Custom ${listCustomizations(vehicleId).length + 1}`, fills, dabs);
-    if (!saved) {
+    const name = nameInput.value || `Custom ${listCustomizations(vehicleId).length + 1}`;
+    const saved = await storeChange(() => saveCustomization(vehicleId, name, fills, dabs));
+    if (saved === undefined || screen.hidden) return;
+    if (saved === null) {
       status(`Cap reached (${MAX_CUSTOMS} finishes). Delete one to save.`);
       return;
     }
-    setActiveFinish(vehicleId, saved.id);
     nameInput.value = "";
     paintFinishes();
     cleanSnapshot = opsSnapshot();
@@ -423,19 +436,17 @@ export function createPaintShop(
       ok: "Use now",
       cancel: "Stay here",
     });
-    if (useNow) onUseNow(vehicleId);
+    if (useNow) await storeChange(() => onUseNow(vehicleId));
   };
 
   function paintFinishes() {
     const wrap = $("paint-finishes");
     wrap.innerHTML = "";
     const customs = listCustomizations(vehicleId);
-    const activeId =
-      customs.find((c) => c.id === activeCustomization(vehicleId)?.id)?.id ?? "default";
+    const activeId = activeFinishId(vehicleId);
     const row = (
       id: string,
       label: string,
-      onApply: () => void,
       onDelete?: () => void,
     ) => {
       const el = document.createElement("div");
@@ -444,7 +455,10 @@ export function createPaintShop(
       const apply = document.createElement("button");
       apply.className = "header-action";
       apply.textContent = `${label}${id === activeId ? " (active)" : ""}`;
-      apply.onclick = onApply;
+      apply.onclick = async () => {
+        await storeChange(() => setActiveFinish(vehicleId, id));
+        paintFinishes();
+      };
       el.append(apply);
       if (onDelete) {
         const del = document.createElement("button");
@@ -456,23 +470,16 @@ export function createPaintShop(
       }
       wrap.append(el);
     };
-    row("default", "Default", () => {
-      setActiveFinish(vehicleId, "default");
-      paintFinishes();
-    });
+    row("default", "Default");
     for (const c of customs) {
       row(
         c.id,
         c.name,
-        () => {
-          setActiveFinish(vehicleId, c.id);
-          paintFinishes();
-        },
-        () => {
-          deleteCustomization(vehicleId, c.id);
+        () => storeChange(async () => {
+          await deleteCustomization(vehicleId, c.id);
           paintFinishes();
           status(`Deleted “${c.name}”.`);
-        },
+        }),
       );
     }
   }

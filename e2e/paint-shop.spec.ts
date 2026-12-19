@@ -53,6 +53,66 @@ test("paint shop sprays, fills, saves, and the garage offers the finish", async 
   expect(active).toBe("default");
 });
 
+test("Save keeps the finish across reloads when local storage is full", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.__game);
+  await page.getByRole("button", { name: "Select vehicle" }).click();
+  await page.locator('[data-vehicle="monster-truck"] [data-paint-shop]').click();
+  await page.locator("#paint-canvas").click();
+  await page.locator("#paint-name").fill("Flames");
+  await page.evaluate(() => {
+    // Leave too little room even for the "Use now" vehicle selection.
+    for (let size = 2 ** 22; size >= 1; size = Math.floor(size / 2)) {
+      try {
+        localStorage.setItem(`filler-${size}`, "x".repeat(size));
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "QuotaExceededError")) throw error;
+      }
+    }
+  });
+  await page.locator("#paint-save").click();
+  await expect(page.locator("#paint-confirm")).toBeVisible();
+  await page.locator("#paint-confirm-ok").click();
+  await expect(page.locator("#level-select")).toBeVisible();
+  await page.reload();
+  await page.waitForFunction(() => !!window.__game);
+  await page.getByRole("button", { name: "Select vehicle" }).click();
+  await expect(page.locator('[data-vehicle="monster-truck"] .finish-row .selected')).toHaveText("Flames");
+  const paint = await page.evaluate(() => {
+    window.__game!.startTrack("foundry-run");
+    return window.__game!.truckPaint();
+  });
+  expect(paint.dabs).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test("a failed save preserves the name and unsaved paint for retry", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => !!window.__game);
+  await page.getByRole("button", { name: "Select vehicle" }).click();
+  await page.locator('[data-vehicle="monster-truck"] [data-paint-shop]').click();
+  await page.locator("#paint-canvas").click();
+  await page.locator("#paint-name").fill("Retry");
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key !== "iron-flight-customizations-v1") return original.call(this, key, value);
+      Storage.prototype.setItem = original;
+      throw new DOMException("Storage disabled", "SecurityError");
+    };
+  });
+  await page.locator("#paint-save").click();
+  await expect(page.locator("#paint-status")).toContainText("Could not save");
+  await expect(page.locator("#paint-name")).toHaveValue("Retry");
+  await page.locator("#paint-back").click();
+  await expect(page.locator("#paint-confirm h2")).toHaveText("Unsaved paint");
+  await page.locator("#paint-confirm-cancel").click();
+  await page.locator("#paint-save").click();
+  await expect(page.locator("#paint-status")).toContainText("Saved “Retry”");
+});
+
 test("the active finish paints the in-game truck", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(

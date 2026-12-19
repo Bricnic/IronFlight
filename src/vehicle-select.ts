@@ -9,6 +9,7 @@ import {
 import type { BestTimes } from "./best-times";
 import type { GoldStars } from "./gold-stars";
 import { createVehiclePreview } from "./vehicle-preview";
+import { garageStorage } from "./garage-storage";
 import {
   activeFinishId,
   listCustomizations,
@@ -19,7 +20,7 @@ const LOCK_SVG = `<svg viewBox="0 0 24 24" width="72" height="72" aria-hidden="t
 
 export function createVehicleSelect(
   host: HTMLElement,
-  onPick: (id: string) => void,
+  onPick: (id: string) => Promise<void>,
   onBack: () => void,
   scores?: BestTimes,
   starBank?: GoldStars,
@@ -27,7 +28,7 @@ export function createVehicleSelect(
   onPaintShop?: (id: string) => void,
 ) {
   const pickedVehicle = () => {
-    const stored = localStorage.getItem("vehicle") ?? "monster-truck";
+    const stored = garageStorage.getItem("vehicle") ?? "monster-truck";
     return VEHICLES.some(v => v.id === stored) || stored === "saturn-saucer"
       ? getVehicle(stored).id
       : "monster-truck";
@@ -47,7 +48,7 @@ export function createVehicleSelect(
   const cards = new Map<string, HTMLElement>();
   const toast = screen.querySelector<HTMLElement>("#vehicle-lock-toast")!;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
-  const showLockToast = (message: string) => {
+  const showToast = (message: string) => {
     toast.textContent = message;
     toast.hidden = false;
     clearTimeout(toastTimer);
@@ -55,6 +56,7 @@ export function createVehicleSelect(
       toast.hidden = true;
     }, 2400);
   };
+  const storageError = () => showToast("Could not save selection. Check browser storage and try again.");
   const isLocked = (id: string) =>
     !allowLockedContent() && isDreamCar(id) && !isDreamCarUnlocked(id, scores!, starBank);
   const buildCards = () => {
@@ -70,14 +72,14 @@ export function createVehicleSelect(
       card.querySelector("button")!.onclick = () => {
         if (card.classList.contains("locked")) {
           if (card.classList.contains("unlocking")) return;
-          showLockToast(dreamCarRequirement(vehicle.id));
+          showToast(dreamCarRequirement(vehicle.id));
           if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           card.classList.remove("shake");
           void card.offsetWidth;
           card.classList.add("shake");
           return;
         }
-        onPick(vehicle.id);
+        onPick(vehicle.id).catch(storageError);
       };
       card.addEventListener("animationend", (e) => {
         if (e.animationName === "card-shake") card.classList.remove("shake");
@@ -95,8 +97,7 @@ export function createVehicleSelect(
             b.textContent = label;
             b.setAttribute("aria-label", `${label} finish for ${vehicle.name}`);
             b.onclick = () => {
-              setActiveFinish(vehicle.id, id);
-              paintFinishes();
+              setActiveFinish(vehicle.id, id).then(paintFinishes, storageError);
             };
             finishes.append(b);
           };
