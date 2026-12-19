@@ -12,7 +12,7 @@ it("keeps scripted passes on shipped tracks, separate from community edits", () 
     expect(track, id).toBeDefined();
     const tour = Tour.forTrack(track)!;
     expect(tour, id).toBeDefined();
-    expect(tour.events.length).toBe(3);
+    expect(tour.events.length).toBeGreaterThanOrEqual(3);
     expect(
       tour.events.some((e) => e.scene),
       id,

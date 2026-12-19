@@ -434,6 +434,34 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
   k.at(
     e.pose,
     () => {
+      const gate = ["slalom", "split", "catch", "race", "high"].includes(
+        e.motion,
+      );
+      if (gate) {
+        const target = k.group(0, 0, 0, 0, () => {
+          for (const s of [-1, 1]) {
+            k.ring(
+              s < 0 ? 0x123544 : col,
+              0,
+              0,
+              s * 0.12,
+              7.1,
+              6.9,
+              false,
+              true,
+              s > 0,
+            );
+            for (let j = 0; j < 4; j++)
+              k.light(col, s * 3.83, -1.7 + j * 0.83, 0, 0.47, 0.38, 0.43);
+          }
+        });
+        k.animate((time) => {
+          const [x, y, z] = movement(e, time);
+          target.position.set(x, y - 1.13, e.motion === "race" ? 0 : z);
+          target.visible = e.time === undefined && !e.inactive;
+          target.rotation.z = time * 0.46;
+        });
+      }
       if (e.scene) backdrop(k, e, f, () => prop(k, e.asset, c, b, d));
       const moving = k.group(0, 0, 0, 0, () => prop(k, e.asset, c, b, d));
       const warning = k.group(0, 0, 0, 0, () => {

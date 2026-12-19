@@ -870,7 +870,7 @@ async function boot() {
       if (tour && !s.comic.effect) {
         const cue = tour.hint(sim.body.translation(), s.run.elapsed);
         if (cue) $("state-copy").textContent =
-          [tour.title, cue, tour.cleared + "/" + tour.events.length].join("  /  ");
+          [tour.title, tour.shield ? "◆ " + cue : cue, tour.cleared + "/" + tour.events.length].join("  /  ");
       }
       $("progress").style.width = `${progressFraction(track, s.run) * 100}%`;
       if (

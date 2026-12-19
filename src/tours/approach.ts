@@ -2,7 +2,7 @@ import { type Kit } from "./kit";
 import { type Tour, offset, wave } from "./tour";
 import { prop } from "./actors";
 
-const wood=0x774022;
+const wood = 0x774022;
 const ink = 0x202337,
   white = 0xffeed3,
   gold = 0xfbb63c,
@@ -16,6 +16,42 @@ export function approach(k: Kit, t: Tour) {
   const [c, b, d] = t.theme.palette,
     w = t.theme.landscape;
   const p = t.path;
+  if (w === "gorge") {
+    for (let i = 4; i < p.length; i += 6) {
+      const s = i % 4 === 0 ? 1 : -1;
+      const a = offset(p[i], s * 31, -3);
+      if (p.some((u) => Math.hypot(u.x - a.x, u.z - a.z) < 22)) continue;
+      k.at(a, () => {
+        for (let j = 0; j < 8; j++) {
+          const width = 20 + 3 * Math.sin(j * 2 + i);
+          k.part(
+            "taper",
+            j % 2 ? 0xb66b4a : 0xf8b773,
+            0,
+            j * 4 - 14,
+            0,
+            width,
+            4.4,
+            31,
+            0,
+            i * 0.2,
+            0,
+            t.theme.texture,
+          );
+        }
+        for (let j = 0; j < 6; j++) {
+          const x = -s * (11 + j * 0.45);
+          k.light(j % 2 ? 0x6ee6ec : 0xaeedff, x, -1, j, 1, 29, 1.4);
+          const foam = k.group(x, 0, j, 0, () =>
+            k.ball(0xdfffff, 0, 0, 0, 1.45, 1.5, 1.37),
+          );
+          k.animate(
+            (time) => (foam.position.y = 12 - ((time * 11 + j * 4) % 27)),
+          );
+        }
+      });
+    }
+  }
   const focus = t.events.find((e) => e.scene)!;
   const model = () => prop(k, focus.asset, c, b, d);
   const indoor = w === "toys" || w === "kitchen" || w === "party";

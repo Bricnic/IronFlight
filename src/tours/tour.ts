@@ -115,6 +115,7 @@ export class Tour {
   readonly scene: string;
   reward?: Encounter;
   streak = 0;
+  shield = false;
   cleared = 0;
   message = "";
   until = 0;
@@ -212,14 +213,22 @@ export class Tour {
         const gate = this.events.find((a) => a.motion === "press");
         if (gate) gate.period *= 0.72;
       }
-      if (danger && hit) this.lastHit = e;
-      this.message = success
-        ? this.streak > 1
-          ? "CHAIN ×" + this.streak
-          : "CLEAN PASS"
-        : danger
-          ? "IMPACT"
-          : "MISSED";
+      const blocked = danger && hit && this.shield;
+      if (blocked) this.shield = false;
+      else if (danger && hit) this.lastHit = e;
+      const earned = success && !danger && this.streak >= 2 && !this.shield;
+      if (earned) this.shield = true;
+      this.message = blocked
+        ? "SHIELD USED"
+        : earned
+          ? "SHIELD READY"
+          : success
+            ? this.streak > 1
+              ? "CHAIN ×" + this.streak
+              : "CLEAN PASS"
+            : danger
+              ? "IMPACT"
+              : "MISSED";
       this.until = time + 1.35;
     }
   }
