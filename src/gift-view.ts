@@ -1,5 +1,5 @@
 import * as T from "three";
-import { buildGift } from "./gift-wrap";
+import { buildGift, GIFT_SPIN } from "./gift-wrap";
 import { makeGlowTexture } from "./course-view";
 import type { RaceGifts } from "./race-gifts";
 
@@ -39,7 +39,7 @@ export class GiftView extends T.Group {
       g.visible = !!box && !box.taken;
       if (!g.visible || !box) return;
       g.position.copy(box);
-      g.rotation.y = time * 1.48;
+      g.rotation.y = time * GIFT_SPIN;
     });
   }
   descend(position: T.Vector3, age: number) {

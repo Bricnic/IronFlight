@@ -16,6 +16,7 @@ import {
   buildSkullMesh,
   DungeonView,
 } from "../src/dungeon-view";
+import { CourseView } from "../src/course-view";
 import { objectiveCopy } from "../src/run-copy";
 import { validateTracks } from "../src/tracks";
 import original from "../levels/official/spooky-places/Dungeon.json";
@@ -562,6 +563,36 @@ it("cages and cells imprison a skeleton", () => {
     .getSize(new T.Vector3()).y;
   expect(height).toBeGreaterThan(2.2);
   expect(height).toBeLessThan(3.2);
+});
+
+it("spins arena gifts at the pickup height with no beam or label", () => {
+  const track = toTrack({
+    ...minimal(),
+    mode: "arena",
+    checkpoints: [],
+    limit: 120,
+    collectibles: [{ x: 12, y: 1.2, z: 4, kind: "gift" }],
+  });
+  registerCustomTrack(track);
+  const sim = new Simulation();
+  try {
+    sim.startTrack(track.id);
+    const view = new CourseView();
+    view.update(sim);
+    const gift = view.getObjectByName("pickup-1")!;
+    expect(gift.children).toHaveLength(1);
+    expect(gift.children[0].children).toHaveLength(2);
+    const yaw = gift.rotation.y;
+    sim.run(0.3);
+    view.update(sim);
+    expect(gift.position.y).toBeCloseTo(1.2);
+    expect(gift.rotation.y).not.toBeCloseTo(yaw);
+    sim.trackRun!.collected.add("pickup-1");
+    view.update(sim);
+    expect(gift.visible).toBe(false);
+  } finally {
+    sim.dispose();
+  }
 });
 
 it("ships six gifts in Dungeon and preserves all 15 in its older clone", () => {

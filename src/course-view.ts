@@ -1,5 +1,5 @@
 import * as T from "three";
-import { buildGift } from "./gift-wrap";
+import { buildGift, GIFT_SPIN } from "./gift-wrap";
 import { courseHazards } from "./course";
 import { flameIntensity, hammerRotation, type Hazard } from "./hazards";
 import {
@@ -846,7 +846,6 @@ export class CourseView extends T.Group {
           g.name = p.id;
           if (p.kind === "gift" || track.mode !== "arena") {
             g.add(buildGift(track.id, i));
-            g.userData.spin = 0.5;
           } else {
             const token = new T.Mesh(
               new T.TorusGeometry(0.85, 0.17, 12, 32),
@@ -859,7 +858,6 @@ export class CourseView extends T.Group {
               }),
             );
             g.add(token);
-            g.userData.spin = 1;
           }
           this.add(g);
           this.pickupModels.set(p.id, g);
@@ -947,8 +945,9 @@ export class CourseView extends T.Group {
     for (const p of run.track.collectibles) {
       const g = this.pickupModels.get(p.id)!;
       g.visible = !run.collected.has(p.id);
-      g.position.y = p.y + Math.sin(sim.time * 3) * 0.2;
-      g.children[0].rotation.y = sim.time * (g.userData.spin ?? 1);
+      const gift = p.kind === "gift" || run.track.mode !== "arena";
+      g.position.y = gift ? p.y : p.y + Math.sin(sim.time * 3) * 0.2;
+      g.rotation.y = sim.time * (gift ? GIFT_SPIN : 1);
     }
     for (const s of run.track.goldStars ?? []) {
       const g = this.starModels.get(s.id);

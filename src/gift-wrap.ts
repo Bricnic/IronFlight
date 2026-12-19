@@ -2,6 +2,8 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
+export const GIFT_SPIN = 1.48;
+
 // Paper, printed ink, satin ribbon. Dark ink keeps light papers readable.
 const palette = {
   red: [0xe72043, 0xfff5db, 0xffcf3d],
