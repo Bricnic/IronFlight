@@ -976,7 +976,10 @@ export interface CustomRing {
   goal?: boolean;
 }
 export type CustomMode = "race" | "arena" | "demolition";
+export type CollisionMode = "solid" | "destructible" | "intangible";
 export interface CustomLevel {
+  /** Per-instance overrides for generated scenery, keyed by model and pose. */
+  sceneryCollisions?: Record<string, CollisionMode>;
   fallY?: number;
   name: string;
   /** Runtime storage location relative to levels/, without the .json extension. */
@@ -1370,9 +1373,16 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     for (const n of [p.hurtW,p.hurtH,p.hurtD]) check(errors,n === undefined || finite(n) && n > 0,"invalid hurtbox size");
   }
   for (const s of solids) check(errors, s.script === undefined || (s.kind === "trigger" && typeof s.script === "string" && /^[a-z0-9-]+\.ts$/.test(s.script)), "invalid trigger script");
+  const modes = level.sceneryCollisions;
+  if (modes !== undefined) {
+    check(errors, !!modes && typeof modes === "object" && !Array.isArray(modes) &&
+      Object.values(modes).every(m => m === "solid" || m === "destructible" || m === "intangible"),
+      "invalid scenery collision mode");
+  }
   if (errors.length) throw new Error(`Invalid custom level: ${errors.join("; ")}`);
   return {
     name,
+    ...(modes && Object.keys(modes).length ? {sceneryCollisions: {...modes}} : {}),
     ...(level.fallY === undefined ? {} : {fallY:level.fallY}),
     ...(level.sourcePath === undefined ? {} : { sourcePath: level.sourcePath }),
     mode,

@@ -1,5 +1,5 @@
 import type { Kit } from "./kit";
-import type { Theme } from "./tour";
+import type { Theme, Frame } from "./tour";
 
 const pi = Math.PI,
   gold = 0xffbf5c,
@@ -213,6 +213,32 @@ export function wheel(k: Kit, r: number, c: number) {
     k.part("block", i % 2 ? c : gold, x, y, 0, 3.7, 2.6, 3.1);
     light(0xb3f7ff, x, y + 0.37, -1.54, 2.8, 1.1, 0.21);
   }
+}
+
+// The scale is stylized. Classify by the implied weight of the object, not
+// the volume of its bounding box (a balloon can be larger than a house).
+const models: Record<string, [string, string]> = {
+  party: ["Cake", "Cupboard"], toys: ["Toy blocks", "Bookshelf"],
+  kitchen: ["Plate stack", "Kitchen cupboard"], snow: ["House", "House"],
+  fields: ["Corn", "Barn"], castle: ["House", "Castle tower"],
+  crypt: ["Headstone", "Abbey"], park: ["Grandstand", "Ferris wheel"],
+  plant: ["Storage tanks", "Crane"], gorge: ["Pine outcrop", "Mesa"],
+  west: ["Saloon", "Mesa"], volcano: ["Basalt columns", "Volcano"],
+  orbit: ["Solar array", "Space station"], jungle: ["Palm", "Temple"],
+  desert: ["Pyramid", "Great pyramid"], ocean: ["Palm island", "Ship"],
+  cloud: ["Cloud", "Balloon cloud"], city: ["Building", "Skyscraper"],
+  board: ["Server", "Server tower"], spring: ["Cherry tree", "Pagoda"],
+  reef: ["Coral", "Reef tower"], garden: ["Flowers", "Giant flowers"],
+  works: ["Gears", "Clock tower"],
+};
+const lightweight = new Set(["Cake", "Toy blocks", "Plate stack", "Corn",
+  "Headstone", "Coral", "Flowers", "Giant flowers", "Solar array"]);
+
+export function placeLandmark(k: Kit, a: Frame, f: Theme, seed: number, big: boolean) {
+  const w = f.landscape;
+  const label = !big && w === "snow" && seed < 0.65 ? "Pine tree" : models[w][big ? 1 : 0];
+  const mode = w === "cloud" ? "intangible" : lightweight.has(label) ? "destructible" : "solid";
+  k.prop(a, label, mode, () => landmark(k, f, seed, big), big ? 300 : 175);
 }
 
 export function landmark(k: Kit, f: Theme, seed: number, big: boolean) {

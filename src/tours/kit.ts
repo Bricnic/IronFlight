@@ -1,9 +1,10 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { diffuseMap } from "../materials";
-import type { Frame, Tour } from "./tour";
+import type { Frame } from "./tour";
+import type { CollisionMode } from "../custom-level";
 const pi = Math.PI;
-const geometries = {
+export const geometries = {
   footprint: new T.PlaneGeometry(),
   slab: new T.BoxGeometry(),
   block: new RoundedBoxGeometry(1, 1, 1, 2, 0.09),
@@ -16,8 +17,10 @@ const geometries = {
   hoop: new T.TorusGeometry(0.5, 0.04, 9, 44),
   wire: new T.TorusGeometry(0.5, 0.012, 6, 40),
 };
-type Shape = keyof typeof geometries;
-type Stamp = {
+export type Shape = keyof typeof geometries;
+export type Stamp = {
+  shape: Shape;
+  texture: string;
   local: T.Matrix4;
   color: T.Color;
   parent: T.Object3D;
@@ -26,11 +29,22 @@ type Stamp = {
 type Batch = { mesh: T.InstancedMesh; items: Stamp[] };
 type Site = {
   node: T.Object3D;
-  collider?: Tour["scenery"][number];
+  collider?: SceneryProp;
   items: Stamp[];
   animate?: (time: number, node: T.Object3D) => void;
   distance: number;
 };
+export interface SceneryProp {
+  id: string;
+  label: string;
+  defaultMode: CollisionMode;
+  mode: CollisionMode;
+  pose: Frame;
+  node: T.Object3D;
+  parts: Stamp[];
+  animate?: Site["animate"];
+  brokenAt?: number;
+}
 const dummy = new T.Object3D(),
   world = new T.Matrix4();
 const glow = new T.MeshBasicMaterial({ toneMapped: false });
@@ -73,6 +87,10 @@ function finish(texture: string) {
 
 /** Only matrices change during play. All sites share geometry and materials. */
 export class Kit extends T.Group {
+  readonly props: SceneryProp[] = [];
+  constructor(private readonly overrides: Record<string, CollisionMode> = {}) {
+    super();
+  }
   private sites: Site[] = [];
   private batch = new Map<string, Stamp[]>();
   private draws: Batch[] = [];
@@ -88,25 +106,40 @@ export class Kit extends T.Group {
     build();
     return node;
   }
-  breakable(tour: Tour, a: Frame, build: () => void, distance = 210) {
-    const node = this.at(a,build,distance);
-    node.updateMatrixWorld(true);
-    const total = new T.Box3(), bounds = new T.Box3(), parts: number[][] = [];
-    const pack = (box:T.Box3) => [...box.min.toArray(),...box.max.toArray()];
-    for (const part of this.site.items) {
-      world.multiplyMatrices(part.parent.matrixWorld,part.local);
-      bounds.min.setScalar(-.5);
-      bounds.max.setScalar(.5);
-      bounds.applyMatrix4(world);
-      // Ground decals and painted stripes must never break an entire site.
-      if (bounds.max.y-bounds.min.y < .4 || bounds.max.y < a.y+.4) continue;
-      bounds.expandByScalar(1.62);
-      total.union(bounds);
-      parts.push(pack(bounds));
-    }
+  prop(
+    a: Frame,
+    label: string,
+    defaultMode: CollisionMode,
+    build: () => void,
+    distance = 210,
+  ) {
+    const node = this.at(a, build, distance);
+    // A footprint is a flat contact shadow. Its nominal depth and width can
+    // dwarf the actual object. Light strips, halos and ripples are decals too.
+    const parts = this.site.items.filter(
+      ({ shape, texture }) =>
+        shape !== "footprint" &&
+        shape !== "wire" &&
+        shape !== "hoop" &&
+        texture !== "lit",
+    );
     if (parts.length) {
-      this.site.collider = {bounds:pack(total),parts};
-      tour.scenery.push(this.site.collider);
+      const id = [
+        label,
+        ...[a.x, a.y, a.z, a.yaw].map((n) => n.toFixed(3)),
+      ].join("/");
+      const prop: SceneryProp = {
+        id,
+        label,
+        pose: a,
+        defaultMode,
+        mode: this.overrides[id] ?? defaultMode,
+        node,
+        parts,
+        animate: this.site.animate,
+      };
+      this.site.collider = prop;
+      this.props.push(prop);
     }
     return node;
   }
@@ -157,6 +190,8 @@ export class Kit extends T.Group {
     dummy.scale.set(w, h, d);
     dummy.updateMatrix();
     const item = {
+      shape,
+      texture,
       local: dummy.matrix.clone(),
       color: new T.Color(color),
       parent: this.anchor,
@@ -258,15 +293,18 @@ export class Kit extends T.Group {
         p = n.position,
         dx = p.x - focus.x,
         dz = p.z - focus.z;
-      if (dx * dx + dz * dz > (s.distance * far) ** 2 &&
-          (p.x-camera.x)**2 + (p.z-camera.z)**2 > (s.distance*far)**2) continue;
+      if (
+        dx * dx + dz * dz > (s.distance * far) ** 2 &&
+        (p.x - camera.x) ** 2 + (p.z - camera.z) ** 2 > (s.distance * far) ** 2
+      )
+        continue;
       const forwardX = focus.x - camera.x,
         forwardZ = focus.z - camera.z;
       // Omit sites fully behind the chase camera, retaining a margin for wide landmarks.
       if (
-        forwardX*forwardX + forwardZ*forwardZ > 4 &&
+        forwardX * forwardX + forwardZ * forwardZ > 4 &&
         (p.x - camera.x) * forwardX + (p.z - camera.z) * forwardZ <
-        -(s.distance > 300 ? 64 : 32) * Math.hypot(forwardX, forwardZ)
+          -(s.distance > 300 ? 64 : 32) * Math.hypot(forwardX, forwardZ)
       )
         continue;
       const age = t - (s.collider?.brokenAt ?? Infinity);
@@ -280,13 +318,14 @@ export class Kit extends T.Group {
         world.multiplyMatrices(parent.matrixWorld, local);
         const m = world.elements;
         if (age >= 0) {
-          const a = piece++ * 2.4, v = 5 + piece%8;
-          world.multiply(dummy.matrix.makeRotationX(age*v));
-          const scale=Math.max(0,1-age/1.3);
+          const a = piece++ * 2.4,
+            v = 5 + (piece % 8);
+          world.multiply(dummy.matrix.makeRotationX(age * v));
+          const scale = Math.max(0, 1 - age / 1.3);
           world.scale(dummy.scale.setScalar(scale));
-          m[12]+=Math.sin(a)*age*v;
-          m[13]+=age*(v+3-age*12);
-          m[14]+=Math.cos(a)*age*v;
+          m[12] += Math.sin(a) * age * v;
+          m[13] += age * (v + 3 - age * 12);
+          m[14] += Math.cos(a) * age * v;
         }
         if (
           (m[12] - camera.x) ** 2 +

@@ -135,7 +135,7 @@ export function habitat(
   if (w === "garden")
     for (let i = 0; i < p.length; i += 6) {
       const s = i % 4 ? -1 : 1;
-      place(offset(p[i], s * 19, -2), () => {
+      k.prop(offset(p[i], s * 19, -2), "Leaf", "destructible", () => {
         rod(0x486a29, 0, 11, 0, 0.93, 27, s * 0.48);
         k.part(
           "orb",
@@ -251,29 +251,36 @@ export function habitat(
       )
         continue;
       if (p.some((u) => Math.hypot(u.x - at.x, u.z - at.z) < 8)) continue;
-      k.breakable(t,
-        at,
+      // A moving prop is independent of the track beneath it. Breaking
+      // cargo must leave the rails intact.
+      const freight = w === "plant" || w === "works";
+      const traffic = w === "board" || w === "city";
+      if (freight || w === "west") k.at(at, () => {
+        for (const x of [-1.5, 1.5])
+          box(w === "west" ? dark : b, x, 0.3, 0, 0.26, 0.28, 21);
+        for (let j = -5; j < 6; j++)
+          box(w === "west" ? wood : c, 0, 0.2, j * 2, 4.2, 0.19, 0.7);
+      }, 140);
+      const h = w === "city" ? 1.3 : 0.24;
+      if (traffic) k.at(at, () => {
+        box(dark, 0, h, 0, 4, 0.36, 21);
+        for (const x of [-1.8, 1.8]) light(b, x, h + 0.25, 0, 0.11, 0.1, 21);
+      }, 140);
+      const wall = ["castle", "desert", "jungle"].includes(w);
+      k.prop(at, freight ? "Freight" : traffic ? "Car" : wall ? "Stone wall" :
+        w === "cloud" ? "Cloud" : "Channel",
+        freight || traffic ? "destructible" : wall ? "solid" : "intangible",
         () => {
-          if (w === "west" || w === "plant" || w === "works") {
-            for (const x of [-1.5, 1.5])
-              box(w === "west" ? dark : b, x, 0.3, 0, 0.26, 0.28, 21);
-            for (let j = -5; j < 6; j++)
-              box(w === "west" ? wood : c, 0, 0.2, j * 2, 4.2, 0.19, 0.7);
-            if (w === "plant" || w === "works") {
-              const n = k.group(0, 0, 0, 0, () => {
-                box(0x484652, 0, 1.17, 0, 2.5, 2.2, 3);
-                for (const x of [-0.83, 0.83])
-                  box(gold, x, 1.17, 0, 0.22, 2.4, 3.1);
-              });
-              k.animate(
-                (time) => (n.position.z = (((time * 3 + i) % 21) - 10) * s),
-              );
-            }
-          } else if (w === "board" || w === "city") {
-            const h = w === "city" ? 1.3 : 0.24;
-            box(dark, 0, h, 0, 4, 0.36, 21);
-            for (const x of [-1.8, 1.8])
-              light(b, x, h + 0.25, 0, 0.11, 0.1, 21);
+          if (freight) {
+            const n = k.group(0, 0, 0, 0, () => {
+              box(0x484652, 0, 1.17, 0, 2.5, 2.2, 3);
+              for (const x of [-0.83, 0.83])
+                box(gold, x, 1.17, 0, 0.22, 2.4, 3.1);
+            });
+            k.animate(
+              (time) => (n.position.z = (((time * 3 + i) % 21) - 10) * s),
+            );
+          } else if (traffic) {
             const n = k.group(0, h + 1, 0, 0, () => {
               box(i % 3 ? c : d, 0, 0, 0, 2.1, 1.55, 4.2);
               for (const x of [-0.75, 0.75])

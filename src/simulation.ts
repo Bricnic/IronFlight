@@ -27,6 +27,8 @@ import { getTrack, type CustomTrackId, type TrackId } from "./tracks";
 import { TrackRun, clampLives, respawnPose } from "./track-run";
 import { loadSettings } from "./settings";
 import { Destructibles } from "./destructibles";
+import { layout } from "./tours/layout";
+import { SceneryPhysics } from "./tours/physics";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { Quaternion, Vector3 } from "three";
 import { solidQuaternion } from "./euler";
@@ -246,6 +248,7 @@ export class Simulation {
   hammerImpacts: HammerImpact[] = [];
   private hammerContacts = new Set<string>();
   private hammerColliderOwners = new Map<number, string>();
+  private scenery?: SceneryPhysics;
   private surfaceKinds = new Map<number, string>();
   private lavaPools: (CourseSolid | ArenaSolid)[] = [];
   private solidColliders = new Map<string, RAPIER.Collider>();
@@ -366,17 +369,21 @@ export class Simulation {
     const runLives = clampLives(lives);
     if (!track.legacy) {
       this.trackRun = new TrackRun(track, "default", runLives);
-      return;
+    } else {
+      const x = ROUTES.find((r) => r.id === lane)!.x;
+      this.trackRun = new TrackRun(
+        {
+          ...track,
+          checkpoints: track.checkpoints.map((g) => ({ ...g, x: g.x + x + 24 })),
+        },
+        lane,
+        runLives,
+      );
     }
-    const x = ROUTES.find((r) => r.id === lane)!.x;
-    this.trackRun = new TrackRun(
-      {
-        ...track,
-        checkpoints: track.checkpoints.map((g) => ({ ...g, x: g.x + x + 24 })),
-      },
-      lane,
-      runLives,
-    );
+    if (this.trackRun.tour) {
+      const kit = layout(this.trackRun.tour, this.trackRun.track);
+      this.scenery = new SceneryPhysics(this.world, kit.props, this.surfaceKinds);
+    }
   }
   private stageRoadChunk(s: {
     id?: string;
@@ -598,6 +605,7 @@ export class Simulation {
   reset(stage: Stage = this.stage) {
     this.flapHeld = false;
     this.flapAt = -Infinity;
+    this.scenery = undefined;
     this.trackRun = undefined;
     this.courseTrack = ["lab", "easy", "medium", "hard"].includes(stage)
       ? undefined
@@ -856,7 +864,12 @@ export class Simulation {
       }
   }
   private hammerHooks: RAPIER.PhysicsHooks = {
-    filterContactPair: (a, b) => {
+    filterContactPair: (a, b, bodyA, bodyB) => {
+      // Keep scripted hazards (especially rolling boulders) on their authored
+      // paths when roadside scenery streams into their launch area.
+      const solids = this.scenery?.solids;
+      if (solids && (solids.has(a) || solids.has(b)) &&
+          bodyA !== this.body.handle && bodyB !== this.body.handle) return null;
       const id =
         this.hammerColliderOwners.get(a) ?? this.hammerColliderOwners.get(b);
       // Keep detecting the contact episode, but let the launched truck and debris
@@ -1389,7 +1402,9 @@ export class Simulation {
       const floor = this.solidColliders.get(platform.id);
       if (floor && floor.isEnabled() !== platform.ready) floor.setEnabled(platform.ready);
     }
+    this.scenery?.before(this.body.translation(), this.trackRun!.elapsed);
     this.world.step(this.events, this.hammerHooks);
+    this.scenery?.after(this.events, this.body, this.trackRun!.elapsed);
     this.comic.after();
     const screwHit = this.dungeon.after();
     this.looseBlocks.after();

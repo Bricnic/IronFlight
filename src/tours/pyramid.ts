@@ -1,4 +1,3 @@
-import type { Tour } from "./tour";
 import type { Kit } from "./kit";
 import { arrowFlight, spikeHeight, type Tomb } from "./tomb";
 import type { CustomSolid } from "../custom-level";
@@ -77,11 +76,11 @@ function treasure(k:Kit) {
   }
 }
 
-export function pyramid(k:Kit, tour:Tour, tomb:Tomb, solids:readonly CustomSolid[], panic:boolean){
+export function pyramid(k:Kit, tomb:Tomb, solids:readonly CustomSolid[], panic:boolean){
   const gate=panic?22:312, sign=panic?1:-1;
   if (panic) for (const side of sides) {
     for(let j=0;j<6;j++){
-      k.at(pose(side*31,-120+24*j),()=>{
+      k.prop(pose(side*31,-120+24*j),"Warning sign","destructible",()=>{
         k.rod(ochre,0,1.6,0,.46,3.4);
         k.box(0x482915,0,3.12,0,3,1.78,.42);
         for (const dz of sides) {
@@ -174,8 +173,8 @@ export function pyramid(k:Kit, tour:Tour, tomb:Tomb, solids:readonly CustomSolid
     :[[0,0,18],[0,83,18],[35,177,18],[0,259,15],[0,304,16]];
   for(const [x,z,width] of chambers)for(const s of sides){
     const pos=pose(x+width*s,z,-s*pi/2);
-    k.breakable(tour,pos,()=>statue(k));
-    k.breakable(tour,{...pos,z:z+6},()=>treasure(k));
+    k.prop(pos,"Statue","solid",()=>statue(k));
+    k.prop({...pos,z:z+6},"Treasure","destructible",()=>treasure(k));
   }
   for(const m of tomb.mummies){
     const home=m.home;

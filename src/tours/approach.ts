@@ -8,6 +8,10 @@ const ink = 0x202337,
   gold = 0xfbb63c,
   pi = Math.PI;
 const sides = [-1, 1];
+const verge: Record<string,string> = {
+  snow: "Snowman", gorge: "Cliff", plant: "Conveyor", party: "Dessert",
+  kitchen: "Dessert", fields: "Hay bale", spring: "Bamboo",
+};
 
 /** A large model beside the route shows which moving object to watch for.
  * Each site is anchored to the route, rather than a global heading. */
@@ -72,8 +76,8 @@ export function approach(k: Kit, t: Tour) {
     at.yaw += (s * pi) / 2;
     const size = tiny ? 1 : 1.8;
     const n = count;
-    k.breakable(t,
-      at,
+    k.prop(at, `Display (${focus.asset})`,
+      ["gorge","volcano","plant"].includes(w) ? "solid" : "destructible",
       () => {
         const base = indoor
           ? 0xb64434
@@ -155,8 +159,8 @@ export function approach(k: Kit, t: Tour) {
     for (const s of sides) {
       const at = offset(a, 10 * s, -1.9);
       if (p.some((b) => Math.hypot(b.x - at.x, b.z - at.z) < 7.4)) continue;
-      k.breakable(t,
-        at,
+      k.prop(at, verge[w] ?? "Verge",
+        w === "gorge" || w === "plant" ? "solid" : "destructible",
         () => {
           if (w === "snow") {
             const x = s * 3;
