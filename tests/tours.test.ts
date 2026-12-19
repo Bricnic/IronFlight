@@ -170,3 +170,27 @@ it("protects the driver without spending their shield during an all-clear", () =
   expect(t.hint(t.path[0], 2)).toContain("ALL CLEAR");
   expect(t.hint(t.path[0], 4)).not.toContain("ALL CLEAR");
 });
+it.each(["custom:meteor-storm", "custom:thunderhead-alley"])(
+  "clears the impact hazard after its visible cooldown in %s",
+  (id) => {
+    for (const age of [0.1, 1.23, 1.27, 1.45]) {
+      const t = story(id),
+        e = t.events[0];
+      expect(e.motion).toBe("impact");
+      const time = e.period * 0.75 + age;
+      driveThrough(t, 0, time);
+      expect(t.lastHit === e).toBe(age < 1.25);
+    }
+  },
+);
+it("unlocks the circuit ramp only after taking the star", () => {
+  const t = story("custom:corrupted-sector");
+  const platform = t.platform!;
+  expect(platform.pose).toBe(t.events[2].pose);
+  platform.update(platform.pose, 5, 0);
+  expect(platform.fraction).toBe(0);
+  platform.update(platform.pose, 0.9, 1);
+  expect(platform.ready).toBe(false);
+  platform.update(platform.pose, 0.5, 1);
+  expect(platform.ready).toBe(true);
+});
