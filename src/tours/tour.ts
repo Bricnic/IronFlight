@@ -1,3 +1,4 @@
+import { Tomb } from "./tomb";
 import catalog from "./catalog.json";
 import type { Track } from "../tracks";
 import type { Position } from "../track-run";
@@ -158,6 +159,7 @@ export class Platform {
   }
 }
 export class Tour {
+  tomb?: Tomb;
   readonly theme: Theme;
   readonly path: Frame[];
   readonly events: Encounter[] = [];
@@ -189,6 +191,10 @@ export class Tour {
     if (!def || !themes[def.theme] || (track.custom && !track.sourceFile))
       return;
     const tour = new Tour(def);
+    if(track.custom?.solids.some(s=>s.id==="tomb-ceiling")){
+      tour.tomb=new Tomb(track.custom.solids);
+      tour.events.length=0;
+    }
     if (tour.scene === "rails") {
       tour.crossing = {
         pose: tour.events[0].pose,
@@ -253,6 +259,7 @@ export class Tour {
   }
   step(p: Position, q: Position, time: number, dt = 1 / 120) {
     this.lastHit = this.reward = undefined;
+    this.tomb?.step(q,time,dt);
     this.trafficHit = false;
     const touches = (b: number[]) => q.x >= b[0] && q.x <= b[3] &&
       q.y >= b[1] && q.y <= b[4] && q.z >= b[2] && q.z <= b[5];

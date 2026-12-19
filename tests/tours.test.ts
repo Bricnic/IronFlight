@@ -12,7 +12,7 @@ it("keeps scripted passes on shipped tracks, separate from community edits", () 
     expect(track, id).toBeDefined();
     const tour = Tour.forTrack(track)!;
     expect(tour, id).toBeDefined();
-    if (id === "haunted-hollow" || track.legacy || tour.crossing || ["custom:fairground","custom:ring-chase"].includes(id)) {
+    if (id === "haunted-hollow" || track.legacy || tour.crossing || tour.tomb || ["custom:fairground","custom:ring-chase"].includes(id)) {
       expect(tour.events).toHaveLength(0);
       titles.add(tour.title);
       continue;

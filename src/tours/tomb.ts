@@ -1,0 +1,53 @@
+import type { CustomSolid } from "../custom-level";
+import type { Position } from "../track-run";
+
+export const spikeHeight = (t:number) => 4.4*Math.min(1, Math.max(0, Math.sin(t*2.4)*3));
+export const arrowX = (t:number, width:number) => ((t/2.3)%1-.5)*width;
+
+type Mummy = {x:number; z:number; yaw:number; wake?:number; home:CustomSolid; trail:Position[]};
+export class Tomb {
+  readonly mummies: Mummy[]=[];
+  readonly traps: CustomSolid[]=[];
+  private lastHit = new Map<string,number>();
+  damage = 0;
+  constructor(solids:readonly CustomSolid[]) {
+    for(const s of solids){
+      if(s.id.startsWith("coffin-"))
+        this.mummies.push({home:s,trail:[],x:s.x,z:s.z,yaw:s.yaw??0});
+      if(s.id.startsWith("arrows-") || s.id.startsWith("spikes-")) this.traps.push(s);
+    }
+  }
+
+  step(p:Position,time:number,dt:number) {
+    this.damage=0;
+    for(const m of this.mummies){
+      const home=m.home;
+      if(m.wake===undefined) {
+        if(Math.abs(p.z-home.z)<10 && Math.abs(p.x-home.x)<40)m.wake=time;
+        continue;
+      }
+      const tail=m.trail.at(-1);
+      if(!tail || Math.hypot(tail.x-p.x,tail.z-p.z)>3)m.trail.push({...p});
+      if(time<m.wake+.5)continue;
+      const dx=p.x-m.x,dz=p.z-m.z;
+      // Follow the driven line around corners, keeping the mummy in the passage.
+      const goal=m.trail[0]??p;
+      if(Math.hypot(goal.x-m.x,goal.z-m.z)<1)m.trail.shift();
+      m.yaw=Math.atan2(goal.x-m.x,goal.z-m.z);
+      m.x+=Math.sin(m.yaw)*dt*14;
+      m.z+=Math.cos(m.yaw)*dt*14;
+      if(Math.hypot(dx,dz)<4 && p.y<7)this.damage=1;
+    }
+    for(const s of this.traps) {
+      if((this.lastHit.get(s.id)??-2)+1.1>time)continue;
+      const arrows=s.id.startsWith("arrows-");
+      const hit=arrows
+        ? Math.abs(p.z-s.z)<2.6 && Math.abs(p.x-(s.x+arrowX(time,s.w)))<3 && Math.abs(p.y-2)<2
+        : Math.abs(p.x-s.x)<s.w/2+1 && Math.abs(p.z-s.z)<s.d/2+1 && p.y<spikeHeight(time)+.9;
+      if(hit){
+        this.lastHit.set(s.id,time);
+        this.damage=Math.max(this.damage,arrows ? .10 : .18);
+      }
+    }
+  }
+}

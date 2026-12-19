@@ -887,6 +887,15 @@ export class GameView {
         mood.sun={color:0xcaf6ff,intensity:2.24};
       }
       mood.fog = { color: s.weather.night ? 0x263958 : horizon, near: 22, far: tour.theme.landscape==="reef"?105:178 };
+      if (tour.tomb) {
+        const z=s.body.translation().z;
+        const outside=T.MathUtils.smoothstep(s.courseTrack?.id==="custom:pyramid-panic" ? 22-z : z-312, -5, 55);
+        mood.fog={color:new T.Color(0x5f3c32).lerp(new T.Color(horizon),outside).getHex(),
+          near:25+outside*195,far:149+outside*510};
+        mood.hemi={sky:0xffdca7,ground:0xb96d42,intensity:1.1+outside*.8};
+        mood.sun={color:0xffe3b8,intensity:.73+outside*1.68};
+        mood.env=.33+outside*.26;
+      }
     }
     (this.scene.background as T.Color).setHex(mood.fog.color);
     const fog = this.scene.fog as T.Fog;
@@ -1239,6 +1248,13 @@ export class GameView {
         else s.scripts.camera(this.camera, root);
       }
       if(!presenting && !this.overview && !transit && !debris && !s.scripts.shaft && !s.scripts.train && !s.scripts.nightmare && !s.guidedPipe.snapshot() && !s.ridingLoop) {
+        if (s.courseTrack?.id==="custom:pyramid-panic" && root.z < -52 && s.trackRun?.checkpoint===0) {
+          const reveal=1-T.MathUtils.smoothstep(root.z,-142,-52);
+          const destination=this.camera.quaternion.clone();
+          this.camera.position.lerp(new T.Vector3(root.x,root.y+5,root.z-19),reveal);
+          this.camera.lookAt(root.x,root.y+11,root.z+105);
+          this.camera.quaternion.slerp(destination,1-reveal);
+        }
         if(s.time+2.01<this.shoulderUntil || this.snapCamera)this.shoulderUntil=-1;
         if(this.shoulderUntil<=s.time && s.groundSeparates(root,this.camera.position)){
           const v=s.body.linvel();

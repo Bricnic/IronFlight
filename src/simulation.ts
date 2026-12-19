@@ -1571,6 +1571,11 @@ export class Simulation {
       const v = this.body.linvel();
       this.body.setLinvel({x:v.x*.97, y:Math.max(-6,v.y), z:v.z*.97},true);
     }
+    if (run?.tour?.tomb?.damage && run.status==="running" && !run.awaitingRespawn){
+      if(run.tour.tomb.damage>=1)this.damage("chassis-front",10000);
+      else this.applyHazardDamage("tomb",run.tour.tomb.damage);
+      run.tour.tomb.damage=0;
+    }
     if (run?.tour?.trafficHit && run.status === "running" && !run.awaitingRespawn) {
       run.tour.trafficHit = false;
       this.applyHazardDamage("traffic", .05);

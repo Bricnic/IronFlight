@@ -1,5 +1,6 @@
 import * as T from "three";
 import { alternateLane } from "./routes";
+import { pyramid } from "./pyramid";
 import { habitat } from "./habitat";
 import { approach } from "./approach";
 import { Kit } from "./kit";
@@ -315,6 +316,10 @@ const ivory = 0xffefdc,
   ink = 0x242431,
   wood = 0x623526;
 function populate(k: Kit, tour: Tour, run: TrackRun) {
+  if(tour.tomb) {
+    pyramid(k,tour,tour.tomb,run.track.custom!.solids,run.track.id==="custom:pyramid-panic");
+    return;
+  }
   if (run.track.id === "haunted-hollow") return;
   if (run.track.id === "custom:catapult-field") {
     k.at({x:0, y:0, z:200, yaw:0}, () => {
