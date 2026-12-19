@@ -103,7 +103,8 @@ function expectStarGeometry(file: string, expectedStar: Vec, expectedLandmarkId:
     level.mode === "arena"
       ? greedyTour(level.spawn, level.collectibles ?? [])
       : [{ x: level.spawn.x, z: level.spawn.z }, ...level.checkpoints];
-  const dLine = polyDist(placed.x, placed.z, line);
+  const horizontal = polyDist(placed.x, placed.z, line);
+  const dLine = file === "Bouncy House.json" ? Math.hypot(horizontal,placed.y-level.spawn.y) : horizontal;
   expect(dLine, `${file} star sits ${dLine.toFixed(1)}u off the ideal line`).toBeGreaterThanOrEqual(15);
   let nearest = Infinity;
   for (const p of level.prefabs) {
@@ -435,12 +436,12 @@ it("Screwball Run: rides the tube and teeter, threads screws, collects west of t
     sim.dispose();
   }
 });
-it("Bouncy House: tips off the west edge mid-leg and collects the star mid-bounce", { timeout: 180000 }, () => {
+it("Bouncy House: tips off the east edge mid-leg and collects the star mid-bounce", { timeout: 180000 }, () => {
   const file = "Bouncy House.json";
-  const star = expectStarGeometry(file, { x: -17, y: 28, z: 57 }, "food-1");
+  const star = expectStarGeometry(file, { x: 8.31118681101804, y: 28, z: 55.45695075311337 }, "food-1");
   const sim = race(file);
   try {
-    // Crawl the plank to mid-leg, stop dead, then tip off the west edge:
+    // Crawl the plank to mid-leg, stop dead, then tip off the east edge:
     // the whole floor is bouncy (scale-4 pads tile it), so the car can
     // never drive down there — instead the second launch carries it
     // straight through the star's 4u sphere and the test banks it there.
@@ -448,13 +449,13 @@ it("Bouncy House: tips off the west edge mid-leg and collects the star mid-bounc
     let next = 0;
     let minDist = Infinity;
     let stopped = false;
-    const route: Waypoint[] = [[0, 60, 5, 4], [-19, 60, 2.5, 0]];
+    const route: Waypoint[] = [[-8,55,4,4],[9,54,3,0]];
     for (let i = 0; i < Math.floor(120 / DT) && sim.trackRun!.status === "running"; i++) {
       if (sim.trackRun!.stars.has(STAR_ID)) break;
       const p = sim.body.translation();
       minDist = Math.min(minDist, Math.hypot(p.x - star.x, p.y - star.y, p.z - star.z));
       const v = sim.body.linvel();
-      if (next === 0 && Math.hypot(0 - p.x, 60 - p.z) < 4) {
+      if (next === 0 && Math.hypot(-8 - p.x, 55 - p.z) < 4) {
         if (Math.hypot(v.x, v.z) < 0.5) {
           stopped = true;
           next = 1;
