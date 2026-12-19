@@ -871,6 +871,7 @@ export interface CustomSolid extends ContactSettings {
   pianoKey?: number;
 }
 export interface CustomPrefab extends ContactSettings {
+  collisionMode?: CollisionMode;
   /** Name of a magic-portal-exit. Omit or use "random" to sample all exits. */
   destination?: string;
   showHurtbox?: boolean;
@@ -976,7 +977,8 @@ export interface CustomRing {
   goal?: boolean;
 }
 export type CustomMode = "race" | "arena" | "demolition";
-export type CollisionMode = "solid" | "destructible" | "intangible";
+export const COLLISION_MODES = ["solid", "destructible", "intangible"] as const;
+export type CollisionMode = (typeof COLLISION_MODES)[number];
 export interface CustomLevel {
   /** Per-instance overrides for generated scenery, keyed by model and pose. */
   sceneryCollisions?: Record<string, CollisionMode>;
@@ -1267,6 +1269,8 @@ export function validateCustomLevel(input: unknown): CustomLevel {
       p?.scale === undefined || (finite(p.scale) && p.scale > 0),
       `prefab ${p?.id ?? i} needs a positive finite scale`,
     );
+    check(errors, p?.collisionMode === undefined || (COLLISION_MODES.includes(p.collisionMode) &&
+      (PROP_PREFAB_KINDS as readonly string[]).includes(p.kind)), "invalid prop collision mode");
     check(errors, validLightOffset(p?.lightOffset), `prefab ${p?.id ?? i} needs a finite light offset`);
     check(errors, p?.lightLumens === undefined || finite(p.lightLumens) && p.lightLumens >= 0, `prefab ${p?.id ?? i} needs nonnegative finite light lumens`);
     check(errors, p?.lightColor === undefined || Number.isInteger(p.lightColor) && p.lightColor >= 0 && p.lightColor <= 0xffffff, `prefab ${p?.id ?? i} needs a valid light color`);
@@ -1376,7 +1380,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
   const modes = level.sceneryCollisions;
   if (modes !== undefined) {
     check(errors, !!modes && typeof modes === "object" && !Array.isArray(modes) &&
-      Object.values(modes).every(m => m === "solid" || m === "destructible" || m === "intangible"),
+      Object.values(modes).every(m => COLLISION_MODES.includes(m)),
       "invalid scenery collision mode");
   }
   if (errors.length) throw new Error(`Invalid custom level: ${errors.join("; ")}`);

@@ -58,6 +58,7 @@ export type PropKind =
   | "scarab-idol";
 export type PropDefinition = {
   enableHitbox?:boolean;
+  collisionMode?: import("./custom-level").CollisionMode;
   id: string;
   kind: PropKind;
   x: number;
@@ -177,13 +178,14 @@ export class Destructibles {
     const world = this.world;
     {
       const { kind, x, z, ground, yaw } = definition,
+        mode = definition.collisionMode ?? (definition.enableHitbox === false ? "intangible" : "destructible"),
         sign = kind === "sign",
         lollipop = kind === "lollipop-stand",
         stone = kind === "gravestone",
         scale = kind === "snowman" || stone ? (definition.scale ?? 1) : 1,
         height = propHeight(kind) * scale;
       const body = world.createRigidBody(
-        (kind === "snowman" || kind === "snowball"
+        (mode !== "destructible" || kind === "snowman" || kind === "snowball"
           ? RAPIER.RigidBodyDesc.fixed()
           : RAPIER.RigidBodyDesc.dynamic()
         )
@@ -215,22 +217,24 @@ export class Destructibles {
             body,
           ),
         );
-        const base = world.createRigidBody(
-          RAPIER.RigidBodyDesc.fixed().setTranslation(x, ground + 0.05, z),
-        );
-        world.createCollider(RAPIER.ColliderDesc.cuboid(0.3, 0.1, 0.3), base);
-        joint = world.createImpulseJoint(
-          RAPIER.JointData.fixed(
-            { x: 0, y: 0, z: 0 },
-            new Quaternion(),
-            { x: 0, y: -1.55, z: 0 },
-            new Quaternion(),
-          ),
-          base,
-          body,
-          true,
-        );
-        joint.setContactsEnabled(false);
+        if (mode === "destructible") {
+          const base = world.createRigidBody(
+            RAPIER.RigidBodyDesc.fixed().setTranslation(x, ground + 0.05, z),
+          );
+          world.createCollider(RAPIER.ColliderDesc.cuboid(0.3, 0.1, 0.3), base);
+          joint = world.createImpulseJoint(
+            RAPIER.JointData.fixed(
+              { x: 0, y: 0, z: 0 },
+              new Quaternion(),
+              { x: 0, y: -1.55, z: 0 },
+              new Quaternion(),
+            ),
+            base,
+            body,
+            true,
+          );
+          joint.setContactsEnabled(false);
+        }
       } else if (lollipop) {
         colliders.push(
           world.createCollider(
@@ -256,22 +260,24 @@ export class Destructibles {
             body,
           ),
         );
-        const base = world.createRigidBody(
-          RAPIER.RigidBodyDesc.fixed().setTranslation(x, ground + 0.05, z),
-        );
-        world.createCollider(RAPIER.ColliderDesc.cuboid(0.3, 0.1, 0.3), base);
-        joint = world.createImpulseJoint(
-          RAPIER.JointData.fixed(
-            { x: 0, y: 0, z: 0 },
-            new Quaternion(),
-            { x: 0, y: -1.45, z: 0 },
-            new Quaternion(),
-          ),
-          base,
-          body,
-          true,
-        );
-        joint.setContactsEnabled(false);
+        if (mode === "destructible") {
+          const base = world.createRigidBody(
+            RAPIER.RigidBodyDesc.fixed().setTranslation(x, ground + 0.05, z),
+          );
+          world.createCollider(RAPIER.ColliderDesc.cuboid(0.3, 0.1, 0.3), base);
+          joint = world.createImpulseJoint(
+            RAPIER.JointData.fixed(
+              { x: 0, y: 0, z: 0 },
+              new Quaternion(),
+              { x: 0, y: -1.45, z: 0 },
+              new Quaternion(),
+            ),
+            base,
+            body,
+            true,
+          );
+          joint.setContactsEnabled(false);
+        }
       } else if (kind === "snowman")
         colliders.push(
           world.createCollider(
@@ -472,7 +478,8 @@ export class Destructibles {
             body,
           ),
         );
-      if (definition.enableHitbox === false) for (const c of colliders) c.setEnabled(false);
+      if (mode === "intangible") for (const c of colliders) c.setEnabled(false);
+      if (mode === "solid") for (const c of colliders) c.setSensor(false);
       this.props.push({
         definition,
         body,
@@ -531,6 +538,8 @@ export class Destructibles {
       root = new Vector3().copy(truck.translation());
     let fireExposure = 0;
     for (const prop of this.props) {
+      if (prop.definition.collisionMode === "solid" || prop.definition.collisionMode === "intangible" ||
+          (prop.definition.collisionMode === undefined && prop.definition.enableHitbox === false)) continue;
       const position = new Vector3().copy(prop.body.translation());
       if (
         ((prop.definition.kind === "snowman" ||

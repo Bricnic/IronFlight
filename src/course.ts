@@ -1164,7 +1164,7 @@ export function courseProps(track: Track): PropDefinition[] {
       .map((p) => ({
         id: p.id,
         kind: p.kind as PropKind,
-        ...(p.enableHitbox === false && {enableHitbox:false}),
+        ...(p.collisionMode ? {collisionMode: p.collisionMode} : p.enableHitbox === false && {enableHitbox:false}),
         x: p.x,
         z: p.z,
         ground: p.y ?? 0,

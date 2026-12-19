@@ -17,6 +17,7 @@ import {
   PREFAB_KINDS,
   PROP_PREFAB_KINDS,
   prefabSection,
+  COLLISION_MODES,
   COLLECTIBLE_KINDS,
   SOLID_KINDS,
   customTrackIds,
@@ -909,6 +910,15 @@ export function createLevelEditor(
     props.append(details); return details;
   }
   let sceneryId = "";
+  function collisionField(parent: HTMLElement) {
+    const row = el("label", {class:"prop-row"}, "Collision ");
+    const mode = el("select", {"data-prop":"collisionMode"});
+    for (const value of COLLISION_MODES)
+      mode.append(el("option",{value},value[0].toUpperCase()+value.slice(1)));
+    row.append(mode);
+    parent.append(row);
+    return mode;
+  }
   function sceneryPanel(level: CustomLevel) {
     const overlay = viewport.scenery;
     const official = officialFileTracks.find(t => t.custom?.sourcePath === level.sourcePath);
@@ -938,10 +948,8 @@ export function createLevelEditor(
         const {x,z}=p.pose;
         list.append(el("option", {value:p.id}, `${p.label} (${Math.round(x)}, ${Math.round(z)})`));
       }
-      const row = el("label", {class:"prop-row"}, "Collision ");
-      const mode = el("select", {"data-prop":"collisionMode"});
-      for (const [value,label] of [["solid","Solid"], ["destructible","Destructible"], ["intangible","Intangible"]])
-        mode.append(el("option",{value},label));
+      panel.append(el("p",{},"Pick a model in the viewport or select it by name and position."),list);
+      const mode = collisionField(panel);
       const reset = el("button",{type:"button"},"Reset to default");
       const frame = el("button",{type:"button"},"Frame object");
       function show(id:string, focus=false) {
@@ -956,9 +964,8 @@ export function createLevelEditor(
       mode.addEventListener("change",()=>store.setSceneryCollision(list.value,mode.value as CollisionMode));
       reset.addEventListener("click",()=>store.setSceneryCollision(list.value));
       frame.addEventListener("click",()=>show(list.value,true));
-      row.append(mode);
       list.style.width="100%";
-      panel.append(el("p",{},"Pick a model in the viewport or select it by name and position."),list,row,frame,reset);
+      panel.append(frame,reset);
       show(sceneryId);
     }
     panel.addEventListener("toggle",sync);
@@ -1171,9 +1178,13 @@ export function createLevelEditor(
         el("p", { class: "prop-hint" }, `Kind: ${current.item.kind}`),
       );
       numberField(props, "Y", "y", item.y as number | undefined, commit("y"));
-      const isProp = isMine(current.item.kind) || (PROP_PREFAB_KINDS as readonly string[]).includes(
-        current.item.kind,
-      );
+      const placedProp = (PROP_PREFAB_KINDS as readonly string[]).includes(current.item.kind);
+      const isProp = isMine(current.item.kind) || placedProp;
+      if (placedProp) {
+        const field = collisionField(props);
+        field.value = current.item.collisionMode ?? (current.item.enableHitbox === false ? "intangible" : "destructible");
+        field.addEventListener("change", () => store.updateSelected({collisionMode:field.value}));
+      }
       // Every prefab kind carries an editable yaw; pitch/roll stay prop-only.
       numberField(
         props,
@@ -1283,7 +1294,8 @@ export function createLevelEditor(
         advanced.append(row);
       };
       toggle("invisible","Invisible",trigger);
-      toggle("enableHitbox","Enable hitbox",!trigger);
+      if (current.kind !== "prefab" || !(PROP_PREFAB_KINDS as readonly string[]).includes(current.item.kind))
+        toggle("enableHitbox","Enable hitbox",!trigger);
       if (current.kind === "solid") toggle("cameraCollision","Camera collision",false);
       if (current.kind === "prefab") {
         toggle("enableHurtbox","Enable hurtbox",true);
