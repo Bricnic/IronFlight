@@ -6,6 +6,9 @@ export class TourSound {
   private ctx?: AudioContext;
   private run?: TrackRun;
   private beat = -1;
+  private lastKey = -1;
+  private lastNoteAt = -Infinity;
+  private phraseIndex = 0;
   private keys = new Map<number, number>();
   private cues = new Set<string>();
   constructor() {
@@ -42,6 +45,9 @@ export class TourSound {
     if (run !== this.run) {
       this.run = run;
       this.keys.clear();
+      this.lastKey = -1;
+      this.lastNoteAt = -Infinity;
+      this.phraseIndex = 0;
       this.cues.clear();
       this.beat = -1;
     }
@@ -66,7 +72,23 @@ export class TourSound {
       for (const { key, at } of sim.pianoPresses()) {
         if ((this.keys.get(key) ?? -1) + 0.21 >= at) continue;
         this.keys.set(key, at);
-        this.play(261.63 * 2 ** ((key % 18) / 12), 0.68, 0.043);
+        if (tour.scene === "music" && this.lastKey !== key) {
+          const connected =
+            at >= this.lastNoteAt &&
+            at - this.lastNoteAt <= 1.6 &&
+            Math.abs(key - this.lastKey) === 1;
+          this.phraseIndex = connected ? (this.phraseIndex + 1) % 6 : 0;
+          this.lastKey = key;
+          this.lastNoteAt = at;
+          this.play(
+            [261.63, 329.63, 392, 440, 493.88, 523.25][this.phraseIndex],
+            0.7,
+            0.043,
+          );
+          if (this.phraseIndex === 5)
+            for (const note of [261.63, 329.63, 392])
+              this.play(note, 1.05, 0.022, 0.06);
+        } else this.play(261.63 * 2 ** ((key % 18) / 12), 0.68, 0.043);
       }
     if (tour.theme.landscape === "west" || tour.theme.landscape === "plant") {
       const p = sim.body.translation();
