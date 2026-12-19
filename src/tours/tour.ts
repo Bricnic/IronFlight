@@ -247,7 +247,9 @@ export class Tour {
           ((this.scene === "coolant" &&
             e.asset === "core" &&
             next.asset === "furnace") ||
-            this.scene === "jam")
+            (this.scene === "jam" &&
+              e.asset === "tomato" &&
+              next.asset === "pin"))
         ) {
           next.inactive = true;
           next.success = true;
@@ -282,6 +284,12 @@ export class Tour {
         this.events[this.events.indexOf(e) + 1]?.inactive
       )
         this.message = "FURNACE COOLED";
+      if (
+        this.scene === "jam" &&
+        this.events[1]?.inactive &&
+        e.asset === "tomato"
+      )
+        this.message = "ROLLING PIN JAMMED";
       if (this.scene === "delivery" && e.asset === "crate") {
         const cargo = this.events.filter((t) => t.asset === "crate");
         const load = cargo.filter((t) => t.success).length;

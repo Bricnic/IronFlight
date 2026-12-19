@@ -480,6 +480,25 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
               );
         } else prop(k, e.asset, c, b, d);
       });
+      if (e.asset === "pin" && e.scene === "jam") {
+        const jam = k.group(e.side * 6, 0, 0, 0, () => {
+          k.rod(wood, 0, 0.3, 0, 2.45, 6.6, Math.PI / 2);
+          k.ball(0xe82916, 0, -1.21, 0, 5.8, 1.05, 4);
+          for (let i = 0; i < 12; i++)
+            k.ball(
+              red,
+              3 * Math.cos(i * 5),
+              -1.72,
+              2.7 * Math.sin(i * 5),
+              0.82,
+              0.23,
+              0.92,
+            );
+        });
+        k.animate(() => {
+          jam.visible = !!e.inactive;
+        });
+      }
       const warning = k.group(0, 0, 0, 0, () => {
         k.ring(col, 0, 0.1, 0, e.motion === "press" ? 9 : 6.4, 4, true);
         k.ball(0x282338, 0, 0.04, 0, 4.6, 0.06, 3);
