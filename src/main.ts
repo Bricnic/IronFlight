@@ -858,20 +858,11 @@ async function boot() {
         starBank.collect(s.run.trackId, id, def ? { x: def.x, y: def.y, z: def.z } : undefined);
       }
       $("state-label").textContent = track.name.toUpperCase();
-      $("state-copy").textContent = objectiveCopy(track);
+      $("state-copy").textContent = "";
       $("steer-label").textContent =
         track.controls === "strafe" && s.slide.flowing ? "STRAFE" : "STEER";
-      if (s.comic.effect)
-        $("state-copy").textContent =
-          `${s.comic.effect.toUpperCase()} POTION · ${s.comic.remaining.toFixed(1)}s · Mixing active potions is lethal`;
       $("run-progress").textContent = progressCopy(track, s.run);
       if (surface === "play" && !pauseScreens.isVisible()) tourSound.update(sim);
-      const tour = sim.trackRun?.tour;
-      if (tour && !s.comic.effect) {
-        const cue = tour.hint(sim.body.translation(), s.run.elapsed);
-        if (cue) $("state-copy").textContent =
-          [tour.title, tour.shield ? "◆ " + cue : cue, tour.cleared + "/" + tour.events.length].join("  /  ");
-      }
       $("progress").style.width = `${progressFraction(track, s.run) * 100}%`;
       if (
         surface === "play" &&
