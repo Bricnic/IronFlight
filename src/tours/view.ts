@@ -284,6 +284,18 @@ const ivory = 0xffefdc,
   wood = 0x623526;
 function populate(k: Kit, tour: Tour, run: TrackRun) {
   if (run.track.id === "haunted-hollow") return;
+  if (run.track.id === "custom:catapult-field") {
+    k.at({x:0, y:0, z:200, yaw:0}, () => {
+      for (let j=-4;j<=4;j++) for(let i=-5;i<=5;i++)
+        k.part("cone", (i+j)%2 ? 0xe9d9bc : 0xd69665, j,-10.8,i,.94,5,.94);
+      for (const side of both) {
+        k.box(0x412c20,5.12*side,-6,0,.24,12,12);
+        k.box(0x412c20,0,-6,6.12*side,10,12,.24);
+        for(let i=-4;i<=4;i++)
+          k.box(i%2 ? 0xffc236 : 0x211820,i,.06,6.25*side,1,.11,.5);
+      }
+    });
+  }
   if (run.track.id==="custom:fairground" || run.track.id==="custom:ring-chase"){
     // Authored rides and collectible rings are the navigation markers here.
     return;

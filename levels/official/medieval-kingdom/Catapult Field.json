@@ -39,14 +39,50 @@
   ],
   "solids": [
     {
-      "id": "g1",
+      "id": "g1-stake0",
       "kind": "ground",
       "x": 0,
       "y": -0.6,
-      "z": 175,
+      "z": 72,
       "w": 200,
       "h": 1.2,
-      "d": 450,
+      "d": 244,
+      "color": 8826986,
+      "texture": "grass_ground"
+    },
+    {
+      "id": "g1-stake1",
+      "kind": "ground",
+      "x": 0,
+      "y": -0.6,
+      "z": 303,
+      "w": 200,
+      "h": 1.2,
+      "d": 194,
+      "color": 8826986,
+      "texture": "grass_ground"
+    },
+    {
+      "id": "g1-stake2",
+      "kind": "ground",
+      "x": -52.5,
+      "y": -0.6,
+      "z": 200,
+      "w": 95,
+      "h": 1.2,
+      "d": 12,
+      "color": 8826986,
+      "texture": "grass_ground"
+    },
+    {
+      "id": "g1-stake3",
+      "kind": "ground",
+      "x": 52.5,
+      "y": -0.6,
+      "z": 200,
+      "w": 95,
+      "h": 1.2,
+      "d": 12,
       "color": 8826986,
       "texture": "grass_ground"
     },
@@ -219,14 +255,50 @@
       "texture": "castle_stone_01"
     },
     {
-      "id": "r-main-14",
+      "id": "r-main-14-stake0",
       "kind": "road",
       "x": 0,
       "y": 0.02,
-      "z": 198.66,
+      "z": 192.39749999999998,
       "w": 16,
       "h": 0.06,
-      "d": 15.73,
+      "d": 3.2050000000000125,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-14-stake1",
+      "kind": "road",
+      "x": 0,
+      "y": 0.02,
+      "z": 206.2625,
+      "w": 16,
+      "h": 0.06,
+      "d": 0.5249999999999773,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-14-stake2",
+      "kind": "road",
+      "x": -6.5,
+      "y": 0.02,
+      "z": 200,
+      "w": 3,
+      "h": 0.06,
+      "d": 12,
+      "color": 12104356,
+      "texture": "castle_stone_01"
+    },
+    {
+      "id": "r-main-14-stake3",
+      "kind": "road",
+      "x": 6.5,
+      "y": 0.02,
+      "z": 200,
+      "w": 3,
+      "h": 0.06,
+      "d": 12,
       "color": 12104356,
       "texture": "castle_stone_01"
     },
@@ -363,15 +435,15 @@
       "texture": "castle_stone_01"
     },
     {
-      "id": "mud-qa",
-      "kind": "slime",
+      "id": "stake-base",
+      "kind": "support",
       "x": 0,
-      "y": 0.12,
       "z": 200,
+      "y": -13.5,
       "w": 10,
-      "h": 0.3,
-      "d": 8,
-      "color": 7030586
+      "h": 1,
+      "d": 12,
+      "color": 2169632
     }
   ],
   "prefabs": [
@@ -515,12 +587,6 @@
       "z": 100
     },
     {
-      "id": "barrel-qa3",
-      "kind": "barrel",
-      "x": -2,
-      "z": 200
-    },
-    {
       "id": "quintain-qa4",
       "kind": "quintain",
       "x": 2,
@@ -533,5 +599,6 @@
     "bronze": 118
   },
   "limit": 156,
-  "backgroundTemplate": "medieval-kingdom"
+  "backgroundTemplate": "medieval-kingdom",
+  "fallY": -9
 }
