@@ -1,6 +1,6 @@
 import { type Kit } from "./kit";
 import { type Tour, offset, wave } from "./tour";
-import { prop } from "./actors";
+import { isMarker, prop } from "./actors";
 
 const wood = 0x774022;
 const ink = 0x202337,
@@ -64,7 +64,7 @@ export function approach(k: Kit, t: Tour) {
   let count = 0;
   for (
     let i = 4;
-    i < p.length - 2;
+    !isMarker(focus.asset) && i < p.length - 2;
     i += Math.max(8, Math.round(p.length / 8))
   ) {
     const a = p[i],
@@ -89,18 +89,6 @@ export function approach(k: Kit, t: Tour) {
         const wide = tiny ? 6 : 10;
         rod(ink, 0, 0.13, 0, wide, 0.48);
         rod(base, 0, 1.1, 0, wide * 0.93, 1.86);
-        for (let j = 0; j < 2; j++)
-          ring(
-            j === 1 ? d : b,
-            0,
-            0.76 + j * 1.13,
-            0,
-            wide * 0.98,
-            wide,
-            true,
-            true,
-            true,
-          );
         const moving = k.group(0, 2 + size * 1.8, 0, -0.43, model, size);
         k.animate((time) => {
           moving.rotation.y = -0.55 + wave(time, focus.period) * 0.45;
@@ -210,9 +198,6 @@ export function approach(k: Kit, t: Tour) {
             }
             ball(white, s * 2, 2.54, 0, 2.7, 1.32, 2.7);
             ball(0xe32447, s * 2, 3.22, 0, 1.08);
-          } else if (w === "park") {
-            for (let j = 0; j < 4; j++)
-              ring(j % 2 ? b : d, s * 3, 4, j * 4, 8, 8);
           } else if (w === "fields") {
             box(wood, s * 2, 0.94, 0, 4, 1.86, 4);
             for (let j = 0; j < 3; j++)

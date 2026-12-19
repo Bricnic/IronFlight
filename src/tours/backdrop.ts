@@ -11,9 +11,9 @@ const sides = [-1, 1],
   pi = Math.PI;
 type Model = () => void;
 
-/** Scenery lives outside the contact envelope. Interactable objects have a lit footprint. */
+/** Scenery lives outside the contact envelope. */
 export function backdrop(k: Kit, e: Encounter, f: Theme, model: Model) {
-  const { box, rod, ball, light, ring } = k;
+  const { box, rod, ball, light } = k;
   const [c, b, d] = f.palette;
   const w = f.landscape;
   const at = (x: number, y: number, z: number, size = 1) =>
@@ -239,64 +239,17 @@ export function backdrop(k: Kit, e: Encounter, f: Theme, model: Model) {
       }
       break;
     }
-    case "trail":
-    case "music":
-    case "delivery":
-    case "chase":
-    case "lanes":
-    case "landing":
-    case "mat":
-    case "seams":
-      for (let j = 0; j < 16; j++) {
-        const z = j * 2 - 22,
-          x = (j % 2 ? 1 : -1) * (5 + Math.sin(j * 0.2));
-        const n = at(x, 0.3, z, 0.28);
-        k.animate((t) => {
-          n.position.y =
-            0.2 +
-            Math.sin(t * 3 - j * 0.4) * 0.7 +
-            (e.motion === "high" ? j * 0.52 : 0);
-          n.scale.setScalar(0.16 + 0.13 * (1 + Math.sin(t * 5 - j * 0.55)));
-        });
-        if (scene === "lanes" || scene === "mat" || scene === "landing")
-          box(j % 2 ? b : c, x, -1.8, z, 2, 0.08, 1.34);
-      }
-      break;
     case "bridge":
-    case "climb":
-    case "launch":
-    case "bank":
-    case "bypass":
-    case "break":
-      for (let j = 0; j < 9; j++) {
-        const z = -19 + j * 2;
-        for (const s of sides)
-          k.part(
-            "slab",
-            j % 2 ? d : white,
-            e.side * 6 + s * 0.75,
-            -1.79,
-            z,
-            1.8,
-            0.06,
-            0.43,
-            0,
-            s * 0.48,
-            0,
-            "lit",
-          );
-      }
-      if (scene === "bridge")
-        for (let i = 0; i < 5; i++)
-          box(
-            w === "party" ? 0x623527 : c,
-            -e.side * (i - 1),
-            -1.84,
-            0,
-            1,
-            0.12,
-            12,
-          );
+      for (let i = 0; i < 5; i++)
+        box(
+          w === "party" ? 0x623527 : c,
+          -e.side * (i - 1),
+          -1.84,
+          0,
+          1,
+          0.12,
+          12,
+        );
       break;
   }
 }

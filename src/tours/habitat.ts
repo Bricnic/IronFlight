@@ -344,19 +344,6 @@ export function habitat(
                 );
                 ball(w === "gorge" ? white : gold, s * 9, -6, j, 2, 2, 2, true);
               }
-          } else if (w === "ocean" || w === "reef") {
-            for (let j = 0; j < 4; j++)
-              ring(
-                w === "reef" ? 0x96e6f0 : white,
-                s * 4,
-                r * 0.2 + 0.1,
-                j * 3,
-                2 + j,
-                2 + j,
-                true,
-                true,
-                true,
-              );
           }
         },
         140,

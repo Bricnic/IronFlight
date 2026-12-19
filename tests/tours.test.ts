@@ -1,6 +1,8 @@
 import { it, expect } from "vitest";
 import { Tour, movement, offset } from "../src/tours/tour";
 import { alternateLane } from "../src/tours/routes";
+import { isMarker } from "../src/tours/actors";
+import { isRisk } from "../src/tours/tour";
 import catalog from "../src/tours/catalog.json";
 import { officialTracks } from "../src/official-levels";
 
@@ -17,12 +19,16 @@ it("keeps scripted passes on shipped tracks, separate from community edits", () 
       titles.add(tour.title);
       continue;
     }
-    expect(tour.events.length).toBeGreaterThanOrEqual(3);
+    // Frosting Flights retains its tunnel after the two floating candles
+    // became real race gifts.
+    expect(tour.events.length).toBeGreaterThanOrEqual(id === "custom:sweet-celebrations-dream" ? 1 : 3);
+    expect(tour.events.some(e => e.asset === "candle"), id).toBe(false);
     expect(
       tour.events.some((e) => e.scene),
       id,
     ).toBe(true);
     for (const e of tour.events) {
+      if (isRisk(e.motion)) expect(isMarker(e.asset), id+" "+e.asset).toBe(false);
       expect(
         [
           e.pose.x,
@@ -123,7 +129,7 @@ function driveThrough(tour: Tour, i: number, time: number, dx = 0) {
     time,
   );
 }
-it("ties safe openings to moving gift rows", () => {
+it("ties safe openings to moving crate rows", () => {
   const t = story("custom:birthday-table-loop");
   driveThrough(t, 0, 0.6);
   expect(t.events[0].success).toBe(true);

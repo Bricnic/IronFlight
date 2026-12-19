@@ -407,7 +407,7 @@ export class Tour {
             ? "JUMP"
             : e.motion === "high"
               ? "FLY HIGH"
-              : "COLLECT";
+              : "";
     }
     return tip;
   }

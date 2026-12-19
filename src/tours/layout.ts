@@ -153,7 +153,6 @@ function trimRoad(k: Kit, r: CustomSolid, t: Tour, roads: CustomSolid[]) {
             if (w === "ocean") {
               k.rod(0x693c24, x + s * 0.5, -2, 0, 0.79, 6.5);
               k.rod(0xffda87, x + s * 0.5, 0.65, 0, 0.84, 0.2);
-              k.ring(0xb2ffff, x + s * 0.5, -0.02, 0, 2, 2, true, true, true);
             }
             if (w === "fields" || w === "desert" || w === "west") {
               for (let h = 0; h < 2; h++)

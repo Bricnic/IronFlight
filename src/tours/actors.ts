@@ -16,17 +16,29 @@ const gold = 0xffc24d,
   iron = 0x273043,
   wood = 0x944525,
   pi = Math.PI;
+// Some route anchors used to double as floating markers or dummy pickups.
+const markerAssets = new Set([
+  "ring",
+  "loop",
+  "hoop",
+  "arrow",
+  "star",
+  "gold",
+  "note",
+  "gift",
+  "chest",
+  "candle",
+]);
+export function isMarker(asset: string) {
+  return markerAssets.has(asset);
+}
+
 export function prop(k: Kit, a: string, c: number, b: number, d: number) {
+  if (isMarker(a)) return;
   const is = (words: string) => words.split(" ").includes(a);
   const { ball, box, light, rod, ring } = k;
   const both = [-1, 1];
-  if (a === "candle") {
-    rod(0xff6388, 0, -0.45, 0, 2.25, 4.45);
-    for (let j = 0; j < 4; j++) rod(ivory, 0, -2 + j * 1.02, 0, 2.31, 0.46);
-    rod(iron, 0, 2.05, 0, 0.14, 0.77);
-    ball(gold, 0, 2.78, 0, 0.88, 1.5, 0.88, true);
-    ball(ivory, 0, 2.52, -0.27, 0.57, 0.84, 0.51, true);
-  } else if (is("cloud clam paw boot blanket bale toast slice")) {
+  if (is("cloud clam paw boot blanket bale toast slice")) {
     if (a === "cloud" || a === "paw") {
       for (let i = 0; i < 5; i++)
         ball(
@@ -105,7 +117,7 @@ export function prop(k: Kit, a: string, c: number, b: number, d: number) {
             1.09,
             2.6,
           );
-  } else if (is("barn stall coral chest mirror rack")) {
+  } else if (is("barn stall coral mirror rack")) {
     if (a === "coral")
       for (let i = -3; i <= 3; i++) {
         rod(i % 2 ? red : b, i * 0.69, 0, 0, 0.46, 3 + (i % 2), i * -0.17);
@@ -114,12 +126,8 @@ export function prop(k: Kit, a: string, c: number, b: number, d: number) {
     else {
       box(a === "mirror" ? 0xa5ecff : wood, 0, 0, 0, 5, 3, 2);
       for (const s of both) box(gold, s * 2, 0, 0, 0.33, 3.19, 2.21);
-      if (a === "chest") {
-        ball(wood, 0, 1.42, 0, 5.1, 1.66, 2.15);
-        box(gold, 0, 0.46, -1.16, 1, 0.84, 0.32);
-      } else
-        for (let j = 0; j < 7; j++)
-          box(j % 2 ? ivory : red, j * 0.8 - 2.4, 1.86, 0, 0.78, 0.44, 3.5);
+      for (let j = 0; j < 7; j++)
+        box(j % 2 ? ivory : red, j * 0.8 - 2.4, 1.86, 0, 0.78, 0.44, 3.5);
     }
   } else if (is("gear key wheel mill hand flower")) {
     if (a === "wheel") wheel(k, 3.7, c);
@@ -146,10 +154,10 @@ export function prop(k: Kit, a: string, c: number, b: number, d: number) {
     }
   } else if (
     is(
-      "candle lamp torch bell light buoy barrel drum core furnace silo vent spring piston screw",
+      "lamp torch bell light buoy barrel drum core furnace silo vent spring piston screw",
     )
   ) {
-    const tall = a === "candle" || a === "silo",
+    const tall = a === "silo",
       r = tall ? 1.15 : 2;
     rod(a === "torch" ? wood : c, 0, 0, 0, r, tall ? 6 : 3.2);
     for (const y of [-1.5, -1, 1, 1.5]) rod(gold, 0, y, 0, r + 0.19, 0.19);
@@ -270,16 +278,38 @@ export function prop(k: Kit, a: string, c: number, b: number, d: number) {
           0.52,
           0.54,
         );
-  } else if (
-    is(
-      "web window airlock arch tube hoop loop ring face dial sun planet wheel rainbow",
-    )
-  ) {
-    for (let i = 0; i < 3; i++) ring([b, d, gold][i], 0, 0, 0, 7 + i * 0.67);
-    if (a === "web" || a === "face" || a === "dial")
-      for (let j = 0; j < 8; j++)
-        box(ivory, 0, 0, 0, 7, 0.07, 0.16, (j * pi) / 8);
-    if (a === "sun" || a === "planet") ball(gold, 0, 0, 0, 3.3, 3.3, 3.3, true);
+  } else if (is("window airlock arch tube rainbow")) {
+    // The obstacle itself has a visible frame, with no bullseye around it.
+    for (const s of both) {
+      box(c, s * 3.3, 0, 0, 0.6, 7.2, 0.92);
+      box(c, 0, s * 3.3, 0, 6, 0.6, 0.92);
+    }
+    if (a === "airlock") {
+      for (let j = -3; j <= 3; j++)
+        box(j % 2 ? iron : b, 0, j * 0.86, 0, 6, 0.84, 0.7);
+    } else if (a === "window") {
+      box(b, 0, 0, 0, 0.25, 6, 0.5);
+      box(b, 0, 0, 0, 6, 0.25, 0.5);
+    }
+  } else if (a === "web") {
+    for (let j = 0; j < 8; j++) {
+      const angle = (j * pi) / 4;
+      if (j < 4) box(ivory, 0, 0, 0, 7, 0.09, 0.14, angle);
+      const mid = angle + pi / 8;
+      for (const r of [1.2, 2.1, 3])
+        box(
+          ivory,
+          r * Math.cos(mid),
+          r * Math.sin(mid),
+          0,
+          r * 0.84,
+          0.07,
+          0.12,
+          mid + pi / 2,
+        );
+    }
+  } else if (is("sun planet face dial")) {
+    ball(a === "sun" ? gold : b, 0, 0, 0, 5.8, 5.8, 5.8, a === "sun");
   } else if (
     is(
       "bolt plume fire flame steam ember spray wake swarm pour wind spark vortex bubble wave lava foam glitch",
@@ -375,18 +405,18 @@ export function prop(k: Kit, a: string, c: number, b: number, d: number) {
         : d;
     if (liquid || a === "lily" || a === "plate") {
       ball(col, 0, -0.1, 0, 6, 0.45, 6);
-      ring(b, 0, 0.13, 0, 5.7, 5.7, true, true, true);
     } else {
       box(col, 0, 0, 0, 5.6, 0.51, 4.25);
       for (const x of both) light(ivory, x * 2.6, 0.28, 0, 0.19, 0.16, 4.33);
     }
   } else if (
     is(
-      "beam slab hammer axe rail clip pin spoon hand door guard rope sign magnet mail crane flag arrow stripe domino keys",
+      "beam slab hammer axe rail clip pin spoon hand door guard rope sign magnet mail crane flag stripe domino keys",
     )
   ) {
-    if (is("arrow stripe flag")) {
-      for (const s of both) light(gold, s * 1.2, 0, 0, 3, 0.52, 0.52, s * 0.5);
+    if (is("stripe flag")) {
+      box(wood, -1, 0, 0, 0.15, 4, 0.15);
+      box(c, 0, 1.25, 0, 2, 1.5, 0.08);
     } else if (a === "domino") {
       box(iron, 0, 0, 0, 3, 6, 1);
       for (const s of both)
@@ -418,13 +448,14 @@ export function prop(k: Kit, a: string, c: number, b: number, d: number) {
       0,
       rock ? "mine_rock" : "",
     );
-    if (!rock) ring(ivory, 0, 0, 0, 4, 4, true, false);
     if (is("pop balloon")) rod(ivory, 0, -2.3, 0, 0.22, 3.55);
     if (is("tomato apple")) rod(0x67b342, 0, 2, 0, 0.26, 0.84);
-  } else if (is("star note eyes gold comb")) {
-    for (let j = 0; j < 5; j++)
-      k.part("gem", gold, 0, 0, 0, 1.49, 4, 1, 0, 0, (j * pi) / 5, "lit");
-    if (a === "note") rod(iron, 1.2, 1.46, 0, 0.34, 3);
+  } else if (a === "eyes") {
+    for (const s of both) {
+      ball(ivory, s * 1.28, 0, 0, 2.5, 3.1, 2.1);
+      ball(iron, s * 1.12, 0, -0.88, 1.2, 1.7, 0.6);
+      ball(ivory, s * 1.12 - 0.17, 0.4, -1.15, 0.34);
+    }
   } else if (is("cake ice tower tomb silo pyramid")) {
     for (let i = 0; i < 4; i++)
       box(i % 2 ? ivory : b, 0, i - 1.5, 0, 5 - i, 1, 5 - i);
@@ -432,8 +463,6 @@ export function prop(k: Kit, a: string, c: number, b: number, d: number) {
     k.part("block", a === "bar" ? wood : c, 0, 0, 0, 4.62, 3.1, 3.16);
     for (const side of both) box(b, side * 1.35, 0, 0, 0.37, 3.21, 3.3);
     box(gold, 0, 0, 0, 4.76, 0.26, 3.25);
-    if (is("gift brick"))
-      for (const side of both) ring(b, side * 0.6, 1.8, 0, 1.58, 0.98);
     if (is("rack chip bit"))
       for (let j = -2; j <= 2; j++)
         light(d, 0, 0.54 * j, -1.69, 3.7, 0.21, 0.17);
@@ -467,7 +496,7 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
     return;
   }
   const parade = e.motion === "parade";
-  const col = hazard && !parade ? 0xff6037 : 0x49ffd7;
+  const col = parade ? 0x49ffd7 : 0xff6037;
   k.at(
     e.pose,
     () => {
@@ -491,7 +520,6 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
                 k.light(0xeaebff, 0.24, 0.06, 1.65, 0.79, 0.14, 0.15);
               });
             }
-            k.ring(0x72a8ff, 0, 0.07, 0, 6.1, 6.1, true);
             return;
           }
           k.ball(0xff6314, 0, 0, 0, 6, 0.13, 4.5, true);
@@ -564,28 +592,6 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
           jam.visible = !!e.inactive;
         });
       }
-      const warning = k.group(0, 0, 0, 0, () => {
-        k.ring(col, 0, 0.1, 0, e.motion === "press" ? 9 : 6.4, 4, true);
-        k.ball(0x282338, 0, 0.04, 0, 4.6, 0.06, 3);
-        for (let j = 1; j <= 4; j++)
-          for (const s of [-1, 1])
-            k.part(
-              "slab",
-              col,
-              s * 0.83,
-              0.13,
-              -4 - j * 2,
-              1.95,
-              0.07,
-              0.27,
-              0,
-              s * 0.54,
-              0,
-              "lit",
-            );
-        for (const side of [-1, 1])
-          k.light(col, side * 2.81, 0.33, 0, 0.35, 0.35, 4);
-      });
       const sparks = Array.from({ length: 14 }, (_, j) =>
         k.group(0, 0, 0, 0, () =>
           k.part(
@@ -613,8 +619,6 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
           moving.visible = age >= -1.58 && age < 1.25;
           if (age >= 0) moving.position.y -= age * 0.5;
         }
-        if (e.scene === "bridge" && e.asset === "candle")
-          moving.rotation.z = Math.min(1.57, Math.max(0, 1.5 - y * 0.22));
         if (e.motion === "pendulum") moving.rotation.z = x * 0.085;
         if (
           [
@@ -635,12 +639,7 @@ export function stage(k: Kit, e: Encounter, f: Theme) {
           moving.rotation.z = t * 1.4;
         if (["race", "chase"].includes(e.motion))
           moving.rotation.y = Math.sin(t) * 0.21;
-        if (!hazard && !["race", "jump", "launch"].includes(e.motion))
-          moving.position.y += 0.22 * Math.sin(t * 3);
-        warning.position.set(x, -1.81, e.motion === "race" ? 0 : z);
-        warning.scale.setScalar(0.94 + Math.sin(t * 8) * 0.06);
         const paused = (e.pausedUntil ?? 0) > t;
-        warning.visible = dt < 0 && !e.inactive && !paused;
         moving.scale.setScalar(
           e.inactive || paused
             ? 0.0001
