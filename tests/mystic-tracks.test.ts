@@ -98,7 +98,11 @@ for (const spec of TRACKS) {
     expect(cats, `${spec.file} caterpillars`).toHaveLength(spec.caterpillars);
     expect(moths, `${spec.file} moths`).toHaveLength(spec.moths);
     for (const c of [...cats, ...moths]) {
-      expect(c.y ?? 0, `${c.id} deck height`).toBe(0);
+      if(c.id === "cave-caterpillar-70"){
+        const roof=level.solids.find(s=>s.id==="la-tun1-roof")!;
+        expect(c.y).toBeGreaterThan(roof.y+roof.h/2);
+        expect(c.y).toBeLessThan(roof.y+roof.h/2+2);
+      } else expect(c.y ?? 0, `${c.id} deck height`).toBe(0);
       expect(distToPath(c.x, c.z, path), `${c.id} near the road`).toBeLessThanOrEqual(40);
     }
     // Wired into the official lineup with a real thumbnail.
