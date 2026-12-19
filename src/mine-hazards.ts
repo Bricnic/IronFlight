@@ -44,7 +44,12 @@ export class MineHazards {
         ].includes(p.kind),
       ) ?? [];
   }
-  private knock(s: Simulation, p: CustomPrefab, strength: number) {
+  private knock(
+    s: Simulation,
+    p: CustomPrefab,
+    strength: number,
+    verticalRatio = 0.23,
+  ) {
     const yaw = p.yaw ?? 0,
       pos = s.body.translation(),
       sign =
@@ -54,7 +59,7 @@ export class MineHazards {
     s.body.applyImpulse(
       new Vector3(
         Math.cos(yaw) * sign,
-        0.23,
+        verticalRatio,
         -Math.sin(yaw) * sign,
       ).multiplyScalar(strength * s.body.mass()),
       true,
@@ -180,15 +185,21 @@ export class MineHazards {
         const hit = b.source.enableHitbox !== false && touches(head, car, true);
         const hurt = b.source.enableHurtbox !== false && touches(head, car);
         if (hit || hurt) {
-          if (hurt) s.applyHazardDamage("millipede", 0.33, "random");
           if (hit) {
             const q = s.body.rotation();
             const carYaw = Math.atan2(
               2 * (q.x * q.z + q.w * q.y),
               1 - 2 * (q.x * q.x + q.y * q.y),
             );
-            this.knock(s, { ...b.source, x: v.x, z: v.z, yaw: carYaw }, 12);
+            this.knock(
+              s,
+              { ...b.source, x: v.x, z: v.z, yaw: carYaw },
+              14.4,
+              0,
+            );
+            this.launch(s, 1, false);
           }
+          if (hurt) s.applyHazardDamage("millipede", 0.33, { random: 2 });
           b.coast = 0;
         } else if (b.age >= 4) b.dig = 0;
       } else {

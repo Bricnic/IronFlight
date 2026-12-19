@@ -1824,7 +1824,11 @@ export class Simulation {
     return this.remainingHealth() / this.partDefs.reduce((sum, p) => sum + p.hp, 0);
   }
   /** Parts shed by a machine count toward its damage budget. */
-  applyHazardDamage(source: string, fraction: number, detach: number | "prepare" | "random" = 0) {
+  applyHazardDamage(
+    source: string,
+    fraction: number,
+    detach: number | "prepare" | { random: number } = 0,
+  ) {
     const capacity = this.partDefs.reduce((sum, part) => sum + part.hp, 0);
     const budget = fraction * capacity;
     const target = Math.max(0, this.remainingHealth() - budget);
@@ -1832,17 +1836,20 @@ export class Simulation {
       const parts = [...this.parts.entries()]
         .filter(([id, part]) => !id.startsWith("chassis") && part.health > 0)
         .sort(([a, ap], [b, bp]) => Number(a.startsWith("wheel")) - Number(b.startsWith("wheel")) || ap.health - bp.health);
-      if (detach === "random") {
-        const loose = this.breakRandomPart(source + "-part");
-        if (loose) {
+      if (typeof detach === "object") {
+        // Each draw uses the remaining attached parts. Never spend additional
+        // draws on the chassis if a previous hit stripped the car.
+        const count = Math.min(parts.length, detach.random);
+        for (let i = 0; i < count; i++) {
+          const loose = this.breakRandomPart(source + "-part");
+          if (!loose) break;
           // Separate the panel from the car immediately, even on a head-on strike.
           const outward = new Vector3().copy(loose.translation()).sub(this.body.translation());
           outward.y = Math.max(1, outward.y);
           loose.applyImpulse(outward.normalize().multiplyScalar(10 * loose.mass()), true);
-          loose.setAngvel({ x: 4, y: 2, z: -5 }, true);
+          loose.setAngvel({ x: 4, y: 2, z: i % 2 ? 5 : -5 }, true);
         }
-      }
-      else if (detach === "prepare") {
+      } else if (detach === "prepare") {
         // If the next part costs more than one pulse, weaken it with this pulse.
         const next = parts[0];
         if (next && next[1].health > budget)

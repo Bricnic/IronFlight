@@ -47,7 +47,7 @@ To add one, place a `magic-portal-exit` on the road, give it a unique **Name** a
 
 ## Hazards and pursuit
 
-TNT launches the car three vehicle heights and still removes two parts and half its health. Nitro launches the wreck six vehicle heights. Heights use intact vehicle part bounds and the current gravity. Tall chambers allow the debris to clear the vaults. A millipede breach throws six rocks into the lane. A strike knocks a random part clear.
+TNT launches the car three vehicle heights and still removes two parts and half its health. Nitro launches the wreck six vehicle heights. Heights use intact vehicle part bounds and the current gravity. Tall chambers allow the debris to clear the vaults. A millipede breach throws six rocks into the lane. A strike removes 33% integrity, flings two random attached pieces clear and launches the car sideways about one vehicle height into the air.
 
 Below 40 mph of forward progress the centipede closes at 10 mph. Accelerating can reopen the gap to 26 units. The last gallery guides the truck to the Sunstone even at full opposite strafe. A pickup across the width of the lane covers late approaches. After the beam cinematic, drive freely to the finish.
 

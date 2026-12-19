@@ -23,7 +23,7 @@ it.each([
   ["nitro-barrel", 1, 0],
   ["mine-rubble", 0.05, 0],
   ["warning-sign", 0, 0],
-  ["millipede-wall", 0.33, 1],
+  ["millipede-wall", 0.33, 2],
 ] as const)("resolves %s once", (kind, loss, count) => {
   const s = scenario(kind);
   expect(s.snapshot().integrity).toBeCloseTo(1 - loss, 4);
@@ -36,13 +36,51 @@ it.each([
   s.step();
   expect(s.snapshot().integrity).toBeCloseTo(1 - loss, 4);
 });
-it("tears a physical part off the car and flings it clear on a millipede strike", () => {
+it("tears off two distinct random parts once per millipede strike", () => {
   const s = scenario("millipede-wall");
-  const loose = [...s.parts.values()].filter((p) => p.body);
-  expect(loose).toHaveLength(1);
-  expect(loose[0].health).toBe(0);
-  expect(loose[0].body!.linvel().y).toBeGreaterThan(2);
+  const loose = [...s.parts.entries()].filter(([, p]) => p.body);
+  expect(loose).toHaveLength(2);
+  for (const [, part] of loose) {
+    expect(part.health).toBe(0);
+    expect(part.body!.linvel().y).toBeGreaterThan(2);
+  }
+  expect(s.integrity).toBeCloseTo(0.67, 4);
   s.run(0.25);
+  const hits = s.damageEvents.filter((e) => e.source === "millipede-part");
+  expect(hits.map((e) => e.part).sort()).toEqual(
+    loose.map(([id]) => id).sort(),
+  );
+  s.dispose();
+});
+it("knocks the truck sideways and launches it about one vehicle height", () => {
+  const s = scenario("millipede-wall");
+  const start = s.body.translation().y;
+  expect(Math.abs(s.body.linvel().x)).toBeCloseTo(14.4, 1);
+  let peak = start;
+  for (let i = 0; i < 180; i++) {
+    s.step();
+    peak = Math.max(peak, s.body.translation().y);
+  }
+  expect((peak - start) / 3.81).toBeCloseTo(1, 1);
+  s.dispose();
+});
+it("respects separate hitbox and hurtbox switches on a millipede", () => {
+  const ghost = scenario("millipede-wall", { enableHitbox: false });
+  expect(ghost.integrity).toBeCloseTo(0.67, 4);
+  expect(ghost.body.linvel().y).toBeLessThan(1);
+  ghost.dispose();
+  const shove = scenario("millipede-wall", { enableHurtbox: false });
+  expect(shove.integrity).toBe(1);
+  expect(shove.body.linvel().y).toBeGreaterThan(9);
+  shove.dispose();
+});
+it("leaves the chassis alone if only one detachable part remains", () => {
+  const s = scenario("millipede-wall", { x: 40 });
+  for (const id of s.parts.keys())
+    if (!id.startsWith("chassis") && id !== "hood") s.damage(id, 10000);
+  s.applyHazardDamage("millipede", 0.33, { random: 2 });
+  expect(s.parts.get("hood")!.body).toBeDefined();
+  expect(s.status).toBe("driving");
   expect(
     s.damageEvents.filter((e) => e.source === "millipede-part"),
   ).toHaveLength(1);
