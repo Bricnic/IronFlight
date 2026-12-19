@@ -1573,7 +1573,9 @@ export class Simulation {
     }
     if (run?.tour?.tomb?.damage && run.status==="running" && !run.awaitingRespawn){
       if(run.tour.tomb.damage>=1)this.damage("chassis-front",10000);
-      else this.applyHazardDamage("tomb",run.tour.tomb.damage);
+      else if(run.tour.tomb.arrowDirection){
+        this.applyHazardDamage("tomb-arrow",.5,{random:3});
+      } else this.applyHazardDamage("tomb",run.tour.tomb.damage);
       run.tour.tomb.damage=0;
     }
     if (run?.tour?.trafficHit && run.status === "running" && !run.awaitingRespawn) {

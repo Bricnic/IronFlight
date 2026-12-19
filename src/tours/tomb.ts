@@ -20,6 +20,7 @@ export class Tomb {
   readonly mummies: Mummy[]=[];
   readonly traps: CustomSolid[]=[];
   private lastHit = new Map<string,number>();
+  arrowDirection = 0;
   damage = 0;
   constructor(solids:readonly CustomSolid[]) {
     for(const s of solids){
@@ -31,6 +32,7 @@ export class Tomb {
 
   step(p:Position,time:number,dt:number) {
     this.damage=0;
+    this.arrowDirection=0;
     for(const m of this.mummies){
       const home=m.home;
       if(m.wake===undefined) {
@@ -57,8 +59,9 @@ export class Tomb {
         ? shot.flying && Math.abs(p.z-s.z)<2.75 && Math.abs(p.x-shot.x)<4.5 && Math.abs(p.y-2)<2
         : Math.abs(p.x-s.x)<s.w/2+1 && Math.abs(p.z-s.z)<s.d/2+1 && p.y<spikeHeight(time)+.9;
       if(hit){
+        if(shot)this.arrowDirection=shot.direction;
         this.lastHit.set(s.id,time);
-        this.damage=Math.max(this.damage,arrows ? .10 : .18);
+        this.damage=Math.max(this.damage,arrows ? .50 : .18);
       }
     }
   }

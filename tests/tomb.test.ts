@@ -18,7 +18,7 @@ it.each(["custom:pyramid-panic","custom:curse-of-anubis"])("arms the trap corrid
   expect(arrowFlight(2.21,arrow).flying).toBe(false);
   expect(arrowFlight(2,arrow).x).toBeCloseTo(arrow.x);
   tomb.step({x:arrow.x,y:2,z:arrow.z},2,1/120);
-  expect(tomb.damage).toBe(.10);
+  expect(tomb.damage).toBe(.50);
   tomb.step({x:arrow.x,y:2,z:arrow.z},2.01,1/120);
   expect(tomb.damage).toBe(0);
   const spike=tomb.traps.find(s=>s.id.startsWith("spikes-"))!;
