@@ -147,7 +147,10 @@ export function poseSpider(
 ) {
   root.position.set(sp.pos.x, root.position.y, sp.pos.z);
   root.rotation.y = sp.yaw;
-  model.webAnchor.position.set(hx - sp.pos.x, 0, hz - sp.pos.z);
+  // Cancel the moving parent's transform, including the spider's changing yaw.
+  model.webAnchor.position.set(hx - sp.pos.x, 0, hz - sp.pos.z)
+    .applyQuaternion(root.quaternion.clone().invert()).divide(root.scale);
+  model.webAnchor.quaternion.copy(root.quaternion).invert();
   const hunting = sp.hunting;
   const freq = hunting ? 9 : 2.2;
   const amp = hunting ? 0.5 : 0.12;

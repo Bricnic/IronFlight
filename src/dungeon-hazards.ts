@@ -668,7 +668,7 @@ export const SPIDER = {
   /** Contact kill radius around the spider. */
   kill: 3.2,
   /** The hunt breaks off past the web plus this leash. */
-  leash: 8,
+  leash: 12,
 } as const;
 /** Giant caterpillar: crawls to random destinations within 100u of home;
  * touch poisons the truck. */

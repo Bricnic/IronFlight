@@ -2593,11 +2593,20 @@ export class DungeonPhysics {
         Math.abs(p.y - baseY) <= 5
       )
         sp.hunting = true;
-      else return;
+      else {
+        const home = Math.hypot(h.x-sp.pos.x,h.z-sp.pos.z);
+        if (home>0.01) {
+          sp.yaw = Math.atan2(h.x-sp.pos.x,h.z-sp.pos.z);
+          const step = Math.min(SPIDER.runSpeed*DT,home);
+          sp.pos.x += Math.sin(sp.yaw)*step;
+          sp.pos.z += Math.cos(sp.yaw)*step;
+        }
+        return;
+      }
     }
     // Give up past the leash; otherwise sprint at the truck.
     if (
-      carDist > SPIDER.webRadius + SPIDER.leash ||
+      Math.hypot(dx, dz) > SPIDER.webRadius + SPIDER.leash ||
       Math.abs(p.y - baseY) > 6
     ) {
       sp.hunting = false;
