@@ -1,3 +1,4 @@
+import { SceneryOverlay } from "./editor-scenery";
 import { LightPlacement } from "./editor-light-placement";
 import { PrefabStroke, tilePitch } from "./editor-paint";
 import { hurtSize } from "./contacts";
@@ -351,6 +352,8 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   const target = new T.Vector3(0, 0, 0);
   const placement = new LightPlacement(store,camera,renderer.domElement,key=>modelCache.get(key));
   scene.add(placement.marker);
+  const scenery = new SceneryOverlay();
+  scene.add(scenery);
   const draw = () => {
     placement.prepare();
     grid.position.set(snapCoordinate(target.x, store.grid.spacing), store.grid.y ? snapCoordinate(target.y, store.grid.spacing) : 0, snapCoordinate(target.z, store.grid.spacing));
@@ -542,6 +545,10 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
     const { stack, ndc } = pickAt(e.clientX, e.clientY);
     let selection: EditorSelection = stack[0]?.selection ?? null;
     if (store.tool === "select" && e.button === 0) {
+      if (!e.shiftKey && scenery.pick(raycaster, stack[0]?.hit.distance ?? Infinity)) {
+        cycle.reset();
+        return false;
+      }
       const picks = stack.map((entry) => entry.selection);
       const context = `${camera.matrixWorld.elements.join(",")}|${camera.projectionMatrix.elements.join(",")}|${store.preview}|${JSON.stringify(store.level)}`;
       const current = cycle.current(ndc.x, ndc.y, picks, context);
@@ -920,6 +927,15 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   let settleTimer: ReturnType<typeof setTimeout> | null = null;
   return {
     dom: renderer.domElement,
+    scenery,
+    showScenery(prop?: import("./tours/kit").SceneryProp, frame = false) {
+      scenery.visible = !!prop;
+      if (prop) {
+        const bounds = scenery.select(prop);
+        if (frame && !bounds.isEmpty()) orbit.frameBounds(bounds);
+      }
+      draw();
+    },
     render(level: CustomLevel, selection: EditorSelection, preview = false) {
       const clip = store.clipPreview();
       if (clip) { level = { ...level, solids: clip.solids }; preview = true; }
@@ -1384,6 +1400,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
     },
     resize,
     dispose() {
+      scenery.dispose();
       placement.dispose();
       skyEnvironment?.texture.dispose();
       environment.dispose();

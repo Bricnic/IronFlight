@@ -22,6 +22,7 @@ import {
   customTrackIds,
   toTrack,
   validateCustomLevel,
+  type CollisionMode,
   type CustomCheckpoint,
   type CustomLevel,
   type SolidKind,
@@ -907,6 +908,62 @@ export function createLevelEditor(
     });
     props.append(details); return details;
   }
+  let sceneryId = "";
+  function sceneryPanel(level: CustomLevel) {
+    const overlay = viewport.scenery;
+    const official = officialFileTracks.find(t => t.custom?.sourcePath === level.sourcePath);
+    if (!official) {
+      if (overlay.visible) viewport.showScenery();
+      return;
+    }
+    const panel = settingsPanel("Scenery collisions", "editor-scenery");
+    function sync() {
+      if (!panel.isConnected) return;
+      if (!panel.open) {
+        if (overlay.visible) viewport.showScenery();
+        return;
+      }
+      if (panel.childElementCount > 1) {
+        viewport.showScenery(overlay.props.find(p=>p.id===sceneryId));
+        return;
+      }
+      overlay.load({...toTrack(level),sourceFile:official!.sourceFile});
+      if (!overlay.props.length) {
+        panel.append(el("p", {}, "This level has no generated scenery."));
+        viewport.showScenery();
+        return;
+      }
+      const list = el("select", {"aria-label":"Scenery object", "data-prop":"scenery"});
+      for (const p of overlay.props) {
+        const {x,z}=p.pose;
+        list.append(el("option", {value:p.id}, `${p.label} (${Math.round(x)}, ${Math.round(z)})`));
+      }
+      const row = el("label", {class:"prop-row"}, "Collision ");
+      const mode = el("select", {"data-prop":"collisionMode"});
+      for (const [value,label] of [["solid","Solid"], ["destructible","Destructible"], ["intangible","Intangible"]])
+        mode.append(el("option",{value},label));
+      const reset = el("button",{type:"button"},"Reset to default");
+      const frame = el("button",{type:"button"},"Frame object");
+      function show(id:string, focus=false) {
+        const p=overlay.props.find(p=>p.id===id) ?? overlay.props[0];
+        sceneryId=list.value=p.id;
+        mode.value=level.sceneryCollisions?.[p.id] ?? p.defaultMode;
+        reset.disabled=!level.sceneryCollisions?.[p.id];
+        viewport.showScenery(p,focus);
+      }
+      overlay.onPick = p => show(p.id);
+      list.addEventListener("change",()=>show(list.value,true));
+      mode.addEventListener("change",()=>store.setSceneryCollision(list.value,mode.value as CollisionMode));
+      reset.addEventListener("click",()=>store.setSceneryCollision(list.value));
+      frame.addEventListener("click",()=>show(list.value,true));
+      row.append(mode);
+      list.style.width="100%";
+      panel.append(el("p",{},"Pick a model in the viewport or select it by name and position."),list,row,frame,reset);
+      show(sceneryId);
+    }
+    panel.addEventListener("toggle",sync);
+    sync();
+  }
   function refreshProps() {
     const openAdvanced = props.querySelector("details.advanced[open]")?.getAttribute("data-object");
     props.innerHTML = "";
@@ -965,6 +1022,7 @@ export function createLevelEditor(
       input.addEventListener("change", () => store.updateLevel({ [key]: input.checked }));
       row.append(input); levelProps.append(row);
     }
+    sceneryPanel(level);
     const worldProps = settingsPanel("World grid", "editor-world-settings");
     const spacingRow = el("label", { class: "prop-row" }, "Spacing ");
     const spacing = el("input", { id: "editor-grid-spacing", type: "number", min: "0.01", step: "any", value: String(store.grid.spacing) }) as HTMLInputElement;

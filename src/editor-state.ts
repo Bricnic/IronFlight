@@ -730,6 +730,16 @@ export class EditorStore {
     if (name && name.length > 80) throw new Error("Object names must be at most 80 characters");
     if (current.item.name !== name) this.updateSelected({ name });
   }
+  setSceneryCollision(id: string, mode?: import("./custom-level").CollisionMode) {
+    if (this.level.sceneryCollisions?.[id] === mode) return;
+    this.pushHistory();
+    const overrides = { ...this.level.sceneryCollisions };
+    if (mode) overrides[id] = mode;
+    else delete overrides[id];
+    if (Object.keys(overrides).length) this.level.sceneryCollisions = overrides;
+    else delete this.level.sceneryCollisions;
+    this.emit();
+  }
   updateLevel(
     patch: Partial<
       Pick<CustomLevel, "mode" | "limit" | "fallY" | "underground" | "forceNight" | "previewGameLighting"> & {
