@@ -2,6 +2,7 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeStaticChildren } from "./merge-meshes";
 import { pbr } from "./materials";
+import { oreCrystals } from "./ore-cluster";
 
 const pi = Math.PI;
 const paint = (color: number, metalness = 0.18, emissiveIntensity = 0) =>
@@ -250,9 +251,7 @@ export function mineModel(
         color.flatShading = true;
         color.emissiveIntensity *= 0.61;
       }
-      for (let i = 0; i < 12; i++) {
-        const a = i * 2.4,
-          h = 1.4 + 4.9 * (1 - i / 12);
+      for (const [i, { base, rotation, height: h }] of oreCrystals.entries()) {
         const geo = new T.LatheGeometry(
           [
             new T.Vector2(0.36, 0),
@@ -263,14 +262,8 @@ export function mineModel(
           6,
         );
         geo.computeVertexNormals();
-        const m = mesh(
-          geo,
-          colors[i % 4],
-          Math.cos(a) * 1.25,
-          0.16,
-          Math.sin(a) * 1.25,
-        );
-        m.rotation.set(Math.sin(a) * 0.47, a * 0.04, -Math.cos(a) * 0.47);
+        const m = mesh(geo, colors[i % 4], base.x, base.y, base.z);
+        m.rotation.copy(rotation);
       }
     }
     if (kind === "mole-hole") {

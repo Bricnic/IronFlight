@@ -1,4 +1,6 @@
-import { Vector3 } from "three";
+import R from "@dimforge/rapier3d-compat";
+import { Euler, Quaternion, Vector3 } from "three";
+import { oreHull } from "./ore-cluster";
 import { DT } from "./clock";
 import type { Simulation } from "./simulation";
 import { type CustomPrefab, type CustomLevel } from "./custom-level";
@@ -31,7 +33,20 @@ export class MineHazards {
   bursts: Burst[] = [];
   private next = new Map<string, number>();
   private hazards: CustomPrefab[];
-  constructor(private level?: CustomLevel) {
+  constructor(world: R.World, private level?: CustomLevel) {
+    for (const p of level?.prefabs ?? []) {
+      if (p.kind !== "ore-cluster" || p.enableHitbox === false) continue;
+      const rotation = new Quaternion().setFromEuler(
+        new Euler(p.angle ?? 0, p.yaw ?? 0, p.roll ?? 0, "YXZ"),
+      );
+      // Inverted clusters hang from the vault and stay decorative.
+      if (new Vector3(0, 1, 0).applyQuaternion(rotation).y <= 0) continue;
+      const scale = (p.scale ?? 1) * (p.resizeScale ?? 1);
+      const hull = R.ColliderDesc.convexHull(oreHull.map((v) => v * scale))!;
+      world.createCollider(
+        hull.setTranslation(p.x, p.y ?? 0, p.z).setRotation(rotation),
+      );
+    }
     this.hazards =
       level?.prefabs.filter((p) =>
         [

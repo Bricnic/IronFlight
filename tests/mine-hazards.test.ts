@@ -1,3 +1,4 @@
+import { Euler, Vector3 } from "three";
 import { beforeAll, it, expect } from "vitest";
 import {
   blankLevel,
@@ -18,6 +19,59 @@ function scenario(kind: string, patch: Partial<CustomPrefab> = {}) {
   s.step();
   return s;
 }
+it("blocks a moving truck at floor crystals without a scripted hazard hit", () => {
+  const s = scenario("ore-cluster", { z: -24, yaw: 0.6 });
+  try {
+    s.run(1.5, { throttle: 1 });
+    expect(s.body.translation().z).toBeGreaterThan(-33);
+    expect(s.body.translation().z).toBeLessThan(-25);
+    expect(s.damageEvents.some((e) => e.source === "collision")).toBe(true);
+    expect(s.mines.broken.size).toBe(0);
+  } finally {
+    s.dispose();
+  }
+});
+it("fits rotated, resized ore around the base and tips", () => {
+  const p = {
+    x: 12,
+    y: 4,
+    z: 3,
+    yaw: 1.2,
+    angle: 0.12,
+    roll: -0.1,
+    scale: 1.5,
+    resizeScale: 2,
+  };
+  const s = scenario("ore-cluster", p);
+  try {
+    const inside = (x: number, y: number, z: number) => {
+      const point = new Vector3(x, y, z)
+        .multiplyScalar(3)
+        .applyEuler(new Euler(p.angle, p.yaw, p.roll, "YXZ"))
+        .add(p);
+      return point.distanceTo(s.world.projectPoint(point, true)!.point) < 0.01;
+    };
+    expect(inside(0, 0.1, 0)).toBe(true);
+    expect(inside(3.85, 5.5, 0)).toBe(true);
+    expect(inside(-3.85, 5.5, 0)).toBe(false);
+    expect(inside(3, 0.1, 0)).toBe(false);
+  } finally {
+    s.dispose();
+  }
+});
+it.each([{ enableHitbox: false }, { angle: Math.PI, y: 5 }])(
+  "leaves decorative ore passable with %o",
+  (patch) => {
+    const s = scenario("ore-cluster", { z: -24, ...patch });
+    try {
+      s.run(1.5, { throttle: 1 });
+      expect(s.body.translation().z).toBeGreaterThan(-20);
+      expect(s.integrity).toBe(1);
+    } finally {
+      s.dispose();
+    }
+  },
+);
 it.each([
   ["tnt-pile", 0.5, 2],
   ["nitro-barrel", 1, 0],

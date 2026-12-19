@@ -712,7 +712,7 @@ export class Simulation {
     this.axes = new AxeArray(prefabSim);
     this.scripts = new LevelScripts(this.courseTrack?.custom);
     this.portals = new MagicPortals(this.courseTrack?.custom);
-    this.mines = new MineHazards(this.courseTrack?.custom);
+    this.mines = new MineHazards(this.world, this.courseTrack?.custom);
     this.slide = new SlideSystems(prefabSim);
     const resizedGroups = new Map<number, import("./custom-level").CustomPrefab[]>();
     for (const p of this.courseTrack?.custom?.prefabs ?? []) if (p.resizeScale !== undefined && p.resizeScale !== 1) {

@@ -251,7 +251,6 @@ const PHYSICS_EXEMPT = new Map<string, string>([
   ["magic-portal-exit", "CODE: turns the car and its velocity to face exit yaw (magic-portals.test.ts)"],
   ["mine-torch", "NO_COLLIDERS: decorative light"],
   ["mine-arch", "NO_COLLIDERS: timber mounted outside the road"],
-  ["ore-cluster", "NO_COLLIDERS: decorative mineral formation"],
   ["mine-train", "CODE: the script moves the car on the flatbed using train yaw"],
   ["nightmare-centipede", "CODE: pursuer follows the scripted lane heading"],
   ["boost-pad", "CODE: footprint rotates via onBoostPad (boost-pad.test.ts)"],

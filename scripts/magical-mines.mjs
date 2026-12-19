@@ -226,7 +226,8 @@ for (const [
         prop("warning-sign", starSide * (day ? 11 : 9), cache - 10, 0, {
           scale: 1.25,
         });
-      prop("ore-cluster", starSide * 13, cache + 5, 0, { scale: 1.4 });
+      // Keep the exit from the Sunstone clear of solid ore.
+      prop("ore-cluster", starSide * 14.5, cache + 5, 0, { scale: 0.8 });
       advance(span - 20 - (day ? 18 : 0));
       if (day) {
         trigger("Board", "mine-train.ts", 0, 0, 3, 30, 5, 10);
