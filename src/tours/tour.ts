@@ -33,6 +33,22 @@ export function offset(a: Frame, side: number, up = 0, along = 0): Frame {
     yaw: a.yaw,
   };
 }
+// The roadside booths used to be drawn by the market backdrop alone.
+export function* snowMarketStalls(tour: Tour) {
+  if (tour.theme.landscape !== "snow") return;
+  for (const [index, e] of tour.events.entries()) {
+    if (e.scene !== "market") continue;
+    for (const side of [-1, 1]) for (const along of [-9, 0, 9]) {
+      const at = offset(e.pose, side * 11, -2, along);
+      yield {
+        id: `snow-market-${index}-${side}-${along}`,
+        kind: "christmas-market-stall" as const,
+        x: at.x, ground: at.y, z: at.z, yaw: at.yaw - side * Math.PI / 2,
+      };
+    }
+  }
+}
+
 export type PassingCar = { index: number; crash?: { time: number; x: number; direction: number } };
 export const trafficX = (car: PassingCar, time: number) =>
   ((time * 6 + car.index * 11) % 44) - 22;

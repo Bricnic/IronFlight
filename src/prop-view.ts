@@ -3,6 +3,8 @@ import { Destructibles, type PropState } from "./destructibles";
 import { buildSkullMesh } from "./dungeon-view";
 import { buildPumpkinMesh } from "./course-view";
 import { buildLollipop } from "./candy-view";
+import { buildMarket } from "./christmas-view";
+import { isMarket } from "./winter-market";
 import { flameMaterial } from "./materials";
 export class PropView extends T.Group {
   private source?: Destructibles;
@@ -28,7 +30,7 @@ export class PropView extends T.Group {
   }
   private models = new Map<
     PropState,
-    { root: T.Group; fire: T.Group; trash: T.Mesh[] }
+    { root: T.Group; fire: T.Group; trash: T.Object3D[] }
   >();
   update(source: Destructibles, time: number) {
     if (source !== this.source) {
@@ -56,7 +58,7 @@ export class PropView extends T.Group {
       if (!this.models.has(prop)) this.build(prop);
     for (const [prop, model] of this.models) {
       model.root.visible = !(
-        (prop.definition.kind === "snowman" ||
+        (isMarket(prop.definition.kind) || prop.definition.kind === "snowman" ||
           prop.definition.kind === "snowball") &&
         prop.broken
       );
@@ -71,6 +73,13 @@ export class PropView extends T.Group {
           time;
       while (model.trash.length < prop.pieces.length) {
         const p = prop.pieces[model.trash.length];
+        if (isMarket(prop.definition.kind)) {
+          const item = model.root.getObjectByName("market-part-" + model.trash.length)!;
+          item.scale.setScalar(prop.definition.scale ?? 1);
+          this.add(item);
+          model.trash.push(item);
+          continue;
+        }
         const m = new T.Mesh(
           p.lid
             ? new T.CylinderGeometry(0.51, 0.51, 0.08, 24)
@@ -122,6 +131,11 @@ export function buildPropModel(definition: PropState["definition"]) {
     parent.add(m);
     return m;
   };
+  if (isMarket(definition.kind)) {
+    buildMarket(tilt, definition.kind);
+    fire.visible = false;
+    return { scene, root, fire };
+  }
   if (definition.kind === "snowman") {
     const snow = new T.MeshStandardMaterial({
       color: 0xf3fbff,

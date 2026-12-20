@@ -315,9 +315,7 @@ export const CANDY_PRESS = { postW: 1.8, postH: 9, postD: 1.8, postX: 6 } as con
 /** Christmas decor furniture, shared by the collider builder and the artist. Solid but never lethal: christmas kinds have no DUNGEON_STRIKE entry. */
 export const CHRISTMAS_ARCH = { postW: 1.6, postH: 10, postD: 1.6, postX: 6.5 } as const;
 export const CHRISTMAS_TRUNK = { w: 2, h: 4, d: 2 } as const;
-export const CHRISTMAS_STALL = { w: 6, h: 4, d: 5 } as const;
 export const CHRISTMAS_LANTERN = { w: 1.6, h: 7, d: 1.6 } as const;
-export const CHRISTMAS_GIFTS = { w: 12, h: 3, d: 1.6 } as const;
 export const CHRISTMAS_DEER = { w: 4, h: 1.5, d: 4 } as const;
 /** Wooden statue above the plinth; together they stop the truck like a wall. */
 export const CHRISTMAS_DEER_BODY = { w: 2.4, h: 4.2, d: 2.8 } as const;

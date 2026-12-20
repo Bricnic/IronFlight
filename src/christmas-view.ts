@@ -1,11 +1,10 @@
 import * as T from "three";
+import { marketParts, type MarketKind } from "./winter-market";
 import type { ChristmasKind } from "./custom-level";
 import {
   CHRISTMAS_ARCH,
   CHRISTMAS_DEER,
-  CHRISTMAS_GIFTS,
   CHRISTMAS_LANTERN,
-  CHRISTMAS_STALL,
   CHRISTMAS_TRUNK,
 } from "./dungeon-hazards";
 
@@ -153,64 +152,51 @@ function buildArch(root: T.Group) {
   star.scale.set(1, 1.4, 1);
 }
 
-/** Wooden market booth with gifts and cocoa mugs under a striped awning. */
-function buildStall(root: T.Group) {
-  const { w, h, d } = CHRISTMAS_STALL;
-  mesh(root, new T.BoxGeometry(w, 2.2, d), mat(0x7a5230, 0.8), 0, 1.1, 0);
-  const green = mat(GREEN, 0.6);
-  const white = mat(WHITE, 0.6);
-  for (let i = 0; i < 6; i++)
-    mesh(
-      root,
-      new T.BoxGeometry(0.8, 1.8, 0.1),
-      i % 2 ? white : green,
-      -2.5 + i,
-      1.1,
-      d / 2 + 0.05,
-    );
-  const post = mat(0x5a3a22, 0.8);
-  for (const sx of [-1, 1])
-    for (const sz of [-1, 1])
-      mesh(
-        root,
-        new T.CylinderGeometry(0.18, 0.18, 3, 10),
-        post,
-        sx * (w / 2 - 0.3),
-        3.7,
-        sz * (d / 2 - 0.3),
-      );
-  for (let i = 0; i < 6; i++) {
-    mesh(
-      root,
-      new T.BoxGeometry(1.1, 0.15, d + 1.4),
-      i % 2 ? white : mat(RED, 0.6),
-      -2.75 + i * 1.1,
-      h + 1.4,
-      0,
-    );
-    mesh(
-      root,
-      new T.BoxGeometry(1, 0.6, 0.15),
-      i % 2 ? white : mat(RED, 0.6),
-      -2.75 + i * 1.1,
-      h + 1.0,
-      d / 2 + 0.7,
-    );
+/** Each child stays intact as a unit when the display comes apart. */
+export function buildMarket(root: T.Group, kind: MarketKind) {
+  for (const [index, part] of marketParts(kind).entries()) {
+    const item = new T.Group();
+    item.name = "market-part-" + index;
+    item.position.set(...part.pos);
+    root.add(item);
+    const [w, h, d] = part.size;
+    if (part.shape === "snowball") {
+      // A few blue ice flecks make rotation visible against white snow.
+      const sphere = new T.SphereGeometry(w / 2, 28, 20);
+      const pos = sphere.getAttribute("position");
+      const colors = new T.BufferAttribute(new Float32Array(pos.count * 3), 3);
+      for (let i = 0; i < pos.count; i++) {
+        const fleck = Math.sin(23 * pos.getX(i) + 31 * pos.getZ(i) + 9 * pos.getY(i));
+        const frost = fleck < -0.93 ? 0.52 : 0.93 + 0.07 * fleck;
+        colors.setXYZ(i, frost, 0.6 + 0.4 * frost, 1);
+      }
+      sphere.setAttribute("color", colors);
+      mesh(item, sphere, mat(part.color, 0.86, { vertexColors: true }));
+      continue;
+    }
+    mesh(item, new T.BoxGeometry(w, h, d), mat(part.color, 0.6));
+    if (part.shape === "gift") {
+      const ribbon = mat(index % 3 ? WHITE : GOLD, 0.37);
+      mesh(item, new T.BoxGeometry(0.31, h + 0.03, d + 0.03), ribbon);
+      mesh(item, new T.BoxGeometry(w + 0.02, 0.22, d + 0.04), ribbon);
+      if (index >= 12) for (const side of [-1, 1]) {
+        const bow = mesh(item, new T.TorusGeometry(0.21, 0.066, 8, 16), ribbon,
+          side * 0.21, h / 2 + 0.12, 0);
+        bow.scale.y = 0.55;
+        bow.rotation.z = side * 0.35;
+      }
+    } else if (part.shape === "awning") {
+      mesh(item, new T.BoxGeometry(w, 0.47, 0.13), mat(part.color), 0, -0.36, d / 2 - 0.065);
+      mesh(item, new T.SphereGeometry(0.115, 10, 8),
+        mat(GOLD, 0.35, { emissive: 0xffb33b, emissiveIntensity: 1.5 }), 0, -0.63, d / 2);
+    } else if (part.pos[2] > 2 && w === 6) {
+      const trim = mat(GOLD);
+      for (const y of [-0.78, 0.78])
+        mesh(item, new T.BoxGeometry(6.04, 0.13, 0.33), trim, 0, y, 0);
+      for (let i = -2; i <= 2; i++)
+        mesh(item, new T.OctahedronGeometry(0.36), mat(WHITE), i * 1.04, 0, 0.11).scale.z = 0.4;
+    }
   }
-  const giftColors = [RED, GREEN, GOLD];
-  for (let i = 0; i < 3; i++) {
-    const gx = -1.8 + i * 1.8;
-    mesh(root, new T.BoxGeometry(1.2, 0.9, 1.2), mat(giftColors[i], 0.5), gx, 2.65, -1.0);
-    mesh(root, new T.BoxGeometry(1.3, 0.2, 0.3), mat(GOLD, 0.4), gx, 2.65, -1.0);
-  }
-  for (const mx of [-0.9, 0.9]) {
-    mesh(root, new T.CylinderGeometry(0.28, 0.24, 0.5, 14), mat(WHITE, 0.5), mx, 2.45, 1.2);
-    mesh(root, new T.SphereGeometry(0.16, 10, 8), mat(0x4a2c14, 0.7), mx, 2.72, 1.2);
-  }
-  const lampArm = mesh(root, new T.CylinderGeometry(0.08, 0.08, 1.2, 8), post, w / 2 - 0.3, 4.6, d / 2 + 0.2);
-  lampArm.rotation.x = Math.PI / 2;
-  void lampArm;
-  mesh(root, new T.SphereGeometry(0.3, 12, 8), mat(0xffd27a, 0.4, { emissive: 0xffc95a, emissiveIntensity: 1.6 }), w / 2 - 0.3, 4.3, d / 2 + 0.8);
 }
 
 /** Iron street lantern with a glowing head and a hanging wreath. */
@@ -248,27 +234,6 @@ function buildLantern(root: T.Group) {
   }
 }
 
-/** Gift-box wall; ribboned presents in two stacked rows. */
-function buildGifts(root: T.Group) {
-  const { w, h, d } = CHRISTMAS_GIFTS;
-  const paper = [RED, GREEN, 0x3fa7ff, 0x983add];
-  for (let row = 0; row < 2; row++)
-    for (let col = 0; col < 6; col++) {
-      const x = -w / 2 + 1 + col * 2;
-      const y = 0.75 + row * 1.5;
-      const color = paper[(row * 6 + col) % paper.length];
-      mesh(root, new T.BoxGeometry(1.9, 1.4, d), mat(color, 0.5), x, y, 0);
-      mesh(root, new T.BoxGeometry(0.4, 1.45, d + 0.06), mat(WHITE, 0.4), x, y, 0);
-    }
-  for (let col = 0; col < 3; col++) {
-    const x = -w / 2 + 2 + col * 4;
-    mesh(root, new T.BoxGeometry(1.6, 0.5, 1.2), mat(paper[col], 0.5), x, h + 0.25, 0);
-    const bow = mesh(root, new T.TorusGeometry(0.28, 0.12, 8, 12), mat(RED, 0.4), x, h + 0.6, 0);
-    bow.rotation.x = Math.PI / 2;
-  }
-  mesh(root, new T.BoxGeometry(w, 0.3, d + 0.6), mat(WHITE, 0.9), 0, 0.15, 0);
-}
-
 /** Wooden reindeer statue on a round stone base; plinth and statue both collide. */
 function buildReindeer(root: T.Group) {
   const { w, h, d } = CHRISTMAS_DEER;
@@ -302,9 +267,7 @@ function buildReindeer(root: T.Group) {
 export function buildChristmasDecor(root: T.Group, kind: ChristmasKind): T.Group[] {
   if (kind === "christmas-tree") buildTree(root);
   else if (kind === "christmas-light-arch") buildArch(root);
-  else if (kind === "christmas-market-stall") buildStall(root);
   else if (kind === "christmas-lantern") buildLantern(root);
-  else if (kind === "christmas-gift-wall") buildGifts(root);
   else if (kind === "christmas-reindeer") buildReindeer(root);
   return [];
 }

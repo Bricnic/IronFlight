@@ -232,9 +232,7 @@ import {
   CANDY_PRESS,
   CHRISTMAS_ARCH,
   CHRISTMAS_TRUNK,
-  CHRISTMAS_STALL,
   CHRISTMAS_LANTERN,
-  CHRISTMAS_GIFTS,
   CHRISTMAS_DEER,
   CHRISTMAS_DEER_BODY,
   CHRISTMAS_PRESS,
@@ -604,12 +602,8 @@ export class DungeonPhysics {
         solid(CHRISTMAS_ARCH.postW, CHRISTMAS_ARCH.postH, CHRISTMAS_ARCH.postD, CHRISTMAS_ARCH.postX, 0);
       } else if (h.kind === "christmas-tree") {
         solid(CHRISTMAS_TRUNK.w, CHRISTMAS_TRUNK.h, CHRISTMAS_TRUNK.d, 0, 0);
-      } else if (h.kind === "christmas-market-stall") {
-        solid(CHRISTMAS_STALL.w, CHRISTMAS_STALL.h, CHRISTMAS_STALL.d, 0, 0);
       } else if (h.kind === "christmas-lantern") {
         solid(CHRISTMAS_LANTERN.w, CHRISTMAS_LANTERN.h, CHRISTMAS_LANTERN.d, 0, 0);
-      } else if (h.kind === "christmas-gift-wall") {
-        solid(CHRISTMAS_GIFTS.w, CHRISTMAS_GIFTS.h, CHRISTMAS_GIFTS.d, 0, 0);
       } else if (h.kind === "christmas-reindeer") {
         solid(CHRISTMAS_DEER.w, CHRISTMAS_DEER.h, CHRISTMAS_DEER.d, 0, 0);
         solid(

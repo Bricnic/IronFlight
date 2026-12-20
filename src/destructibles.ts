@@ -2,7 +2,9 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import { Euler, Quaternion, Vector3 } from "three";
 import { ROUTES } from "./routes.ts";
 import { PARTS, type PartState } from "./damage.ts";
+import { breakMarket, isMarket, marketParts, marketShape, type MarketKind } from "./winter-market.ts";
 export type PropKind =
+  | MarketKind
   | "sign"
   | "trash"
   | "barrel"
@@ -99,6 +101,7 @@ export function propDefinitions(lab = false): PropDefinition[] {
   );
 }
 export function propHeight(kind: string) {
+  if (isMarket(kind)) return 0;
   if (kind === "sign") return 1.6;
   if (kind === "snowman") return 1.4;
   if (kind === "snowball") return 4;
@@ -185,7 +188,7 @@ export class Destructibles {
         scale = definition.scale ?? 1,
         height = propHeight(kind);
       const body = world.createRigidBody(
-        (mode !== "destructible" || kind === "snowman" || kind === "snowball"
+        (mode !== "destructible" || isMarket(kind) || kind === "snowman" || kind === "snowball"
           ? RAPIER.RigidBodyDesc.fixed()
           : RAPIER.RigidBodyDesc.dynamic()
         )
@@ -277,6 +280,11 @@ export class Destructibles {
             true,
           );
           joint.setContactsEnabled(false);
+        }
+      } else if (isMarket(kind)) {
+        for (const part of marketParts(kind)) {
+          const collider = marketShape(part).setTranslation(...part.pos).setSensor(mode === "destructible");
+          colliders.push(world.createCollider(collider, body));
         }
       } else if (kind === "snowman")
         colliders.push(
@@ -557,6 +565,23 @@ export class Destructibles {
       if (prop.definition.collisionMode === "solid" || prop.definition.collisionMode === "intangible" ||
           (prop.definition.collisionMode === undefined && prop.definition.enableHitbox === false)) continue;
       const position = new Vector3().copy(prop.body.translation());
+      if (isMarket(prop.definition.kind)) {
+        if (prop.broken || position.distanceToSquared(root) > (7 * (prop.definition.scale ?? 1) + 5) ** 2) continue;
+        // Test the individual packages and booth components, including side
+        // swipes where the car isn't moving toward the center of the prop.
+        let struck = false;
+        for (const c of prop.colliders) {
+          this.world.intersectionPairsWith(c, other => {
+            if (truckColliders.has(other.handle)) struck = true;
+          });
+          if (struck) break;
+        }
+        if (struck) {
+          breakMarket(this.world, prop, incoming);
+          this.freshlyDestroyed.push(prop.definition.id);
+        }
+        continue;
+      }
       if (
         ((prop.definition.kind === "snowman" ||
           prop.definition.kind === "snowball") &&

@@ -30,6 +30,7 @@ import { TrackRun, clampLives, respawnPose } from "./track-run";
 import { loadSettings } from "./settings";
 import { Destructibles } from "./destructibles";
 import { layout } from "./tours/layout";
+import { snowMarketStalls } from "./tours/tour";
 import { SceneryPhysics } from "./tours/physics";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { Quaternion, Vector3 } from "three";
@@ -385,6 +386,7 @@ export class Simulation {
     }
     if (this.trackRun.tour) {
       if (this.trackRun.tour.tomb) this.trackRun.tour.tomb.carLength = vehicleLength(this.partDefs);
+      for (const stall of snowMarketStalls(this.trackRun.tour)) this.props.addProp(stall);
       const kit = layout(this.trackRun.tour, this.trackRun.track);
       this.scenery = new SceneryPhysics(this.world, kit.props, this.surfaceKinds);
     }

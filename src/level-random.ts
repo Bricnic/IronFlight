@@ -145,15 +145,15 @@ const THEMES: Record<string, ThemeDef> = {
     decorSolid: [
       { kind: "christmas-tree", clearance: 18 },
       { kind: "christmas-light-arch", clearance: 18 },
-      { kind: "christmas-market-stall", clearance: 18 },
       { kind: "christmas-lantern", clearance: 18 },
-      { kind: "christmas-gift-wall", clearance: 18 },
       { kind: "christmas-reindeer", clearance: 18 },
     ],
     decorProp: [
       "christmas-ornament",
       "christmas-snow-boulder",
       "christmas-cracker-barrel",
+      "christmas-market-stall",
+      "christmas-gift-wall",
       "christmas-gift-crate",
       "christmas-cocoa-cart",
     ],

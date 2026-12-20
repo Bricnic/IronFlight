@@ -62,6 +62,8 @@ export function backdrop(k: Kit, e: Encounter, f: Theme, model: Model) {
     }
     return;
   }
+  // Snow market booths are physical props supplied by snowMarketStalls.
+  if (scene === "market" && w === "snow") return;
   switch (scene) {
     case "arch":
     case "tunnel":

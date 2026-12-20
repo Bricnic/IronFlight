@@ -75,6 +75,8 @@ export const PROP_PREFAB_KINDS = [
   "christmas-ornament",
   "christmas-snow-boulder",
   "christmas-cracker-barrel",
+  "christmas-gift-wall",
+  "christmas-market-stall",
   "christmas-gift-crate",
   "christmas-cocoa-cart",
   "cookie",
@@ -211,9 +213,7 @@ export function isCandyLethal(kind: string): kind is CandyLethalKind {
 export const CHRISTMAS_PREFAB_KINDS = [
   "christmas-tree",
   "christmas-light-arch",
-  "christmas-market-stall",
   "christmas-lantern",
-  "christmas-gift-wall",
   "christmas-reindeer",
 ] as const;
 export type ChristmasKind = (typeof CHRISTMAS_PREFAB_KINDS)[number];
@@ -1305,11 +1305,13 @@ export function validateCustomLevel(input: unknown): CustomLevel {
         p?.kind === "pixel-cube" ||
         p?.kind === "canopic-jar" ||
         p?.kind === "scarab-idol" ||
+        p?.kind === "christmas-market-stall" ||
+        p?.kind === "christmas-gift-wall" ||
         p?.kind === "snowman" ||
         p?.kind === "birthday-card" ||
         p?.kind === "bouncy-castle" ||
         p?.kind === "gold-star",
-      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, clockwork decor, kitchen decor, digital decor, egyptian decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, loose cogs, mainspring coils, wall pieces, cookie crumbs, sugar cubes, data chips, pixel cubes, canopic jars, scarab idols, snowmen, birthday cards, bouncy castles and gold stars`,
+      `prefab ${p?.id ?? i} scale is only supported on dinosaurs, jaw traps, sakura decor, farm decor, underwater decor, insect decor, clockwork decor, kitchen decor, digital decor, egyptian decor, hay bales, corn stalks, milk churns, pearl orbs, kelp bundles, dew drops, pollen puffs, loose cogs, mainspring coils, wall pieces, cookie crumbs, sugar cubes, data chips, pixel cubes, canopic jars, scarab idols, winter markets, gift walls, snowmen, birthday cards, bouncy castles and gold stars`,
     );
     check(
       errors,
