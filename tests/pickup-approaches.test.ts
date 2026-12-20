@@ -79,12 +79,13 @@ it("limits straight safe approaches to every official gold gift and star, in eve
   expect(problems).toEqual([]);
 }, 60000);
 
-it("uses the same launch and damage for every official floor piston", () => {
+it("makes every official floor spike lethal and every piston a half-health launch", () => {
   const guarded = new Set<string>();
   for (const track of officialTracks) {
     const run = new TrackRun(track);
     for (const trap of run.traps) {
       if (trap.style !== "piston") {
+        expect(trap.damage, track.name).toBe(1);
         expect(trap.launchHeights, track.name).toBeUndefined();
         continue;
       }
@@ -98,28 +99,36 @@ it("uses the same launch and damage for every official floor piston", () => {
 });
 
 beforeAll(initPhysics);
-it("the timed traps really apply their advertised damage and leave an open window", () => {
-  const sim = new Simulation();
-  const track = officialTracks.find((t) => t.name === "Pyramid Panic")!;
+it.each([
+  ["Claim Jumper", "star", "teeth"],
+  ["Pyramid Panic", "star", "teeth"],
+  ["Pyramid Panic", "gift", "teeth"],
+  ["Cirrus Sprint", "star", "ice"],
+])("wrecks the car only on raised spikes by the %s %s", (name, prize, style) => {
+  const track = officialTracks.find((t) => t.name === name)!;
   registerCustomTrack(track);
-  for (const bonus of [false, true]) {
+  const sim = new Simulation();
+  try {
     sim.startTrack(track.id);
     sim.step({});
-    const trap = sim.trackRun!.traps.find((t) => (t.damage === 1) === bonus)!;
+    const run = sim.trackRun!;
+    const pickup = prize === "star" ? track.goldStars![0] : run.gifts.bonus;
+    const trap = run.traps.find((t) => t.origin === pickup)!;
+    expect(trap.style).toBe(style);
     const plate = trap.plates[Math.floor(trap.plates.length / 2)];
     const pos = { x: plate.x, y: plate.y + 1.9, z: plate.z };
     sim.body.setTranslation(pos, true);
     sim.previousPosition.copy(pos);
     expect(touching(trap, pos, 0)).toBe(false);
     sim.step({});
-    expect(sim.integrity).toBeCloseTo(1);
+    expect(sim.integrity).toBe(1);
     sim.ticks = Math.round(2 / DT);
     expect(touching(trap, pos, 2)).toBe(true);
     sim.step({});
-    expect(sim.integrity).toBeCloseTo(1 - trap.damage);
-    expect(
-      sim.damageEvents.filter((e) => e.source.startsWith("floor-")),
-    ).toHaveLength(1);
+    expect(sim.integrity).toBe(0);
+    expect(sim.status).toBe("wrecked");
+    expect(sim.damageEvents.filter((e) => e.source === "floor-" + style)).toHaveLength(1);
+  } finally {
+    sim.dispose();
   }
-  sim.dispose();
 });

@@ -290,7 +290,7 @@ export function prizeTraps(track: Track, gift?: Position): Trap[] {
         origin,
         yaw,
         plates,
-        damage: style === "piston" ? 0.5 : bonus ? 1 : 0.3,
+        damage: style === "piston" ? 0.5 : 1,
         launchHeights: style === "piston" ? 3 : undefined,
         period: bonus ? 3.65 : 3.1,
         latched: false,

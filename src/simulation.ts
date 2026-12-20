@@ -1572,16 +1572,13 @@ export class Simulation {
     if (race?.status === "running" && !race.awaitingRespawn) {
       const car = this.body.translation();
       for (const trap of race.traps) {
-        // Launchers rearm once the car clears the pistons. Adjacent plates
-        // share a latch so overlapping two plates still costs a single hit.
-        if (trap.latched) {
-          const clear = trap.launchHeights
-            ? !touching(trap, car, this.time)
-            : Math.hypot(car.x - trap.origin.x, car.z - trap.origin.z) > 24;
-          if (clear) trap.latched = false;
+        // Treat overlapping plates as one contact. Rearm when the car clears
+        // the bank or the heads retract, including after a respawn.
+        if (!touching(trap, car, this.time)) {
+          trap.latched = false;
           continue;
         }
-        if (!touching(trap, car, this.time)) continue;
+        if (trap.latched) continue;
         trap.latched = true;
         if (trap.launchHeights)
           this.launchVehicle(trap.launchHeights, this.integrity <= trap.damage);
