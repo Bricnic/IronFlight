@@ -30,20 +30,23 @@ export const SPORTS_SUSPENSION_REST = 0.5;
 export function createSportsCar(materials: TruckMaterials = {}) {
   const car = new T.Group();
   car.name = "iron-flight-sports";
+  const bodyColor = 0x1f6feb, trimColor = 0x8d9b9f;
   const paint =
     materials.paint ??
     new T.MeshStandardMaterial({
-      color: 0x1f6feb,
+      color: bodyColor,
       metalness: 0.7,
       roughness: 0.25,
     });
   const steel =
     materials.metal ??
     new T.MeshStandardMaterial({
-      color: 0x8d9b9f,
+      color: trimColor,
       metalness: 0.85,
       roughness: 0.32,
     });
+  paint.userData.factoryColor = bodyColor;
+  steel.userData.factoryColor = trimColor;
   paint.userData.truckColorSlot = "primaryColor";
   steel.userData.truckColorSlot = "secondaryColor";
   const dark = new T.MeshStandardMaterial({

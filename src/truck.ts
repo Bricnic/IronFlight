@@ -17,20 +17,23 @@ export type TruckMaterials = {
 export function createTruck(materials: TruckMaterials = {}) {
   const truck = new T.Group();
   truck.name = "iron-flight-monster";
+  const bodyColor = 0xd85324, trimColor = 0x8d9b9f;
   const paint =
     materials.paint ??
     new T.MeshStandardMaterial({
-      color: 0xd85324,
+      color: bodyColor,
       metalness: 0.62,
       roughness: 0.3,
     });
   const steel =
     materials.metal ??
     new T.MeshStandardMaterial({
-      color: 0x8d9b9f,
+      color: trimColor,
       metalness: 0.85,
       roughness: 0.32,
     });
+  paint.userData.factoryColor = bodyColor;
+  steel.userData.factoryColor = trimColor;
   paint.userData.truckColorSlot = "primaryColor";
   steel.userData.truckColorSlot = "secondaryColor";
   const dark = new T.MeshStandardMaterial({

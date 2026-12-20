@@ -267,3 +267,52 @@ test("undo and reset restore the factory finish", async ({ page }) => {
   expect(blank.dabs).toEqual([]);
   expect(blank.fills).toEqual([]);
 });
+
+for (const id of ["flying-saucer", "grid-runner"]) {
+  test(`glowing trim follows a bucket fill on ${id}`, async ({ page }, info) => {
+    await page.addInitScript(() => localStorage.setItem("iron-flight-debug-allow-locked-content", "true"));
+    await page.goto("/");
+    await page.waitForFunction(() => !!window.__game);
+    await page.locator("#vehicle-select-button").click();
+    await page.locator(`[data-paint-shop="${id}"]`).click();
+    const canvas = page.locator("#paint-canvas");
+    await page.locator('[data-tool="bucket"]').click();
+    await page.locator("#paint-color").fill("#ff0000");
+
+    // Find the middle of a visibly cyan patch in the actual rendered model.
+    const sample = async (point?: { x: number; y: number }) => {
+      const png = await canvas.screenshot({ scale: "css", path: info.outputPath(point ? "painted.png" : "original.png") });
+      return page.evaluate(async ({ src, point }) => {
+        const img = new Image();
+        img.src = "data:image/png;base64," + src;
+        await img.decode();
+        const c = document.createElement("canvas");
+        c.width = img.width;
+        c.height = img.height;
+        const ctx = c.getContext("2d")!;
+        ctx.drawImage(img, 0, 0);
+        const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
+        let best = 0, x = 0, y = 0;
+        if (point) ({ x, y } = point);
+        else for (let j = 3; j < c.height - 3; j += 2) {
+          for (let i = 3; i < c.width - 3; i += 2) {
+            let score = 0;
+            for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) {
+              const k = 4 * ((j + v) * c.width + i + u);
+              score += Math.min(pixels[k + 1], pixels[k + 2]) - pixels[k];
+            }
+            if (score > best) { best = score; x = i; y = j; }
+          }
+        }
+        const k = 4 * (y * c.width + x);
+        return { x, y, red: pixels[k], green: pixels[k+1], blue: pixels[k+2] };
+      }, { src: png.toString("base64"), point });
+    };
+    const original = await sample();
+    expect(Math.min(original.green, original.blue)).toBeGreaterThan(original.red + 60);
+    await canvas.click({ position: { x: original.x, y: original.y } });
+    await expect(page.locator("#paint-status")).toContainText("Filled");
+    const painted = await sample(original);
+    expect(painted.red).toBeGreaterThan(Math.max(painted.green, painted.blue) + 60);
+  });
+}

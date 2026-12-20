@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import * as T from "three";
-import { getVehicle } from "../src/vehicles";
+import { getVehicle, VEHICLES } from "../src/vehicles";
+import { initPhysics, Simulation } from "../src/simulation";
+import { TruckFireView } from "../src/truck-fire";
 import {
   MAX_CUSTOMS,
   activeCustomization,
@@ -170,4 +172,83 @@ it("resolves part identity by walking to the named group", () => {
   const mesh = partMeshes(root, "hood")[0];
   expect(partOf(root, mesh)).toBe("hood");
   expect(partOf(root, root)).toBe(null);
+});
+
+it("lets the bucket paint every vehicle surface and only lights the glowing ones", () => {
+  const target = 0x7804ba;
+  for (const v of VEHICLES) {
+    const root = v.build();
+    const fills = v.parts.map(({ id: part }) => ({ part, from: 0, to: target, tolerance: 1 }));
+    const lights = new Set<T.Mesh>();
+    let count = 0;
+    root.traverse(o => {
+      if (!(o instanceof T.Mesh)) return;
+      count++;
+      if (o.material.emissive?.getHex()) lights.add(o);
+    });
+    expect(applyCustomization(root, blank({ fills })).fills, v.id).toBe(count);
+    root.traverse(o => {
+      if (!(o instanceof T.Mesh)) return;
+      const part = partOf(root, o);
+      if (o.material.color.getHex() !== target ||
+          (o.material.emissive?.getHex() ?? 0) !== (lights.has(o) ? target : 0))
+        throw new Error(`${v.id} / ${part} / ${o.name} did not take the full finish`);
+    });
+  }
+}, 120000);
+
+it.each([
+  ["flying-saucer", "bed", 0x43dfed],
+  ["grid-runner", "hood", 0x29e6ff],
+  ["grid-runner", "roof", 0x29e6ff],
+] as const)("keeps %s %s lights paintable through black, save, reload and animation", async (id, part, from) => {
+  const storage = memoryStorage();
+  const target = 0xff4400;
+  await saveCustomization(id, "Sunset", [
+    { part, from, to: 0, tolerance: 0 },
+    { part, from: 0, to: target, tolerance: 0 },
+  ], [], storage);
+  const v = getVehicle(id);
+  const root = v.build();
+  const glow = partMeshes(root, part).find(m =>
+    m.material instanceof T.MeshStandardMaterial && m.material.color.getHex() === from && m.material.emissive.getHex() !== 0
+  )!;
+  const original = glow.material as T.MeshStandardMaterial;
+  applyCustomization(root, activeCustomization(id, storage)!);
+  new TruckFireView().reset(root);
+  const mat = glow.material as T.MeshStandardMaterial;
+  expect(mat.color.getHex()).toBe(target);
+  expect(mat.emissive.getHex()).toBe(target);
+  expect(mat.opacity).toBe(original.opacity);
+  expect(mat.emissiveIntensity).toBe(original.emissiveIntensity);
+  v.animate?.(root, 0.7, 12);
+  if (id === "grid-runner" && part === "hood")
+    expect(mat.emissiveIntensity).not.toBe(original.emissiveIntensity);
+  expect(mat.emissive.getHex()).toBe(target);
+});
+
+it.each(["monster-truck", "sports-car"])("keeps a precise %s shop fill when the race uses textured materials", async id => {
+  await initPhysics();
+  const sim = new Simulation("lab");
+  try {
+    const v = getVehicle(id);
+    const hood = partMeshes(v.build(), "hood").find(m =>
+      m.material instanceof T.MeshStandardMaterial && m.material.userData.truckColorSlot === "primaryColor"
+    )!;
+    const from = (hood.material as T.MeshStandardMaterial).color.getHex();
+    const root = v.build({ paint: new T.MeshPhysicalMaterial({ color: 0xe65921 }) });
+    const to = 0x3a24c6;
+    const fill = { part: "hood", from, to, tolerance: 0 };
+    expect(applyCustomization(root, blank({ fills: [fill] })).fills).toBeGreaterThan(0);
+    const fire = new TruckFireView();
+    fire.reset(root);
+    sim.setTuning({ primaryColor: 0xaaaaaa });
+    fire.update(sim, new T.Vector3());
+    const panel = (part: string) => partMeshes(root, part).map(m => m.material as T.MeshStandardMaterial)
+      .find(m => m.userData.truckColorSlot === "primaryColor")!;
+    expect(panel("hood").color.getHex()).toBe(to);
+    expect(panel("door-left").color.getHex()).toBe(0xaaaaaa);
+  } finally {
+    sim.dispose();
+  }
 });

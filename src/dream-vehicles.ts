@@ -1,5 +1,5 @@
 import * as T from "three";
-import { vehicle } from "./themed-vehicles";
+import { vehicle as buildVehicle } from "./themed-vehicles";
 import { ConceptVehicleKit, finish, type XYZ } from "./concept-vehicle-kit";
 import {
   sides,
@@ -24,7 +24,7 @@ export type DreamAnimate = (
   speedMs: number,
 ) => void;
 
-type FlameNode = { mesh: T.Mesh; mat: T.MeshStandardMaterial; phase: number };
+type FlameNode = { mesh: T.Mesh; phase: number };
 type TwinkleNode = { mat: T.MeshStandardMaterial; phase: number; base: number };
 type SpinnerNode = {
   node: T.Object3D;
@@ -49,14 +49,26 @@ export function animateDream(root: T.Group, time: number): void {
       1 +
       0.16 * Math.sin(time * 13 + f.phase) * Math.sin(time * 7.3 + f.phase * 2);
     f.mesh.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s));
-    f.mat.emissiveIntensity = 1.9 + 0.7 * Math.sin(time * 11 + f.phase);
+    if (f.mesh.material instanceof T.MeshStandardMaterial)
+      f.mesh.material.emissiveIntensity = 1.9 + 0.7 * Math.sin(time * 11 + f.phase);
   }
-  for (const t of twinklesOf(root))
-    t.mat.emissiveIntensity =
-      t.base * (0.55 + 0.45 * Math.sin(time * 4 + t.phase));
+  for (const { mesh, phase, base } of root.userData.twinklingMeshes ?? [])
+    mesh.material.emissiveIntensity = base * (0.55 + 0.45 * Math.sin(time * 4 + phase));
   for (const s of spinnersOf(root))
     s.node.rotation[s.axis] = s.base + time * s.speed;
 }
+
+// Both the paint shop and damage system replace shared materials. Animate
+// the current material of each matching mesh, including detached pieces.
+const vehicle: typeof buildVehicle = (id, name, blurb, palette, model) =>
+  buildVehicle(id, name, blurb, palette, (kit) => {
+    model(kit);
+    const root = kit.root;
+    root.userData.twinklingMeshes = twinklesOf(root).flatMap(({ mat, phase, base }) =>
+      root.getObjectsByProperty("material", mat).map(mesh => ({ mesh, phase, base })),
+    );
+    delete root.userData.dreamTwinkles;
+  });
 
 function flameMaterial(color = 0xffb03a): T.MeshStandardMaterial {
   return new T.MeshStandardMaterial({
@@ -150,7 +162,7 @@ const cakeCruiser = vehicle(
         [x, y + 0.62, z],
         mat,
       );
-      flamesOf(k.root).push({ mesh: flame, mat, phase: i * 1.7 });
+      flamesOf(k.root).push({ mesh: flame, phase: i * 1.7 });
     });
     // Doors: frosting panels with candy dots and wafer sticks.
     for (const side of sides) {
@@ -557,7 +569,7 @@ const loopLauncher = vehicle(
         mat,
       );
       flame.rotation.x = -Math.PI / 2;
-      flamesOf(k.root).push({ mesh: flame, mat, phase: x * 4 });
+      flamesOf(k.root).push({ mesh: flame, phase: x * 4 });
     }
     for (const side of sides) {
       k.panel(
@@ -921,7 +933,7 @@ const magmaHauler = vehicle(
         [x, 2.27, -0.5],
         mat,
       );
-      flamesOf(k.root).push({ mesh: flame, mat, phase: x * 4 });
+      flamesOf(k.root).push({ mesh: flame, phase: x * 4 });
     }
     mountedBeacon(k, [0, 1.51, -0.05], 0xff4400);
     // Bed: crucible tank with bands, hazard bars and a molten surface.
@@ -1034,7 +1046,7 @@ const relicRunner = vehicle(
         [x, 2.06, 0.35],
         mat,
       );
-      flamesOf(k.root).push({ mesh: flame, mat, phase: x * 4 });
+      flamesOf(k.root).push({ mesh: flame, phase: x * 4 });
     }
     mountedBeacon(k, [0, 1.51, -0.05], 0xffb03a);
     // Bed: relic vault crate with gold bands and a vine latch.

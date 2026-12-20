@@ -615,6 +615,12 @@ export class GameView {
         max: bounds.max.sub(origin),
       });
     }
+    // Record soot and heat against the painted materials, before adding
+    // the headlight rig so paint cannot spill onto its effects.
+    const finish = activeCustomization(this.simulation.vehicleId);
+    this.appliedPaint = finish
+      ? applyCustomization(this.truck, finish)
+      : { fills: 0, dabs: 0 };
     this.fire.reset(this.truck);
     this.lightbar = [
       this.truck.getObjectByName("lightbar-a") as T.Mesh | undefined,
@@ -622,10 +628,6 @@ export class GameView {
     ];
     this.headlightRig = buildHeadlightRig();
     this.meshes.get("hood")?.add(this.headlightRig);
-    const finish = activeCustomization(this.simulation.vehicleId);
-    this.appliedPaint = finish
-      ? applyCustomization(this.truck, finish)
-      : { fills: 0, dabs: 0 };
   }
   /** Clear day keeps the studio room; night/rain bake a matching sky dome. */
   private applyEnvironment(mood: { sky: { top: number; horizon: number } }, baked: boolean) {

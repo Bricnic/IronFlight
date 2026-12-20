@@ -1,4 +1,5 @@
 import * as T from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { getVehicle } from "./vehicles";
 import {
@@ -72,7 +73,6 @@ export function createPaintShop(
   controls.enableDamping = true;
   controls.minDistance = 3;
   controls.maxDistance = 14;
-  controls.maxPolarAngle = Math.PI * 0.55;
 
   const raycaster = new T.Raycaster();
   let vehicleId = "";
@@ -137,30 +137,35 @@ export function createPaintShop(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
     );
+    // The previous dab may have rebuilt the model between rendered frames.
+    vehicle.updateMatrixWorld(true);
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(vehicle.children, true);
     for (const hit of hits) {
       const object = hit.object;
       if (!(object instanceof T.Mesh) || !hit.face) continue;
+      if (object.userData.paintDab && tool !== "dropper") continue;
+      const mat = Array.isArray(object.material)
+        ? object.material[hit.face.materialIndex]
+        : object.material;
+      if (!(mat?.color instanceof T.Color)) continue;
       const part = partOf(vehicle, object);
       if (!part) continue;
       const group = vehicle.getObjectByName(part)!;
-      const normal = hit.face.normal
-        .clone()
-        .transformDirection(object.matrixWorld);
-      const normalLocal = normal
-        .clone()
-        .applyQuaternion(group.getWorldQuaternion(new T.Quaternion()).invert())
-        .normalize();
+      // Transform normals into part space, including nonuniform scaling
+      // and the rotation of the specific tread, lug or grille that was hit.
+      const localMatrix = group.matrixWorld.clone().invert().multiply(object.matrixWorld);
+      if (object instanceof T.InstancedMesh && hit.instanceId !== undefined) {
+        const instance = new T.Matrix4();
+        object.getMatrixAt(hit.instanceId, instance);
+        localMatrix.multiply(instance);
+      }
+      const normalLocal = hit.face.normal.clone()
+        .applyNormalMatrix(new T.Matrix3().getNormalMatrix(localMatrix));
       const local = group
         .worldToLocal(hit.point.clone())
         .addScaledVector(normalLocal, 0.012);
-      const mat = object.material as T.Material;
-      const colorHex =
-        "color" in mat && (mat as { color: unknown }).color instanceof T.Color
-          ? (mat as unknown as { color: T.Color }).color.getHex()
-          : 0;
-      return { part, point: local, normal: normalLocal, world: hit.point.clone(), color: colorHex };
+      return { part, point: local, normal: normalLocal, world: hit.point.clone(), color: mat.color.getHex() };
     }
     return null;
   }
@@ -504,6 +509,7 @@ export function createPaintShop(
       return;
     }
     controls.update();
+    grid.visible = camera.position.y > grid.position.y;
     renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
   };
@@ -542,6 +548,15 @@ export function createPaintShop(
       status("");
       ($("paint-name") as HTMLInputElement).value = "";
       screen.hidden = false;
+      // Give chrome and polished trim something neutral to reflect.
+      if (!scene.environment) {
+        const room = new RoomEnvironment();
+        const pmrem = new T.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(room, 0.04, 0.1, 100, { size: 64 }).texture;
+        scene.environmentIntensity = 0.6;
+        room.dispose();
+        pmrem.dispose();
+      }
       fit();
       rebuildPreview();
       camera.position.set(4.5, 3, 6.5);
