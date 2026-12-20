@@ -84,7 +84,9 @@ const DREAM_ID = "custom:buccaneer-bay-dream";
 /** Driven route as [x, z, speed, reach] waypoints with a flight segment. */
 export const BAY_DREAM_ROUTE = [
   [0, 60, 14, 8], [-8, 120, 12, 8], [8, 180, 12, 8],
-  [0, 250, 14, 8], [0, 330, 14, 8], [55, 380, 8, 4],
+  [0, 250, 14, 8], [0, 330, 14, 8],
+  // Hit the cannonball stack on the dock before turning through the gate.
+  [19, 360, 10, 3], [55, 380, 8, 4],
   [0, 430, 12, 8], [0, 480, 16, 8], [0, 535, 20, 12],
   [0, 600, 14, 10], [0, 665, 8, 8],
 ];
