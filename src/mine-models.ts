@@ -2,6 +2,7 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeStaticChildren } from "./merge-meshes";
 import { pbr } from "./materials";
+import { quarryStone } from "./quarry";
 import { oreCrystals } from "./ore-cluster";
 
 const pi = Math.PI;
@@ -320,35 +321,9 @@ export function mineModel(
         ? brass
         : pbr("mine_gold", 2, { color: 0xd1925e, roughness: 0.73 });
     for (let i = 0; i < 11; i++) {
-      const geo = new T.DodecahedronGeometry(1, 3);
-      const pos = geo.attributes.position;
-      for (let j = 0; j < pos.count; j++) {
-        const x = pos.getX(j),
-          y = pos.getY(j),
-          z = pos.getZ(j);
-        const facet =
-          1 + 0.065 * Math.cos(y * 18 + i) + 0.04 * Math.sin(x * 5 + z * 7);
-        pos.setXYZ(
-          j,
-          x * facet,
-          0.65 * y + 0.35 * Math.tanh(3.4 * y),
-          z * facet,
-        );
-      }
-      geo.computeVertexNormals();
-      const a = i * 2.4,
-        r = i === 0 ? 0 : 6.7 + Math.sin(i * 7);
-      const height = i === 0 ? 12 : 3.2 + 3 * Math.cos(i * 3.71);
-      const part = mesh(
-        geo,
-        i % 4 === 2 ? gold : stone,
-        r * Math.sin(a),
-        height - 2,
-        r * Math.cos(a),
-      );
-      const width = i === 0 ? 9.3 : 5 + Math.sin(i * 9);
-      part.scale.set(width, height + 3, width * 1.2);
-      part.rotation.set(0.11 * Math.cos(a), a, 0.12 * Math.sin(a));
+      const { geo, center, rotation } = quarryStone(i, 3);
+      const part = mesh(geo, i % 4 === 2 ? gold : stone, ...center);
+      part.rotation.set(...rotation);
     }
   } else if (kind === "mine-torch") {
     box(0, 0, -0.37, 0.64, 1.45, 0.36, iron);

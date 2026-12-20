@@ -59,7 +59,27 @@ it("fits rotated, resized ore around the base and tips", () => {
     s.dispose();
   }
 });
-it.each([{ enableHitbox: false }, { angle: Math.PI, y: 5 }])(
+it.each([
+  ["ore-cluster", [0, 0.2, 0], [8, 0.2, 0]],
+  ["mine-arch", [14, 4, 0], [0, 4, 0]],
+  ["mine-torch", [0, 0.32, 0.83], [1, 0.32, 0.83]],
+  ["quarry-bluff", [0, 10, 0], [20, 10, 0]],
+] as const)("fits %s even when turned, inverted and resized", (kind, hit, miss) => {
+  const pose = { x: 10, y: 50, z: 15, angle: Math.PI, yaw: 0.7, resizeScale: 1.5 };
+  const s = scenario(kind, pose);
+  try {
+    const inside = (xyz: readonly number[]) => {
+      const point = new Vector3().fromArray(xyz).multiplyScalar(pose.resizeScale)
+        .applyEuler(new Euler(pose.angle, pose.yaw, 0, "YXZ")).add(pose);
+      return point.distanceTo(s.world.projectPoint(point, true)!.point) < 0.01;
+    };
+    expect(inside(hit)).toBe(true);
+    expect(inside(miss)).toBe(false);
+  } finally {
+    s.dispose();
+  }
+});
+it.each([{ enableHitbox: false }, { enableHitbox: false, angle: Math.PI, y: 5 }])(
   "leaves decorative ore passable with %o",
   (patch) => {
     const s = scenario("ore-cluster", { z: -24, ...patch });

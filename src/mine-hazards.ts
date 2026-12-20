@@ -1,5 +1,6 @@
 import R from "@dimforge/rapier3d-compat";
 import { Euler, Quaternion, Vector3 } from "three";
+import { quarryStone } from "./quarry";
 import { oreHull } from "./ore-cluster";
 import { DT } from "./clock";
 import type { Simulation } from "./simulation";
@@ -33,19 +34,41 @@ export class MineHazards {
   bursts: Burst[] = [];
   private next = new Map<string, number>();
   private hazards: CustomPrefab[];
+  private arches: { p: CustomPrefab; colliders: R.Collider[] }[] = [];
   constructor(world: R.World, private level?: CustomLevel) {
+    let stones: ReturnType<typeof quarryStone>[] | undefined;
     for (const p of level?.prefabs ?? []) {
-      if (p.kind !== "ore-cluster" || p.enableHitbox === false) continue;
+      if (p.enableHitbox === false || !["ore-cluster", "mine-arch", "mine-torch", "quarry-bluff"].includes(p.kind)) continue;
       const rotation = new Quaternion().setFromEuler(
         new Euler(p.angle ?? 0, p.yaw ?? 0, p.roll ?? 0, "YXZ"),
       );
-      // Inverted clusters hang from the vault and stay decorative.
-      if (new Vector3(0, 1, 0).applyQuaternion(rotation).y <= 0) continue;
       const scale = (p.scale ?? 1) * (p.resizeScale ?? 1);
-      const hull = R.ColliderDesc.convexHull(oreHull.map((v) => v * scale))!;
-      world.createCollider(
-        hull.setTranslation(p.x, p.y ?? 0, p.z).setRotation(rotation),
-      );
+      const place = (shape: R.ColliderDesc, x: number, y: number, z: number, local?: Euler) => {
+        const at = new Vector3(x, y, z).multiplyScalar(scale).applyQuaternion(rotation);
+        const q = local ? rotation.clone().multiply(new Quaternion().setFromEuler(local)) : rotation;
+        return world.createCollider(shape.setTranslation(p.x + at.x, (p.y ?? 0) + at.y, p.z + at.z).setRotation(q));
+      };
+      const box = (x: number, y: number, z: number, w: number, h: number, d: number, roll = 0) =>
+        place(R.ColliderDesc.cuboid(w*scale/2, h*scale/2, d*scale/2), x, y, z, new Euler(0, 0, roll));
+      if (p.kind === "ore-cluster") {
+        place(R.ColliderDesc.convexHull(oreHull.map(v => v * scale))!, 0, 0, 0);
+      } else if (p.kind === "mine-arch") {
+        const colliders = [box(0, 17.2, 0, 30, 1.45, 1.6)];
+        for (const side of [-1, 1]) {
+          colliders.push(box(side * 14, 8, 0, 1.25, 18, 1.4));
+          colliders.push(box(side * 10.9, 14, 0, 1.1, 9, 1.1, side * 0.78));
+        }
+        this.arches.push({ p, colliders });
+      } else if (p.kind === "mine-torch") {
+        box(0, 0, -0.37, 0.64, 1.45, 0.36);
+        place(R.ColliderDesc.cylinder(0.325 * scale, 0.51 * scale), 0, 0.32, 0.83);
+      } else {
+        stones ??= Array.from({ length: 11 }, (_, i) => quarryStone(i, 1));
+        for (const { geo, center, rotation: angles } of stones) {
+          const points = geo.attributes.position.array as Float32Array;
+          place(R.ColliderDesc.convexHull(points.map(v => v * scale))!, ...center, new Euler(...angles));
+        }
+      }
     }
     this.hazards =
       level?.prefabs.filter((p) =>
@@ -87,6 +110,13 @@ export class MineHazards {
     });
   }
   step(s: Simulation) {
+    // The Nightmare chase hides timbers around the centipede's head.
+    const nm = s.scripts.nightmare;
+    if (nm) for (const { p, colliders } of this.arches) {
+      const visible = nm.done || Math.hypot(p.x - nm.head.x, p.z - nm.head.z) >= 16;
+      if (colliders[0].isEnabled() !== visible)
+        for (const c of colliders) c.setEnabled(visible);
+    }
     if (!this.hazards.length) return;
     if (this.bursts.length)
       this.bursts = this.bursts.filter((b) => s.time - b.at < 1.35);
