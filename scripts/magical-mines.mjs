@@ -172,7 +172,11 @@ for (const [
     // Tuck the lining into the 1.2-unit deck and into the rock floor.
     // Stagger the inner faces slightly so the outer track wall never shimmers.
     const bottom = -drop - 0.25;
-    box(id + "-floor", "ground", off, d, -drop - 1, w, depth, 2, "mine_rock");
+    // From the low lanes the sides of the bridge are exposed. Recess
+    // successive layers inside the rims so the ramp, end wall, floor and
+    // lava never share a side plane. The rims still overlap every layer.
+    const insetWidth = (inset) => bridge ? w - 2 * inset : w;
+    box(id + "-floor", "ground", off, d, -drop - 1, insetWidth(0.2), depth, 2, "mine_rock");
     for (const side of [-1, 1]) {
       const rim = bridge ? -0.26 : -0.95;
       const lip = bridge
@@ -197,14 +201,14 @@ for (const [
         off,
         d + side * (depth / 2 + 0.46),
         (bottom + lip) / 2,
-        w,
+        insetWidth(0.1),
         1,
         lip - bottom,
         "mine_rock",
       );
     }
     if (lava) {
-      box(id + "-pool", "lava", off, d, -drop + 4, w, depth, 8);
+      box(id + "-pool", "lava", off, d, -drop + 4, insetWidth(0.3), depth, 8);
       return;
     }
     trigger(

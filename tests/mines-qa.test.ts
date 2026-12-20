@@ -58,7 +58,9 @@ it("ships eight descents with clipped turns, full-width jumps and staggered haza
     const hint = readFileSync("secret_hints.txt", "utf8")
       .split("\n")
       .find((s) => s.startsWith(t.name + ":"));
-    expect(hint).toContain(left > 0 ? "on the left" : "on the right");
+    // A gift may be on the opposite side. Check only the star clue.
+    const starHint = hint?.split("Gold star — ")[1];
+    expect(starHint, t.name).toMatch(left > 0 ? /\bleft\b/ : /\bright\b/);
     const shafts = l.solids.filter((s) => s.script === "shaft.ts");
     for (const s of shafts) {
       const bottom = s.y - s.h / 2;
@@ -259,6 +261,22 @@ for (const t of courses) {
       for (const ramp of ramps) {
         const k = ramp.id.slice(8);
         expect(ramp.w).toBe(10);
+        // Looking across the low lanes, overlapping side faces must be
+        // staggered but every layer must still close against both rims.
+        const bridge = (suffix: string) =>
+          l.solids.find((p) => p.id === "bridge-" + k + "-" + suffix);
+        const floor = bridge("floor")!;
+        const pool = bridge("pool");
+        for (const side of [-1, 1]) {
+          const rim = bridge("rim-" + side)!;
+          const center = Math.hypot(rim.x - floor.x, rim.z - floor.z);
+          const end = bridge("end-" + side)!;
+          const edges = [ramp.w / 2, center + rim.w / 2, end.w / 2, floor.w / 2];
+          if (pool) edges.push(pool.w / 2);
+          edges.push(center - rim.w / 2);
+          for (let i = 1; i < edges.length; i++)
+            expect(edges[i - 1] - edges[i], end.id).toBeGreaterThan(0.01);
+        }
         const lows = l.solids.filter((p) => p.id.startsWith("low-" + k + "-"));
         expect(lows).toHaveLength(2);
         for (const lane of lows) {
