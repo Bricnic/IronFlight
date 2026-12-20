@@ -1223,13 +1223,11 @@ const jollyRoger = vehicle(
       roughness: 0.3,
       metalness: 0.85,
     });
-    for (let i = 0; i < 7; i++)
-      k.mesh(
-        "bed",
-        new T.CylinderGeometry(0.14, 0.14, 0.05, 20),
-        [-0.6 + (i % 3) * 0.6, 1.24 + Math.floor(i / 3) * 0.09, -1.85 + (i % 2) * 0.3],
-        doubloon,
-      );
+    // Seat each stack on the hold and step upward by one coin thickness.
+    const coin = new T.CylinderGeometry(0.14, 0.14, 0.05, 20);
+    for (const [x, z, count] of [[-0.6, -1.85, 2], [0, -1.55, 3], [0.6, -1.85, 2]])
+      for (let i = 0; i < count; i++)
+        k.mesh("bed", coin, [x, 1.2 + (i + 0.5) * 0.05, z], doubloon);
     twinklesOf(k.root).push({ mat: doubloon, phase: 1.9, base: 0.9 });
     // Doors: deck guns bristling from both flanks.
     for (const side of sides)
