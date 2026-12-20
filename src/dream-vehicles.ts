@@ -1382,11 +1382,16 @@ const siegeBreaker = vehicle(
       finish(0xd8a833, 0.35, 0.8),
     );
     horn.rotation.z = -Math.PI / 2;
+    k.panel("roof", [0.56, 0.08, 0.32], [0.54, 1.52, -0.5], steel, 0.025);
+    for (const x of [0.38, 0.7])
+      k.bar("roof", [x, 1.54, -0.5], [x, 1.85, -0.5], 0.05, steel);
     mountedBeacon(k, [0, 1.51, -0.05], 0xffd34d);
-    // Bed: ballista rack with three loaded bolts.
+    // Two timber supports span the bed beneath all three bolt shafts.
+    for (const z of [-2.2, -1.48])
+      k.panel("bed", [1.64, 0.4, 0.15], [0, 0.68, z], k.dark, 0.025);
     for (const x of [-0.6, 0, 0.6]) {
       k.bar("bed", [x, 0.9, -2.4], [x, 0.9, -1.3], 0.05, k.dark);
-      k.mesh("bed", new T.ConeGeometry(0.07, 0.3, 12), [x, 0.9, -1.15], steel);
+      k.mesh("bed", new T.ConeGeometry(0.07, 0.3, 12), [x, 0.9, -1.15], steel).rotation.x = Math.PI / 2;
     }
     k.bar("bed", [-0.8, 0.9, -1.8], [0.8, 0.9, -1.8], 0.04, steel);
     const rackMat = new T.MeshStandardMaterial({
