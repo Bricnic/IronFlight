@@ -1,3 +1,4 @@
+import {placedDeck} from "./tours/routes";
 import { mineModel } from "./mine-models";
 import { isMine } from "./custom-level";
 import * as T from "three";
@@ -17,6 +18,13 @@ import type { LooseBlock } from "./loose-blocks";
 import { courseSolids } from "./course";
 import type { DungeonKind } from "./dungeon-hazards";
 import { configureShadowSurfaces } from "./shadow-surfaces";
+import { Kit } from "./tours/kit";
+import { placeModel } from "./tours/place-model";
+import { isPrizeTrap, sceneModel, tombSolid } from "./tours/prefabs";
+import { placedTrap } from "./prize-traps";
+import { trapBatch } from "./prize-trap-view";
+import { buildGift } from "./gift-wrap";
+import { previewSolid } from "./editor-preview";
 
 // A long mine contains thousands of lights and crystals. Share their vertex
 // buffers while keeping selection tint and wire materials local to the editor.
@@ -38,13 +46,43 @@ function editorMine(p: CustomPrefab) {
 }
 
 /** Same model builders as the game, frozen at their authored resting pose. */
-export function buildEditorPrefab(p: CustomPrefab, preview: boolean): T.Group {
+export function buildEditorPrefab(p: CustomPrefab, preview: boolean, trackId = "", giftIndex = 0): T.Group {
   const root = new T.Group();
   root.name = p.id;
   root.userData.pick = { kind: "prefab", id: p.id };
   root.userData.locked = !!p.locked;
   const local = { ...p, x: 0, y: 0, z: 0, yaw: 0, angle: 0, roll: 0 };
-  if (isMine(p.kind)) {
+  if (sceneModel(p.kind) || isPrizeTrap(p.kind) || p.kind === "race-gift" || p.kind === "gold-gift") {
+    const placement = { ...local, invisible: false, resizeScale: 1 };
+    if (isPrizeTrap(p.kind)) {
+      root.add(trapBatch(placedTrap(placement)).group);
+    } else if (p.kind === "race-gift" || p.kind === "gold-gift") {
+      root.add(buildGift(trackId, giftIndex, p.kind === "gold-gift"));
+    } else {
+      const kit = new Kit();
+      placeModel(kit, placement);
+      kit.build();
+      // Freeze impact hazards at contact, when even a periodic meteor is visible.
+      const time = sceneModel(p.kind)?.motion === "impact" ? (p.variant?.period ?? 5) * .75 : 0;
+      kit.update(time, placement, undefined, false);
+      root.add(kit);
+    }
+    // Keep the shared gameplay buffers, but give selection and wireframe
+    // their own materials. Each instance batch belongs to this editor node.
+    root.traverse(o => {
+      if (!(o instanceof T.Mesh)) return;
+      if (o instanceof T.InstancedMesh) o.frustumCulled = true;
+      o.userData.sharedBuffer = true;
+      o.material = o.material.clone();
+    });
+    const solid = sceneModel(p.kind)?.model==="deck"?placedDeck(placement):tombSolid(placement);
+    if (solid && !solid.invisible) {
+      const base = previewSolid(solid);
+      base.rotation.set(solid.angle??0,0,solid.roll??0,"YXZ");
+      base.position.copy(solid);
+      root.add(base);
+    }
+  } else if (isMine(p.kind)) {
     const mine=editorMine(p); mine.scale.setScalar(p.scale??1); root.add(mine);
   } else if ((DUNGEON_PREFAB_KINDS as readonly string[]).includes(p.kind)) {
     root.add(buildDungeonModel({ ...local, kind: p.kind as DungeonKind, phase: 0 }).root);

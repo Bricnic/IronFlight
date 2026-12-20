@@ -7,7 +7,7 @@ const pi = Math.PI,
   ink = 0x22263a,
   wood = 0x753e27;
 export function gear(k: Kit, r: number, c: number) {
-  const { box, ring, rod } = k;
+  const { box, ring } = k;
   ring(c, 0, 0, 0, r * 1.8, r * 1.8, false, false);
   ring(gold, 0, 0, -0.2, r * 1.54, r * 1.54, false, true, true);
   k.part("tube", c, 0, 0, 0, 0.54 * r, 1, 0.54 * r, pi / 2);
@@ -18,7 +18,7 @@ export function gear(k: Kit, r: number, c: number) {
   }
 }
 export function tree(k: Kit, blossom: boolean, palm = false, snow = false) {
-  const { box, ball, rod } = k;
+  const { ball, rod } = k;
   k.part("taper", wood, 0, 5, 0, 1.3, 10, 1.3, 0, 0, -0.09, "bark_brown_01");
   if (snow) {
     for (let i = 0; i < 4; i++) {
@@ -218,30 +218,65 @@ export function wheel(k: Kit, r: number, c: number) {
 // The scale is stylized. Classify by the implied weight of the object, not
 // the volume of its bounding box (a balloon can be larger than a house).
 const models: Record<string, [string, string]> = {
-  party: ["Cake", "Cupboard"], toys: ["Toy blocks", "Bookshelf"],
-  kitchen: ["Plate stack", "Kitchen cupboard"], snow: ["House", "House"],
-  fields: ["Corn", "Barn"], castle: ["House", "Castle tower"],
-  crypt: ["Headstone", "Abbey"], park: ["Grandstand", "Ferris wheel"],
-  plant: ["Storage tanks", "Crane"], gorge: ["Pine outcrop", "Mesa"],
-  west: ["Saloon", "Mesa"], volcano: ["Basalt columns", "Volcano"],
-  orbit: ["Solar array", "Space station"], jungle: ["Palm", "Temple"],
-  desert: ["Pyramid", "Great pyramid"], ocean: ["Palm island", "Ship"],
-  cloud: ["Cloud", "Balloon cloud"], city: ["Building", "Skyscraper"],
-  board: ["Server", "Server tower"], spring: ["Cherry tree", "Pagoda"],
-  reef: ["Coral", "Reef tower"], garden: ["Flowers", "Giant flowers"],
+  party: ["Cake", "Cupboard"],
+  toys: ["Toy blocks", "Bookshelf"],
+  kitchen: ["Plate stack", "Kitchen cupboard"],
+  snow: ["House", "House"],
+  fields: ["Corn", "Barn"],
+  castle: ["House", "Castle tower"],
+  crypt: ["Headstone", "Abbey"],
+  park: ["Grandstand", "Ferris wheel"],
+  plant: ["Storage tanks", "Crane"],
+  gorge: ["Pine outcrop", "Mesa"],
+  west: ["Saloon", "Mesa"],
+  volcano: ["Basalt columns", "Volcano"],
+  orbit: ["Solar array", "Space station"],
+  jungle: ["Palm", "Temple"],
+  desert: ["Pyramid", "Great pyramid"],
+  ocean: ["Palm island", "Ship"],
+  cloud: ["Cloud", "Balloon cloud"],
+  city: ["Building", "Skyscraper"],
+  board: ["Server", "Server tower"],
+  spring: ["Cherry tree", "Pagoda"],
+  reef: ["Coral", "Reef tower"],
+  garden: ["Flowers", "Giant flowers"],
   works: ["Gears", "Clock tower"],
 };
-const lightweight = new Set(["Cake", "Toy blocks", "Plate stack", "Corn",
-  "Cloud", "Balloon cloud", "Headstone", "Coral", "Flowers", "Giant flowers", "Solar array"]);
+const lightweight = new Set([
+  "Cake",
+  "Toy blocks",
+  "Plate stack",
+  "Corn",
+  "Cloud",
+  "Balloon cloud",
+  "Headstone",
+  "Coral",
+  "Flowers",
+  "Giant flowers",
+  "Solar array",
+]);
 
-export function placeLandmark(k: Kit, a: Frame, f: Theme, seed: number, big: boolean) {
+export function placeLandmark(
+  k: Kit,
+  a: Frame,
+  f: Theme,
+  seed: number,
+  big: boolean,
+) {
   const w = f.landscape;
-  const label = !big && w === "snow" && seed < 0.65 ? "Pine tree" : models[w][big ? 1 : 0];
+  const label =
+    !big && w === "snow" && seed < 0.65 ? "Pine tree" : models[w][big ? 1 : 0];
   const mode = lightweight.has(label) ? "destructible" : "solid";
   k.prop(a, label, mode, () => landmark(k, f, seed, big), big ? 300 : 175);
 }
 
-export function landmark(k: Kit, f: Theme, seed: number, big: boolean) {
+export function landmark(
+  k: Kit,
+  f: Theme,
+  seed: number,
+  big: boolean,
+  placedY?: number,
+) {
   const { rod, box, light, ball, ring } = k;
   const [c, b, d] = f.palette;
   const w = f.landscape;
@@ -408,11 +443,24 @@ export function landmark(k: Kit, f: Theme, seed: number, big: boolean) {
       box(wood, 0, 10, -8, 17, 3, 1);
       for (const s of both) rod(wood, 6 * s, 5, -8, 0.53, 10);
     } else if (w === "gorge") {
-      for(let j=0;j<5;j++) k.part("taper",j%2 ? 0x955642 : 0xc0784a,0,-9-j*18,0,15+j*5,18.25,16+j*5,0,seed+j*0.28,0,"rock_06");
-      ball(0x788042,0,-0.16,0,11,0.76,10);
+      for (let j = 0; j < 5; j++)
+        k.part(
+          "taper",
+          j % 2 ? 0x955642 : 0xc0784a,
+          0,
+          -9 - j * 18,
+          0,
+          15 + j * 5,
+          18.25,
+          16 + j * 5,
+          0,
+          seed + j * 0.28,
+          0,
+          "rock_06",
+        );
+      ball(0x788042, 0, -0.16, 0, 11, 0.76, 10);
       tree(k, false, false, true);
-    }
-    else
+    } else
       for (let i = 0; i < 6; i++) {
         const h = 4 + ((seed * i * 31) % 11);
         k.part(
@@ -516,7 +564,12 @@ export function landmark(k: Kit, f: Theme, seed: number, big: boolean) {
       for (const s of both) box(wood, s * 2.3, 12, 0, 0.25, 8, 0.25);
     }
     const base = big ? 6 + seed * 4 : -11 - seed * 6;
-    k.animate((t, n) => (n.position.y = base + Math.sin(t + seed) * 2));
+    k.animate(
+      (t, n) =>
+        (n.position.y =
+          (placedY ?? base + Math.sin(seed) * 2) +
+          (Math.sin(t + seed) - Math.sin(seed)) * 2),
+    );
   } else if (w === "city" || w === "board") {
     const h = (big ? 55 : 16) * (1 + seed * 0.6);
     box(ink, 0, h / 2, 0, 18, h, 17);

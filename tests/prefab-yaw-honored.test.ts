@@ -1,3 +1,9 @@
+import { Kit } from "../src/tours/kit";
+import { placeModel } from "../src/tours/place-model";
+import { sceneModel, isPrizeTrap } from "../src/tours/prefabs";
+import { TrackRun } from "../src/track-run";
+import { GiftView } from "../src/gift-view";
+import { trapBatch } from "../src/prize-trap-view";
 import { beforeAll, expect, it, vi } from "vitest";
 import * as T from "three";
 import R from "@dimforge/rapier3d-compat";
@@ -164,6 +170,22 @@ it("every prefab kind rotates its model with yaw", () => {
   const failures: string[] = [];
   for (const kind of PREFAB_KINDS) {
     if (VIEW_EXEMPT.has(kind)) continue;
+    // Batched scenery has a placement node before its meshes are instanced.
+    if (sceneModel(kind)) {
+      const node = placeModel(new Kit(), prefabFor(kind, YAW))!;
+      expect(worldYaw(node), kind).toBeCloseTo(YAW);
+      continue;
+    }
+    if (isPrizeTrap(kind) || kind === "race-gift" || kind === "gold-gift") {
+      const run = new TrackRun(toTrack({ ...blankLevel("Yaw"), prefabs: [prefabFor(kind, YAW)] }));
+      if (isPrizeTrap(kind)) expect(worldYaw(trapBatch(run.traps[0]).group),kind).toBeCloseTo(YAW);
+      else {
+        const gifts = new GiftView();
+        gifts.update(run.gifts, 0);
+        expect(worldYaw(gifts.children.find(o=>o instanceof T.Group)!),kind).toBeCloseTo(YAW);
+      }
+      continue;
+    }
     // Checkpoint prefabs become gates: the gate normal carries the yaw.
     if (kind === "checkpoint") {
       const { track } = startKind(kind, YAW);
@@ -325,6 +347,24 @@ it("every prefab kind rotates its physics with yaw", () => {
   const failures: string[] = [];
   for (const kind of PREFAB_KINDS) {
     if (kind === "checkpoint") continue; // gates have no colliders by design
+    const model = sceneModel(kind);
+    if (model || isPrizeTrap(kind)) {
+      const run = new TrackRun(toTrack({ ...blankLevel("Yaw"), prefabs: [prefabFor(kind, YAW)] }));
+      if (isPrizeTrap(kind)) expect(run.traps[0].yaw, kind).toBe(YAW);
+      else if (model?.model === "actor") expect(run.tour?.placed.get(ID)?.pose.yaw, kind).toBe(YAW);
+      else if (model?.model === "crossing") expect(run.tour?.crossing?.pose.yaw, kind).toBe(YAW);
+      else if (model?.model === "deck" || run.tour?.tomb)
+        expect(courseSolids(run.track).find(s=>s.id.endsWith(ID))?.yaw,kind).toBe(YAW);
+      else if (model?.mode && model.mode !== "intangible") {
+        // Scenery streams colliders from the transformed parts near the car.
+        const kit = new Kit();
+        placeModel(kit, prefabFor(kind,YAW),run.tour);
+        expect(worldYaw(kit.props[0].node),kind).toBeCloseTo(YAW);
+      }
+      // Other scenery is visual only.
+      continue;
+    }
+    if (kind === "gold-gift" || kind === "race-gift") continue; // radial pickup
     const a = startKind(kind, 0);
     const b = startKind(kind, YAW);
     const c = startKind(kind, YAW);

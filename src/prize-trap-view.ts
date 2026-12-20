@@ -34,7 +34,7 @@ const safe = new T.Color(0x3ee6b4),
   hot = new T.Color(0xff2613);
 const pose = new T.Object3D();
 
-function batch(t: Trap) {
+export function trapBatch(t: Trap) {
   const group = new T.Group(),
     n = t.plates.length;
   const frames = new T.InstancedMesh(box, steel, n);
@@ -47,15 +47,18 @@ function batch(t: Trap) {
   group.add(frames, signals, heads);
   group.position.copy(t.origin);
   group.rotation.y = t.yaw;
+  group.visible = !t.invisible;
+  const size=t.size??1;
+  group.scale.setScalar(size);
   const c = Math.cos(t.yaw),
     s = Math.sin(t.yaw);
   const local = t.plates.map((p) => {
     const x = p.x - t.origin.x,
       z = p.z - t.origin.z;
     return {
-      x: x * c - z * s,
-      y: p.y - t.origin.y,
-      z: x * s + z * c,
+      x: (x * c - z * s)/size,
+      y: (p.y - t.origin.y)/size,
+      z: (x * s + z * c)/size,
       phase: p.phase,
     };
   });
@@ -132,13 +135,13 @@ function batch(t: Trap) {
 
 export class PrizeTrapView extends T.Group {
   private source?: Trap[];
-  private batches: ReturnType<typeof batch>[] = [];
+  private batches: ReturnType<typeof trapBatch>[] = [];
   update(traps: Trap[] | undefined, time: number) {
     if (traps !== this.source) {
       for (const old of this.batches) old.dispose();
       this.clear();
       this.source = traps;
-      this.batches = (traps ?? []).map(batch);
+      this.batches = (traps ?? []).map(trapBatch);
       for (const b of this.batches) this.add(b.group);
     }
     for (const b of this.batches) b.update(time);

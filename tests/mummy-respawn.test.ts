@@ -4,11 +4,13 @@ import { registerCustomTrack } from "../src/custom-level";
 import { officialTracks } from "../src/official-levels";
 import { initPhysics, Simulation } from "../src/simulation";
 import { Tomb } from "../src/tours/tomb";
+import { tombSolid } from "../src/tours/prefabs";
 import { respawnPose, TrackRun } from "../src/track-run";
 
 beforeAll(initPhysics);
 const pyramid = officialTracks.find(t => t.id === "custom:pyramid-panic")!;
-const coffin = pyramid.custom!.solids.find(s => s.id === "coffin--1")!;
+const prefab = pyramid.custom!.prefabs.find(s => s.id === "coffin--1")!;
+const coffin = tombSolid(prefab)!;
 const pos = (x: number, z = 0) => ({ x, y: 2, z });
 
 it.each([0, 2])("protects the actual spawn after %i gates, including a nearby coffin", gates => {
@@ -18,10 +20,7 @@ it.each([0, 2])("protects the actual spawn after %i gates, including a nearby co
     ...pyramid,
     custom: {
       ...pyramid.custom!,
-      solids: [
-        pyramid.custom!.solids.find(s => s.id === "tomb-ceiling")!,
-        { ...coffin, x: 14.5, z: spawn.z },
-      ],
+      prefabs: [{ ...prefab, x: 14.5, z: spawn.z }],
     },
   }, "default", 2);
   const tomb = run.tour!.tomb!;

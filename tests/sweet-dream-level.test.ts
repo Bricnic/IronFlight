@@ -43,7 +43,9 @@ it("drives to completion, collecting wings late", () => {
 it("flaps from flat ground to collect the relocated star on the cake's red cherry without a ramp", () => {
   const track=officialFileTracks.find(t=>t.id===id)!;
   const walls=roomWalls(track);
-  expect(walls).toHaveLength(4);
+  const panels = track.custom!.prefabs.filter(p => p.kind.endsWith("-room-wall"));
+  expect(panels.length).toBeGreaterThanOrEqual(4);
+  expect(walls.map(w=>w.id)).toEqual(panels.map(p=>p.id));
   expect(walls.every(s=>s.enableHitbox && s.cameraCollision)).toBe(true);
   expect(Math.min(...walls.map(w=>w.x))).toBeLessThan(track.goldStars![0].x-20);
   const result = flySweetDreamToCherry();

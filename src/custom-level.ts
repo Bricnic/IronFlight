@@ -1,3 +1,4 @@
+import { sceneKinds, sceneModel, pickupKinds, validVariant, type Variant } from "./tours/prefabs";
 export const mineKinds = [
   "tnt-pile",
   "nitro-barrel",
@@ -720,6 +721,8 @@ export const LOOSE_BLOCK_PREFAB_KINDS = ["loose-blocks", "glass-pane"] as const;
 export const BURNING_COALS_PREFAB_KINDS = ["burning-coals"] as const;
 export const FRAGILE_ICE_PREFAB_KINDS = ["fragile-ice", "rickety-plank"] as const;
 export const PREFAB_KINDS = [
+  ...sceneKinds,
+  ...pickupKinds,
   ...mineKinds,
   ...PROP_PREFAB_KINDS,
   ...COMIC_PREFAB_KINDS,
@@ -821,6 +824,10 @@ const DESTRUCTIBLE_PREFAB_KINDS = new Set<string>([
 ]);
 
 export function prefabSection(kind: string): PrefabSection {
+  const model = sceneModel(kind);
+  if (model?.mode === "destructible") return "destructibles";
+  if (["prize-teeth", "prize-ice", "tomb-spikes", "mummy-coffin"].includes(kind)) return "lethal";
+  if (model?.model === "actor" || ["prize-piston", "tomb-arrows", "traffic-crossing"].includes(kind)) return "dangerous";
   if (LETHAL_PREFAB_KINDS.has(kind)) return "lethal";
   if (DANGEROUS_PREFAB_KINDS.has(kind)) return "dangerous";
   if (DESTRUCTIBLE_PREFAB_KINDS.has(kind)) return "destructibles";
@@ -875,6 +882,7 @@ export interface CustomSolid extends ContactSettings {
   pianoKey?: number;
 }
 export interface CustomPrefab extends ContactSettings {
+  variant?: Variant;
   collisionMode?: CollisionMode;
   /** Name of a magic-portal-exit. Omit or use "random" to sample all exits. */
   destination?: string;
@@ -918,6 +926,13 @@ export interface CustomPrefab extends ContactSettings {
 }
 /** Hover height above the placement surface for kinds that float by default. */
 export const PREFAB_HOVER_HEIGHT: Record<string, number> = {
+  "race-gift": 1.9,
+  "gold-gift": 1.9,
+  "prize-teeth": 1.9,
+  "prize-ice": 1.9,
+  "prize-piston": 1.9,
+  "traffic-crossing": 1.9,
+  ...Object.fromEntries(sceneKinds.filter(kind => ["actor","set"].includes(sceneModel(kind)!.model)).map(kind => [kind, 2])),
   "gold-star": 2,
   checkpoint: 2,
   hammer: 3.5,
@@ -1274,7 +1289,8 @@ export function validateCustomLevel(input: unknown): CustomLevel {
       `prefab ${p?.id ?? i} needs a positive finite scale`,
     );
     check(errors, p?.collisionMode === undefined || (COLLISION_MODES.includes(p.collisionMode) &&
-      (PROP_PREFAB_KINDS as readonly string[]).includes(p.kind)), "invalid prop collision mode");
+      ((PROP_PREFAB_KINDS as readonly string[]).includes(p.kind) || !!sceneModel(p.kind)?.mode)), "invalid prop collision mode");
+    check(errors, p?.variant === undefined || validVariant(p.variant), "invalid prefab variant");
     check(errors, validLightOffset(p?.lightOffset), `prefab ${p?.id ?? i} needs a finite light offset`);
     check(errors, p?.lightLumens === undefined || finite(p.lightLumens) && p.lightLumens >= 0, `prefab ${p?.id ?? i} needs nonnegative finite light lumens`);
     check(errors, p?.lightColor === undefined || Number.isInteger(p.lightColor) && p.lightColor >= 0 && p.lightColor <= 0xffffff, `prefab ${p?.id ?? i} needs a valid light color`);

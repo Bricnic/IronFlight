@@ -115,6 +115,7 @@ export class Kit extends T.Group {
     build: () => void,
     distance = 210,
     anchored = false,
+    placement?: { id: string; collisionMode?: CollisionMode },
   ) {
     const node = this.at(a, build, distance);
     // A footprint is a flat contact shadow. Its nominal depth and width can
@@ -127,17 +128,16 @@ export class Kit extends T.Group {
         texture !== "lit",
     );
     if (parts.length) {
-      const id = [
-        label,
-        ...[a.x, a.y, a.z, a.yaw].map((n) => n.toFixed(3)),
-      ].join("/");
+      const id =
+        placement?.id ??
+        [label, ...[a.x, a.y, a.z, a.yaw].map((n) => n.toFixed(3))].join("/");
       const prop: SceneryProp = {
         id,
         label,
         pose: a,
         defaultMode,
         anchored,
-        mode: this.overrides[id] ?? defaultMode,
+        mode: placement?.collisionMode ?? this.overrides[id] ?? defaultMode,
         node,
         parts,
         animate: this.site.animate,
@@ -289,7 +289,13 @@ export class Kit extends T.Group {
     }
     this.batch.clear();
   }
-  update(t: number, focus: PositionLike, camera: T.Vector3, low: boolean) {
+  /** Without a chase camera, bake the entire course for the editor's free orbit. */
+  update(
+    t: number,
+    focus: PositionLike,
+    camera: T.Vector3 | undefined,
+    low: boolean,
+  ) {
     for (const { mesh } of this.draws) mesh.count = 0;
     const far = low ? 0.72 : 1;
     for (const s of this.sites) {
@@ -298,14 +304,16 @@ export class Kit extends T.Group {
         dx = p.x - focus.x,
         dz = p.z - focus.z;
       if (
+        camera &&
         dx * dx + dz * dz > (s.distance * far) ** 2 &&
         (p.x - camera.x) ** 2 + (p.z - camera.z) ** 2 > (s.distance * far) ** 2
       )
         continue;
-      const forwardX = focus.x - camera.x,
-        forwardZ = focus.z - camera.z;
+      const forwardX = camera ? focus.x - camera.x : 0,
+        forwardZ = camera ? focus.z - camera.z : 0;
       // Omit sites fully behind the chase camera, retaining a margin for wide landmarks.
       if (
+        camera &&
         forwardX * forwardX + forwardZ * forwardZ > 4 &&
         (p.x - camera.x) * forwardX + (p.z - camera.z) * forwardZ <
           -(s.distance > 300 ? 64 : 32) * Math.hypot(forwardX, forwardZ)
@@ -332,10 +340,11 @@ export class Kit extends T.Group {
           m[14] += Math.cos(a) * age * v;
         }
         if (
+          camera &&
           (m[12] - camera.x) ** 2 +
             (m[13] - camera.y) ** 2 +
             (m[14] - camera.z) ** 2 <
-          4
+            4
         )
           continue;
         const obj = b!.mesh;

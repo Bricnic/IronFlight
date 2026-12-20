@@ -11,6 +11,7 @@ import {
 import { DUNGEON_STRIKE } from "../src/dungeon-hazards";
 import { getBackgroundTemplate } from "../src/backgrounds";
 import { officialFileTracks } from "../src/official-levels";
+import { sceneModel, pickupKinds } from "../src/tours/prefabs";
 import { scanLevel, type ZLevel } from "../scripts/level-zfight.mjs";
 
 const CHRISTMAS_DESTRUCTIBLES = [
@@ -164,14 +165,22 @@ const PREFAB_RADII: Record<string, number> = {
   "fragile-ice": 3.5,
 };
 
-it("keeps christmas prefabs visually separated", () => {
+it("keeps christmas obstacle prefabs visually separated", () => {
   // Thousands of ice tiles make per-pair expects too slow; collect, then assert once.
   const violations: string[] = [];
   outer: for (const spec of TRACKS) {
     const level = load(spec.file);
-    for (let i = 0; i < level.prefabs.length; i++)
-      for (let j = i + 1; j < level.prefabs.length; j++) {
-        const a = level.prefabs[i], b = level.prefabs[j];
+    // Scenery can stand on the ice, and prize traps intentionally share a
+    // pivot with their pickup. These radii apply to the obstacle course.
+    const onIce = new Set(["gold-star", "christmas-market-stall"]);
+    const objects = level.prefabs.filter(p => !sceneModel(p.kind) &&
+      !(pickupKinds as readonly string[]).includes(p.kind));
+    for (let i = 0; i < objects.length; i++)
+      for (let j = i + 1; j < objects.length; j++) {
+        const a = objects[i], b = objects[j];
+        // Pickups and stalls can be mounted directly on an ice tile.
+        if ((a.kind === "fragile-ice" && onIce.has(b.kind)) ||
+            (b.kind === "fragile-ice" && onIce.has(a.kind))) continue;
         const need = ((PREFAB_RADII[a.kind] ?? 2) + (PREFAB_RADII[b.kind] ?? 2)) * 0.7;
         const dist = Math.hypot(a.x - b.x, a.z - b.z, (a.y ?? 0) - (b.y ?? 0));
         if (dist < need) {

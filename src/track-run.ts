@@ -118,7 +118,7 @@ export class TrackRun {
     this.lives = clampLives(lives);
     this.gifts = new RaceGifts(track, variant);
     this.traps = prizeTraps(track, this.gifts.bonus);
-    this.tour = Tour.forTrack(track);
+    this.tour = Tour.forTrack(track) ?? Tour.forPrefabs(track);
   }
   step(
     dt: number,
@@ -166,13 +166,14 @@ export class TrackRun {
       return;
     }
     // The extra life belongs to this run. Respawning keeps the gift spent.
-    const bonus = this.gifts.bonus;
-    if (bonus && !bonus.taken && segmentDistance(previous, current, bonus) <= GOLD_GIFT_RADIUS) {
-      bonus.taken = true;
-      this.lives++;
+    for (const bonus of this.gifts.bonuses) {
+      if (!bonus.taken && segmentDistance(previous, current, bonus) <= GOLD_GIFT_RADIUS * (bonus.size ?? 1)) {
+        bonus.taken = true;
+        this.lives++;
+      }
     }
     if (this.elapsed > 5) for(const box of this.gifts.boxes){
-      if(!box.taken && segmentDistance(previous,current,box)<=GIFT_RADIUS){
+      if(!box.taken && segmentDistance(previous,current,box)<=GIFT_RADIUS * (box.size ?? 1)){
         box.taken=true;
         this.gifts.count++;
         if(this.tour?.scene==="delivery"){

@@ -56,7 +56,7 @@ export class TourView extends T.Group {
   update(
     run: TrackRun | undefined,
     focus: T.Vector3,
-    camera: T.Vector3,
+    camera: T.Vector3 | undefined,
     low: boolean,
     rotation: T.Quaternion,
   ) {

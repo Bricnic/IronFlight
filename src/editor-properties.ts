@@ -1,3 +1,4 @@
+import { sceneModel } from "./tours/prefabs";
 import { COLLISION_MODES, COLLECTIBLE_KINDS, PROP_PREFAB_KINDS, TEXTURE_IDS, prefabY, type CustomLevel } from "./custom-level";
 import type { EditorStore } from "./editor-state";
 import { prefabLightSettings } from "./prefab-lights";
@@ -18,7 +19,7 @@ function properties(object: SelectedObject): EditorProperty[] {
   if (object.kind === "solid" || (object.kind === "prefab" && (PROP_PREFAB_KINDS as readonly string[]).includes(object.item.kind))) result.push({ key: "angle", label: "Pitch" }, { key: "roll", label: "Roll" });
   if (object.kind === "solid") result.push({ key: "color", label: "Color", type: "color" }, { key: "texture", label: "Texture", type: "choice", options: TEXTURE_IDS });
   if (object.kind === "prefab") result.push({ key: "resizeScale", label: "Size" });
-  if (object.kind === "prefab" && (PROP_PREFAB_KINDS as readonly string[]).includes(object.item.kind))
+  if (object.kind === "prefab" && (sceneModel(object.item.kind)?.mode || (PROP_PREFAB_KINDS as readonly string[]).includes(object.item.kind)))
     result.push({ key: "collisionMode", label: "Collision", type: "choice", options: COLLISION_MODES });
   if (object.kind === "prefab" && object.item.kind === "hammer") result.push({ key: "spinSpeed", label: "Spin speed (x)" });
   if (object.kind === "solid" || object.kind === "prefab") result.push({ key: "lightLumens", label: "Light (lumens)" }, { key: "lightColor", label: "Light color", type: "color" });
@@ -39,7 +40,7 @@ export function propertyValue(object: SelectedObject, key: string, level: Custom
   if ((object.kind === "prefab" || object.kind === "solid") && key === "lightLumens") return prefabLightSettings(object.item).lumens;
   if ((object.kind === "prefab" || object.kind === "solid") && key === "lightColor") return prefabLightSettings(object.item).color;
   if (["yaw", "angle", "roll"].includes(key)) return 0;
-  if (key === "collisionMode" && object.kind === "prefab") return object.item.enableHitbox === false ? "intangible" : "destructible";
+  if (key === "collisionMode" && object.kind === "prefab") return object.item.enableHitbox === false ? "intangible" : sceneModel(object.item.kind)?.mode ?? "destructible";
   if (key === "resizeScale") return 1;
   if (key === "spinSpeed") return 1;
   if (key === "goal") return false;

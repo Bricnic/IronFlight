@@ -1,4 +1,3 @@
-import { SceneryOverlay } from "./editor-scenery";
 import { LightPlacement } from "./editor-light-placement";
 import { PrefabStroke, tilePitch } from "./editor-paint";
 import { hurtSize } from "./contacts";
@@ -9,11 +8,12 @@ import {
   PROP_PREFAB_KINDS,
   CHECKPOINT_WIDTHS,
   prefabY,
+  customSlug,
   type CustomLevel,
   type CustomSolid,
 } from "./custom-level";
 import type { EditorSelection, EditorStore } from "./editor-state";
-import { magneticTileMaterial, pbr, slimeMaterial } from "./materials";
+import { disposeSubtree, editorSolidGeometry, GeneratedPreview, previewSolid } from "./editor-preview";
 import { buildEditorPrefab, buildEditorIceBatch } from "./editor-prefabs";
 import { buildToyCheckpoint } from "./toy-track-view";
 import { buildCheckpointFrame, applyNightGlow } from "./course-view";
@@ -28,15 +28,9 @@ import { buildHeadlightRig, setHeadlightRig, setHeadlightDim, MYSTIC_HEADLIGHT_D
 import { DEFAULT_TUNING } from "./tuning";
 import { PrefabLights } from "./prefab-lights";
 import { configureShadowSurfaces } from "./shadow-surfaces";
-import { scaleSolidUVs } from "./solid-uv";
 import { validRect, type ClipRect } from "./editor-clip";
 type ViewportHit = { object: unknown; distance?: number; point?: T.Vector3; instanceId?: number };
-export function editorSolidGeometry(s: CustomSolid) {
-  return s.footprint
-    ? new T.ExtrudeGeometry(new T.Shape(s.footprint.map(({ x, z }) => new T.Vector2(x, -z))), { depth: s.h, bevelEnabled: false })
-      .rotateX(-Math.PI / 2).translate(0, -s.h / 2, 0)
-    : new T.BoxGeometry(s.w, s.h, s.d);
-}
+export { editorSolidGeometry };
 const pickKey = (pick: EditorSelection) => !pick ? "" :
   `${pick.kind}:${"id" in pick ? pick.id : "index" in pick ? pick.index : ""}`;
 /** One candidate per logical object, ordered from the camera into the scene.
@@ -352,8 +346,8 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   const target = new T.Vector3(0, 0, 0);
   const placement = new LightPlacement(store,camera,renderer.domElement,key=>modelCache.get(key));
   scene.add(placement.marker);
-  const scenery = new SceneryOverlay();
-  scene.add(scenery);
+  const generated = new GeneratedPreview();
+  scene.add(generated);
   const draw = () => {
     placement.prepare();
     grid.position.set(snapCoordinate(target.x, store.grid.spacing), store.grid.y ? snapCoordinate(target.y, store.grid.spacing) : 0, snapCoordinate(target.z, store.grid.spacing));
@@ -369,15 +363,6 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   let icePos = new Map<string, number[]>();
   const iceTransform = (p: { x: number; z: number; y?: number; yaw?: number; angle?: number; roll?: number; resizeScale?: number }) =>
     [p.x, prefabY(p as Parameters<typeof prefabY>[0]), p.z, p.yaw ?? 0, p.angle ?? 0, p.roll ?? 0, p.resizeScale ?? 1];
-  const disposeSubtree = (root: T.Object3D) => {
-    root.traverse((o) => {
-      if (o instanceof T.Light) o.dispose();
-      if (o instanceof T.Mesh) {
-        if (!o.userData.sharedBuffer) o.geometry.dispose();
-        for (const material of Array.isArray(o.material) ? o.material : [o.material]) material.dispose();
-      }
-    });
-  };
   const dropKey = (key: string) => {
     const node = modelCache.get(key);
     if (!node) return;
@@ -545,10 +530,6 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
     const { stack, ndc } = pickAt(e.clientX, e.clientY);
     let selection: EditorSelection = stack[0]?.selection ?? null;
     if (store.tool === "select" && e.button === 0) {
-      if (!e.shiftKey && scenery.pick(raycaster, stack[0]?.hit.distance ?? Infinity)) {
-        cycle.reset();
-        return false;
-      }
       const picks = stack.map((entry) => entry.selection);
       const context = `${camera.matrixWorld.elements.join(",")}|${camera.projectionMatrix.elements.join(",")}|${store.preview}|${JSON.stringify(store.level)}`;
       const current = cycle.current(ndc.x, ndc.y, picks, context);
@@ -568,8 +549,9 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
       const inverse = root.matrixWorld.clone().invert(), bounds = new T.Box3();
       root.traverse(o => {
         if (!(o instanceof T.Mesh) || o.parent?.userData.arrowOf) return;
-        o.geometry.computeBoundingBox();
-        bounds.union(o.geometry.boundingBox!.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));
+        const shape = o instanceof T.InstancedMesh ? o : o.geometry;
+        shape.computeBoundingBox();
+        bounds.union(shape.boundingBox!.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));
       });
       const center = bounds.getCenter(new T.Vector3()), size = bounds.getSize(new T.Vector3());
       const box = prefab.showHurtbox && !store.preview ? hurtSize(prefab) : { x: center.x, y: center.y, z: center.z, w: size.x, h: size.y, d: size.z };
@@ -842,19 +824,6 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
     camera.updateProjectionMatrix();
     draw();
   };
-  /** Textured preview solid: opaque, depth-tested, course-view UVs. */
-  const previewSolid = (parent: T.Group, s: CustomSolid, selected: boolean) => {
-    const geometry = editorSolidGeometry(s);
-    scaleSolidUVs(geometry, s, s.kind === "ground" || !!s.footprint);
-    const surface = { color: s.color, roughness: 0.9 };
-    let material: T.MeshStandardMaterial;
-    if (s.kind === "slime") material = slimeMaterial(s.color);
-    else if (s.texture) material = pbr(s.texture, 1, surface);
-    else if (s.kind === "tile") material = magneticTileMaterial(s.color);
-    else material = new T.MeshStandardMaterial(surface);
-    if (selected) material.emissive.add(new T.Color(0x4a3a00));
-    parent.add(new T.Mesh(geometry, material));
-  };
   const wireBox = (
     parent: T.Group,
     s: CustomSolid,
@@ -927,19 +896,11 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
   let settleTimer: ReturnType<typeof setTimeout> | null = null;
   return {
     dom: renderer.domElement,
-    scenery,
-    showScenery(prop?: import("./tours/kit").SceneryProp, frame = false) {
-      scenery.visible = !!prop;
-      if (prop) {
-        const bounds = scenery.select(prop);
-        if (frame && !bounds.isEmpty()) orbit.frameBounds(bounds);
-      }
-      draw();
-    },
     render(level: CustomLevel, selection: EditorSelection, preview = false) {
       const clip = store.clipPreview();
       if (clip) { level = { ...level, solids: clip.solids }; preview = true; }
       previewOn = preview;
+      generated.sync(preview ? level : undefined);
       applyLighting(level, preview);
       const nextGridKey = JSON.stringify(store.grid);
       if (nextGridKey !== gridKey) {
@@ -974,6 +935,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
       for (const id of store.solidSelection) selKeys.add(`solid:${id}`);
       for (const s of level.solids) {
         const key = `solid:${s.id}`;
+        if (preview && generated.hidesGround && s.kind === "ground") continue;
         if (preview && (s.invisible ?? (s.kind === "trigger"))) continue;
         want.add(key);
         const sig = [s.kind, s.w, s.h, s.d, s.angle ?? 0, s.yaw ?? 0, s.roll ?? 0, s.color, s.texture ?? "", preview ? 1 : 0, s.footprint ? JSON.stringify(s.footprint) : ""].join("|");
@@ -982,7 +944,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
           if (holder) dropKey(key);
           holder = new T.Group();
           holder.userData.pick = { kind: "solid", id: s.id };
-          if (preview) previewSolid(holder, s, false);
+          if (preview) holder.add(previewSolid(s));
           else wireBox(holder, s, false);
           holder.userData.tintMesh = preview ? holder.children[0] : holder.children[1];
           modelCache.set(key, holder);
@@ -1101,7 +1063,10 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
         iceSig = "";
         icePos = new Map();
       }
+      const trackId = `custom:${customSlug(level.name)}`;
+      let giftIndex = 0;
       for (const p of level.prefabs) {
+        const gift = p.kind === "race-gift" ? giftIndex++ : 0;
         if (preview && p.invisible) continue;
         const key = `prefab:${p.id}`;
         if (batchedIds.has(p.id)) {
@@ -1109,11 +1074,11 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
           continue;
         }
         want.add(key);
-        const sig = [p.kind,p.lightColor,p.showHurtbox,p.hurtX,p.hurtY,p.hurtZ,p.hurtW,p.hurtH,p.hurtD, p.scale ?? 1, preview ? 1 : 0].join("|");
+        const sig = [p.kind,JSON.stringify(p.variant),p.kind === "race-gift" ? trackId + "/" + gift : "",p.lightColor,p.showHurtbox,p.hurtX,p.hurtY,p.hurtZ,p.hurtW,p.hurtH,p.hurtD, p.scale ?? 1, preview ? 1 : 0].join("|");
         let model = modelCache.get(key) as T.Group | undefined;
         if (!model || modelSig.get(key) !== sig) {
           if (model) dropKey(key);
-          model = buildEditorPrefab(p, preview);
+          model = buildEditorPrefab(p, preview, trackId, gift);
           if (!preview && p.showHurtbox) {
             const {x,y,z,w,h,d} = hurtSize(p);
             const volume = new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false,side:T.DoubleSide}));
@@ -1238,7 +1203,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
         const seen = generation;
         let tries = 0;
         const maps: (T.Texture | null)[] = [];
-        group.traverse((o) => {
+        for (const root of [group, generated]) root.traverse((o) => {
           if (o instanceof T.Mesh) {
             const mat = o.material as T.MeshStandardMaterial;
             if ("map" in mat) maps.push(mat.map ?? null);
@@ -1344,8 +1309,9 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
         const pick = model.userData.pick as EditorSelection;
         if (pick && store.isSelected(pick)) model.traverse(o => {
           if (!(o instanceof T.Mesh) || !o.visible || o.parent?.userData.arrowOf || o.parent?.userData.ignoreBounds || !o.layers.isEnabled(0)) return;
-          o.geometry.computeBoundingBox();
-          bounds.union(o.geometry.boundingBox!.clone().applyMatrix4(o.matrixWorld));
+          const shape = o instanceof T.InstancedMesh ? o : o.geometry;
+          shape.computeBoundingBox();
+          bounds.union(shape.boundingBox!.clone().applyMatrix4(o.matrixWorld));
         });
       }
       if (!bounds.isEmpty()) orbit.frameBounds(bounds);
@@ -1393,14 +1359,18 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
         }
         let node: T.Object3D | null = o;
         while (node && !node.userData.pick) node = node.parent;
-        if (node && keys.has(pickKey(node.userData.pick))) bounds.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+        if (node && keys.has(pickKey(node.userData.pick))) {
+          const shape = o instanceof T.InstancedMesh ? o : o.geometry;
+          shape.computeBoundingBox();
+          bounds.union(shape.boundingBox!.clone().applyMatrix4(o.matrixWorld));
+        }
       });
       if (bounds.isEmpty()) return null;
       const center = bounds.getCenter(new T.Vector3()); return { x: center.x, y: center.y, z: center.z };
     },
     resize,
     dispose() {
-      scenery.dispose();
+      generated.sync();
       placement.dispose();
       skyEnvironment?.texture.dispose();
       environment.dispose();

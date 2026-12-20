@@ -597,7 +597,6 @@ export class CourseView extends T.Group {
         this.add(this.roads);
         if (!track.legacy)
           for (const s of courseSolids(track)) {
-            if (run.tour?.scene === "seams" && s.kind === "barrier") continue;
             if (run.tour && s.kind === "ground" && ["ocean","cloud"].includes(run.tour.theme.landscape)) continue;
             if (s.invisible ?? (s.kind === "trigger")) continue;
             if (s.kind === "lamp" || s.kind === "grandstand") {

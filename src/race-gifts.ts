@@ -7,7 +7,13 @@ const routes: Record<string, number[][]> = locations;
 export const GIFT_RADIUS = 3.6;
 // A tighter sweep makes the driver commit to the hazardous line.
 export const GOLD_GIFT_RADIUS = 2.25;
-type Gift = Position & { taken: boolean };
+type Gift = Position & {
+  taken: boolean;
+  gold?: boolean;
+  yaw?: number;
+  size?: number;
+  invisible?: boolean;
+};
 
 function customLine(track: Track) {
   const line = [
@@ -40,12 +46,34 @@ export class RaceGifts {
   readonly trackId: string;
   readonly boxes: Gift[];
   readonly bonus?: Gift;
+  readonly bonuses: Gift[];
   readonly all: readonly Gift[];
   count = 0;
   awarded = false;
   restored?: { part: string; at: number };
   constructor(track: Track, variant = "default") {
     this.trackId = track.id;
+    const placed =
+      track.custom?.prefabs.filter(
+        (p) => p.kind === "race-gift" || p.kind === "gold-gift",
+      ) ?? [];
+    if (track.custom && (track.sourceFile || placed.length)) {
+      const gifts = placed.map((p) => ({
+        x: p.x,
+        y: p.y ?? 1.9,
+        z: p.z,
+        taken: false,
+        gold: p.kind === "gold-gift",
+        yaw: p.yaw,
+        size: p.resizeScale,
+        invisible: p.invisible,
+      }));
+      this.boxes = gifts.filter((p) => !p.gold);
+      this.bonuses = gifts.filter((p) => p.gold);
+      this.bonus = this.bonuses[0];
+      this.all = [...this.boxes, ...this.bonuses];
+      return;
+    }
     const official = !track.custom || track.sourceFile;
     const positions =
       track.mode !== "race"
@@ -63,8 +91,9 @@ export class RaceGifts {
     const bonus = official && goldGifts[track.id];
     if (bonus) {
       const [x, y, z] = bonus;
-      this.bonus = { x: laneX + x, y, z, taken: false };
+      this.bonus = { x: laneX + x, y, z, taken: false, gold: true };
     }
+    this.bonuses = this.bonus ? [this.bonus] : [];
     this.all = this.bonus ? [...this.boxes, this.bonus] : this.boxes;
   }
 }

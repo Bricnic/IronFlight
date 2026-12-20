@@ -1,10 +1,42 @@
 import type { CourseSolid } from "../course";
 import type { Track } from "../tracks";
-import { offset, Tour } from "./tour";
+import { sceneModel } from "./prefabs";
+import type { CustomPrefab } from "../custom-level";
+import { themes, offset, Tour } from "./tour";
+
+export function placedDeck(p: CustomPrefab): CourseSolid {
+  const m = sceneModel(p.kind)!;
+  const f = themes[m.theme];
+  const size = p.resizeScale ?? 1;
+  const pitch =
+    p.variant?.pitch ??
+    (p.kind.endsWith("-ramp") || m.skin === "chip" ? -0.23 : 0);
+  return {
+    id: p.id,
+    x: p.x,
+    y: p.y ?? 0,
+    z: p.z,
+    yaw: p.yaw ?? 0,
+    kind: pitch ? "ramp" : "road",
+    w: 5.4 * size,
+    h: 0.32 * size,
+    d: (p.variant?.depth ?? (m.skin === "candle" ? 15 : 10)) * size,
+    angle: pitch,
+    roll: p.variant?.bank ?? 0,
+    color: f.palette[1],
+    texture: f.texture,
+    invisible: !!m.skin || p.invisible,
+    enableHitbox: p.enableHitbox,
+  };
+}
 
 // Auxiliary lanes share a frame with the encounter so the painted approach,
 // collision mesh and exit all agree on slopes, including left-hand bends.
 export function alternateLane(track: Track): CourseSolid[] {
+  if (track.custom)
+    return track.custom.prefabs
+      .filter((p) => sceneModel(p.kind)?.model === "deck")
+      .map(placedDeck);
   const tour = Tour.forTrack(track);
   if (
     !tour ||
@@ -61,28 +93,34 @@ export function alternateLane(track: Track): CourseSolid[] {
   return pieces;
 }
 export function roomWalls(track: Track): CourseSolid[] {
-  const r = Tour.forTrack(track)?.room;
-  if (!r) return [];
+  // Stop the camera at the visible panels, including when an editor moves
+  // a wall or opens a gap in the perimeter.
   const walls: CourseSolid[] = [];
-  for (const xAxis of [true, false])
-    for (const far of [true, false]) {
-      const { minX, maxX, minZ, maxZ, floor } = r;
-      const span = xAxis ? maxZ - minZ : maxX - minX;
-      const length = Math.ceil(span / 48) * 48;
-      walls.push({
-        id: "room-wall-" + walls.length,
-        kind: "barrier",
-        color: 0xffd5ac,
-        x: xAxis ? (far ? maxX : minX) : minX + length / 2,
-        z: xAxis ? minZ + length / 2 : far ? maxZ : minZ,
-        y: floor + 30,
-        w: xAxis ? 2 : length,
-        d: xAxis ? length : 2,
-        h: 100,
-        invisible: true,
-        enableHitbox: true,
-        cameraCollision: true,
-      });
-    }
+  for (const p of track.custom?.prefabs ?? []) {
+    if (
+      sceneModel(p.kind)?.model !== "room" ||
+      p.enableHitbox === false ||
+      (p.collisionMode ??
+        track.custom?.sceneryCollisions?.[p.id] ??
+        "solid") !== "solid"
+    )
+      continue;
+    const size = p.resizeScale ?? 1;
+    walls.push({
+      id: p.id,
+      kind: "barrier",
+      color: 0xffd5ac,
+      x: p.x,
+      y: (p.y ?? 0) + 30 * size,
+      z: p.z,
+      yaw: p.yaw,
+      w: 48 * size,
+      d: 2 * size,
+      h: 100 * size,
+      invisible: true,
+      enableHitbox: true,
+      cameraCollision: true,
+    });
+  }
   return walls;
 }

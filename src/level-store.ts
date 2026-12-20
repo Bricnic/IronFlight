@@ -54,7 +54,7 @@ export async function listLevels(deps?: Partial<LevelStoreDeps>) {
   return names;
 }
 /** Catalogue presentation belongs to the source file, independently of content edits. */
-function playableLevel(level: CustomLevel) {
+export function playableLevel(level: CustomLevel) {
   const track = toTrack(level);
   const official = officialFileTracks.find(t => t.custom?.sourcePath === level.sourcePath);
   return official ? { ...track, thumbnail: official.thumbnail, description: official.description, sourceFile: official.sourceFile } : track;

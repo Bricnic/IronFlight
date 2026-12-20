@@ -6,7 +6,7 @@ import type { RaceGifts } from "./race-gifts";
 export class GiftView extends T.Group {
   private boxes: T.Group[] = [];
   private trackId?: string;
-  private hasBonus = false;
+  private bonusCount = 0;
   // Only the repaired vehicle part gets a brief soft glow on delivery.
   private delivery = new T.Sprite(
     new T.SpriteMaterial({
@@ -27,24 +27,25 @@ export class GiftView extends T.Group {
     this.delivery.visible = false;
     if (
       this.trackId !== gifts?.trackId ||
-      this.hasBonus !== !!gifts?.bonus ||
+      this.bonusCount !== (gifts?.bonuses.length ?? 0) ||
       this.boxes.length !== (gifts?.all.length ?? 0)
     ) {
       for (const box of this.boxes) this.remove(box);
       this.trackId = gifts?.trackId;
-      this.hasBonus = !!gifts?.bonus;
+      this.bonusCount = gifts?.bonuses.length ?? 0;
       this.boxes =
         gifts?.all.map((box, i) =>
-          buildGift(gifts.trackId, i, box === gifts.bonus),
+          buildGift(gifts.trackId, i, box.gold),
         ) ?? [];
       for (const box of this.boxes) this.add(box);
     }
     this.boxes.forEach((g, i) => {
       const box = gifts?.all[i];
-      g.visible = !!box && !box.taken;
+      g.visible = !!box && !box.taken && !box.invisible;
       if (!g.visible || !box) return;
       g.position.copy(box);
-      g.rotation.y = time * GIFT_SPIN;
+      g.rotation.y = (box.yaw ?? 0) + time * GIFT_SPIN;
+      g.scale.setScalar(box.size ?? 1);
     });
   }
   descend(position: T.Vector3, age: number) {

@@ -1,4 +1,6 @@
 import { Tomb } from "./tomb";
+import { levelPrefabs, sceneModel, tombSolid } from "./prefabs";
+import { prefabY, type CustomPrefab, type CustomSolid } from "../custom-level";
 import catalog from "./catalog.json";
 import type { Track } from "../tracks";
 import type { Position } from "../track-run";
@@ -20,7 +22,7 @@ type Definition = {
   scene: string;
   platform?: string;
 };
-const themes: Record<string, Theme> = catalog.themes;
+export const themes: Record<string, Theme> = catalog.themes;
 const courses: Record<string, Definition> = catalog.courses;
 export type Frame = Position & { yaw: number };
 export function offset(a: Frame, side: number, up = 0, along = 0): Frame {
@@ -33,27 +35,15 @@ export function offset(a: Frame, side: number, up = 0, along = 0): Frame {
     yaw: a.yaw,
   };
 }
-// The roadside booths used to be drawn by the market backdrop alone.
-export function* snowMarketStalls(tour: Tour) {
-  if (tour.theme.landscape !== "snow") return;
-  for (const [index, e] of tour.events.entries()) {
-    if (e.scene !== "market") continue;
-    for (const side of [-1, 1]) for (const along of [-9, 0, 9]) {
-      const at = offset(e.pose, side * 11, -2, along);
-      yield {
-        id: `snow-market-${index}-${side}-${along}`,
-        kind: "christmas-market-stall" as const,
-        x: at.x, ground: at.y, z: at.z, yaw: at.yaw - side * Math.PI / 2,
-      };
-    }
-  }
-}
-
-export type PassingCar = { index: number; crash?: { time: number; x: number; direction: number } };
+export type PassingCar = {
+  index: number;
+  crash?: { time: number; x: number; direction: number };
+};
 export const trafficX = (car: PassingCar, time: number) =>
   ((time * 6 + car.index * 11) % 44) - 22;
 
 export type Encounter = {
+  size?: number;
   pose: Frame;
   asset: string;
   motion: string;
@@ -62,12 +52,29 @@ export type Encounter = {
   time?: number;
   scene?: string;
   inactive?: boolean;
+  disabled?: boolean;
   pausedUntil?: number;
   approachTime?: number;
   success?: boolean;
   /** One blow per contact, independent of first-pass scoring. */
   touching?: boolean;
 };
+export function placementPose(p: CustomPrefab): Frame {
+  return { x: p.x, y: prefabY(p), z: p.z, yaw: p.yaw ?? 0 };
+}
+export function placedEncounter(p: CustomPrefab): Encounter {
+  const m = sceneModel(p.kind)!;
+  return {
+    asset: m.asset!,
+    motion: m.motion!,
+    scene: m.scene,
+    pose: placementPose(p),
+    side: p.variant?.side ?? 1,
+    period: p.variant?.period ?? 5,
+    size: p.resizeScale,
+    disabled: p.enableHurtbox === false,
+  };
+}
 export const wave = (time: number, period: number) =>
   Math.sin((2 * Math.PI * time) / period);
 // Local displacement of the object the driver actually encounters. The view
@@ -149,6 +156,7 @@ export function isRisk(motion: string) {
 // Keep the deck down when the driver brakes or reverses on it.
 export class Platform {
   fraction = 0;
+  trigger?: Frame;
   constructor(
     readonly skin: string,
     readonly pose: Frame,
@@ -159,7 +167,8 @@ export class Platform {
       if (stars > 0) this.fraction = Math.min(1, this.fraction + dt / 1.35);
       return;
     }
-    const distance = Math.hypot(p.x - this.pose.x, p.z - this.pose.z);
+    const at = this.trigger ?? this.pose;
+    const distance = Math.hypot(p.x - at.x, p.z - at.z);
     const direction = distance < 54 ? 1 : distance > 60 ? -1 : 0;
     this.fraction = Math.max(
       0,
@@ -174,6 +183,10 @@ export class Platform {
   }
 }
 export class Tour {
+  readonly platforms = new Map<string, Platform>();
+  readonly placed = new Map<string, Encounter>();
+  readonly crossings = new Map<string, { pose: Frame; cars: PassingCar[] }>();
+  local = false;
   tomb?: Tomb;
   readonly theme: Theme;
   readonly path: Frame[];
@@ -191,49 +204,87 @@ export class Tour {
   message = "";
   until = 0;
   lastHit?: Encounter;
-  room?: {
-    minX: number;
-    maxX: number;
-    minZ: number;
-    maxZ: number;
-    floor: number;
-  };
   static forTrack(track: Track) {
     const def = courses[track.id];
     if (!def || !themes[def.theme] || (track.custom && !track.sourceFile))
       return;
     const tour = new Tour(def);
-    if(track.custom?.solids.some(s=>s.id==="tomb-ceiling")){
-      tour.tomb = new Tomb(track.custom.solids, track.spawn);
-      tour.events.length=0;
+    if (track.custom?.solids.some((s) => s.id === "tomb-ceiling")) {
+      tour.events.length = 0;
     }
     if (tour.scene === "rails") {
-      tour.crossing = {
-        pose: tour.events[0].pose,
-        cars: Array.from({ length: 4 }, (_, index) => ({ index })),
-      };
       tour.events.length = 0;
     }
-    if (track.legacy || track.id === "custom:fairground" || track.id === "custom:ring-chase")
+    if (
+      track.legacy ||
+      track.id === "custom:fairground" ||
+      track.id === "custom:ring-chase"
+    )
       tour.events.length = 0;
-    if (["party", "toys", "kitchen"].includes(tour.theme.landscape)) {
-      const points = [
-        ...tour.path,
-        ...(track.goldStars ?? []),
-        ...track.collectibles,
-        ...(track.demolish ?? []),
-      ];
-      const xs = points.map((p) => p.x),
-        zs = points.map((p) => p.z);
-      tour.room = {
-        minX: Math.min(...xs) - 75,
-        maxX: Math.max(...xs) + 75,
-        minZ: Math.min(...zs) - 75,
-        maxZ: Math.max(...zs) + 75,
-        floor: Math.min(...tour.path.map((p) => p.y)) - 5,
-      };
-    }
+    tour.loadPrefabs(track);
     return tour;
+  }
+  /** A community level can use the same models without inheriting a tour's
+   * driving line, weather, scoring script or generated environment. */
+  static forPrefabs(track: Track) {
+    if (!track.custom?.prefabs.some((p) => sceneModel(p.kind))) return;
+    const tour = new Tour({
+      name: "",
+      theme: "park",
+      line: [],
+      events: [],
+      focus: "",
+      scene: "",
+    });
+    tour.local = true;
+    tour.loadPrefabs(track);
+    return tour;
+  }
+  private loadPrefabs(track: Track) {
+    const prefabs = levelPrefabs(track);
+    const tomb: CustomSolid[] = [];
+    const scripted = this.events.slice();
+    // Keep non-physical scoring cues in sequence. Only placed actors can hit.
+    const slots = scripted.map((e) => (isRisk(e.motion) ? undefined : e));
+    for (const p of prefabs) {
+      const model = sceneModel(p.kind);
+      if (!model) continue;
+      if (model.skin) {
+        const pose = placementPose(p);
+        const platform =
+          this.platform?.id === p.id
+            ? this.platform
+            : new Platform(model.skin, pose, model.skin === "chip");
+        platform.trigger = pose;
+        this.platforms.set(p.id, platform);
+      }
+      const solid = tombSolid(p);
+      if (solid && p.enableHurtbox !== false) tomb.push(solid);
+      if (model.model === "crossing") {
+        const crossing = {
+          pose: placementPose(p),
+          cars: Array.from({ length: 4 }, (_, index) => ({ index })),
+        };
+        this.crossings.set(p.id, crossing);
+        this.crossing ??= crossing;
+      }
+      if (model.model !== "actor") continue;
+      const e = placedEncounter(p),
+        i = p.variant?.slot;
+      if (i !== undefined && scripted[i]?.asset === e.asset && !slots[i])
+        slots[i] = e;
+      else slots.push(e);
+      this.placed.set(p.id, e);
+    }
+    for (const p of prefabs) {
+      if (sceneModel(p.kind)?.model !== "set" || p.variant?.slot === undefined)
+        continue;
+      const e = slots[p.variant.slot];
+      if (e && e.asset === sceneModel(p.kind)?.asset) this.placed.set(p.id, e);
+    }
+    this.events.length = 0;
+    for (const e of slots) if (e) this.events.push(e);
+    if (tomb.length) this.tomb = new Tomb(tomb, track.spawn);
   }
   constructor(def: Definition) {
     this.title = def.name;
@@ -271,17 +322,22 @@ export class Tour {
   }
   step(p: Position, q: Position, time: number, dt = 1 / 120) {
     this.lastHit = this.reward = undefined;
-    this.tomb?.step(q,time,dt);
+    this.tomb?.step(q, time, dt);
     this.trafficHit = false;
-    if (this.crossing) {
-      const {pose, cars} = this.crossing;
-      const dx = q.x-pose.x, dz = q.z-pose.z;
-      const c = Math.cos(pose.yaw), s = Math.sin(pose.yaw);
-      if (Math.abs(q.y-pose.y)<3 && Math.abs(dx*s+dz*c)<4) {
+    for (const { pose, cars } of this.crossings.values()) {
+      const dx = q.x - pose.x,
+        dz = q.z - pose.z;
+      const c = Math.cos(pose.yaw),
+        s = Math.sin(pose.yaw);
+      if (Math.abs(q.y - pose.y) < 3 && Math.abs(dx * s + dz * c) < 4) {
         for (const car of cars) {
           const x = trafficX(car, time);
-          if (!car.crash && Math.abs(dx*c-dz*s-x)<3.65) {
-            car.crash = {time,x,direction:(q.x-p.x)*s+(q.z-p.z)*c<0?-1:1};
+          if (!car.crash && Math.abs(dx * c - dz * s - x) < 3.65) {
+            car.crash = {
+              time,
+              x,
+              direction: (q.x - p.x) * s + (q.z - p.z) * c < 0 ? -1 : 1,
+            };
             this.trafficHit = true;
           }
         }
@@ -289,7 +345,8 @@ export class Tour {
     }
     for (const e of this.events) {
       const danger = isRisk(e.motion);
-      if (e.inactive || (!danger && e.time !== undefined)) continue;
+      if (e.disabled || e.inactive || (!danger && e.time !== undefined))
+        continue;
       if (
         !danger &&
         !["launch", "race"].includes(e.motion) &&
@@ -297,8 +354,9 @@ export class Tour {
       )
         continue;
       const a = e.pose,
-        dx = q.x - a.x,
-        dz = q.z - a.z;
+        size = e.size ?? 1,
+        dx = (q.x - a.x) / size,
+        dz = (q.z - a.z) / size;
       if (
         e.approachTime === undefined &&
         Math.hypot(dx, dz) < 49 &&
@@ -315,8 +373,7 @@ export class Tour {
       const [x, y, z] = movement(e, time);
       const race = e.motion === "race";
       const before =
-        (p.x - a.x) * s +
-        (p.z - a.z) * c -
+        ((p.x - a.x) * s + (p.z - a.z) * c) / size -
         (race ? 0 : movement(e, time - dt)[2]);
       const after = dx * s + dz * c - (race ? 0 : z);
       const forward = before <= 0 && after > 0;
@@ -329,7 +386,7 @@ export class Tour {
         e.touching = false;
         continue;
       }
-      const height = q.y - a.y;
+      const height = (q.y - a.y) / size;
       const over = Math.abs(side - x) < (e.motion === "press" ? 4.5 : 3.3);
       const hit =
         (e.pausedUntil ?? 0) <= time &&

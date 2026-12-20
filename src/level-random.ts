@@ -1,3 +1,4 @@
+import { sceneModel, pickupKinds } from "./tours/prefabs";
 import {
   customSlug,
   DUNGEON_PREFAB_KINDS,
@@ -50,13 +51,13 @@ export function diversityUnrelatedProb(diversity: number): number {
   return diversity <= 5 ? (diversity - 1) / 8 : 0.5 + (diversity - 5) / 10;
 }
 /**
- * Off-theme pool: every placeable prefab kind. Checkpoint prefabs register
+ * Off-theme pool excludes scripted encounters, scenery and prizes. Checkpoint prefabs register
  * as real race gates, so they stay out — a random gate could strand the
  * run off the road network. Trains stay out too: the 34-long consist spawns
  * 70 off its crossing, which a blind placement can park across the road.
  */
 export const DIVERSITY_POOL = [...PREFAB_KINDS].filter(
-  (k) => k !== "checkpoint" && k !== "train",
+  (k) => k !== "checkpoint" && k !== "train" && !sceneModel(k) && !(pickupKinds as readonly string[]).includes(k),
 );
 
 function mulberry32(seed: number) {

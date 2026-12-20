@@ -1,4 +1,5 @@
 import { alternateLane, roomWalls } from "./tours/routes";
+import { tombSolid } from "./tours/prefabs";
 import { comicHazards } from "./comic-hazards.ts";
 import { slideProfileY } from "./tracks.ts";
 import type { Point, Track } from "./tracks.ts";
@@ -144,6 +145,8 @@ export function courseSolids(track: Track): CourseSolid[] {
   if (track.custom) {
     const solids: CourseSolid[] = track.custom.solids.map((s) => ({ ...s }));
     for (const p of track.custom.prefabs) {
+      const tomb = tombSolid(p);
+      if (tomb) solids.push(tomb);
       const first = solids.length;
       const yaw = p.yaw ?? 0;
       const yawed = p.yaw === undefined ? {} : { yaw: p.yaw };
@@ -151,7 +154,15 @@ export function courseSolids(track: Track): CourseSolid[] {
         const o = yawOffset(dx, dz, yaw);
         return { x: p.x + o.x, z: p.z + o.z };
       };
-      if (p.kind === "loop") {
+      if (p.kind === "inflatable-wall") {
+        const size = p.resizeScale ?? 1;
+        solids.push({
+          id: p.id, kind: "barrier", x:p.x, y:p.y ?? 0, z:p.z, ...yawed,
+          w:4 * size, h:9 * (p.variant?.height ?? 1) * size,
+          d:(p.variant?.width ?? 20) * size, color:p.variant?.color ?? 0xffd5ac,
+          invisible:true,
+        });
+      } else if (p.kind === "loop") {
         const baseY = p.y ?? 0;
         loopRingSolids(p.x, baseY, p.z).forEach((s, i) => {
           // Ring segments keep their pitch; the whole ring yaws as a rigid

@@ -30,7 +30,6 @@ import { TrackRun, clampLives, respawnPose } from "./track-run";
 import { loadSettings } from "./settings";
 import { Destructibles } from "./destructibles";
 import { layout } from "./tours/layout";
-import { snowMarketStalls } from "./tours/tour";
 import { SceneryPhysics } from "./tours/physics";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { Quaternion, Vector3 } from "three";
@@ -386,7 +385,6 @@ export class Simulation {
     }
     if (this.trackRun.tour) {
       if (this.trackRun.tour.tomb) this.trackRun.tour.tomb.carLength = vehicleLength(this.partDefs);
-      for (const stall of snowMarketStalls(this.trackRun.tour)) this.props.addProp(stall);
       const kit = layout(this.trackRun.tour, this.trackRun.track);
       this.scenery = new SceneryPhysics(this.world, kit.props, this.surfaceKinds);
     }
@@ -1403,10 +1401,9 @@ export class Simulation {
     this.dungeon.gauntlet.before();
     this.dungeon.before();
     for (const prefab of this.resizedPrefabs) prefab.before();
-    const platform = this.trackRun?.tour?.platform;
-    if (platform) {
+    for (const [id,platform] of this.trackRun?.tour?.platforms ?? []) {
       platform.update(position, this.world.timestep, this.trackRun?.stars.size);
-      const floor = this.solidColliders.get(platform.id);
+      const floor = this.solidColliders.get(id);
       if (floor && floor.isEnabled() !== platform.ready) floor.setEnabled(platform.ready);
     }
     this.scenery?.before(this.body.translation(), this.trackRun!.elapsed);
@@ -1617,8 +1614,10 @@ export class Simulation {
         if(this.status==="driving"){
           const sign=run.tour.tomb.arrowDirection;
           const v=this.body.linvel();
-          this.body.setLinvel({x:sign*18,y:11,z:v.z*.36},true);
-          this.body.setAngvel({x:1.8,y:sign*1.6,z:-sign*6.8},true);
+          const c = Math.cos(run.tour.tomb.arrowYaw), s = Math.sin(run.tour.tomb.arrowYaw);
+          const forward = (v.x*s + v.z*c)*.36;
+          this.body.setLinvel({x:sign*18*c+forward*s,y:11,z:forward*c-sign*18*s},true);
+          this.body.setAngvel({x:1.8*c-sign*6.8*s,y:sign*1.6,z:-sign*6.8*c-1.8*s},true);
         }
       } else this.applyHazardDamage("tomb",run.tour.tomb.damage);
       run.tour.tomb.damage=0;

@@ -43,15 +43,16 @@ it("awards once on a fast pass, stays spent after a wreck and resets on a new ru
   expect(new TrackRun(officialTracks[0]).lives).toBe(1);
 });
 
-it("never grants a life to a wreck or places official bonuses in editor copies", () => {
+it("never grants a life to a wreck and keeps only explicitly placed bonuses in copies", () => {
   const run = new TrackRun(pyramid);
   const b = run.gifts.bonus!;
   run.step(0.01, b, b, 0);
   expect(b.taken).toBe(false);
   expect(run.status).toBe("failed");
-  expect(
-    new TrackRun({ ...pyramid, sourceFile: undefined }).gifts.bonus,
-  ).toBeUndefined();
+  const copy = { ...pyramid, sourceFile: undefined, custom: structuredClone(pyramid.custom!) };
+  expect(new TrackRun(copy).gifts.bonus).toEqual(b);
+  copy.custom.prefabs = copy.custom.prefabs.filter(p => p.kind !== "gold-gift");
+  expect(new TrackRun(copy).gifts.bonus).toBeUndefined();
 });
 
 it("keeps one optional life before the last fifth of every official route", () => {

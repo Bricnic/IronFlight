@@ -874,7 +874,7 @@ export class GameView {
       s.courseTrack?.backgroundTemplate ?? s.courseTrack?.custom?.backgroundTemplate,
 );
     const mood = resolveMood(template, s.weather);
-    const tour = s.trackRun?.tour;
+    const tour = s.trackRun?.tour?.local ? undefined : s.trackRun?.tour;
     if (tour) {
       // Moonlit roads still need enough indirect light to see the next bend.
       if (s.weather.night) {

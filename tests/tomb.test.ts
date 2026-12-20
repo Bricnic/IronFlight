@@ -3,11 +3,13 @@ import { PARTS } from "../src/damage";
 import { TrackRun } from "../src/track-run";
 import { Tomb, arrowFlight } from "../src/tours/tomb";
 import { officialTracks } from "../src/official-levels";
+import { tombSolid } from "../src/tours/prefabs";
 
 it.each(["custom:pyramid-panic","custom:curse-of-anubis"])("arms the trap corridors in %s", id=>{
-  const solids=officialTracks.find(t=>t.id===id)!.custom!.solids;
+  const level=officialTracks.find(t=>t.id===id)!.custom!;
+  const solids=level.prefabs.map(tombSolid).filter(s=>s!==undefined);
   const tomb=new Tomb(solids);
-  expect(solids.filter(s=>s.lightLumens===5000).length).toBeGreaterThanOrEqual(8);
+  expect(level.solids.filter(s=>s.lightLumens===5000).length).toBeGreaterThanOrEqual(8);
   expect(tomb.mummies).toHaveLength(2);
   for(const m of tomb.mummies){
     const p={x:m.x+Math.sin(m.yaw)*30,y:2,z:m.z};
