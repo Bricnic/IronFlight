@@ -8,11 +8,7 @@ import type { Position } from "./track-run";
 // Bearings in degrees from +Z. Crossings need timing. Rails leave a
 // straight driving lane, with staggered rows pinching alternate sides.
 type Pattern = "rails" | "stagger" | "cross" | "shore";
-type Layout = [
-  bearing: number,
-  pattern: Pattern,
-  impact?: { damage: number; launchHeights: number },
-];
+type Layout = [bearing: number, pattern: Pattern];
 const layouts: Record<string, { gift?: Layout; star?: Layout }> = {
   "triple-loop": { gift: [0, "cross"], star: [0, "rails"] },
   "foundry-run": { gift: [173, "cross"], star: [0, "cross"] },
@@ -134,9 +130,7 @@ const layouts: Record<string, { gift?: Layout; star?: Layout }> = {
   "custom:memory-leak": { star: [135, "rails"] },
   "custom:firewall-frenzy": { star: [177, "stagger"] },
   "custom:fatal-exception": { star: [110, "stagger"] },
-  "custom:kernel-panic": {
-    star: [20, "rails", { damage: 0.5, launchHeights: 3 }],
-  },
+  "custom:kernel-panic": { star: [20, "rails"] },
   "custom:pharaohs-freeway": { star: [113, "rails"] },
   "custom:scarab-sprint": { star: [46, "stagger"] },
   "custom:pyramid-panic": { gift: [90, "rails"], star: [90, "rails"] },
@@ -203,11 +197,7 @@ export function prizeTraps(track: Track, gift?: Position): Trap[] {
     : courseSolids(track);
   const traps: Trap[] = [];
   const starts = [track.spawn, ...track.checkpoints];
-  function build(
-    origin: Position,
-    [bearing, pattern, impact]: Layout,
-    bonus: boolean,
-  ) {
+  function build(origin: Position, [bearing, pattern]: Layout, bonus: boolean) {
     const yaw = (bearing * Math.PI) / 180,
       c = Math.cos(yaw),
       s = Math.sin(yaw);
@@ -300,8 +290,8 @@ export function prizeTraps(track: Track, gift?: Position): Trap[] {
         origin,
         yaw,
         plates,
-        damage: impact?.damage ?? (bonus ? 1 : 0.3),
-        launchHeights: impact?.launchHeights,
+        damage: style === "piston" ? 0.5 : bonus ? 1 : 0.3,
+        launchHeights: style === "piston" ? 3 : undefined,
         period: bonus ? 3.65 : 3.1,
         latched: false,
         style,

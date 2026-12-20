@@ -79,6 +79,24 @@ it("limits straight safe approaches to every official gold gift and star, in eve
   expect(problems).toEqual([]);
 }, 60000);
 
+it("uses the same launch and damage for every official floor piston", () => {
+  const guarded = new Set<string>();
+  for (const track of officialTracks) {
+    const run = new TrackRun(track);
+    for (const trap of run.traps) {
+      if (trap.style !== "piston") {
+        expect(trap.launchHeights, track.name).toBeUndefined();
+        continue;
+      }
+      guarded.add(track.id);
+      expect(trap.damage, track.name).toBe(0.5);
+      expect(trap.launchHeights, track.name).toBe(3);
+    }
+  }
+  expect(guarded).toContain("custom:kernel-panic");
+  expect(guarded).toContain("foundry-run");
+});
+
 beforeAll(initPhysics);
 it("the timed traps really apply their advertised damage and leave an open window", () => {
   const sim = new Simulation();

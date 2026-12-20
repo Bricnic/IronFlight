@@ -55,7 +55,8 @@ export function driveBoosterToCompletion(vehicleId?: string): number {
       if (process.env.PROOF_TRACE && i % 30 === 0 && p.z > 140) console.log(`tr t=${sim.time.toFixed(1)} x=${p.x.toFixed(1)} y=${p.y.toFixed(1)} z=${p.z.toFixed(1)} v=${Math.hypot(sim.body.linvel().x, sim.body.linvel().z).toFixed(1)} next=${next} inJ=${inJaws} edge=${jawEdge.toFixed(1)} ph=${jawPhase.toFixed(2)} rel=${junctionReleased}`);
       if (!junctionReleased && p.z > 145 && p.z < 170 && Math.abs(p.x) < 8) {
         const entryPhase = (sim.time + 3.0) % LIME_JAW_PERIOD;
-        if (entryPhase >= 0.5 && entryPhase <= 0.9) junctionReleased = true;
+        // Wait for the jaw cycle whose exit also clears the star pistons.
+        if (sim.time >= 40 && entryPhase >= 0.5 && entryPhase <= 0.9) junctionReleased = true;
         else {
           sim.step({ steer: 0, throttle: 0, brake: 1 });
           continue;
