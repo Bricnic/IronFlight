@@ -77,15 +77,15 @@ function driveSkilled(entry: (typeof LEVELS)[number]): { destroyed: string[] } {
   return dream ? driveNeonDreamToCompletion() : driveNeonLevelToCompletion(id);
 }
 
-/** Full throttle, zero steering: the no-skill baseline every level must punish. */
-function driveNaive(id: `custom:${string}`): { status: string; damage: number } {
+/** Hold a fixed throttle with zero steering for one life. */
+function driveStraight(id: `custom:${string}`, throttle = 1) {
   registerCustomTrack(officialFileTracks.find((t) => t.id === id)!);
   const sim = new Simulation();
   try {
-    sim.startTrack(id);
+    sim.startTrack(id, "easy", 1);
     for (let i = 0; i < 120 / DT && sim.trackRun!.status === "running"; i++)
-      sim.step({ throttle: 1 });
-    return { status: sim.trackRun!.status, damage: sim.damageEvents.length };
+      sim.step({ throttle });
+    return { status: sim.trackRun!.status, hits: sim.damageEvents.map((e) => e.source) };
   } finally {
     sim.dispose();
   }
@@ -106,11 +106,22 @@ for (const entry of LEVELS) {
     ).toBe(true);
   });
 
+  if (entry.id === "custom:catapult-field") {
+    it(`QA(a): ${entry.id} rewards clearing the straight ahead of the first volley`, () => {
+      // Full throttle beats the east engine's first stone and carries over the pit.
+      expect(driveStraight(entry.id)).toEqual({ status: "completed", hits: [] });
+      const slower = driveStraight(entry.id, 0.5);
+      expect(slower.status).toBe("failed");
+      expect(slower.hits).toContain("catapult");
+    });
+    continue;
+  }
+
   it(`QA(a): ${entry.id} punishes the naive full-speed line`, () => {
-    const { status, damage } = driveNaive(entry.id);
+    const { status, hits } = driveStraight(entry.id);
     expect(
-      status !== "completed" || damage > 0,
-      `${entry.id} naive line must meet interference (status=${status}, damage=${damage})`,
+      status !== "completed" || hits.length > 0,
+      `${entry.id} naive line must meet interference (status=${status}, hits=${hits.join(",")})`,
     ).toBe(true);
   });
 }
