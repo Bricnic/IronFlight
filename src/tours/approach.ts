@@ -26,7 +26,7 @@ export function approach(k: Kit, t: Tour) {
       const s = i % 4 === 0 ? 1 : -1;
       const a = offset(p[i], s * 31, -3);
       if (p.some((u) => Math.hypot(u.x - a.x, u.z - a.z) < 22)) continue;
-      k.at(a, () => {
+      k.prop(a, "Cliff", "solid", () => {
         for (let j = 0; j < 8; j++) {
           const width = 20 + 3 * Math.sin(j * 2 + i);
           k.part(

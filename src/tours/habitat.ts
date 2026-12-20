@@ -61,14 +61,14 @@ export function habitat(
         const start = axis ? minX : minZ,
           end = axis ? maxX : maxZ;
         for (let j = start; j < end; j += 48)
-          place(
+          k.prop(
             {
               x: axis ? j + 24 : s < 0 ? minX : maxX,
               z: axis ? (s < 0 ? minZ : maxZ) : j + 24,
               y: floor,
               yaw: axis ? (s > 0 ? 0 : pi) : s > 0 ? pi / 2 : -pi / 2,
             },
-            () => {
+            "Room wall", "solid", () => {
               box(w === "toys" ? 0xd6dcd9 : 0xffd5ac, 0, 30, 0, 48.1, 100, 2);
               for (const h of [1, 7, 52, 73]) box(wood, 0, h, -1, 48, 2, 3);
               if (Math.floor(j / 48) % 3) {
@@ -97,8 +97,8 @@ export function habitat(
   const start = p[Math.min(14, p.length - 1)];
   if (w === "orbit") {
     const centre = offset(start, 53, 77, 66);
-    place(
-      centre,
+    k.prop(
+      centre, "Planet", "solid",
       () => {
         ball(0x8c579b, 0, 0, 0, 68);
         for (let j = 0; j < 9; j++)
@@ -227,7 +227,13 @@ export function habitat(
       );
     for (const s of sides) {
       const r = rand();
-      const at = offset(a, (w === "city" ? 25 : 12.8) * s, -1.94);
+      // Keep the new raised rails and channel curbs outside the run-up
+      // to the side lanes and star detours.
+      const margin = w === "city" ? 25
+        : w === "fields" || w === "spring" ? 26
+        : ["west", "works", "plant"].includes(w) ? 19
+        : 12.8;
+      const at = offset(a, margin * s, -1.94);
       const end = p[i + stride];
       if (
         end &&
@@ -255,21 +261,21 @@ export function habitat(
       // cargo must leave the rails intact.
       const freight = w === "plant" || w === "works";
       const traffic = w === "board" || w === "city";
-      if (freight || w === "west") k.at(at, () => {
+      if (freight || w === "west") k.prop(at, "Rails", "solid", () => {
         for (const x of [-1.5, 1.5])
           box(w === "west" ? dark : b, x, 0.3, 0, 0.26, 0.28, 21);
         for (let j = -5; j < 6; j++)
           box(w === "west" ? wood : c, 0, 0.2, j * 2, 4.2, 0.19, 0.7);
-      }, 140);
+      }, 140, freight);
       const h = w === "city" ? 1.3 : 0.24;
-      if (traffic) k.at(at, () => {
+      if (traffic) k.prop(at, "Traffic lane", "solid", () => {
         box(dark, 0, h, 0, 4, 0.36, 21);
         for (const x of [-1.8, 1.8]) light(b, x, h + 0.25, 0, 0.11, 0.1, 21);
-      }, 140);
+      }, 140, true);
       const wall = ["castle", "desert", "jungle"].includes(w);
       k.prop(at, freight ? "Freight" : traffic ? "Car" : wall ? "Stone wall" :
         w === "cloud" ? "Cloud" : "Channel",
-        freight || traffic ? "destructible" : wall ? "solid" : "intangible",
+        wall || w === "fields" || w === "spring" ? "solid" : "destructible",
         () => {
           if (freight) {
             const n = k.group(0, 0, 0, 0, () => {

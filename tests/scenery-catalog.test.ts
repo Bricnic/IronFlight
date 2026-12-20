@@ -17,6 +17,10 @@ it("matches gameplay contacts to the models across the shipped scenery catalogue
   const material = new T.MeshBasicMaterial({ side: T.DoubleSide });
   const errors: string[] = [];
   for (const track of officialTracks) {
+    for (const prefab of track.custom?.prefabs ?? []) {
+      if (prefab.enableHitbox === false || prefab.collisionMode === "intangible")
+        errors.push(`${track.id} ${prefab.id} has collisions disabled`);
+    }
     const tour = Tour.forTrack(track);
     if (!tour) continue;
     const kit = layout(tour, track);
@@ -24,6 +28,7 @@ it("matches gameplay contacts to the models across the shipped scenery catalogue
       kit.props.length,
     );
     for (const prop of kit.props) {
+      expect(prop.mode, `${track.id} ${prop.id}`).not.toBe("intangible");
       const key = [
         tour.theme.landscape,
         prop.label,
@@ -38,10 +43,6 @@ it("matches gameplay contacts to the models across the shipped scenery catalogue
         physics.before(prop.pose, 1.47);
         const colliders: R.Collider[] = [];
         world.forEachCollider((c) => colliders.push(c));
-        if (prop.mode === "intangible") {
-          expect(colliders, key).toHaveLength(0);
-          continue;
-        }
         expect(colliders, key).toHaveLength(prop.parts.length);
         prop.parts.forEach((part, i) => {
           const c = colliders[i],

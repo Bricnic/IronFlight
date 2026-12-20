@@ -37,6 +37,8 @@ type Site = {
 export interface SceneryProp {
   id: string;
   label: string;
+  /** Must remain aligned with the road or mechanism it belongs to. */
+  anchored?: boolean;
   defaultMode: CollisionMode;
   mode: CollisionMode;
   pose: Frame;
@@ -112,6 +114,7 @@ export class Kit extends T.Group {
     defaultMode: CollisionMode,
     build: () => void,
     distance = 210,
+    anchored = false,
   ) {
     const node = this.at(a, build, distance);
     // A footprint is a flat contact shadow. Its nominal depth and width can
@@ -133,6 +136,7 @@ export class Kit extends T.Group {
         label,
         pose: a,
         defaultMode,
+        anchored,
         mode: this.overrides[id] ?? defaultMode,
         node,
         parts,

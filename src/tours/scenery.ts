@@ -232,12 +232,12 @@ const models: Record<string, [string, string]> = {
   works: ["Gears", "Clock tower"],
 };
 const lightweight = new Set(["Cake", "Toy blocks", "Plate stack", "Corn",
-  "Headstone", "Coral", "Flowers", "Giant flowers", "Solar array"]);
+  "Cloud", "Balloon cloud", "Headstone", "Coral", "Flowers", "Giant flowers", "Solar array"]);
 
 export function placeLandmark(k: Kit, a: Frame, f: Theme, seed: number, big: boolean) {
   const w = f.landscape;
   const label = !big && w === "snow" && seed < 0.65 ? "Pine tree" : models[w][big ? 1 : 0];
-  const mode = w === "cloud" ? "intangible" : lightweight.has(label) ? "destructible" : "solid";
+  const mode = lightweight.has(label) ? "destructible" : "solid";
   k.prop(a, label, mode, () => landmark(k, f, seed, big), big ? 300 : 175);
 }
 

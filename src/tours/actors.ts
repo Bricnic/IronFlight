@@ -472,33 +472,21 @@ const inkColor = 0x27263a;
 export function stage(k: Kit, e: Encounter, f: Theme) {
   const [c, b, d] = f.palette;
   const hazard = isRisk(e.motion);
-  if (!hazard) {
-    // Keep the scenery, but never render a second class of collectible.
-    if (
-      e.scene &&
-      ![
-        "trail",
-        "delivery",
-        "arc",
-        "lanes",
-        "music",
-        "mat",
-        "landing",
-        "signals",
-        "counter",
-      ].includes(e.scene)
-    )
-      k.at(
-        e.pose,
-        () => backdrop(k, e, f, () => prop(k, e.asset, c, b, d)),
-        165,
-      );
-    return;
+  // The moving hazard owns its contact and timing. Its surroundings use
+  // independent physical scenery, so breaking them never disarms the trap.
+  const scene = e.scene;
+  if (scene && (hazard || ![
+    "trail", "delivery", "arc", "lanes", "music", "mat", "landing", "signals", "counter",
+  ].includes(scene))) {
+    const solid = ["arch", "tunnel", "station", "windows", "coolant", "bridge",
+      "cable", "windup", "chute", "lift", "orbit"].includes(scene);
+    k.prop(e.pose, `Set (${scene})`, solid ? "solid" : "destructible",
+      () => backdrop(k, e, f, () => prop(k, e.asset, c, b, d)), 165, true);
   }
+  if (!hazard) return;
   k.at(
     e.pose,
     () => {
-      if (e.scene) backdrop(k, e, f, () => prop(k, e.asset, c, b, d));
       const moving = k.group(0, 0, 0, 0, () => prop(k, e.asset, c, b, d));
       if (e.motion === "impact") {
         const heat = k.group(0, 0, 0, 0, () => {

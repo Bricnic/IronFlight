@@ -488,11 +488,7 @@ function populate(k: Kit, tour: Tour, track: TrackRun["track"]) {
         k.prop(
           small,
           details[w] ?? "Bollard",
-          w === "cloud"
-            ? "intangible"
-            : w === "desert" || w === "jungle"
-              ? "solid"
-              : "destructible",
+          w === "desert" || w === "jungle" ? "solid" : "destructible",
           () => detail(k, tour, a, i / stride, s, seed),
           115,
         );
@@ -692,6 +688,7 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
   const matrix = new T.Matrix4(),
     partBox = new T.Box3();
   for (const prop of kit.props) {
+    if (prop.anchored) continue;
     const { node, pose } = prop;
     const solid = prop.defaultMode === "solid";
     if (!solid && !clearances.some(p =>
@@ -704,13 +701,15 @@ function clearRoute(kit: Kit, tour: Tour, track: TrackRun["track"]) {
       model.union(partBox.copy(unit).applyMatrix4(matrix));
     }
     // These bounds only guide placement. Contact is always resolved per part.
+    // Long sections of rail need extra space for turning onto a side route.
+    const margin = prop.label === "Rails" ? 11 : 5;
     const obstruction = (x: number, z: number, points = route) =>
       points.find(
         (p) =>
-          p.x >= model.min.x + x - 5 &&
-          p.x <= model.max.x + x + 5 &&
-          p.z >= model.min.z + z - 5 &&
-          p.z <= model.max.z + z + 5 &&
+          p.x >= model.min.x + x - margin &&
+          p.x <= model.max.x + x + margin &&
+          p.z >= model.min.z + z - margin &&
+          p.z <= model.max.z + z + margin &&
           p.y >= model.min.y - 4 &&
           p.y <= model.max.y + 4,
       );
