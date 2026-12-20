@@ -152,6 +152,21 @@ test("save offers to use the vehicle now", async ({ page }) => {
   await page.locator('[data-vehicle="monster-truck"] [data-paint-shop]').click();
   await page.locator("#paint-name").fill("Driver");
   await page.locator("#paint-save").click();
+  const card = page.locator(".paint-confirm-card");
+  await expect(card).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const bounds = await card.boundingBox();
+  expect(bounds!.width).toBeGreaterThanOrEqual(390);
+  expect(bounds!.height).toBeGreaterThanOrEqual(250);
+  for (const label of ["Use now", "Stay here"]) {
+    const button = card.getByRole("button", { name: label });
+    const size = await button.boundingBox();
+    expect(size!.width).toBeGreaterThanOrEqual(140);
+    expect(size!.height).toBeGreaterThanOrEqual(60);
+  }
+  await page.setViewportSize({ width: 320, height: 480 });
+  await expect(card).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#paint-confirm-cancel")).toBeInViewport({ ratio: 1 });
   await page.locator("#paint-confirm-ok").click();
   await expect(page.locator("#level-select")).toBeVisible();
   const picked = await page.evaluate(() => localStorage.getItem("vehicle"));

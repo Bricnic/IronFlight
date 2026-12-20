@@ -351,10 +351,12 @@ export function createPaintShop(
     body: string;
     ok: string;
     cancel: string;
+    large?: boolean;
   }): Promise<boolean> {
     return new Promise((resolve) => {
       const overlay = document.createElement("div");
       overlay.id = "paint-confirm";
+      if (opts.large) overlay.classList.add("paint-confirm-large");
       overlay.setAttribute("role", "dialog");
       overlay.setAttribute("aria-modal", "true");
       overlay.innerHTML = `<div class="paint-confirm-card"><h2></h2><p></p><div class="paint-row"><button id="paint-confirm-ok" class="header-action"></button><button id="paint-confirm-cancel" class="header-action"></button></div></div>`;
@@ -435,6 +437,7 @@ export function createPaintShop(
       body: `Drive it now with “${saved.name}”.`,
       ok: "Use now",
       cancel: "Stay here",
+      large: true,
     });
     if (useNow) await storeChange(() => onUseNow(vehicleId));
   };

@@ -1953,6 +1953,15 @@ kbd {
 .paint-confirm-card { max-width: 320px; padding: 18px 20px; background: #101e25; border: 1px solid #ffffff38; color: #e8efec; }
 .paint-confirm-card h2 { margin: 0 0 8px; font-size: 18px; }
 .paint-confirm-card p { margin: 0 0 14px; font-size: 13px; color: #9fb3b7; }
+.paint-confirm-large { padding: 12px; }
+.paint-confirm-large .paint-confirm-card {
+  zoom: 2;
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.paint-confirm-large .paint-row { flex-wrap: wrap; }
 #gift-count {
   position: fixed;
   bottom: max(14px, env(safe-area-inset-bottom));
