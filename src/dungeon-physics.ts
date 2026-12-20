@@ -2,6 +2,7 @@ import { customHurtbox, touches, manifoldTouches, PASS_THROUGH_CAR } from "./con
 import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
+import { CHOCOLATE, chocolatePose, isChocolateTrap } from "./chocolate-traps";
 import { giftCrusherPose } from "./gift-crusher";
 import { Euler, Quaternion, Vector3 } from "three";
 import type { Simulation } from "./simulation";
@@ -442,7 +443,12 @@ export class DungeonPhysics {
       );
       m.colliders.push(c);
     };
-    if (h.kind === "glow-mushroom") {
+    if (isChocolateTrap(h.kind)) {
+      const pose = chocolatePose(h.kind, 0);
+      m.colliders.push(world.createCollider(R.ColliderDesc.cuboid(
+        CHOCOLATE.width / 2, CHOCOLATE.height / 2, CHOCOLATE.depth / 2,
+      ).setSensor(true).setTranslation(h.x, (h.y ?? 0) + pose.y, h.z).setRotation(yawQuat())));
+    } else if (h.kind === "glow-mushroom") {
       const stem: number[] = [], cap: number[] = [];
       const ring = (points: number[], radius: number, y: number) => {
         for (let i = 0; i < 16; i++) {
@@ -1399,6 +1405,16 @@ export class DungeonPhysics {
   before() {
     const s = this.sim;
     for (const m of this.mechanisms) {
+      if (isChocolateTrap(m.h.kind)) {
+        const { x, y, roll } = chocolatePose(m.h.kind, s.time + DT);
+        const yaw = m.h.yaw ?? 0;
+        const sensor = m.colliders[0];
+        sensor.setTranslation({
+          x: m.h.x + Math.cos(yaw) * x, y: (m.h.y ?? 0) + y, z: m.h.z - Math.sin(yaw) * x,
+        });
+        sensor.setRotation(new Quaternion().setFromEuler(new Euler(0, yaw, roll, "YXZ")));
+        continue;
+      }
       if (m.h.kind === "train" && m.body && m.train?.launchedAt !== undefined) {
         const yaw = m.h.yaw ?? 0;
         const dir = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
@@ -3317,6 +3333,19 @@ export class DungeonPhysics {
     for (const m of this.mechanisms) {
       if(m.h.kind!=="boulder" && m.settings && (m.settings.enableHurtbox===false || !touches(m.settings,p))) continue;
       const h = m.h;
+      if (isChocolateTrap(h.kind)) {
+        if (s.status !== "driving" || s.trackRun?.awaitingRespawn) continue;
+        let hit = false;
+        s.world.intersectionPairsWith(m.colliders[0], other => {
+          if (other.parent()?.handle === s.body.handle) hit = true;
+        });
+        if (hit) {
+          m.contacts++;
+          s.damage("chassis-front", 10000);
+          s.damageEvents.push({ source: h.kind, part: "chassis-front", time: s.time });
+        }
+        continue;
+      }
       if (h.kind === "gift-crusher") {
         // A custom hurtbox was already checked above. No solid collider or
         // breakable body, so ramming the boxes cannot disarm the mechanism.

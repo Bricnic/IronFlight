@@ -640,6 +640,8 @@ export function isEgyptHazard(kind: string): kind is EgyptHazardKind {
   return (EGYPT_HAZARD_KINDS as readonly string[]).includes(kind);
 }
 export const DUNGEON_PREFAB_KINDS = [
+  "chocolate-pendulum",
+  "chocolate-stomper",
   "hands",
   "scissors",
   "clippers",
@@ -768,6 +770,8 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
   "mailbox",
   "birthday-card",
   "gift-crusher",
+  "chocolate-pendulum",
+  "chocolate-stomper",
   "asteroid",
   "meteor",
   "train",

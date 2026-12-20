@@ -24411,6 +24411,20 @@
       "z": 143
     },
     {
+      "id": "mm-chocolate-swing",
+      "kind": "chocolate-pendulum",
+      "x": -72,
+      "z": 0,
+      "yaw": 1.2036224929766774
+    },
+    {
+      "id": "mm-chocolate-press",
+      "kind": "chocolate-stomper",
+      "x": -20,
+      "y": 0.1,
+      "z": 53.3
+    },
+    {
       "id": "mm-prop-0",
       "kind": "christmas-gift-crate",
       "x": -189,

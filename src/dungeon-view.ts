@@ -1,3 +1,5 @@
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { CHOCOLATE, chocolatePose, isChocolateTrap, type ChocolateTrap } from "./chocolate-traps";
 import { buildGiftCrusher } from "./gift-crusher-view";
 import { markObjectHelp } from "./object-help";
 import * as T from "three";
@@ -70,6 +72,7 @@ type Model = {
   dinosaur?: ReturnType<typeof buildDinosaur>;
   machine?: ReturnType<typeof buildGauntletMachine>;
   giftCrusher?: ReturnType<typeof buildGiftCrusher>;
+  chocolate?: (time: number) => void;
   laser?: T.Group;
   pelican?: ReturnType<typeof buildPelican>;
   anchor?: ReturnType<typeof buildAnchor>;
@@ -1082,6 +1085,49 @@ function buildRoadFlamesModel(h: DungeonHazard, root: T.Group): T.Group[] {
   void h;
   return flames;
 }
+function buildChocolateTrap(root: T.Group, kind: ChocolateTrap) {
+  const block = new T.Group();
+  root.add(block);
+  const cocoa = new T.MeshStandardMaterial({ color: 0x783518, roughness: 0.43 });
+  const icing = new T.MeshStandardMaterial({ color: 0xffedcf, roughness: 0.65 });
+  const chocolate = new RoundedBoxGeometry(1.09, 1.09, CHOCOLATE.depth, 3, 0.12);
+  for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) {
+    const square = new T.Mesh(chocolate, cocoa);
+    square.castShadow = square.receiveShadow = true;
+    square.position.set(i * 1.1, j * 1.1, 0);
+    block.add(square);
+  }
+  // White chocolate skulls warn drivers approaching from either side.
+  for (const side of [-1, 1]) {
+    const stamp = new T.Group();
+    stamp.position.z = side * CHOCOLATE.depth / 2;
+    stamp.rotation.y = side < 0 ? Math.PI : 0;
+    block.add(stamp);
+    const skull = new T.Mesh(new T.SphereGeometry(0.78, 24, 16), icing);
+    skull.scale.z = 0.15;
+    skull.position.y = 0.19;
+    stamp.add(skull);
+    for (const x of [-0.3, 0.3]) {
+      const eye = new T.Mesh(new T.SphereGeometry(0.2, 12, 10), cocoa);
+      eye.position.set(x, 0.24, 0.075);
+      eye.scale.z = 0.35;
+      stamp.add(eye);
+    }
+    for (const x of [-0.3, 0, 0.3]) {
+      const tooth = new T.Mesh(new T.BoxGeometry(0.24, 0.45, 0.13), icing);
+      tooth.position.set(x, -0.62, 0);
+      stamp.add(tooth);
+    }
+  }
+  const update = (time: number) => {
+    const { x, y, roll } = chocolatePose(kind, time);
+    block.position.set(x, y, 0);
+    block.rotation.z = roll;
+  };
+  update(0);
+  return update;
+}
+
 export function buildDungeonModel(h: DungeonHazard): Model {
   const root = new T.Group();
   root.name = h.id;
@@ -1285,6 +1331,8 @@ export function buildDungeonModel(h: DungeonHazard): Model {
   } else if (h.kind === "mailbox") {
     model.mailbox = buildMailbox(root);
     root.add(buildDungeonLabel(h, 9));
+  } else if (isChocolateTrap(h.kind)) {
+    model.chocolate = buildChocolateTrap(root, h.kind);
   } else if (h.kind === "gift-crusher") {
     model.giftCrusher = buildGiftCrusher(root);
     root.add(buildDungeonLabel(h, 7.5));
@@ -1440,6 +1488,10 @@ export class DungeonView extends T.Group {
       this.add(m.root);
     }
     for (const m of this.models) {
+      if (m.chocolate) {
+        m.chocolate(s.time);
+        continue;
+      }
       if (m.giftCrusher) {
         m.giftCrusher(s.time + m.h.phase);
         continue;
@@ -2271,7 +2323,7 @@ export class DungeonView extends T.Group {
       id: m.h.id,
       kind: m.h.kind,
       triangles: m.triangles,
-      animated: m.pivots.length > 0 || !!m.dinosaur || !!m.pelican || !!m.anchor || !!m.spider || !!m.mailbox || !!m.balloon || !!m.card || !!m.caterpillar || !!m.moth || !!m.bat || !!m.mushroom || !!m.fairy || !!m.firefly || !!m.asteroid || !!m.meteor || !!m.alien || !!m.ufo || m.h.kind === "ship" || m.h.kind === "teeter-totter" || (!!m.machine && m.h.kind !== "start-gate"),
+      animated: !!m.chocolate || m.pivots.length > 0 || !!m.dinosaur || !!m.pelican || !!m.anchor || !!m.spider || !!m.mailbox || !!m.balloon || !!m.card || !!m.caterpillar || !!m.moth || !!m.bat || !!m.mushroom || !!m.fairy || !!m.firefly || !!m.asteroid || !!m.meteor || !!m.alien || !!m.ufo || m.h.kind === "ship" || m.h.kind === "teeter-totter" || (!!m.machine && m.h.kind !== "start-gate"),
     }));
   }
 }
