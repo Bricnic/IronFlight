@@ -90,7 +90,9 @@ const DREAM_ID = "custom:lost-temple-expedition-dream";
 /** Driven route as [x, z, speed, reach] waypoints with a flight segment. */
 export const TEMPLE_DREAM_ROUTE = [
   [0, 60, 14, 8], [-8, 120, 12, 8], [8, 180, 12, 8],
-  [0, 250, 14, 8], [0, 330, 14, 8], [55, 380, 10, 9],
+  [0, 250, 14, 8], [0, 330, 14, 8],
+  // Clip the idol totem on the way into the courtyard gate.
+  [21, 360, 10, 4], [55, 380, 10, 9],
   [0, 430, 12, 8], [0, 480, 16, 8], [0, 535, 20, 12],
   [0, 600, 14, 10], [0, 665, 14, 8],
 ];
