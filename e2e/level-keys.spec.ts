@@ -84,22 +84,29 @@ test("L returns to the current track's collection from an active run", async ({
   ).toBeFocused();
 });
 
-test("L backs out of an open collection to the grid", async ({ page }) => {
-  await page.goto("/");
-  await page.waitForFunction(() => !!window.__game);
-  await page.evaluate(() => {
-    const g = window.__game!;
-    g.pause(true);
-    g.startTrack("foundry-run");
+for (const control of ["L", "Select level"] as const) {
+  test(`${control} backs out of an open collection to the grid`, async ({ page }) => {
+    await page.goto("/");
+    await page.waitForFunction(() => !!window.__game);
+    await page.evaluate(() => {
+      const g = window.__game!;
+      g.pause(true);
+      g.startTrack("foundry-run");
+    });
+    const select = () => control === "L"
+      ? page.keyboard.press("l")
+      : page.locator("#level-select-button").click();
+
+    await select();
+    await expect(page.locator(".collection-tracks")).toBeVisible();
+    await expect(page.locator("#collection-title")).toHaveText("Industrial Mayhem");
+
+    await select();
+    await expect(page.locator(".collection-grid")).toBeVisible();
+    await expect(page.locator(".collection-tracks")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open Industrial Mayhem" })).toBeFocused();
+
+    await select();
+    await expect(page.locator(".collection-grid")).toBeVisible();
   });
-  await page.keyboard.press("l");
-  await expect(page.locator("#collection-title")).toHaveText(
-    "Industrial Mayhem",
-  );
-  await page.keyboard.press("l");
-  await expect(page.locator(".collection-grid")).toBeVisible();
-  await expect(page.locator(".collection-tracks")).toBeHidden();
-  // L on the grid keeps the grid.
-  await page.keyboard.press("l");
-  await expect(page.locator(".collection-grid")).toBeVisible();
-});
+}

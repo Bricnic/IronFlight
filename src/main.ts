@@ -308,6 +308,9 @@ async function boot() {
     sim.weather = { night: stored.night, rain: stored.rain };
     paintWeatherBadges();
   }
+  function navigateLevelSelect() {
+    if (!screens.backToCollections()) showLevelSelect();
+  }
   function showLevelSelect() {
     surface = "menu";
     closePause();
@@ -457,7 +460,7 @@ async function boot() {
     starBank,
     unlockSeen,
   );
-  $("level-select-button").onclick = showLevelSelect;
+  $("level-select-button").onclick = navigateLevelSelect;
   const useVehicle = async (id: string) => {
     await garageStorage.setItem("vehicle", id);
     showLevelSelect();
@@ -1100,7 +1103,7 @@ async function boot() {
     // The paint shop owns c/l: leaving by shortcut would drop unsaved paint.
     if (k === "l" && !paintScreens?.isVisible()) {
       e.preventDefault();
-      if (!e.repeat && !screens.backToCollections()) showLevelSelect();
+      if (!e.repeat) navigateLevelSelect();
       return;
     }
     if (k === "c" && !paintScreens?.isVisible()) {

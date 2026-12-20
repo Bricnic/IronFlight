@@ -339,7 +339,7 @@ export function createLevelSelect(
       host.classList.remove("at-level-select");
     },
     /**
-     * L shortcut: pop an open collection back to the grid. True whenever
+     * Return from an open collection to the grid. True whenever
      * level select is already visible (already on the grid counts as
      * handled, so repeat presses never reopen the hinted collection).
      */
