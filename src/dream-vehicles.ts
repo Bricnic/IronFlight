@@ -1459,7 +1459,11 @@ const gridRunner = vehicle(
     for (const x of [-0.7, 0.7])
       k.bar("roof", [x, 1.35, -1.2], [x, 1.35, 0.2], 0.04, cyan);
     mountedBeacon(k, [0, 1.51, -0.05], 0x29e6ff);
-    // Bed: engine deck with twinkling exhaust ring.
+    // Raise the exhaust deck on a vented engine housing bolted to the bed.
+    k.panel("bed", [1.52, 0.44, 1.38], [0, 0.69, -1.85], k.dark);
+    for (const side of sides)
+      for (const y of [0.61, 0.76])
+        k.panel("bed", [0.08, 0.045, 1.1], [side * 0.76, y, -1.85], cyan, 0.012);
     k.panel("bed", [1.7, 0.14, 1.5], [0, 0.95, -1.85], k.dark);
     const exhaustMat = new T.MeshStandardMaterial({
       color: 0xff2a7a,
