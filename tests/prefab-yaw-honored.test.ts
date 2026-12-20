@@ -246,15 +246,13 @@ const VIEW_EXEMPT = new Map<string, string>([
  * View rotation above still applies to every physics-exempt kind.
  */
 const PHYSICS_EXEMPT = new Map<string, string>([
-  ["quarry-bluff", "NO_COLLIDERS: rock backdrop beyond the quarry walls"],
   ["magic-portal", "CODE: the aperture sweep rotates into local space (magic-portals.test.ts)"],
   ["magic-portal-exit", "CODE: turns the car and its velocity to face exit yaw (magic-portals.test.ts)"],
-  ["mine-torch", "NO_COLLIDERS: decorative light"],
-  ["mine-arch", "NO_COLLIDERS: timber mounted outside the road"],
   ["mine-train", "CODE: the script moves the car on the flatbed using train yaw"],
   ["nightmare-centipede", "CODE: pursuer follows the scripted lane heading"],
   ["boost-pad", "CODE: footprint rotates via onBoostPad (boost-pad.test.ts)"],
   ["dragon", "CODE: flame jet rotates via dragonAim (prefab-rotation.test.ts)"],
+  ["gift-crusher", "CODE: rotating central strike zone tested in birthday.test.ts"],
   ["lime-chomper", "CODE: strike box rotates with yaw (dungeon.test.ts)"],
   ["robot", "CODE: laser arc rotates with yaw (robot.test.ts); stomp is radial"],
   ["raptor", "CODE: bite cone rotates with yaw (dinosaur.test.ts)"],
@@ -270,8 +268,7 @@ const PHYSICS_EXEMPT = new Map<string, string>([
   ["hot-air-balloon", "NO_COLLIDERS: bananas drop at the balloon position; radial drift"],
   ["spider", "NO_COLLIDERS: radial web plus homing chase; model carries yaw"],
   ["helium-balloon", "NO_COLLIDERS: radial hook zone plus vertical haul; model carries yaw"],
-  ["start-gate", "NO_COLLIDERS: visual gate with no behavior"],
-  ["candle", "NO_COLLIDERS: decorative flames with no strike entry"],
+  ["candle", "NO_COLLIDERS: radial burn zone in DungeonPhysics.after"],
   ["birthday-cake-grand", "RADIAL: concentric cylinder colliders are yaw-invariant by construction; model carries yaw"],
   ["birthday-cake-table", "RADIAL: concentric cylinder colliders are yaw-invariant by construction; model carries yaw"],
   ["gold-star", "NO_COLLIDERS: radial collect zone in TrackRun; model carries yaw"],
@@ -304,8 +301,6 @@ const PHYSICS_EXEMPT = new Map<string, string>([
   ["cave-caterpillar", "NO_COLLIDERS: radial touch zone plus planar chase; model carries yaw"],
   ["cave-moth", "NO_COLLIDERS: radial dust/crash zones plus planar chase; model carries yaw"],
   ["cave-bat", "NO_COLLIDERS: radial flee trigger, harmless; model carries yaw"],
-  ["cave-fairy", "NO_COLLIDERS: wandering glow decor; model carries yaw"],
-  ["firefly", "NO_COLLIDERS: wandering glow decor; model carries yaw"],
   [
     "christmas-yeti-jaws",
     "NO_COLLIDERS: radial snap-strike zone; model carries yaw",
@@ -318,7 +313,6 @@ const PHYSICS_EXEMPT = new Map<string, string>([
   ["storm-cloud", "NO_COLLIDERS: radial strike zone on a fixed period; model carries yaw"],
   ["eel-arc", "NO_COLLIDERS: radial strike zone on a fixed period; model carries yaw"],
   ["frog-gulp", "NO_COLLIDERS: radial strike zone on a fixed period; model carries yaw"],
-  ["koi-pond", "NO_COLLIDERS: flat drive-through water decor; model carries yaw"],
   ["leaping-koi", "CODE: leap axis and strike position computed in the yawed frame (sakura-physics.test.ts); lethal touch is radial"],
   ["petal-gust", "CODE: push direction and zone evaluated in the yawed local frame (sakura-physics.test.ts)"],
   ["combine-harvester", "CODE: patrol lane axis computed in the yawed frame (dungeon-physics harvesterHit); lethal touch is radial"],

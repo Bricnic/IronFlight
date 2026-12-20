@@ -744,10 +744,8 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
  * - dangerous: significant non-instant harm (dinos, poison/confusion,
  *   UFO lasers, fire/water/sharks, gauntlet machines, bumper rams, storms...).
  * - destructibles: knocked over or destroyed (props, loose blocks, ice).
- * - colliders: rigid harmless scenery. This bucket also holds the few
- *   harmless kinds without colliders (bats, fairies, fireflies) and the
- *   course items (checkpoint, wings, gold-star), which are harmless to
- *   touch but have no collision mask of their own.
+ * - colliders: rigid scenery and harmless interactions such as bats
+ *   fleeing, checkpoint crossings and progression pickups.
  */
 export type PrefabSection = "colliders" | "destructibles" | "dangerous" | "lethal";
 
@@ -815,6 +813,7 @@ const DANGEROUS_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DESTRUCTIBLE_PREFAB_KINDS = new Set<string>([
+  "glow-mushroom", "cloud-puff", "firefly", "cave-fairy",
   "warning-sign",
   ...PROP_PREFAB_KINDS,
   ...LOOSE_BLOCK_PREFAB_KINDS,

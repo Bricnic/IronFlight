@@ -129,6 +129,9 @@ import {
   CLOUD_KEEL,
   CLOUD_LANTERN,
   CLOUD_FLAG,
+  CLOUD_PUFF,
+  cloudLobes,
+  glowPosition,
   STORM,
   MED_WALL,
   MED_GATE,
@@ -145,6 +148,7 @@ import {
   NEON_SUN,
   LASER_GRID,
   laserGridLit,
+  SAKURA_POND,
   SAKURA_TREE,
   SAKURA_TORII,
   SAKURA_LANTERN,
@@ -448,6 +452,12 @@ export class DungeonPhysics {
       m.colliders.push(world.createCollider(R.ColliderDesc.cuboid(
         CHOCOLATE.width / 2, CHOCOLATE.height / 2, CHOCOLATE.depth / 2,
       ).setSensor(true).setTranslation(h.x, (h.y ?? 0) + pose.y, h.z).setRotation(yawQuat())));
+    } else if (h.kind === "firefly" || h.kind === "cave-fairy") {
+      const pos = glowPosition(h.kind, h, 0);
+      m.colliders.push(world.createCollider(
+        R.ColliderDesc.ball(h.kind === "firefly" ? 0.16 : 0.42)
+          .setTranslation(pos.x, pos.y, pos.z).setRotation(yawQuat()).setSensor(true),
+      ));
     } else if (h.kind === "glow-mushroom") {
       const stem: number[] = [], cap: number[] = [];
       const ring = (points: number[], radius: number, y: number) => {
@@ -490,6 +500,13 @@ export class DungeonPhysics {
       }
     } else if (isGauntletMachine(h.kind)) {
       this.gauntlet.add(m.h);
+      if (h.kind === "start-gate") {
+        for (const side of [-1, 1]) {
+          solid(1.65, 6.5, 1.8, side * 9.8, 0);
+          solid(2.8, 0.7, 3.2, side * 9.8, 0);
+        }
+        solid(21.3, 1.75, 2.15, 0, 0, 5.725);
+      }
       if (h.kind === "screw-field") solid(SCREW_FIELD_SIZE, 1.2, SCREW_FIELD_SIZE, 0, 0, -1.2);
       if (h.kind === "volcano")
         m.colliders.push(world.createCollider(R.ColliderDesc.cone(3.5, 6.7)
@@ -1348,7 +1365,17 @@ export class DungeonPhysics {
       } else if (h.kind === "stone-lantern") {
         solid(SAKURA_LANTERN.w, SAKURA_LANTERN.h, SAKURA_LANTERN.d, 0, 0);
       } else if (h.kind === "koi-pond") {
-        // Flat water: drive-through, no collider.
+        // A rounded stone rim, with open water between the banks.
+        const r = SAKURA_POND.r + 0.4, count = 32;
+        for (let i = 0; i < count; i++) {
+          const a = (h.yaw ?? 0) + i * 2 * Math.PI / count;
+          const radius = r * Math.cos(Math.PI / count);
+          m.colliders.push(world.createCollider(
+            R.ColliderDesc.capsule(r * Math.sin(Math.PI / count), 0.55)
+              .setTranslation(h.x + Math.sin(a) * radius, (h.y ?? 0) + 0.3, h.z + Math.cos(a) * radius)
+              .setRotation(new Quaternion().setFromEuler(new Euler(0, a, Math.PI / 2, "YXZ"))),
+          ));
+        }
       } else if (h.kind === "bamboo-cluster") {
         solid(SAKURA_BAMBOO.w, SAKURA_BAMBOO.h, SAKURA_BAMBOO.d, 0, 0);
       }
@@ -1386,8 +1413,16 @@ export class DungeonPhysics {
         solid(MED_HUT.w, MED_HUT.h, MED_HUT.d, 0, 0);
       }
     } else if (isCloudDecor(h.kind)) {
-      // Bumpable scenery only: cloud kinds have no strike entry, so after() never fires.
-      if (h.kind === "rainbow-arch") {
+      if (h.kind === "cloud-puff") {
+        const q = yawQuat();
+        m.colliders.push(world.createCollider(R.ColliderDesc.cylinder(0.6, CLOUD_PUFF.w * 0.5)
+          .setTranslation(h.x, (h.y ?? 0) + 0.6, h.z).setRotation(q).setSensor(true)));
+        for (const lobe of cloudLobes) {
+          const v = new Vector3(lobe.x, lobe.y, lobe.z).applyQuaternion(q);
+          m.colliders.push(world.createCollider(R.ColliderDesc.ball(lobe.radius)
+            .setTranslation(h.x + v.x, (h.y ?? 0) + v.y, h.z + v.z).setSensor(true)));
+        }
+      } else if (h.kind === "rainbow-arch") {
         solid(CLOUD_RAINBOW.postW, CLOUD_RAINBOW.postH, CLOUD_RAINBOW.postD, -CLOUD_RAINBOW.postX, 0);
         solid(CLOUD_RAINBOW.postW, CLOUD_RAINBOW.postH, CLOUD_RAINBOW.postD, CLOUD_RAINBOW.postX, 0);
       } else if (h.kind === "floating-rock") {
@@ -1405,6 +1440,11 @@ export class DungeonPhysics {
   before() {
     const s = this.sim;
     for (const m of this.mechanisms) {
+      if (m.h.kind === "firefly" || m.h.kind === "cave-fairy") {
+        if (m.crushedAt === undefined)
+          m.colliders[0].setTranslation(glowPosition(m.h.kind, m.h, s.time + DT));
+        continue;
+      }
       if (isChocolateTrap(m.h.kind)) {
         const { x, y, roll } = chocolatePose(m.h.kind, s.time + DT);
         const yaw = m.h.yaw ?? 0;
@@ -3544,16 +3584,18 @@ export class DungeonPhysics {
         continue;
       }
       if (h.kind === "ship") continue;
-      if (h.kind === "glow-mushroom") {
-        if (m.crushedAt === undefined && Math.hypot(p.x-h.x,p.z-h.z) < MUSHROOM.capRadius+6 &&
-            m.colliders.some(c => {
-              for (let i=0;i<s.body.numColliders();i++)
-                if (s.world.intersectionPair(c,s.body.collider(i))) return true;
-              return false;
-            })) {
-          m.crushedAt=s.time;
+      if (h.kind === "glow-mushroom" || h.kind === "cloud-puff" ||
+          h.kind === "firefly" || h.kind === "cave-fairy") {
+        if (m.crushedAt !== undefined || Math.hypot(p.x - h.x, p.z - h.z) > 13) continue;
+        const hit = m.colliders.some(c => {
+          for (let i = 0; i < s.body.numColliders(); i++)
+            if (s.world.intersectionPair(c, s.body.collider(i))) return true;
+          return false;
+        });
+        if (hit) {
+          m.crushedAt = s.time;
           m.contacts++;
-          for(const c of m.colliders)c.setEnabled(false);
+          for (const c of m.colliders) c.setEnabled(false);
         }
         continue;
       }

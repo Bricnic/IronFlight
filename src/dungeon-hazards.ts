@@ -222,8 +222,21 @@ export const BAY_CHEST = { w: 3, h: 2, d: 2.2 } as const;
 export const BAY_HULL = { w: 26, h: 8, d: 10 } as const;
 export const BAY_CRANE = { w: 3, h: 14, d: 3 } as const;
 export const BAY_SKULL = { w: 8, h: 9, d: 8 } as const;
-/** Cloud-island decor, shared by the collider builder and the artist. Solid but never lethal. */
+/** Cloud-island scenery is solid except for the dispersing puffs. */
 export const CLOUD_PUFF = { w: 8, h: 5, d: 8 } as const;
+// Render and touch the same seeded lobes, including the crown.
+export const cloudLobes = (() => {
+  const r = mulberry32(1001), { w, h } = CLOUD_PUFF;
+  const lobes = Array.from({ length: 14 }, () => {
+    const a = r() * Math.PI * 2, distance = r() * w * 0.32;
+    return {
+      radius: 1.1 + r() * 1.4,
+      x: Math.cos(a) * distance, y: 1 + r() * (h - 2), z: Math.sin(a) * distance,
+    };
+  });
+  lobes.push({ radius: 1.6, x: 0, y: h - 0.8, z: 0 });
+  return lobes;
+})();
 export const CLOUD_RAINBOW = { postW: 2, postH: 12, postD: 2, postX: 9 } as const;
 export const CLOUD_ROCK = { w: 6, h: 7, d: 6 } as const;
 export const CLOUD_KEEL = { w: 4, h: 10, d: 4 } as const;
@@ -706,7 +719,25 @@ export const MOTH = {
   /** Direct body-crash distance that poisons. */
   crash: 4,
 } as const;
-/** Cave bat: harmless decor; perched clusters flee when the truck nears. */
+/** World-space flight path shared by the visible light and its contact sensor. */
+export function glowPosition(
+  kind: "firefly" | "cave-fairy",
+  h: { x: number; y?: number; z: number; phase: number },
+  now: number,
+) {
+  if (kind === "firefly") return {
+    x: h.x + Math.sin(now * 0.7 + h.phase) * 4 + Math.sin(now * 2.1) * 0.6,
+    y: Math.max(0.5, (h.y ?? 0) + Math.sin(now * 1.1 + h.phase * 1.7) * 1.5),
+    z: h.z + Math.cos(now * 0.55 + h.phase) * 4,
+  };
+  return {
+    x: h.x + Math.sin(now * 0.5 + h.phase) * 3 + Math.sin(now * 1.3 + h.phase * 2) * 0.5,
+    y: (h.y ?? 0) + Math.sin(now * 1.7 + h.phase) * 0.8,
+    z: h.z + Math.cos(now * 0.4 + h.phase) * 3,
+  };
+}
+
+/** Perched clusters flee when the truck nears. */
 export const BAT = {
   /** Flee trigger radius around the perch. */
   fleeRadius: 18,

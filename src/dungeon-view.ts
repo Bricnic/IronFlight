@@ -2065,12 +2065,19 @@ export class DungeonView extends T.Group {
         }
         continue;
       }
-      if (m.h.kind === "cave-fairy" && m.fairy) {
-        poseFairy(m.fairy, m.root, m.h, s.time, s.weather.night);
-        continue;
-      }
-      if (m.h.kind === "firefly" && m.firefly) {
-        poseFirefly(m.firefly, m.root, m.h, s.time, s.weather.night);
+      if (m.fairy || m.firefly || m.h.kind === "cloud-puff") {
+        const hit = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id)?.crushedAt;
+        const t = hit === undefined ? 0 : Math.min(1, (s.time - hit) / 0.45);
+        m.root.visible = t < 1;
+        if (!m.root.visible) continue;
+        if (m.h.kind === "cloud-puff") {
+          m.root.scale.set(1 + t * 0.4, 1 - t, 1 + t * 0.4);
+        } else {
+          if (m.fairy) poseFairy(m.fairy, m.root, m.h, s.time, s.weather.night);
+          if (m.firefly) poseFirefly(m.firefly, m.root, m.h, s.time, s.weather.night);
+          m.root.position.y += t * 6;
+          m.root.scale.setScalar(1 - t);
+        }
         continue;
       }
       if (m.h.kind === "asteroid" && m.asteroid) {
@@ -2301,7 +2308,7 @@ export class DungeonView extends T.Group {
   mysticSources(): MysticSource[] {
     const colors = MYSTIC_SOURCE_COLORS;
     return this.models
-      .filter((m) => m.h.kind in colors)
+      .filter((m) => m.root.visible && m.h.kind in colors)
       .map((m) => ({
         id: m.h.id,
         kind: m.h.kind,
@@ -2323,7 +2330,7 @@ export class DungeonView extends T.Group {
       id: m.h.id,
       kind: m.h.kind,
       triangles: m.triangles,
-      animated: !!m.chocolate || m.pivots.length > 0 || !!m.dinosaur || !!m.pelican || !!m.anchor || !!m.spider || !!m.mailbox || !!m.balloon || !!m.card || !!m.caterpillar || !!m.moth || !!m.bat || !!m.mushroom || !!m.fairy || !!m.firefly || !!m.asteroid || !!m.meteor || !!m.alien || !!m.ufo || m.h.kind === "ship" || m.h.kind === "teeter-totter" || (!!m.machine && m.h.kind !== "start-gate"),
+      animated: m.h.kind === "cloud-puff" || !!m.chocolate || m.pivots.length > 0 || !!m.dinosaur || !!m.pelican || !!m.anchor || !!m.spider || !!m.mailbox || !!m.balloon || !!m.card || !!m.caterpillar || !!m.moth || !!m.bat || !!m.mushroom || !!m.fairy || !!m.firefly || !!m.asteroid || !!m.meteor || !!m.alien || !!m.ufo || m.h.kind === "ship" || m.h.kind === "teeter-totter" || (!!m.machine && m.h.kind !== "start-gate"),
     }));
   }
 }

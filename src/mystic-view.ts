@@ -1,5 +1,5 @@
 import * as T from "three";
-import { BAT, MOTH } from "./dungeon-hazards";
+import { BAT, MOTH, glowPosition } from "./dungeon-hazards";
 import { applyNightGlow, makeGlowTexture } from "./course-view";
 import type { DungeonPhysics } from "./dungeon-physics";
 import { MUSHROOM } from "./mushroom-shape";
@@ -414,14 +414,7 @@ export function poseFairy(
   now: number,
   night: boolean,
 ) {
-  const baseY = h.y ?? 0;
-  // Lazy wandering loop around the placed spot; the root keeps prefab yaw
-  // while the body turns along the wander heading.
-  root.position.set(
-    h.x + Math.sin(now * 0.5 + h.phase) * 3 + Math.sin(now * 1.3 + h.phase * 2) * 0.5,
-    baseY + Math.sin(now * 1.7 + h.phase) * 0.8,
-    h.z + Math.cos(now * 0.4 + h.phase) * 3,
-  );
+  root.position.copy(glowPosition("cave-fairy", h, now));
   root.rotation.y = h.yaw ?? 0;
   model.bodyG.rotation.y = Math.atan2(
     Math.cos(now * 0.5 + h.phase),
@@ -457,12 +450,7 @@ export function poseFirefly(
   now: number,
   night: boolean,
 ) {
-  const baseY = h.y ?? 0;
-  root.position.set(
-    h.x + Math.sin(now * 0.7 + h.phase) * 4 + Math.sin(now * 2.1) * 0.6,
-    Math.max(0.5, baseY + Math.sin(now * 1.1 + h.phase * 1.7) * 1.5),
-    h.z + Math.cos(now * 0.55 + h.phase) * 4,
-  );
+  root.position.copy(glowPosition("firefly", h, now));
   // Blink: slow breathing gate with a fast shimmer.
   const blink = Math.max(0, Math.sin(now * 1.3 + h.phase * 3)) ** 2;
   (model.glow.material as T.SpriteMaterial).opacity = 0.15 + 0.75 * blink;

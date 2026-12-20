@@ -5,6 +5,8 @@ import {
   CLOUD_KEEL,
   CLOUD_LANTERN,
   CLOUD_PUFF,
+  cloudLobes,
+  mulberry32 as rand,
   CLOUD_RAINBOW,
   CLOUD_ROCK,
 } from "./dungeon-hazards";
@@ -30,32 +32,15 @@ function mesh(
 
 const RAINBOW = [0xff3b5c, 0xff8a1e, 0xf2c200, 0x2fd35f, 0x2b7de2, 0x9a5fe0];
 
-function rand(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /** Billowing cloud bank: layered high-segment puffs on a glowing base. */
 function buildCloudPuff(root: T.Group): T.Group[] {
-  const { w, h } = CLOUD_PUFF;
-  const r = rand(1001);
+  const { w } = CLOUD_PUFF;
   const puff = mat(0xf4f8ff, 0.95);
   const shade = mat(0xd8e4f5, 0.95);
   mesh(root, new T.CylinderGeometry(w * 0.45, w * 0.55, 1.2, 48), shade, 0, 0.6, 0);
-  for (let i = 0; i < 14; i++) {
-    const a = r() * Math.PI * 2;
-    const rr = r() * w * 0.32;
-    const s = 1.1 + r() * 1.4;
-    mesh(root, new T.SphereGeometry(s, 40, 28), i % 3 ? puff : shade,
-      Math.cos(a) * rr, 1 + r() * (h - 2), Math.sin(a) * rr);
-  }
-  mesh(root, new T.SphereGeometry(1.6, 48, 32), puff, 0, h - 0.8, 0);
+  cloudLobes.forEach(({ x, y, z, radius }, i) => {
+    mesh(root, new T.SphereGeometry(radius, 40, 28), i % 3 ? puff : shade, x, y, z);
+  });
   return [];
 }
 
