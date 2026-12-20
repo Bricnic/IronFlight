@@ -109,7 +109,8 @@ export class TruckFireView {
           continue;
         this.originals.set(m, {
           part,
-          slot: m.userData.truckColorSlot,
+          // A saved finish overrides the tuning palette only where filled.
+          slot: m.userData.customPaint ? undefined : m.userData.truckColorSlot,
           color: m.color.clone(),
           ...(m instanceof T.MeshStandardMaterial
             ? {

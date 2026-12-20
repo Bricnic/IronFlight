@@ -225,34 +225,50 @@ const colored = (m: T.Material): m is T.Material & { color: T.Color } =>
   "color" in m && (m as { color: unknown }).color instanceof T.Color;
 
 /**
- * Apply a paint job to a freshly built vehicle: clone materials per mesh so
- * fills never leak across parts, replay fills in order, then lay dabs on top.
+ * Clone only repainted materials so fills stay local to the selected part.
+ * Spray dabs sit on top of the finished surface.
  */
 export function applyCustomization(
   root: T.Group,
   customization: Customization,
 ): { fills: number; dabs: number } {
-  const meshes: T.Mesh[] = [];
-  root.traverse((o) => {
-    if (o instanceof T.Mesh && !o.userData.paintDab) meshes.push(o);
-  });
-  for (const mesh of meshes) {
-    const mat = mesh.material as T.Material;
-    if (colored(mat)) mesh.material = mat.clone();
-  }
   let fills = 0;
-  for (const fill of customization.fills) {
-    const group = root.getObjectByName(fill.part);
-    if (!group) continue;
-    for (const mesh of meshes) {
-      if (partOf(root, mesh) !== fill.part) continue;
-      const mat = mesh.material as T.Material;
-      if (!colored(mat)) continue;
-      if (colorDistance(mat.color.getHex(), fill.from) <= fill.tolerance + 1e-9) {
-        mat.color.setHex(fill.to);
-        fills++;
-      }
+  if (customization.fills.length) {
+    // A material can span several parts. Replay each part's fills against
+    // its factory colors before changing either the surface or its glow.
+    const byPart = new Map<string, PaintFill[]>();
+    for (const fill of customization.fills) {
+      if (!byPart.has(fill.part)) byPart.set(fill.part, []);
+      byPart.get(fill.part)!.push(fill);
     }
+    root.traverse((mesh) => {
+      if (!(mesh instanceof T.Mesh) || mesh.userData.paintDab) return;
+      const part = partOf(root, mesh);
+      const steps = part && byPart.get(part);
+      if (!steps) return;
+
+      const paint = (source: T.Material) => {
+        if (!colored(source)) return source;
+        let hex = source.userData.truckColorSlot && !source.userData.customPaint
+          ? source.userData.factoryColor ?? source.color.getHex()
+          : source.color.getHex();
+        let changed = false;
+        for (const fill of steps) {
+          if (colorDistance(hex, fill.from) > fill.tolerance + 1e-9) continue;
+          hex = fill.to;
+          changed = true;
+          fills++;
+        }
+        if (!changed) return source;
+        const mat = source.clone();
+        mat.color.setHex(hex);
+        if (mat instanceof T.MeshStandardMaterial && mat.emissive.getHex() !== 0)
+          mat.emissive.copy(mat.color);
+        mat.userData.customPaint = true;
+        return mat;
+      };
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(paint) : paint(mesh.material);
+    });
   }
   let dabs = 0;
   for (const dab of customization.dabs) {
