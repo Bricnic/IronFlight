@@ -3,6 +3,8 @@ import { DT } from "../src/clock";
 import { registerCustomTrack } from "../src/custom-level";
 import { officialTracks } from "../src/official-levels";
 import { initPhysics, Simulation } from "../src/simulation";
+import { Kit } from "../src/tours/kit";
+import { mummy } from "../src/tours/pyramid";
 import { Tomb } from "../src/tours/tomb";
 import { tombSolid } from "../src/tours/prefabs";
 import { respawnPose, TrackRun } from "../src/track-run";
@@ -138,3 +140,52 @@ it.each([
     sim.dispose();
   }
 });
+
+it.each(["custom:pyramid-panic", "custom:curse-of-anubis"] as const)(
+  "keeps walking on the last wreck in %s without changing the result",
+  id => {
+    const track = officialTracks.find(t => t.id === id)!;
+    registerCustomTrack(track);
+    const sim = new Simulation();
+    try {
+      sim.startTrack(id, "easy", 1);
+      const run = sim.trackRun!;
+      const [m, sleeping] = run.tour!.tomb!.mummies;
+      const target = pos(m.home.x + 30, m.home.z);
+      sim.body.setTranslation(target, true);
+      sim.previousPosition.copy(target);
+      for (let i = 0; i < 4 / DT && run.status === "running"; i++) sim.step({});
+      expect(run.reason).toBe("wrecked");
+      expect(m.returning).toBe(true);
+      const finishedAt = run.elapsed;
+      const deathX = m.x;
+      expect(deathX).toBeGreaterThan(m.home.x + 7);
+
+      const kit = new Kit();
+      const node = kit.at({ ...target, yaw: 0 }, () => mummy(kit, m));
+      kit.build();
+      const render = () => kit.update(run.elapsed, target, undefined, false);
+      render();
+      const [left, right] = node.children[0].children;
+      const firstStep = left.rotation.x;
+      sim.run(0.25, {});
+      render();
+      expect(node.position.x).toBeCloseTo(deathX - 7 * 0.25, 3);
+      expect(left.rotation.x).not.toBeCloseTo(firstStep, 4);
+      expect(left.rotation.x).toBeCloseTo(-right.rotation.x);
+
+      sim.run(5, {});
+      render();
+      expect(node.position.x).toBe(m.home.x);
+      expect(node.position.z).toBe(m.home.z);
+      expect(left.rotation.x).toBe(0);
+      expect(node.position.y).toBe(m.home.y - m.home.h / 2);
+      expect(run.status).toBe("failed");
+      expect(run.elapsed).toBe(finishedAt);
+      expect(run.respawns).toBe(0);
+      expect(sleeping.wake).toBeUndefined();
+    } finally {
+      sim.dispose();
+    }
+  },
+);

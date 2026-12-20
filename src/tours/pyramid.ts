@@ -270,6 +270,7 @@ export function lid(k: Kit, m: Tomb["mummies"][number]) {
 }
 
 export function mummy(k: Kit, m: Tomb["mummies"][number]) {
+  const legs: ReturnType<Kit["group"]>[] = [];
   const doll = k.group(0, 0, 0, 0, () => {
     for (let i = 0; i < 13; i++)
       k.rod(
@@ -285,8 +286,11 @@ export function mummy(k: Kit, m: Tomb["mummies"][number]) {
     for (const y of [6.3, 6.62, 7.62, 7.99]) k.rod(ivory, 0, y, 0, 2.2, 0.36);
     for (const side of sides) {
       k.ball(0x40fbff, side * 0.44, 7.17, 1, 0.43, 0.3, 0.29, true);
+      legs.push(k.group(side * 0.65, 2.4, 0, 0, () => {
+        for (let j = 0; j < 8; j++)
+          k.rod(j % 2 ? ivory : 0xcfaf86, 0, j * 0.35 - 2.4, 0, 0.88, 0.42);
+      }));
       for (let j = 0; j < 8; j++) {
-        k.rod(j % 2 ? ivory : 0xcfaf86, side * 0.65, j * 0.35, 0, 0.88, 0.42);
         k.part(
           "tube",
           j % 2 ? ivory : 0xcfaf86,
@@ -302,11 +306,12 @@ export function mummy(k: Kit, m: Tomb["mummies"][number]) {
     }
   });
   k.animate((time, node) => {
-    node.position.set(
-      m.x,
-      m.home.y - m.home.h / 2 + 0.25 * Math.abs(Math.sin(time * 8)),
-      m.z,
-    );
+    // Drive the gait from distance, even when the final time is frozen.
+    // A stationary mummy rests with its feet planted at the coffin.
+    const swing = 0.48 * Math.sin((m.walked * pi) / (3.4 * (m.home.h / 10)));
+    legs[0].rotation.x = swing;
+    legs[1].rotation.x = -swing;
+    node.position.set(m.x, m.home.y - m.home.h / 2, m.z);
     node.rotation.y = m.yaw;
     doll.visible = m.wake !== undefined;
     doll.scale.setScalar(

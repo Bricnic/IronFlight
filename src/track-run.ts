@@ -132,8 +132,12 @@ export class TrackRun {
       destroyed?: string[];
     } = {},
   ) {
-    if (this.status !== "running") return;
     if (!Number.isFinite(dt) || dt <= 0) return;
+    if (this.status !== "running") {
+      // Freeze the result while the wreck camera follows the aftermath.
+      if (this.reason === "wrecked") this.tour?.tomb?.stepMummies(this.elapsed, dt);
+      return;
+    }
     this.elapsed += dt;
     if (this.tour) this.tour.lastHit = this.tour.reward = undefined;
     if (this.diedAt !== null) {

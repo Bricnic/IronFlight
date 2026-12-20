@@ -61,6 +61,7 @@ type Mummy = Point & {
   trail: Point[];
   pathHome: Point[];
   returning: boolean;
+  walked: number;
 };
 
 const CHASE_SPEED = 14;
@@ -69,6 +70,7 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function advance(m: Mummy, goal: Point, step: number) {
   const gap = distance(m, goal);
+  m.walked += Math.min(gap, step);
   if (gap > 0) m.yaw = Math.atan2(goal.x - m.x, goal.z - m.z);
   if (gap <= step) {
     m.x = goal.x;
@@ -104,6 +106,7 @@ export class Tomb {
           trail: [],
           pathHome: [],
           returning: false,
+          walked: 0,
         });
       if (s.id.startsWith("arrows-") || s.id.startsWith("spikes-"))
         this.traps.push(s);
@@ -146,11 +149,14 @@ export class Tomb {
     }
     if (advance(m, goal, WALK_SPEED * dt)) {
       if (m.pathHome.length) m.pathHome.pop();
-      else m.yaw = m.home.yaw ?? 0;
+      else {
+        m.yaw = m.home.yaw ?? 0;
+        m.walked = 0;
+      }
     }
   }
 
-  // During the death countdown the wreck is never a chase target.
+  // Both the respawn countdown and final wreck pass no chase target.
   stepMummies(time: number, dt: number, player?: Position) {
     const canStart =
       player && (!this.spawn || distance(player, this.spawn) >= this.carLength);
