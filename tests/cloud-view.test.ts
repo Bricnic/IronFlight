@@ -57,7 +57,9 @@ it("builds seven detailed high-poly models identically in preview and gameplay",
 it("hides the storm bolt until a strike lands", () => {
   const root = new T.Group();
   const pivots = buildCloudHazard(root, "storm-cloud");
-  expect(pivots).toHaveLength(1);
+  expect(pivots).toHaveLength(2);
+  expect(pivots[0].parent, "bolt travels with the storm").toBe(pivots[1]);
+  expect(pivots[1].visible, "cloud visible at rest").toBe(true);
   expect(pivots[0].visible, "bolt hidden at rest").toBe(false);
   expect(triangles(root), "storm triangles").toBeGreaterThan(20000);
 });
