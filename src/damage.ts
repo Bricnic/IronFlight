@@ -1,4 +1,5 @@
 import { BufferGeometry, Vector3 } from "three";
+import type { VehiclePart } from "./vehicles";
 import type RAPIER from "@dimforge/rapier3d-compat";
 export const PARTS = [
   {
@@ -97,6 +98,13 @@ export const PARTS = [
     parent: "chassis-rear",
   },
 ] as const;
+/** Longitudinal extent of the intact vehicle, independent of detached parts. */
+export function vehicleLength(parts: readonly VehiclePart[]) {
+  const front = Math.max(...parts.map(p => p.pos[2] + p.size[2] / 2));
+  const back = Math.min(...parts.map(p => p.pos[2] - p.size[2] / 2));
+  return front - back;
+}
+
 export type PartId = (typeof PARTS)[number]["id"];
 export type PartState = {
   lava?: {

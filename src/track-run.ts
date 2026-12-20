@@ -139,6 +139,7 @@ export class TrackRun {
     if (this.diedAt !== null) {
       // Death window: the world keeps simulating, but the wreck banks
       // nothing until the countdown runs out and the sim respawns it.
+      this.tour?.tomb?.stepMummies(this.elapsed, dt);
       if (this.respawnAt !== null && this.elapsed >= this.respawnAt) {
         this.respawnRequested = true;
         this.diedAt = null;
@@ -147,6 +148,7 @@ export class TrackRun {
       return;
     }
     if (integrity <= 0 || current.y < (this.track.custom?.fallY ?? -15)) {
+      this.tour?.tomb?.onDeath(respawnPose(this.track, this.checkpoint));
       if (this.lives > 1) {
         this.lives--;
         this.respawns++;

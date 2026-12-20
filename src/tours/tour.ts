@@ -188,7 +188,7 @@ export class Tour {
       return;
     const tour = new Tour(def);
     if(track.custom?.solids.some(s=>s.id==="tomb-ceiling")){
-      tour.tomb=new Tomb(track.custom.solids);
+      tour.tomb = new Tomb(track.custom.solids, track.spawn);
       tour.events.length=0;
     }
     if (tour.scene === "rails") {

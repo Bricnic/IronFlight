@@ -49,7 +49,7 @@ export const FLIGHT_DRAG = 0.3;
 export const FLIGHT_YAW_RATE = 1.6;
 export const FLIGHT_PITCH_RATE = 1.4;
 export const FLIGHT_ROLL_GAIN = 3;
-import { type PartState } from "./damage";
+import { type PartState, vehicleLength } from "./damage";
 import { getVehicle, type VehicleId } from "./vehicles";
 import {
   HAZARDS,
@@ -384,6 +384,7 @@ export class Simulation {
       );
     }
     if (this.trackRun.tour) {
+      if (this.trackRun.tour.tomb) this.trackRun.tour.tomb.carLength = vehicleLength(this.partDefs);
       const kit = layout(this.trackRun.tour, this.trackRun.track);
       this.scenery = new SceneryPhysics(this.world, kit.props, this.surfaceKinds);
     }
