@@ -15,7 +15,9 @@ export function driveJurassicToCompletion(vehicleId?: string): number {
   // Centerline waypoints through the bends. The driver only uses normal controls.
   const route = [
     [-62, 50, 7], [-56, 30, 9], [-56, -37, 7], [-33, -45, 9],
-    [61, -45, 8], [67, -57, 10], [67, -112, 25], [67, -126, 7],
+    // Take the inside of the spinosaurus turn, clear of the star's
+    // diagonal spike rows, and straighten out before the slime ramp.
+    [59, -50.7, 8], [67, -57, 10], [67, -112, 25], [67, -126, 7],
     [49, -130, 9], [-19, -130, 7], [-23, -150, 9], [-23, -225, 18],
   ];
   let next = 0;
