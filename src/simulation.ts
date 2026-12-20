@@ -1572,13 +1572,19 @@ export class Simulation {
     if (race?.status === "running" && !race.awaitingRespawn) {
       const car = this.body.translation();
       for (const trap of race.traps) {
-        // Crossing a bank of teeth costs one hit until the truck leaves it.
-        if (Number.isFinite(trap.lastHit)) {
-          if (Math.hypot(car.x-trap.origin.x,car.z-trap.origin.z)>24) trap.lastHit = -Infinity;
-          else continue;
+        // Launchers rearm once the car clears the pistons. Adjacent plates
+        // share a latch so overlapping two plates still costs a single hit.
+        if (trap.latched) {
+          const clear = trap.launchHeights
+            ? !touching(trap, car, this.time)
+            : Math.hypot(car.x - trap.origin.x, car.z - trap.origin.z) > 24;
+          if (clear) trap.latched = false;
+          continue;
         }
         if (!touching(trap, car, this.time)) continue;
-        trap.lastHit = this.time;
+        trap.latched = true;
+        if (trap.launchHeights)
+          this.launchVehicle(trap.launchHeights, this.integrity <= trap.damage);
         this.applyHazardDamage("floor-" + trap.style, trap.damage);
       }
     }
@@ -1987,6 +1993,16 @@ export class Simulation {
   }
   get integrity() {
     return this.remainingHealth() / this.partDefs.reduce((sum, p) => sum + p.hp, 0);
+  }
+  launchVehicle(heights: number, lethal = false) {
+    // Measure the intact vehicle from tire bottoms to roof. Keep horizontal momentum.
+    const top = Math.max(...this.partDefs.map((d) => d.pos[1] + d.size[1] / 2));
+    const bottom = Math.min(...this.partDefs.map((d) => d.pos[1] - d.size[1] / 2));
+    const rise = (top - bottom) * heights;
+    const speed = Math.sqrt(2 * Math.abs(this.world.gravity.y) * rise);
+    // First-order compensation for linear damping on the intact truck.
+    const y = speed + (lethal ? 0 : (2 / 3) * this.body.linearDamping() * rise);
+    this.body.setLinvel({ ...this.body.linvel(), y }, true);
   }
   /** Parts shed by a machine count toward its damage budget. */
   applyHazardDamage(

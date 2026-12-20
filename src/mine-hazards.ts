@@ -74,17 +74,7 @@ export class MineHazards {
       ).multiplyScalar(strength * s.body.mass()),
       true,
     );
-    this.launch(s, 1, false);
-  }
-  private launch(s: Simulation, heights: number, lethal: boolean) {
-    // Measure the intact vehicle from tire bottoms to roof. Keep horizontal momentum.
-    const top = Math.max(...s.partDefs.map((d) => d.pos[1] + d.size[1] / 2));
-    const bottom = Math.min(...s.partDefs.map((d) => d.pos[1] - d.size[1] / 2));
-    const rise = (top - bottom) * heights;
-    const speed = Math.sqrt(2 * Math.abs(s.world.gravity.y) * rise);
-    // First-order compensation for linear damping on the intact truck.
-    const y = speed + (lethal ? 0 : (2 / 3) * s.body.linearDamping() * rise);
-    s.body.setLinvel({ ...s.body.linvel(), y }, true);
+    s.launchVehicle(1);
   }
   private burst(p: CustomPrefab, s: Simulation) {
     this.bursts.push({
@@ -160,8 +150,7 @@ export class MineHazards {
           const damage = hurt || (nearby && p.enableHurtbox !== false);
           // Launch before detaching parts so even a lethal blast carries the wreck.
           if (hit || nearby)
-            this.launch(
-              s,
+            s.launchVehicle(
               nitro ? 6 : 3,
               damage && (nitro || s.integrity <= 0.5),
             );

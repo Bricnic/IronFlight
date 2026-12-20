@@ -11,6 +11,7 @@ import {
 } from "../src/dungeon-hazards";
 import { officialFileTracks } from "../src/official-levels";
 import { Simulation, initPhysics } from "../src/simulation";
+import { truckHeight } from "./pickup-approaches";
 
 beforeAll(initPhysics);
 
@@ -133,6 +134,43 @@ it("wrecks a truck caught under the gate when the firewall strikes", () => {
       sim.damageEvents.some((e) => e.source === "firewall-gate"),
       "firewall-gate damage event",
     ).toBe(true);
+  } finally {
+    sim.dispose();
+  }
+});
+
+it.each([-1, 1])("Kernel Panic star pistons launch three car heights and take half health on side %i", (side) => {
+  const sim = startLevel("custom:kernel-panic");
+  try {
+    const trap = sim.trackRun!.traps.find((t) => t.style === "piston")!;
+    const star = trap.origin;
+    // Park on the bank beside the star, where adjacent plate hitboxes overlap.
+    const near = trap.plates.filter((p) => (p.x - star.x) * side > 0);
+    const distance = (p: { x: number; z: number }) =>
+      Math.hypot(p.x - star.x, p.z - star.z);
+    const plate = near.reduce((a, b) => distance(a) < distance(b) ? a : b);
+    const pos = { x: plate.x, y: plate.y + 1.9, z: plate.z };
+    sim.body.setTranslation(pos, true);
+    sim.previousPosition.copy(pos);
+    sim.run(0.5, { brake: 1 });
+    expect(sim.integrity).toBe(1);
+    for (let i = 0; i < 1 / DT && sim.integrity === 1; i++) sim.step({});
+    expect(sim.integrity).toBeCloseTo(0.5, 5);
+
+    const start = sim.body.translation().y;
+    let peak = start;
+    for (let i = 0; i < 1.2 / DT; i++) {
+      sim.step({});
+      peak = Math.max(peak, sim.body.translation().y);
+    }
+    expect((peak - start) / truckHeight).toBeCloseTo(3, 1);
+    const hits = () => sim.damageEvents.filter((e) => e.source === "floor-piston");
+    expect(hits()).toHaveLength(1);
+
+    // Landing back on the bank leaves the car exposed to the next cycle.
+    sim.run(2.1, { brake: 1 });
+    expect(hits()).toHaveLength(2);
+    expect(sim.integrity).toBe(0);
   } finally {
     sim.dispose();
   }
