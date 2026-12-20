@@ -16,7 +16,10 @@ export function driveEmberfallToCompletion(vehicleId?: string): number {
   const route = [
     [102, -26, 9, 8], [76, -23, 11, 11], [33, -23, 7, 6],
     [29, -1, 12, 9], [29, 53, 16, 8], [29, 130, 25, 7],
-    [29, 148, 7, 5], [4, 150, 10, 10], [-84, 150, 7, 8],
+    [29, 148, 7, 5], [4, 150, 10, 10],
+    // Follow the outer edge of the return tiles around the staggered
+    // spike rows on the star approach, then head up the finish lane.
+    [-40, 158.5, 10, 6], [-85, 158.5, 8, 6],
     [-89, 177, 11, 9], [-89, 236, 17, 0],
   ];
   let next = 0;
