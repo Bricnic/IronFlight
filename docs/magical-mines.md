@@ -45,7 +45,7 @@ Claim Jumper has no millipedes. Gilded Fault through Heart of the Mountain avera
 
 ## Magic portals
 
-Press the backquote key and check **Magic portals**. It starts off, saves in this browser and turns off with **Reset tuning**. Both kinds of portal are hidden and inactive during normal gameplay. The editor shows the models so you can place them.
+Magic portals are on by default. Press the backquote key and uncheck **Magic portals** to hide and disable entrances and exits. The browser remembers your choice. **Reset tuning** turns portals back on. The editor always shows both models so you can place them.
 
 Drive through a turquoise ring to dissolve into sparkles and emerge at the gold ring facing down the next stretch of track. The race clock pauses during the transfer. In Nightmare the centipede dives into the portal after the car, then reappears behind it in a second burst. Driving around a ring leaves you on the normal route. The 27 entrances sit five seconds after selected checkpoints on the stock truck's clean line. Other vehicles and driving speeds change that interval. Each shortcut crosses only the next gate. The last stretch of each race stays intact.
 

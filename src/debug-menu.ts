@@ -13,7 +13,8 @@ import {
   loadProgressFont,
   saveProgressFont,
 } from "./progress-font";
-const PORTALS_KEY = "iron-flight-magic-portals";
+// The original key stored false on startup even for players who never toggled it.
+const PORTALS_KEY = "iron-flight-magic-portals-v2";
 const GHOSTS_KEY = "iron-flight-graveyard-ghosts";
 const CORRUPTION_KEY = "iron-flight-mailbox-corruption";
 const STORAGE_KEY = "iron-flight-playtest-tuning-v3";
@@ -34,7 +35,7 @@ export async function createDebugMenu(sim: Simulation) {
     } catch {}
   }
   try {
-    sim.magicPortals = localStorage.getItem(PORTALS_KEY) === "true";
+    sim.magicPortals = localStorage.getItem(PORTALS_KEY) !== "false";
     sim.ghostsEnabled = localStorage.getItem(GHOSTS_KEY) !== "false";
     sim.mailboxCorruptionEnabled =
       localStorage.getItem(CORRUPTION_KEY) === "true";
@@ -244,7 +245,7 @@ export async function createDebugMenu(sim: Simulation) {
           replaceDefaults(await response.json());
         }
         sim.setTuning(DEFAULT_TUNING);
-        sim.magicPortals = false;
+        sim.magicPortals = true;
         setGhostsEnabled(true);
         setCorruptionEnabled(false);
         setProgressFont(PROGRESS_FONT_DEFAULT);

@@ -53,17 +53,18 @@ function start(l = level()) {
   s.body.setLinvel({ x: 0, y: 0, z: 20 }, true);
   return s;
 }
-it("starts disabled, leaving normal driving and progress intact", () => {
+it("leaves normal driving and progress intact when portals are disabled", () => {
   const s = start();
+  s.magicPortals = false;
   s.run(0.15);
-  expect(s.magicPortals).toBe(false);
+  expect(s.portals.trip).toBeUndefined();
   expect(s.trackRun?.checkpoint).toBe(0);
   expect(s.body.translation().x).toBeCloseTo(0);
   s.dispose();
 });
 it("uses a named exit and crosses just its gate with the correct momentum", () => {
   const s = start();
-  s.magicPortals = true;
+  expect(s.magicPortals).toBe(true);
   s.run(0.15);
   expect(s.portals.trip?.arrived).toBe(false);
   expect(s.trackRun?.checkpoint).toBe(0);
@@ -104,7 +105,6 @@ it("shows the Nightmare car alone at the exit before the pursuing centipede mate
   });
   const s = start(l);
   try {
-    s.magicPortals = true;
     s.run(0.8);
     const trip = s.portals.trip!;
     expect(trip.carScale).toBe(0);
@@ -144,7 +144,6 @@ it.each([
   const l = level();
   l.prefabs[0].destination = "random";
   const s = start(l);
-  s.magicPortals = true;
   const rng = vi.spyOn(Math, "random").mockReturnValue(draw);
   try {
     s.run(2.1);
@@ -158,7 +157,6 @@ it("sweeps a rotated opening and allows driving around it", () => {
   const l = level();
   Object.assign(l.prefabs[0], { x: 1, z: -40, yaw: Math.PI / 2 });
   const s = start(l);
-  s.magicPortals = true;
   s.body.setLinvel({ x: 20, y: 0, z: 0 }, true);
   s.run(2.1);
   expect(s.trackRun?.checkpoint).toBe(1);
@@ -166,7 +164,6 @@ it("sweeps a rotated opening and allows driving around it", () => {
   const far = level();
   far.prefabs[0].x = 9;
   const t = start(far);
-  t.magicPortals = true;
   t.run(0.15);
   expect(t.trackRun?.checkpoint).toBe(0);
   t.dispose();

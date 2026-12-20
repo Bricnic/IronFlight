@@ -186,7 +186,7 @@ export class Simulation {
   guidedPipe!: GuidedPipe;
   fairground!: Fairground;
   ghosts!: GhostSwarm;
-  magicPortals = false;
+  magicPortals = true;
   ghostsEnabled = true;
   /** Debug silly feature: mailbox deaths shrink the respawned truck. */
   mailboxCorruptionEnabled = false;

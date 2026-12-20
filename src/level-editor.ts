@@ -1112,7 +1112,7 @@ export function createLevelEditor(
       dest.onchange = () => store.updateSelected({ destination: dest.value });
       row.append(dest);
       props.append(row);
-      props.append(el("p", { class: "prop-hint" }, "Enable Magic portals in the debug menu to drive through. Random chooses any exit."));
+      props.append(el("p", { class: "prop-hint" }, "Magic portals are on by default. Toggle them in the debug menu. Random chooses any exit."));
     }
     for (const key of ["x", "y", "z"]) {
       // Optional heights have their own field below, even when already set.

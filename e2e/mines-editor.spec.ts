@@ -131,7 +131,7 @@ test("Paint lays a row of copied planks with one drag and one undo", async ({
   expect(await count()).toBe(1);
 });
 
-test("Magic portals default off, save the toggle and link the editor to a named exit or random", async ({
+test("Magic portals default on, save the toggle and link the editor to a named exit or random", async ({
   page,
 }) => {
   test.slow();
@@ -139,14 +139,14 @@ test("Magic portals default off, save the toggle and link the editor to a named 
   await page.waitForFunction(() => !!window.__game);
   await page.keyboard.press("Backquote");
   const toggle = page.getByRole("checkbox", { name: "Magic portals" });
-  await expect(toggle).not.toBeChecked();
-  await toggle.check();
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
   await page.reload();
   await page.waitForFunction(() => !!window.__game);
   await page.keyboard.press("Backquote");
-  await expect(toggle).toBeChecked();
-  await page.getByRole("button", { name: "Reset tuning", exact: true }).click();
   await expect(toggle).not.toBeChecked();
+  await page.getByRole("button", { name: "Reset tuning", exact: true }).click();
+  await expect(toggle).toBeChecked();
   await page.keyboard.press("Backquote");
   await page.getByRole("button", { name: "Level editor", exact: true }).click();
   await page.locator("#editor-name").fill("Portal links");
