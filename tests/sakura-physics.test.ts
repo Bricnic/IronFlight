@@ -121,10 +121,16 @@ it("detonates hanabi shells on the fixed road target", () => {
 it("shoves trucks sideways inside a blowing gust zone", () => {
   const sim = startLevel("custom:blossom-boulevard");
   try {
-    // Gust-1 blows east (+X) during t in [3.3,5): parked truck drifts.
-    sim.body.setTranslation({ x: 0, y: 2, z: 120 }, true);
+    // Park on the approach side of the gust, clear of the star's floor teeth.
+    // Measure a full second of wind, independent of the authored start phase.
+    const gust = sim.dungeon.mechanisms.find(m => m.h.id === "gust-1")!.h;
+    sim.body.setTranslation({ x: gust.x, y: 2, z: gust.z - PETAL_GUST.halfW + 1 }, true);
     const before = sim.body.translation().x;
-    for (let i = 0; i < Math.ceil(3.8 / DT); i++) sim.step({});
+    let blowing = 0;
+    for (let i = 0; i < Math.ceil(PETAL_GUST.period / DT) && blowing < 1; i++) {
+      if (petalGustBlowing(sim.time + (gust.delay ?? gust.phase))) blowing += DT;
+      sim.step({});
+    }
     const after = sim.body.translation().x;
     expect(after, "gust shoves +X").toBeGreaterThan(before + 3);
     expect(sim.trackRun!.status, "gust never wrecks").toBe("running");
