@@ -253,7 +253,7 @@
   "ocean-set-wake-fin-chase": {"model":"set","theme":"ocean","label":"Set (wake)","mode":"destructible","distance":165,"asset":"fin","motion":"chase","scene":"wake"},
   "ocean-ship": {"model":"landmark","theme":"ocean","label":"Ship","mode":"solid","distance":300,"big":true},
   "ocean-shot-drop-impact": {"model":"actor","theme":"ocean","label":"shot drop","distance":165,"asset":"shot","motion":"drop","scene":"impact"},
-  "ocean-shot-sweep-impact": {"model":"actor","theme":"ocean","label":"shot sweep","distance":165,"asset":"shot","motion":"sweep","scene":"impact"},
+  "ocean-shot-sweep-impact": {"model":"actor","theme":"ocean","label":"shot sweep","distance":165,"asset":"shot","motion":"sweep","scene":"impact","lethal":true},
   "ocean-side-ramp": {"model":"deck","theme":"ocean","label":"ocean side ramp","distance":210},
   "ocean-side-road": {"model":"deck","theme":"ocean","label":"ocean side road","distance":210},
   "ocean-wave-tide": {"model":"actor","theme":"ocean","label":"wave tide","distance":165,"asset":"wave","motion":"tide"},

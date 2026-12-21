@@ -13,7 +13,8 @@ export const BAY_ROUTES: Record<string, number[][]> = {
     [-160, 190, 14, 8], [-195, 190, 10, 8],
   ],
   "custom:cannon-cove": [
-    [0, 30, 14, 8], [0, 90, 14, 8], [0, 150, 14, 8], [13, 200, 12, 8],
+    // Pass to the right of the swinging cannonball, then return to center.
+    [6, 45, 14, 8], [0, 90, 14, 8], [0, 150, 14, 8], [13, 200, 12, 8],
     [0, 210, 14, 8], [4, 225, 8, 3], [0, 270, 14, 8],
     [0, 330, 14, 8], [0, 375, 10, 8],
   ],

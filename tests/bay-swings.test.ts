@@ -10,6 +10,7 @@ beforeAll(initPhysics);
 
 const swings = [
   ["custom:palm-shore-sprint", "ocean-anchor-pendulum"],
+  ["custom:cannon-cove", "ocean-shot-sweep-impact"],
 ] as const;
 
 it.each(swings)("%s wrecks a parked truck only when %s swings into it", (id, kind) => {
