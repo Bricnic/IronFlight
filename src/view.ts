@@ -1166,8 +1166,8 @@ export class GameView {
         debris ? new T.Quaternion().copy(debris.rotation()) : q,
         elapsed,
         this.snapCamera || snap,
-        // Any lava sink pans the camera above the surface (was inferno-only).
-        !!s.parts.get("chassis-front")?.lava,
+        // Hold above the surface while the vehicle and its debris sink.
+        !!s.parts.get("chassis-front")?.lava || !!tour?.sinking,
         roll,
         // Chassis debris means the truck is wrecked: freeze the follow angles
         // so tumbling chunks can't whip the camera under the stage.

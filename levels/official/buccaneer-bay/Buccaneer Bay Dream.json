@@ -1031,6 +1031,5 @@
   },
   "limit": 217,
   "forceNight": true,
-  "backgroundTemplate": "buccaneer-bay",
-  "fallY": -4
+  "backgroundTemplate": "buccaneer-bay"
 }

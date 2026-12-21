@@ -18,6 +18,16 @@ import {
   type ComicHazard,
   type Potion,
 } from "./comic-hazards";
+
+/** Open sea and prefab pools use the same drag, descent and damage once submerged. */
+export function sinkVehicle(s: Simulation, seconds: number, sharks = false) {
+  const v = s.body.linvel();
+  s.body.setLinvel({ x: v.x * 0.9, y: -1.8, z: v.z * 0.9 }, true);
+  for (const part of s.partDefs)
+    s.damage(part.id, part.hp * DT * (sharks ? 1.5 : 0.45));
+  if (seconds > (sharks ? 1.2 : 2.5)) s.damage("chassis-front", 10000);
+}
+
 type Mechanism = {
   h: ComicHazard;
   bodies: R.RigidBody[];
@@ -407,9 +417,7 @@ export class ComicPhysics {
             s.body.setTranslation({ x: p.x, y: 1.65, z: p.z }, true);
           } else {
             m.sinking += DT;
-            s.body.setLinvel({ x: v.x * 0.9, y: -1.8, z: v.z * 0.9 }, true);
-            for (const part of this.sim.partDefs)
-              s.damage(part.id, part.hp * DT * (sharks ? 1.5 : 0.45));
+            sinkVehicle(s, m.sinking, sharks);
             if (sharks && s.time - m.triggered > 0.5) {
               m.triggered = s.time;
               s.damageEvents.push({
@@ -418,8 +426,6 @@ export class ComicPhysics {
                 time: s.time,
               });
             }
-            if (m.sinking > (sharks ? 1.2 : 2.5))
-              s.damage("chassis-front", 10000);
           }
         } else {
           m.skimming = false;

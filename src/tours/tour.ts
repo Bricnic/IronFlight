@@ -23,6 +23,7 @@ type Definition = {
   platform?: string;
 };
 export const themes: Record<string, Theme> = catalog.themes;
+export const BAY_DEPTH = 8;
 const courses: Record<string, Definition> = catalog.courses;
 export type Frame = Position & { yaw: number };
 export function offset(a: Frame, side: number, up = 0, along = 0): Frame {
@@ -183,6 +184,7 @@ export class Platform {
   }
 }
 export class Tour {
+  sinking = 0;
   readonly platforms = new Map<string, Platform>();
   readonly placed = new Map<string, Encounter>();
   readonly crossings = new Map<string, { pose: Frame; cars: PassingCar[] }>();

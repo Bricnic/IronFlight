@@ -648,6 +648,5 @@
     "bronze": 118
   },
   "limit": 156,
-  "backgroundTemplate": "buccaneer-bay",
-  "fallY": -4
+  "backgroundTemplate": "buccaneer-bay"
 }

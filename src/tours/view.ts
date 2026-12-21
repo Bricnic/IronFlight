@@ -2,6 +2,7 @@ import * as T from "three";
 import { TombArrows } from "./arrows";
 import type { Kit } from "./kit";
 import { layout } from "./layout";
+import { BAY_DEPTH } from "./tour";
 import { trailer } from "./trailer";
 import type { TrackRun } from "../track-run";
 
@@ -10,12 +11,13 @@ function river(color: number, foam: number) {
   return new T.ShaderMaterial({
     uniforms: {
       time: { value: 0 },
+      opacity: { value: 1 },
       deep: { value: new T.Color(color) },
       shallow: { value: new T.Color(foam) },
     },
     vertexShader: `varying vec3 world;
  void main(){world=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`,
-    fragmentShader: `varying vec3 world;uniform float time;uniform vec3 deep,shallow;
+    fragmentShader: `varying vec3 world;uniform float time,opacity;uniform vec3 deep,shallow;
  void main(){
  vec2 uv=world.xz*.18;
  float t=time*.65;
@@ -24,7 +26,7 @@ function river(color: number, foam: number) {
  vec3 col=mix(deep,shallow,clamp(.28+h*.16,0.,.95));
  col+=vec3(.76)*smoothstep(1.23,1.75,h+ripple*.22);
  float fade=smoothstep(85.,400.,distance(world,cameraPosition));
- gl_FragColor=vec4(mix(col,shallow,fade*.5),1.);
+ gl_FragColor=vec4(mix(col,shallow,fade*.5),opacity);
  #include <colorspace_fragment>
  }`,
   });
@@ -53,6 +55,7 @@ export class TourView extends T.Group {
   private arrows?: TombArrows;
   private trailer?: T.Object3D;
   private water?: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>;
+  private seabed?: T.MeshBasicMaterial;
   update(
     run: TrackRun | undefined,
     focus: T.Vector3,
@@ -66,6 +69,8 @@ export class TourView extends T.Group {
       this.kit?.dispose();
       this.water?.geometry.dispose();
       this.water?.material.dispose();
+      this.seabed?.dispose();
+      this.seabed = undefined;
       this.clear();
       this.kit = undefined;
       this.trailer = undefined;
@@ -94,6 +99,15 @@ export class TourView extends T.Group {
               : tour.theme.landscape === "gorge"
                 ? -18
                 : -2.3;
+          if (tour.theme.landscape === "ocean") {
+            this.water.material.transparent = true;
+            this.water.material.uniforms.opacity.value = 0.78;
+            this.seabed = new T.MeshBasicMaterial({ color: 0x04374b });
+            const bottom = new T.Mesh(this.water.geometry, this.seabed);
+            // The parent's local Z points up after the surface rotation.
+            bottom.position.z = -BAY_DEPTH - this.water.position.y;
+            this.water.add(bottom);
+          }
           this.add(this.water);
         }
       }

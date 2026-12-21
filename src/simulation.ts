@@ -3,7 +3,7 @@ import { LevelScripts } from "./level-scripts";
 import { MagicPortals } from "./magic-portals";
 import { touching } from "./prize-traps";
 import { MineHazards } from "./mine-hazards";
-import { ComicPhysics } from "./comic-physics";
+import { ComicPhysics, sinkVehicle } from "./comic-physics";
 import { solidContainsXZ, twiceArea } from "./solid-clip";
 import { PrefabSpace, basePrefabSimulation, basePrefabTrack } from "./prefab-space";
 import { BirthdayLandings } from "./birthday-landings";
@@ -30,6 +30,7 @@ import { TrackRun, clampLives, respawnPose } from "./track-run";
 import { loadSettings } from "./settings";
 import { Destructibles } from "./destructibles";
 import { layout } from "./tours/layout";
+import { BAY_DEPTH } from "./tours/tour";
 import { SceneryPhysics } from "./tours/physics";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { Quaternion, Vector3 } from "three";
@@ -384,6 +385,13 @@ export class Simulation {
       );
     }
     if (this.trackRun.tour) {
+      if (this.trackRun.tour.theme.landscape === "ocean") {
+        // Catch wreckage below the full drowning descent, even well off the pier.
+        this.world.createCollider(
+          new RAPIER.ColliderDesc(new RAPIER.HalfSpace({ x: 0, y: 1, z: 0 }))
+            .setTranslation(0, -BAY_DEPTH, 0),
+        );
+      }
       if (this.trackRun.tour.tomb) this.trackRun.tour.tomb.carLength = vehicleLength(this.partDefs);
       const kit = layout(this.trackRun.tour, this.trackRun.track);
       this.scenery = new SceneryPhysics(this.world, kit.props, this.surfaceKinds);
@@ -1571,6 +1579,14 @@ export class Simulation {
     const race = this.trackRun;
     if (race?.status === "running" && !race.awaitingRespawn) {
       const car = this.body.translation();
+      if (race.tour?.theme.landscape === "ocean" && this.status === "driving") {
+        // The continuous sea also runs beneath the docks. Only a submerged
+        // chassis is in the water, so wheels on the deck stay dry.
+        if (car.y < 0) {
+          race.tour.sinking += DT;
+          sinkVehicle(this, race.tour.sinking);
+        } else race.tour.sinking = 0;
+      }
       for (const trap of race.traps) {
         // Treat overlapping plates as one contact. Rearm when the car clears
         // the bank or the heads retract, including after a respawn.
@@ -1602,11 +1618,6 @@ export class Simulation {
       },
     );
     const run = this.trackRun;
-    if (run?.tour?.theme.landscape === "ocean" && this.body.translation().y < 0 &&
-        run.status === "running" && !run.awaitingRespawn) {
-      const v = this.body.linvel();
-      this.body.setLinvel({x:v.x*.97, y:Math.max(-6,v.y), z:v.z*.97},true);
-    }
     if (run?.tour?.tomb?.damage && run.status==="running" && !run.awaitingRespawn){
       if(run.tour.tomb.damage>=1)this.damage("chassis-front",10000);
       else if(run.tour.tomb.arrowDirection){
@@ -2242,6 +2253,7 @@ export class Simulation {
     this.previousPosition.copy(this.body.translation());
     this.previousRotation.copy(this.body.rotation());
     this.status = "driving";
+    if (run.tour) run.tour.sinking = 0;
     this.mailboxCorrupted =
       this.mailboxCorruptionEnabled && this.mailboxDeathPending;
     this.mailboxDeathPending = false;
