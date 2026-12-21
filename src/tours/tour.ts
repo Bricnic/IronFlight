@@ -54,6 +54,7 @@ export type Encounter = {
   scene?: string;
   inactive?: boolean;
   disabled?: boolean;
+  lethal?: boolean;
   pausedUntil?: number;
   approachTime?: number;
   success?: boolean;
@@ -74,6 +75,7 @@ export function placedEncounter(p: CustomPrefab): Encounter {
     period: p.variant?.period ?? 5,
     size: p.resizeScale,
     disabled: p.enableHurtbox === false,
+    lethal: m.lethal,
   };
 }
 export const wave = (time: number, period: number) =>
@@ -390,8 +392,10 @@ export class Tour {
       }
       const height = (q.y - a.y) / size;
       const over = Math.abs(side - x) < (e.motion === "press" ? 4.5 : 3.3);
+      // Lethal actors use the animated mesh sensors before this scoring pass.
+      // Anyone still driving across their plane has cleared the actual shape.
       const hit =
-        (e.pausedUntil ?? 0) <= time &&
+        !e.lethal && (e.pausedUntil ?? 0) <= time &&
         over &&
         Math.abs(height + 1.53 - y) < (e.motion === "tide" ? 2.2 : 2.75);
       const newHit = danger && hit && !e.touching;

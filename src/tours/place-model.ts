@@ -133,13 +133,15 @@ export function placeModel(k: Kit, p: CustomPrefab, tour?: Tour) {
         throw new Error("Unknown scenery model " + model.model);
     }
   };
-  const node = model.mode
-    ? k.prop(pose, model.label, model.mode, build, model.distance, false, {
-        id: p.id,
-        collisionMode:
-          p.enableHitbox === false ? "intangible" : p.collisionMode,
-      })
-    : k.at(pose, build, model.distance);
+  const node = model.lethal && p.enableHurtbox !== false
+    ? k.prop(pose, p.kind, "lethal", build, model.distance, true, { id: p.id })
+    : model.mode
+      ? k.prop(pose, model.label, model.mode, build, model.distance, false, {
+          id: p.id,
+          collisionMode:
+            p.enableHitbox === false ? "intangible" : p.collisionMode,
+        })
+      : k.at(pose, build, model.distance);
   node.name = p.id;
   node.visible = !p.invisible;
   node.scale.setScalar(size);

@@ -59,9 +59,17 @@ it("matches gameplay contacts to the models across the shipped scenery catalogue
             .length();
           if (
             center.distanceTo(c.translation()) > 0.002 ||
-            c.isSensor() !== (prop.mode === "destructible")
+            c.isSensor() !== (prop.mode === "destructible" || prop.mode === "lethal")
           )
             errors.push(`${key} part ${i} has an incorrect transform or mode`);
+          if (part.shape === "hoop") {
+            // The anchor's eye is hollow. Probe through the opening, then
+            // aim the usual three contact rays at the metal on its rim.
+            const normal = new T.Vector3(0, 0, 1).transformDirection(mesh.matrixWorld);
+            const through = center.clone().addScaledVector(normal, -span);
+            expect(c.castRay(new R.Ray(through, normal), 2 * span, true)).toBeLessThan(0);
+            center.set(0.5, 0, 0).applyMatrix4(mesh.matrixWorld);
+          }
           for (const v of [
             [1, 0.31, 0.15],
             [-0.18, -0.45, 1],

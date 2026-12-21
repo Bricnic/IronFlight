@@ -1416,7 +1416,10 @@ export class Simulation {
     }
     this.scenery?.before(this.body.translation(), this.trackRun!.elapsed);
     this.world.step(this.events, this.hammerHooks);
-    this.scenery?.after(this.events, this.body, this.trackRun!.elapsed);
+    const lethal = this.scenery?.after(this.events, this.body, this.trackRun!.elapsed);
+    if (lethal && this.status === "driving" && this.trackRun?.status === "running" &&
+        !this.trackRun.awaitingRespawn)
+      this.applyHazardDamage(lethal, 1);
     this.comic.after();
     const screwHit = this.dungeon.after();
     this.looseBlocks.after();

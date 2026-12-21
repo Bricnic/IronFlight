@@ -825,6 +825,7 @@ const DESTRUCTIBLE_PREFAB_KINDS = new Set<string>([
 
 export function prefabSection(kind: string): PrefabSection {
   const model = sceneModel(kind);
+  if (model?.lethal) return "lethal";
   if (model?.mode === "destructible") return "destructibles";
   if (["prize-teeth", "prize-ice", "tomb-spikes", "mummy-coffin"].includes(kind)) return "lethal";
   if (model?.model === "actor" || ["prize-piston", "tomb-arrows", "traffic-crossing"].includes(kind)) return "dangerous";

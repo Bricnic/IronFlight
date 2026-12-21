@@ -24,6 +24,10 @@ function shape(part: Stamp) {
     vertices[3 * i + 1] = points.getY(i) * y;
     vertices[3 * i + 2] = points.getZ(i) * z;
   }
+  if (part.shape === "hoop") {
+    // The anchor's eye is a physical ring. Keep the hole open.
+    return desc.trimesh(vertices, Uint32Array.from(geometries.hoop.index!.array));
+  }
   if (part.shape === "stone") {
     // Subdividing the dodecahedron creates shallow concavities. Keep its
     // triangle faces, especially on the large rock formations by the road.
@@ -91,7 +95,7 @@ export class SceneryPhysics {
   }
 
   private create(prop: SceneryProp) {
-    const sensor = prop.mode === "destructible";
+    const sensor = prop.mode === "destructible" || prop.mode === "lethal";
     const colliders = prop.parts.map((part) => {
       locate(part);
       const d = shape(part)
@@ -165,12 +169,17 @@ export class SceneryPhysics {
 
   after(events: RAPIER.EventQueue, car: RAPIER.RigidBody, time: number) {
     if (!this.sensors.size) return;
+    let lethal: string | undefined;
     events.drainCollisionEvents((a, b, started) => {
       if (!started) return;
       const prop = this.sensors.get(a) ?? this.sensors.get(b);
       if (!prop || prop.brokenAt !== undefined) return;
       const other = this.world.getCollider(this.sensors.has(a) ? b : a);
-      if (other?.parent()?.handle === car.handle) prop.brokenAt = time;
+      if (other?.parent()?.handle !== car.handle) return;
+      // One hit per tick even if multiple panels touch several moving parts.
+      if (prop.mode === "lethal") lethal ??= prop.label;
+      else prop.brokenAt = time;
     });
+    return lethal;
   }
 }

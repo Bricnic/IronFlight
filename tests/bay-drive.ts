@@ -8,7 +8,8 @@ import { Simulation } from "../src/simulation";
 export const BAY_ROUTES: Record<string, number[][]> = {
   "custom:palm-shore-sprint": [
     [0, 40, 14, 8], [6, 100, 16, 3], [0, 150, 10, 8],
-    [-19, 184, 10, 8], [-40, 190, 10, 8], [-100, 190, 14, 8],
+    // Time the straight so the swinging anchor is high off the center line.
+    [-19, 184, 10, 8], [-40, 190, 10, 8], [-100, 190, 11.5, 8],
     [-160, 190, 14, 8], [-195, 190, 10, 8],
   ],
   "custom:cannon-cove": [

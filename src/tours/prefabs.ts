@@ -8,6 +8,7 @@ export interface Model {
   theme: string;
   label: string;
   mode?: CollisionMode;
+  lethal?: boolean;
   distance: number;
   asset?: string;
   motion?: string;

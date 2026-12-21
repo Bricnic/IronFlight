@@ -34,13 +34,15 @@ type Site = {
   animate?: (time: number, node: T.Object3D) => void;
   distance: number;
 };
+// Lethal is reserved for moving hazards, outside the ordinary scenery overrides.
+type SceneryMode = CollisionMode | "lethal";
 export interface SceneryProp {
   id: string;
   label: string;
   /** Must remain aligned with the road or mechanism it belongs to. */
   anchored?: boolean;
-  defaultMode: CollisionMode;
-  mode: CollisionMode;
+  defaultMode: SceneryMode;
+  mode: SceneryMode;
   pose: Frame;
   node: T.Object3D;
   parts: Stamp[];
@@ -111,7 +113,7 @@ export class Kit extends T.Group {
   prop(
     a: Frame,
     label: string,
-    defaultMode: CollisionMode,
+    defaultMode: SceneryMode,
     build: () => void,
     distance = 210,
     anchored = false,
@@ -122,10 +124,11 @@ export class Kit extends T.Group {
     // dwarf the actual object. Light strips, halos and ripples are decals too.
     const parts = this.site.items.filter(
       ({ shape, texture }) =>
-        shape !== "footprint" &&
-        shape !== "wire" &&
-        shape !== "hoop" &&
-        texture !== "lit",
+        (defaultMode === "lethal" && shape === "hoop") ||
+        (shape !== "footprint" &&
+          shape !== "wire" &&
+          shape !== "hoop" &&
+          texture !== "lit"),
     );
     if (parts.length) {
       const id =
@@ -137,7 +140,9 @@ export class Kit extends T.Group {
         pose: a,
         defaultMode,
         anchored,
-        mode: placement?.collisionMode ?? this.overrides[id] ?? defaultMode,
+        mode: defaultMode === "lethal"
+          ? defaultMode
+          : placement?.collisionMode ?? this.overrides[id] ?? defaultMode,
         node,
         parts,
         animate: this.site.animate,

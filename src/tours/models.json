@@ -241,7 +241,7 @@
   "kitchen-slice-tide": {"model":"actor","theme":"kitchen","label":"slice tide","distance":165,"asset":"slice","motion":"tide"},
   "kitchen-toast-rise-launch": {"model":"actor","theme":"kitchen","label":"toast rise","distance":165,"asset":"toast","motion":"rise","scene":"launch"},
   "mummy-coffin": {"model":"mummy","theme":"desert","label":"mummy coffin","distance":210},
-  "ocean-anchor-pendulum": {"model":"actor","theme":"ocean","label":"anchor pendulum","distance":165,"asset":"anchor","motion":"pendulum"},
+  "ocean-anchor-pendulum": {"model":"actor","theme":"ocean","label":"anchor pendulum","distance":165,"asset":"anchor","motion":"pendulum","lethal":true},
   "ocean-arm-rise": {"model":"actor","theme":"ocean","label":"arm rise","distance":165,"asset":"arm","motion":"rise"},
   "ocean-arm-sweep": {"model":"actor","theme":"ocean","label":"arm sweep","distance":165,"asset":"arm","motion":"sweep"},
   "ocean-fin-chase-wake": {"model":"actor","theme":"ocean","label":"fin chase","distance":165,"asset":"fin","motion":"chase","scene":"wake"},
