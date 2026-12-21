@@ -54,14 +54,22 @@ it("builds eight detailed high-poly models identically in preview and gameplay",
   }
 });
 
-it("raises the kraken while open and slams it shut on the strike", () => {
+it("keeps the kraken rooted at the waterline as the arm sways and slams down", () => {
   const root = new T.Group();
   const pivots = buildBayHazard(root, "kraken-tentacle");
-  expect(pivots).toHaveLength(1);
+  expect(pivots).toHaveLength(16);
+  for (let i = 1; i < pivots.length; i++)
+    expect(pivots[i].parent).toBe(pivots[i - 1]);
+  const tip = () => pivots.at(-1)!.getWorldPosition(new T.Vector3());
   poseBayHazard("kraken-tentacle", pivots, 1, 0);
-  expect(pivots[0].position.y).toBeCloseTo(3.3, 5);
-  expect(pivots[0].rotation.x).toBeCloseTo(0, 5);
+  const base = pivots[0].position.clone();
+  expect(base.y).toBeCloseTo(0.8);
+  const high = tip();
+  expect(high.y).toBeGreaterThan(9);
+  poseBayHazard("kraken-tentacle", pivots, 1, 1);
+  expect(tip().distanceTo(high)).toBeGreaterThan(1);
   poseBayHazard("kraken-tentacle", pivots, 0, 2);
-  expect(pivots[0].position.y).toBeCloseTo(0.8, 5);
-  expect(pivots[0].rotation.x).toBeCloseTo(1.05, 5);
+  expect(pivots[0].position).toEqual(base);
+  expect(tip().y).toBeCloseTo(base.y, 1);
+  expect(tip().z).toBeGreaterThan(9);
 });
