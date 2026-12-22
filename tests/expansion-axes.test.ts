@@ -70,14 +70,18 @@ it("swing speed changes the period and impact velocity without jumping phase", (
     sim.dispose();
   }
 });
-it("a real blade impact launches the truck and registers one strike", () => {
+// The intact root is frozen on a lethal hit. The impulse travels with the debris.
+function fastestRisingPart(sim: Simulation) {
+  return Math.max(...Array.from(sim.parts.values(), p => p.body?.linvel().y ?? 0));
+}
+it("a real blade impact launches wreckage and registers one strike", () => {
   const sim = rigged();
   const target = sim.axes.snapshot().axes[0];
   sim.body.setTranslation({ x: target.x + 2.0, y: 2.1, z: target.z }, true);
   sim.run(0.1);
   expect(sim.snapshot().axeImpacts.length).toBe(1);
-  expect(sim.snapshot().velocity.y).toBeGreaterThan(12);
-  expect(sim.snapshot().integrity).toBeLessThan(0.9);
+  expect(fastestRisingPart(sim)).toBeGreaterThan(12);
+  expect(sim.status).toBe("wrecked");
   sim.run(0.6);
   expect(sim.snapshot().axeImpacts.length).toBe(1);
   expect(
@@ -163,8 +167,8 @@ it("custom axe prefabs position the swing and collidable support frame together"
     sim.run(0.1);
     expect(sim.snapshot().axes.axes[0].angle).not.toBe(0);
     expect(sim.snapshot().axeImpacts).toHaveLength(1);
-    expect(sim.snapshot().integrity).toBeLessThan(0.9);
-    expect(sim.snapshot().velocity.y).toBeGreaterThan(12);
+    expect(sim.status).toBe("wrecked");
+    expect(fastestRisingPart(sim)).toBeGreaterThan(12);
   } finally {
     sim.dispose();
   }

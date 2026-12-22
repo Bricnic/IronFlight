@@ -49,52 +49,27 @@ for (const [kind, x, y, z] of [
       sim.run(1.2, { brake: 1 });
       expect(hazard.h).toEqual(origin);
       expect(hazard.contacts).toBe(1);
-      // Oversized bite: exactly 3 parts torn off, one event each.
-      const bites = sim.damageEvents.filter((event) => event.source === kind);
-      expect(bites).toHaveLength(3);
-      // The 3 ripped parts detach; a ripped chassis-rear also sheds its children.
-      const detached = new Set(
-        sim.partDefs.filter((d) => sim.parts.get(d.id)!.health === 0).map((d) => d.id),
-      );
-      expect(detached.size).toBeGreaterThanOrEqual(3);
-      for (const b of bites) expect(detached.has(b.part)).toBe(true);
-      expect(sim.status).toBe("driving");
-      for (const d of sim.partDefs) {
-        const st = sim.parts.get(d.id)!;
-        if (st.health <= 0) continue;
-        expect(st.health).toBeLessThanOrEqual(d.hp * 0.6 + 1e-6);
-        expect(st.health).toBeGreaterThan(d.hp * 0.5);
-      }
+      expect(sim.damageEvents.filter(event => event.source === kind)).toHaveLength(1);
+      expect(sim.parts.get("chassis-front")!.health).toBe(0);
+      expect(sim.status).toBe("wrecked");
     } finally {
       sim.dispose();
     }
   });
 }
 
-it("rear bite tears off 3 parts and splashes 40% without wrecking", () => {
+it("a rear bite also wrecks the car on the first lunge", () => {
   const sim = new Simulation();
   try {
     sim.startTrack(id);
-    // Jaw lands 2m behind the car center: the rip takes rear parts, sparing the chassis.
+    // Put the impact two metres behind the car center.
     sim.body.setTranslation({ x: -55.4, y: 10, z: 49.8 }, true);
     sim.run(1.2, { brake: 1 });
     const hazard = sim.dungeon.mechanisms.find((m) => m.h.kind === "raptor")!;
     expect(hazard.contacts).toBe(1);
-    const bites = sim.damageEvents.filter((event) => event.source === "raptor");
-    expect(bites).toHaveLength(3);
-    const detached = new Set(
-      sim.partDefs.filter((d) => sim.parts.get(d.id)!.health === 0).map((d) => d.id),
-    );
-    expect(detached.size).toBeGreaterThanOrEqual(3);
-    for (const b of bites) expect(detached.has(b.part)).toBe(true);
-    expect(sim.parts.get("chassis-front")!.health).toBeGreaterThan(0);
-    expect(sim.status).toBe("driving");
-    for (const d of sim.partDefs) {
-      const st = sim.parts.get(d.id)!;
-      if (st.health <= 0) continue;
-      expect(st.health).toBeLessThanOrEqual(d.hp * 0.6 + 1e-6);
-      expect(st.health).toBeGreaterThan(d.hp * 0.5);
-    }
+    expect(sim.damageEvents.filter(event => event.source === "raptor")).toHaveLength(1);
+    expect(sim.parts.get("chassis-front")!.health).toBe(0);
+    expect(sim.status).toBe("wrecked");
   } finally {
     sim.dispose();
   }
@@ -109,7 +84,8 @@ it("pterosaur bites from double reach", () => {
     sim.run(1.2, { brake: 1 });
     const hazard = sim.dungeon.mechanisms.find((m) => m.h.kind === "pterosaur")!;
     expect(hazard.contacts).toBe(1);
-    expect(sim.damageEvents.filter((event) => event.source === "pterosaur")).toHaveLength(3);
+    expect(sim.damageEvents.filter(event => event.source === "pterosaur")).toHaveLength(1);
+    expect(sim.status).toBe("wrecked");
   } finally {
     sim.dispose();
   }

@@ -512,7 +512,7 @@
     {"id":"toys-toy-blocks-30","kind":"toys-toy-blocks","x":-31.412321570366476,"y":-0.15,"z":-266.2044280430419,"yaw":-1.3259781276725486,"variant":{"variation":0.21343862055800855}},
     {"id":"toys-balloon-52","kind":"toys-balloon","x":-15.928560120867976,"y":8.64,"z":-265.5484912642009,"yaw":-4.684227413396798,"variant":{"index":25}},
     {"id":"toys-set-arch-brick-press-1","kind":"toys-set-arch-brick-press","x":0,"y":10.9,"z":-4.9,"yaw":3.141592653589793,"variant":{"period":4.59,"side":-1,"slot":0}},
-    {"id":"toys-brick-press-arch-1","kind":"toys-brick-press-arch","x":0,"y":10.9,"z":-4.9,"yaw":3.141592653589793,"variant":{"period":4.59,"side":-1,"slot":0}},
+    {"id":"toys-brick-press-arch-1","kind":"toys-brick-press-arch","x":0,"y":10.9,"z":-4.9,"yaw":3.141592653589793,"variant":{"period":5.73,"side":-1,"slot":0}},
     {"id":"toys-set-arch-brick-guard-1","kind":"toys-set-arch-brick-guard","x":-0.4,"y":10.8,"z":-95.2,"yaw":-2.7769789780286036,"variant":{"period":5.28,"side":1,"slot":1}},
     {"id":"toys-brick-guard-arch-1","kind":"toys-brick-guard-arch","x":-0.4,"y":10.8,"z":-95.2,"yaw":-2.7769789780286036,"variant":{"period":5.28,"side":1,"slot":1}},
     {"id":"race-gift-1","kind":"race-gift","x":0,"y":10.9,"z":-22},

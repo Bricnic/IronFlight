@@ -1274,7 +1274,7 @@
     {"id":"works-barrels-57","kind":"works-barrels","x":-85.34161137511164,"y":-0.3599999999999999,"z":354.4746404875048,"yaw":1.6136272594636254},
     {"id":"works-gears-30","kind":"works-gears","x":-37.81902621930842,"y":-0.2500000000000001,"z":357.3875709818789,"yaw":1.8125149520135877,"variant":{"variation":0.22831646888516843}},
     {"id":"works-barrels-58","kind":"works-barrels","x":-53.70011858418992,"y":-0.3599999999999999,"z":353.118576510751,"yaw":-1.5279653941261677},
-    {"id":"works-hand-sweep-1","kind":"works-hand-sweep","x":5.5,"y":1.9,"z":62.6,"yaw":-0.4189489671335527,"variant":{"period":5.51,"side":-1,"slot":0}},
+    {"id":"works-hand-sweep-1","kind":"works-hand-sweep","x":5.5,"y":1.9,"z":62.6,"yaw":-0.4189489671335527,"variant":{"period":6.67,"side":-1,"slot":0}},
     {"id":"works-spring-rise-launch-1","kind":"works-spring-rise-launch","x":-36.5,"y":1.9,"z":164.9,"yaw":-0.35544566174265874,"variant":{"period":6.2,"side":1,"slot":1}},
     {"id":"race-gift-1","kind":"race-gift","x":3.5,"y":1.9,"z":66.3},
     {"id":"race-gift-2","kind":"race-gift","x":-14.3,"y":1.9,"z":108.8},

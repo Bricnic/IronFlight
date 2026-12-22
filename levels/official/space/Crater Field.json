@@ -1074,7 +1074,7 @@
     {"id":"orbit-solar-array-41","kind":"orbit-solar-array","x":-219.62835211283527,"y":-0.15,"z":226.6748832394369,"yaw":-2.7891395035435003,"variant":{"variation":0.4750166800804436}},
     {"id":"orbit-bollard-67","kind":"orbit-bollard","x":-217,"y":-0.2599999999999998,"z":245.4928575286176},
     {"id":"orbit-bollard-68","kind":"orbit-bollard","x":-217,"y":-0.2599999999999998,"z":275.2072297167033,"yaw":-3.141592653589793},
-    {"id":"orbit-meteor-drop-1","kind":"orbit-meteor-drop","x":0,"y":2,"z":29.4,"variant":{"period":4.13,"side":-1,"slot":0}},
+    {"id":"orbit-meteor-drop-1","kind":"orbit-meteor-drop","x":0,"y":2,"z":29.4,"variant":{"period":2.97,"side":-1,"slot":0}},
     {"id":"orbit-meteor-dive-1","kind":"orbit-meteor-dive","x":-104.4,"y":2,"z":259.8,"yaw":-1.5637042471205753,"variant":{"period":5.51,"side":-1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":0,"y":2,"z":88.7},
     {"id":"race-gift-2","kind":"race-gift","x":-6,"y":2,"z":165.7},

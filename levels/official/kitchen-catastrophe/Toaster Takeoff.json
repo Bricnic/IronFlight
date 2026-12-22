@@ -1278,7 +1278,7 @@
     {"id":"kitchen-cans-57","kind":"kitchen-cans","x":-16.265870874514803,"y":4.640000000000001,"z":351.6,"yaw":1.5707963267948966},
     {"id":"kitchen-plate-stack-30","kind":"kitchen-plate-stack","x":35.65974656678736,"y":-0.15,"z":353.9065575438086,"yaw":1.9875560273509474,"variant":{"variation":0.808535223826766}},
     {"id":"kitchen-cans-58","kind":"kitchen-cans","x":15.65300301532261,"y":4.640000000000001,"z":351.6,"yaw":-1.5707963267948966},
-    {"id":"kitchen-toast-rise-launch-1","kind":"kitchen-toast-rise-launch","x":9.7,"y":1.9,"z":62.7,"yaw":-0.050317204461478235,"variant":{"period":5.28,"side":1,"slot":0}},
+    {"id":"kitchen-toast-rise-launch-1","kind":"kitchen-toast-rise-launch","x":9.7,"y":1.9,"z":62.7,"yaw":-0.050317204461478235,"variant":{"period":4.19,"side":1,"slot":0}},
     {"id":"race-gift-1","kind":"race-gift","x":7.2,"y":1.9,"z":72.8},
     {"id":"race-gift-2","kind":"race-gift","x":18,"y":1.9,"z":118.1},
     {"id":"race-gift-3","kind":"race-gift","x":30.1,"y":7.7,"z":176.4},

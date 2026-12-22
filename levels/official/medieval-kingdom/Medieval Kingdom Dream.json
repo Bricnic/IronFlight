@@ -1135,7 +1135,7 @@
     {"id":"castle-flag-105","kind":"castle-flag","x":-15.150166699895635,"y":0.3400000000000003,"z":664,"yaw":1.5707963267948966},
     {"id":"castle-house-60","kind":"castle-house","x":34.51347796851769,"y":-0.15,"z":670.5680227193516,"yaw":1.7237635627016425,"variant":{"variation":0.6447825669310987}},
     {"id":"castle-flag-106","kind":"castle-flag","x":15.78331105899997,"y":0.3400000000000003,"z":664,"yaw":-1.5707963267948966},
-    {"id":"castle-dragon-dive-1","kind":"castle-dragon-dive","x":2.2,"y":1.9,"z":329.9,"yaw":0.4700783885184077,"variant":{"period":6.2,"side":-1,"slot":1}},
+    {"id":"castle-dragon-dive-1","kind":"castle-dragon-dive","x":2.2,"y":1.9,"z":329.9,"yaw":0.4700783885184077,"variant":{"period":5.86,"side":-1,"slot":1}},
     {"id":"race-gift-1","kind":"race-gift","x":-6.2,"y":2,"z":106.3},
     {"id":"race-gift-2","kind":"race-gift","x":2.6,"y":1.9,"z":225.5},
     {"id":"race-gift-3","kind":"race-gift","x":13.2,"y":1.9,"z":342.4},

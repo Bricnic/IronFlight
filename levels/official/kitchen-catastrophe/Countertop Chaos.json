@@ -962,7 +962,7 @@
     {"id":"kitchen-cupboard-16","kind":"kitchen-cupboard","x":186.99785986472853,"y":-0.2500000000000001,"z":110.91270263493061,"yaw":2.8505383788377534,"variant":{"variation":0.9429560853168368}},
     {"id":"kitchen-cans-56","kind":"kitchen-cans","x":185.5,"y":-0.3599999999999999,"z":175.3213143462781},
     {"id":"kitchen-set-jam-pin-sweep-1","kind":"kitchen-set-jam-pin-sweep","x":8.4,"y":1.9,"z":142.6,"yaw":-0.232741511754825,"variant":{"period":5.51,"side":1,"slot":1}},
-    {"id":"kitchen-pin-sweep-jam-1","kind":"kitchen-pin-sweep-jam","x":8.4,"y":1.9,"z":142.6,"yaw":-0.232741511754825,"variant":{"period":5.51,"side":1,"slot":1}},
+    {"id":"kitchen-pin-sweep-jam-1","kind":"kitchen-pin-sweep-jam","x":8.4,"y":1.9,"z":142.6,"yaw":-0.232741511754825,"variant":{"period":5.93,"side":1,"slot":1}},
     {"id":"race-gift-1","kind":"race-gift","x":7.2,"y":1.9,"z":70.5},
     {"id":"race-gift-2","kind":"race-gift","x":4.5,"y":1.9,"z":126.6},
     {"id":"race-gift-3","kind":"race-gift","x":5.3,"y":1.9,"z":154.3},

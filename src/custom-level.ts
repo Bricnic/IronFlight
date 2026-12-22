@@ -753,6 +753,9 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
 export type PrefabSection = "colliders" | "destructibles" | "dangerous" | "lethal";
 
 const LETHAL_PREFAB_KINDS = new Set<string>([
+  "hammer", "axe", "robot",
+  "farm-tractor", "centipede-patrol", ...DINOSAUR_PREFAB_KINDS,
+  "screw-field", "drill-tank", "window-gate", "crusher-claw",
   "nitro-barrel","nightmare-centipede",
   "hands",
   "scissors",
@@ -784,12 +787,6 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([
   "tnt-pile","millipede-wall","mole-hole","mine-rubble",
-  "robot",
-  ...DINOSAUR_PREFAB_KINDS,
-  "screw-field",
-  "drill-tank",
-  "window-gate",
-  "crusher-claw",
   "cave-caterpillar",
   "cave-moth",
   "alien",
@@ -807,8 +804,6 @@ const DANGEROUS_PREFAB_KINDS = new Set<string>([
   "ocean",
   "shark-pool",
   "potion",
-  "hammer",
-  "axe",
   "bumper-arena",
   "bumper-arena-xl",
   "anchor",
@@ -828,7 +823,7 @@ export function prefabSection(kind: string): PrefabSection {
   if (model?.lethal) return "lethal";
   if (model?.mode === "destructible") return "destructibles";
   if (["prize-teeth", "prize-ice", "tomb-spikes", "mummy-coffin"].includes(kind)) return "lethal";
-  if (model?.model === "actor" || ["prize-piston", "tomb-arrows", "traffic-crossing"].includes(kind)) return "dangerous";
+  if (model?.model === "actor" || ["prize-piston", "tomb-arrows"].includes(kind)) return "dangerous";
   if (LETHAL_PREFAB_KINDS.has(kind)) return "lethal";
   if (DANGEROUS_PREFAB_KINDS.has(kind)) return "dangerous";
   if (DESTRUCTIBLE_PREFAB_KINDS.has(kind)) return "destructibles";

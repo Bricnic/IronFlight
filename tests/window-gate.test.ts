@@ -71,7 +71,7 @@ it("scales the hammer knockback to exactly 25%", () => {
   );
 });
 
-it("knocks a mistimed crossing back, taking 15% and one part", () => {
+it("wrecks a mistimed crossing and knocks debris back", () => {
   const sim = new Simulation();
   try {
     sim.startTrack(id);
@@ -80,10 +80,9 @@ it("knocks a mistimed crossing back, taking 15% and one part", () => {
     sim.body.setTranslation({ x: 0, y: 1.2, z: 10 }, true);
     sim.run(0.1);
     expect(sim.damageEvents.filter((e) => e.source === "window-gate")).toHaveLength(1);
-    expect(sim.snapshot(false).integrity).toBeCloseTo(0.85);
-    expect(sim.damageEvents.filter((e) => e.source === "window-gate-part")).toHaveLength(1);
-    expect(sim.status).toBe("driving");
-    const after = sim.body.linvel();
+    expect(sim.snapshot(false).integrity).toBe(0);
+    expect(sim.status).toBe("wrecked");
+    const after = sim.parts.get("chassis-front")!.body!.linvel();
     const kick = Math.hypot(after.x - before.x, after.y - before.y, after.z - before.z);
     expect(kick).toBeGreaterThan(2);
     expect(sim.dungeon.gauntlet.machines.get("gate-1")!.contacts).toBe(1);
@@ -107,10 +106,10 @@ it("lets an open-phase crossing through untouched", () => {
   }
 });
 
-it("strikes at most once per cooldown while blocked", () => {
+it("registers one strike per wreck and rearms for the next life", () => {
   const sim = new Simulation();
   try {
-    sim.startTrack(id);
+    sim.startTrack(id, "easy", 2);
     expect(WINDOW_GATE_COOLDOWN).toBe(1.5);
     sim.body.setTranslation({ x: 0, y: 1.2, z: 10 }, true);
     sim.run(0.1);
@@ -121,6 +120,7 @@ it("strikes at most once per cooldown while blocked", () => {
     expect(sim.damageEvents.filter((e) => e.source === "window-gate")).toHaveLength(1);
     sim.body.setTranslation({ x: 0, y: 1.2, z: -30 }, true);
     sim.run(8.8 - sim.time);
+    expect(sim.status).toBe("driving");
     sim.body.setTranslation({ x: 0, y: 1.2, z: 10 }, true);
     sim.run(0.1);
     expect(sim.damageEvents.filter((e) => e.source === "window-gate")).toHaveLength(2);

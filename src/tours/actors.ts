@@ -465,6 +465,7 @@ export function actor(k: Kit, theme: Theme, e: Encounter) {
   const [c, b, d] = theme.palette;
 
   const moving = k.group(0, 0, 0, 0, () => prop(k, e.asset, c, b, d));
+  if (e.lethal) k.markAttack(moving);
   if (e.motion === "impact") {
     const heat = k.group(0, 0, 0, 0, () => {
       if (e.asset === "bolt") {
@@ -549,11 +550,12 @@ export function actor(k: Kit, theme: Theme, e: Encounter) {
   k.animate((t) => {
     const [x, y, z] = movement(e, t);
     // Passing or ramming an obstacle never consumes its model.
-    moving.scale.setScalar(e.inactive || (e.pausedUntil ?? 0) > t ? 0.0001 : 1);
+    moving.visible = !e.inactive && (e.pausedUntil ?? 0) <= t;
+    moving.scale.setScalar(moving.visible ? 1 : 0.0001);
     moving.position.set(x, y - 1.53, z);
     if (e.motion === "impact") {
       const age = impactAge(e, t);
-      moving.visible = age >= -1.58 && age < 1.25;
+      moving.visible &&= age >= -1.58 && age < 1.25;
       if (age >= 0) moving.position.y -= age * 0.5;
     }
     if (e.motion === "pendulum") moving.rotation.z = x * 0.085;

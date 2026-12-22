@@ -962,7 +962,7 @@
     {"id":"fields-hay-sweep-1","kind":"fields-hay-sweep","x":-0.7,"y":5.7,"z":110.3,"yaw":-0.0422284021130019,"variant":{"period":5.2,"side":1,"slot":1}},
     {"id":"fields-set-tunnel-barn-split-1","kind":"fields-set-tunnel-barn-split","x":5.9,"y":1.9,"z":156,"yaw":0.05790620524810719,"variant":{"period":6.2,"side":1,"slot":2}},
     {"id":"fields-hay-guard-2","kind":"fields-hay-guard","x":37.5,"y":1.9,"z":189,"yaw":1.4068145099942095,"variant":{"period":4.2,"side":-1,"slot":3}},
-    {"id":"fields-fork-press-1","kind":"fields-fork-press","x":122.1,"y":1.9,"z":190,"yaw":1.5637042471205773,"variant":{"period":3.9,"side":-1,"slot":4}},
+    {"id":"fields-fork-press-1","kind":"fields-fork-press","x":122.1,"y":1.9,"z":190,"yaw":1.5637042471205773,"variant":{"period":3.72,"side":-1,"slot":4}},
     {"id":"race-gift-1","kind":"race-gift","x":9.1,"y":2,"z":64.7},
     {"id":"race-gift-2","kind":"race-gift","x":4.7,"y":1.8,"z":127.7},
     {"id":"race-gift-3","kind":"race-gift","x":5.9,"y":1.9,"z":155.4},

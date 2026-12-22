@@ -65,7 +65,7 @@ it("the lava spike jaws kill on contact", () => {
   }
 });
 
-it("launches the car backward and upward on a rising screw", () => {
+it("launches the wreck backward and upward on a rising screw", () => {
   const sim = race();
   try {
     const { h } = sim.dungeon.gauntlet.machines.get("brass-screws")!;
@@ -73,9 +73,10 @@ it("launches the car backward and upward on a rising screw", () => {
     sim.body.setTranslation({ x: h.x + x, y: 25, z: h.z + z }, true);
     sim.run(0.37, { brake: 1 });
     expect(sim.damageEvents.some((e) => e.source === "screw-field")).toBe(true);
-    expect(sim.body.linvel().z).toBeLessThan(-20);
-    expect(sim.body.linvel().y).toBeGreaterThan(12);
-    expect(sim.status).toBe("driving");
+    expect(sim.status).toBe("wrecked");
+    const wreck = sim.parts.get("chassis-front")!.body!;
+    expect(wreck.linvel().z).toBeLessThan(-20);
+    expect(wreck.linvel().y).toBeGreaterThan(12);
   } finally {
     sim.dispose();
   }

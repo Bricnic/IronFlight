@@ -117,9 +117,9 @@ export const DUNGEON_STRIKE: Record<
   "firewall-gate": { radius: 7, slam: 5 },
   "sandstone-crusher": { radius: 7, slam: 5 },
 };
-/** Scrap-bot stomp: moderate timed damage, never instantly lethal. */
+/** Scrap-bot crushes the chassis during its stomp. The laser remains timed. */
 export const ROBOT_STOMP_RADIUS = 6;
-export const ROBOT_STOMP_DAMAGE = 25;
+export const ROBOT_STOMP_DAMAGE = 10000;
 /** Scrap-bot sweeping laser: periodic bursts, 30%/s exposure in 100ms ticks. */
 export const ROBOT_LASER_RANGE = 18;
 export const ROBOT_LASER_HALF_ANGLE = 0.09;
@@ -967,8 +967,7 @@ export const TRACTOR = {
   draftL: 14,
   /** Kinematic slipstream shove in units per second inside the draft box. */
   boost: 9,
-  /** Contact damage per hit (heavy but survivable). */
-  damage: 60,
+  damage: 10000,
   /** Minimum seconds between contact hits. */
   cooldown: 1,
   /** Tractor body half-extents for the contact check. */
@@ -1046,8 +1045,7 @@ export const CENTIPEDE = {
   period: 10,
   /** Patrol span in local X (from -span/2 to +span/2). */
   span: 24,
-  /** Contact damage per hit (heavy but survivable). */
-  damage: 60,
+  damage: 10000,
   /** Minimum seconds between contact hits. */
   cooldown: 1,
   /** Centipede body half-extents for the contact check. */

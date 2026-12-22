@@ -1242,7 +1242,7 @@
     {"id":"fields-mill-pendulum-signals-1","kind":"fields-mill-pendulum-signals","x":0.6,"y":1.9,"z":36.4,"yaw":0.215575374922859,"variant":{"period":5.97,"side":1,"slot":0}},
     {"id":"fields-fork-press-1","kind":"fields-fork-press","x":-27.3,"y":1.9,"z":138.6,"yaw":-0.3396858507688124,"variant":{"period":6.66,"side":-1,"slot":1}},
     {"id":"fields-set-signals-mill-sweep-1","kind":"fields-set-signals-mill-sweep","x":0.2,"y":1.9,"z":252.9,"yaw":-0.021273386024061217,"variant":{"period":4.36,"side":1,"slot":2}},
-    {"id":"fields-mill-sweep-signals-1","kind":"fields-mill-sweep-signals","x":0.2,"y":1.9,"z":252.9,"yaw":-0.021273386024061217,"variant":{"period":4.36,"side":1,"slot":2}},
+    {"id":"fields-mill-sweep-signals-1","kind":"fields-mill-sweep-signals","x":0.2,"y":1.9,"z":252.9,"yaw":-0.021273386024061217,"variant":{"period":4.51,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":8.6,"y":1.9,"z":66.8},
     {"id":"race-gift-2","kind":"race-gift","x":-15.5,"y":1.9,"z":113.2},
     {"id":"race-gift-3","kind":"race-gift","x":-32.7,"y":1.9,"z":161.8},

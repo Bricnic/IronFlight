@@ -1607,7 +1607,7 @@
     {"id":"kitchen-cans-72","kind":"kitchen-cans","x":-88.36764146655582,"y":-0.3599999999999999,"z":345.52200849886754,"yaw":-1.0943289073211888},
     {"id":"kitchen-oil-tide-1","kind":"kitchen-oil-tide","x":-2.9,"y":1.9,"z":57.6,"yaw":-0.035446140258714745,"variant":{"period":4.13,"side":-1,"slot":0}},
     {"id":"kitchen-set-wake-faucet-press-1","kind":"kitchen-set-wake-faucet-press","x":-81,"y":1.9,"z":160.4,"yaw":-1.5922216192434322,"variant":{"period":4.82,"side":1,"slot":1}},
-    {"id":"kitchen-faucet-press-wake-1","kind":"kitchen-faucet-press-wake","x":-81,"y":1.9,"z":160.4,"yaw":-1.5922216192434322,"variant":{"period":4.82,"side":1,"slot":1}},
+    {"id":"kitchen-faucet-press-wake-1","kind":"kitchen-faucet-press-wake","x":-81,"y":1.9,"z":160.4,"yaw":-1.5922216192434322,"variant":{"period":4.5,"side":1,"slot":1}},
     {"id":"race-gift-1","kind":"race-gift","x":-0.6,"y":1.9,"z":94.8},
     {"id":"race-gift-2","kind":"race-gift","x":-43.7,"y":1.9,"z":161.4},
     {"id":"race-gift-3","kind":"race-gift","x":-100.3,"y":1.9,"z":160.1},

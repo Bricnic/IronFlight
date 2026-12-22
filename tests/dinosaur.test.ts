@@ -72,7 +72,7 @@ it("aims the bite cone with prefab yaw", () => {
   }
 });
 
-it("wrecks a parked truck within two giant bites", () => {
+it("wrecks a parked truck on the first giant bite", () => {
   const sim = new Simulation();
   try {
     const level = blankLevel("Giant bites");
@@ -86,9 +86,8 @@ it("wrecks a parked truck within two giant bites", () => {
     for (let i = 0; i < 1200 && sim.status === "driving"; i++)
       sim.step({ brake: 1 });
     const bites = mech().contacts;
-    expect(bites).toBeGreaterThanOrEqual(1);
+    expect(bites).toBe(1);
     expect(sim.status).toBe("wrecked");
-    expect(bites, "bites to kill").toBeLessThanOrEqual(2);
   } finally {
     sim.dispose();
   }

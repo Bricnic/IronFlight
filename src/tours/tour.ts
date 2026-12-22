@@ -36,12 +36,6 @@ export function offset(a: Frame, side: number, up = 0, along = 0): Frame {
     yaw: a.yaw,
   };
 }
-export type PassingCar = {
-  index: number;
-  crash?: { time: number; x: number; direction: number };
-};
-export const trafficX = (car: PassingCar, time: number) =>
-  ((time * 6 + car.index * 11) % 44) - 22;
 
 export type Encounter = {
   size?: number;
@@ -113,7 +107,9 @@ export function movement(e: Encounter, time: number) {
     case "chase": {
       const t =
         e.approachTime === undefined ? 0 : Math.max(0, time - e.approachTime);
-      return [s * Math.max(0.5, 6 - t * 2.2), 1.7, Math.max(-17, 15 - 9 * t)];
+      // Cross the line of travel, then clear it. A lethal pursuer left
+      // parked in the center would permanently block a narrow return lane.
+      return [s * Math.max(-9, 7 - t * 5.5), 1.7, Math.max(-17, 15 - 9 * t)];
     }
     case "dive":
       return [8 * a, 5 + 3 * wave(time * 2, e.period), 0];
@@ -189,14 +185,12 @@ export class Tour {
   sinking = 0;
   readonly platforms = new Map<string, Platform>();
   readonly placed = new Map<string, Encounter>();
-  readonly crossings = new Map<string, { pose: Frame; cars: PassingCar[] }>();
   local = false;
   tomb?: Tomb;
   readonly theme: Theme;
   readonly path: Frame[];
   readonly events: Encounter[] = [];
-  crossing?: { pose: Frame; cars: PassingCar[] };
-  trafficHit = false;
+  crossing?: { pose: Frame };
   readonly title: string;
   readonly platform?: Platform;
   readonly scene: string;
@@ -264,14 +258,7 @@ export class Tour {
       }
       const solid = tombSolid(p);
       if (solid && p.enableHurtbox !== false) tomb.push(solid);
-      if (model.model === "crossing") {
-        const crossing = {
-          pose: placementPose(p),
-          cars: Array.from({ length: 4 }, (_, index) => ({ index })),
-        };
-        this.crossings.set(p.id, crossing);
-        this.crossing ??= crossing;
-      }
+      if (model.model === "crossing") this.crossing ??= { pose: placementPose(p) };
       if (model.model !== "actor") continue;
       const e = placedEncounter(p),
         i = p.variant?.slot;
@@ -327,26 +314,6 @@ export class Tour {
   step(p: Position, q: Position, time: number, dt = 1 / 120) {
     this.lastHit = this.reward = undefined;
     this.tomb?.step(q, time, dt);
-    this.trafficHit = false;
-    for (const { pose, cars } of this.crossings.values()) {
-      const dx = q.x - pose.x,
-        dz = q.z - pose.z;
-      const c = Math.cos(pose.yaw),
-        s = Math.sin(pose.yaw);
-      if (Math.abs(q.y - pose.y) < 3 && Math.abs(dx * s + dz * c) < 4) {
-        for (const car of cars) {
-          const x = trafficX(car, time);
-          if (!car.crash && Math.abs(dx * c - dz * s - x) < 3.65) {
-            car.crash = {
-              time,
-              x,
-              direction: (q.x - p.x) * s + (q.z - p.z) * c < 0 ? -1 : 1,
-            };
-            this.trafficHit = true;
-          }
-        }
-      }
-    }
     for (const e of this.events) {
       const danger = isRisk(e.motion);
       if (e.disabled || e.inactive || (!danger && e.time !== undefined))

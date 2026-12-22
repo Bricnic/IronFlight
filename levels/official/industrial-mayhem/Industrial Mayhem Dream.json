@@ -1526,7 +1526,7 @@
     {"id":"plant-barrels-106","kind":"plant-barrels","x":14.022519561462104,"y":0.3400000000000003,"z":663.5,"yaw":-1.5707963267948966},
     {"id":"plant-set-cable-crane-pendulum-1","kind":"plant-set-cable-crane-pendulum","x":-0.3,"y":1.9,"z":57.5,"yaw":-0.07080343256990868,"variant":{"period":4.59,"side":-1,"slot":0}},
     {"id":"plant-crane-pendulum-cable-1","kind":"plant-crane-pendulum-cable","x":-0.3,"y":1.9,"z":57.5,"yaw":-0.07080343256990868,"variant":{"period":4.59,"side":-1,"slot":0}},
-    {"id":"plant-crate-drop-1","kind":"plant-crate-drop","x":-0.3,"y":1.9,"z":480.4,"yaw":0.021273386024061255,"variant":{"period":5.97,"side":-1,"slot":2}},
+    {"id":"plant-crate-drop-1","kind":"plant-crate-drop","x":-0.3,"y":1.9,"z":480.4,"yaw":0.021273386024061255,"variant":{"period":6.28,"side":-1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":-6.2,"y":1.9,"z":106.3},
     {"id":"race-gift-2","kind":"race-gift","x":2.6,"y":1.9,"z":225.5},
     {"id":"race-gift-3","kind":"race-gift","x":13.1,"y":1.9,"z":342.4},

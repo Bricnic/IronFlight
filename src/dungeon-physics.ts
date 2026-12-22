@@ -1955,7 +1955,7 @@ export class DungeonPhysics {
     s.damage("chassis-front", 10000);
     s.damageEvents.push({ source: "combine-harvester", part: "chassis-front", time: s.time });
   }
-  /** Farm tractor: slipstream boost behind, heavy contact damage with cooldown. */
+  /** The tractor gives a slipstream boost behind it and wrecks cars on contact. */
   private tractorDraft(m: Mechanism, p: R.Vector) {
     const s = this.sim;
     if (s.status !== "driving" || !m.tractor) return;
@@ -2116,7 +2116,7 @@ export class DungeonPhysics {
       time: s.time,
     });
   }
-  /** Centipede patrol: heavy contact damage with cooldown along its lane. */
+  /** The patrolling centipede wrecks cars on contact along its lane. */
   private centipedeCrawl(m: Mechanism, p: R.Vector) {
     const s = this.sim;
     if (s.status !== "driving" || !m.centipede) return;
@@ -2130,15 +2130,6 @@ export class DungeonPhysics {
       if (s.time - m.centipede.lastHit >= CENTIPEDE.cooldown) {
         m.centipede.lastHit = s.time;
         m.contacts++;
-        if(s.courseTrack?.id==="custom:insect-kingdom-dream"){
-          s.applyHazardDamage("centipede-patrol",0.2,{random:1});
-          const v=s.body.linvel();
-          const forward=new Vector3(0,0,1).applyQuaternion(s.body.rotation());
-          const angle=Math.atan2(forward.x,forward.z);
-          const kick=(dx*Math.cos(angle)-dz*Math.sin(angle)>=0?1:-1)*7;
-          s.body.setLinvel({x:v.x+kick*Math.cos(angle),y:Math.max(v.y,Math.sqrt(2*Math.abs(s.world.gravity.y)*3.6)),z:v.z-kick*Math.sin(angle)},true);
-          return;
-        }
         s.damage("chassis-front", CENTIPEDE.damage);
         s.damageEvents.push({ source: "centipede-patrol", part: "chassis-front", time: s.time });
       }
@@ -2423,17 +2414,7 @@ export class DungeonPhysics {
     m.contacts++;
     const shove = s.body.mass() * 1.4;
     s.body.applyImpulse({ x: x * shove, y: 0, z: z * shove }, true);
-    if (sc > 1) {
-      this.ripWithDinosaur(kind, h, x, z, mouth, height);
-      // Two bites to kill: the second landed bite finds the chassis.
-      if (m.contacts >= 2) {
-        s.damage("chassis-front", 10000);
-        s.damageEvents.push({ source: kind, part: "chassis-front", time: s.time });
-      }
-    } else {
-      s.damage("chassis-front", 32);
-      s.damageEvents.push({ source: kind, part: "chassis-front", time: s.time });
-    }
+    s.applyHazardDamage(kind, 1);
   }
   /** Giant pelican: guards each perch 3 s, flies the rotation, bills trucks in range. */
   private updatePelican(m: Mechanism, p: R.Vector) {
@@ -3337,33 +3318,6 @@ export class DungeonPhysics {
           time: s.time,
         });
       }
-    }
-  }
-  /** Oversized bite: tear off the 3 parts nearest the mouth, splash 40% everywhere else. */
-  private ripWithDinosaur(
-    kind: DinosaurKind, h: DungeonHazard, x: number, z: number, mouth: number, height: number,
-  ) {
-    const s = this.sim;
-    const q = new Quaternion().copy(s.body.rotation());
-    const t = s.body.translation();
-    const jaw = new Vector3(h.x + x * mouth, (h.y ?? 0) + height, h.z + z * mouth);
-    const ripped = new Set(
-      s.partDefs
-        .filter((d) => !s.parts.get(d.id)!.body)
-        .map((d) => ({ d, dist: new Vector3(...d.pos).applyQuaternion(q).add(t).distanceTo(jaw) }))
-        .sort((a, b) => a.dist - b.dist)
-        .slice(0, 3)
-        .map(({ d }) => d.id),
-    );
-    for (const id of ripped) {
-      s.damage(id, s.parts.get(id)!.health);
-      s.damageEvents.push({ source: kind, part: id, time: s.time });
-    }
-    for (const d of s.partDefs) {
-      if (ripped.has(d.id)) continue;
-      const st = s.parts.get(d.id)!;
-      if (st.body || st.health <= 0) continue;
-      s.damage(d.id, st.health * 0.4);
     }
   }
   after() {

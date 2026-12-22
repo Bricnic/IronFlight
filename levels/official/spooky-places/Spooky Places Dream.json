@@ -1036,7 +1036,7 @@
     {"id":"crypt-headstone-60","kind":"crypt-headstone","x":-30.200330410152674,"y":-0.15,"z":654.1284351891372,"yaw":-1.5770345590170474,"variant":{"variation":0.02861863002181053}},
     {"id":"crypt-headstone-61","kind":"crypt-headstone","x":-34.803417208371684,"y":-0.15,"z":666.2812406871468,"yaw":-1.588281955649145,"variant":{"variation":0.686202458338812}},
     {"id":"crypt-headstone-62","kind":"crypt-headstone","x":36.20762596442364,"y":-0.15,"z":664.860908071883,"yaw":1.7224156554648653,"variant":{"variation":0.8868037092033774}},
-    {"id":"crypt-spirit-sweep-1","kind":"crypt-spirit-sweep","x":-6.3,"y":1.9,"z":106.6,"yaw":-0.11998821007635499,"variant":{"period":6.43,"side":1,"slot":0}},
+    {"id":"crypt-spirit-sweep-1","kind":"crypt-spirit-sweep","x":-6.3,"y":1.9,"z":106.6,"yaw":-0.11998821007635499,"variant":{"period":5.53,"side":1,"slot":0}},
     {"id":"crypt-set-arch-tomb-guard-1","kind":"crypt-set-arch-tomb-guard","x":0.2,"y":1.9,"z":266.9,"yaw":-0.007092079674319722,"variant":{"period":3.5,"side":1,"slot":2}},
     {"id":"crypt-tomb-guard-arch-1","kind":"crypt-tomb-guard-arch","x":0.2,"y":1.9,"z":266.9,"yaw":-0.007092079674319722,"variant":{"period":3.5,"side":1,"slot":2}},
     {"id":"crypt-set-arch-tomb-high-1","kind":"crypt-set-arch-tomb-high","x":0,"y":10.7,"z":522.6,"yaw":0.007142735669413403,"variant":{"period":4.82,"side":1,"slot":4}},

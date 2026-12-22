@@ -27,17 +27,23 @@ function fixture(
   sim.startTrack("custom:fairground-fixture");
   return sim;
 }
-it("ships identical official and editable-clone layouts with 26 rings and an eight-minute timer", () => {
-  expect(validateCustomLevel(original).collectibles).toHaveLength(26);
+it("keeps the clone's rides and adds the official eight-ring course and gold gift challenge", () => {
+  expect(validateCustomLevel(original).collectibles).toHaveLength(8);
+  expect(validateCustomLevel(clone).collectibles).toHaveLength(26);
   expect(validateCustomLevel(original).limit).toBe(480);
   expect(original.medals.gold).toBe(300);
-  const arena = original.prefabs.find((p) => p.kind === "bumper-arena")!;
+  const arena = clone.prefabs.find((p) => p.kind === "bumper-arena")!;
   expect(
-    original.collectibles.some(
+    clone.collectibles.some(
       (r) => Math.abs(r.x - arena.x) < 30 && Math.abs(r.z - arena.z) < 23,
     ),
   ).toBe(true);
-  expect({ ...clone, name: original.name }).toEqual(original);
+  expect(clone.collectibles).toEqual(expect.arrayContaining(original.collectibles));
+  expect(original.prefabs.slice(0, clone.prefabs.length)).toEqual(clone.prefabs);
+  expect(original.solids.slice(0, clone.solids.length)).toEqual(clone.solids);
+  const challenge = original.prefabs.slice(clone.prefabs.length);
+  expect(challenge.filter(p => p.kind === "gold-gift")).toHaveLength(1);
+  expect(challenge.some(p => p.kind === "nitro-barrel")).toBe(true);
   for (const kind of [
     "carousel",
     "bumper-arena",
@@ -75,7 +81,7 @@ it("carries an unpowered vehicle around a safe carousel bay for twenty seconds",
     sim.dispose();
   }
 });
-it("carousel speed tuning drives the physical platform and marked traps explode once", () => {
+it("carousel speed tuning drives the platform and marked traps launch the car without wrecking it", () => {
   const sim = fixture([{ id: "ride", kind: "carousel", x: 0, z: 0 }]);
   try {
     sim.setTuning({ carouselSpeed: 2 });
@@ -89,10 +95,9 @@ it("carousel speed tuning drives the physical platform and marked traps explode 
     );
     sim.run(0.1);
     expect(sim.fairground.explosions).toBe(1);
+    expect(sim.status).toBe("driving");
     expect(sim.body.linvel().y).toBeGreaterThan(20);
-    expect(sim.damageEvents.some((e) => e.source === "carousel-trap")).toBe(
-      true,
-    );
+    expect(sim.damageEvents.filter(e => e.source === "carousel-trap")).toHaveLength(1);
   } finally {
     sim.dispose();
   }

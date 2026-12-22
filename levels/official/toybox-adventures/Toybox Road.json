@@ -549,7 +549,7 @@
     {"id":"toys-balloon-50","kind":"toys-balloon","x":169.42002166921046,"y":-0.2599999999999998,"z":55.69978330789555,"yaw":-0.0996686524911623,"variant":{"index":24}},
     {"id":"toys-set-windup-key-pendulum-1","kind":"toys-set-windup-key-pendulum","x":-101.2,"y":1.9,"z":79.6,"yaw":1.6136272594636247,"variant":{"period":5.74,"side":1,"slot":0}},
     {"id":"toys-key-pendulum-windup-1","kind":"toys-key-pendulum-windup","x":-101.2,"y":1.9,"z":79.6,"yaw":1.6136272594636247,"variant":{"period":5.74,"side":1,"slot":0}},
-    {"id":"toys-clip-press-1","kind":"toys-clip-press","x":-17.9,"y":1.9,"z":68.1,"yaw":1.9832067683922836,"variant":{"period":6.43,"side":-1,"slot":1}},
+    {"id":"toys-clip-press-1","kind":"toys-clip-press","x":-17.9,"y":1.9,"z":68.1,"yaw":1.9832067683922836,"variant":{"period":7.49,"side":-1,"slot":1}},
     {"id":"toys-set-windup-key-slalom-1","kind":"toys-set-windup-key-slalom","x":87.6,"y":1.9,"z":75.5,"yaw":1.1743550435764551,"variant":{"period":4.13,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":-94.2,"y":1.9,"z":78.3},
     {"id":"race-gift-2","kind":"race-gift","x":-32.3,"y":1.9,"z":70},

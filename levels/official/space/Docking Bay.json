@@ -1102,7 +1102,7 @@
     {"id":"orbit-bollard-71","kind":"orbit-bollard","x":-210.1,"y":-0.2599999999999998,"z":284.88605170627125},
     {"id":"orbit-bollard-72","kind":"orbit-bollard","x":-210.1,"y":-0.2599999999999998,"z":316.2928901971318,"yaw":-3.141592653589793},
     {"id":"orbit-rocket-drop-1","kind":"orbit-rocket-drop","x":0,"y":2,"z":71.7,"variant":{"period":5.97,"side":1,"slot":0}},
-    {"id":"orbit-shuttle-dive-landing-1","kind":"orbit-shuttle-dive-landing","x":-125.6,"y":2,"z":300.1,"yaw":-1.577888406469218,"variant":{"period":4.36,"side":1,"slot":2}},
+    {"id":"orbit-shuttle-dive-landing-1","kind":"orbit-shuttle-dive-landing","x":-125.6,"y":2,"z":300.1,"yaw":-1.577888406469218,"variant":{"period":4.5,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":0,"y":2,"z":88.7},
     {"id":"race-gift-2","kind":"race-gift","x":-8.1,"y":2,"z":147.1},
     {"id":"race-gift-3","kind":"race-gift","x":-2.5,"y":2,"z":219.1},

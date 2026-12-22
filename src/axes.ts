@@ -2,7 +2,6 @@ import {allowsDamage, PASS_THROUGH_CAR} from "./contacts";
 import type {CustomPrefab} from "./custom-level";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { Quaternion, Vector3 } from "three";
-import { PARTS } from "./damage";
 import { hammerStrike } from "./hammer-impact";
 import type { Track } from "./tracks";
 import type { Simulation } from "./simulation";
@@ -168,35 +167,7 @@ export class AxeArray {
         true,
       );
       if(!allowsDamage(axe.settings,this.sim.body.translation()))continue;
-      const q = new Quaternion().copy(this.sim.body.rotation()).invert();
-      const local = best.point
-        .clone()
-        .sub(this.sim.body.translation())
-        .applyQuaternion(q);
-      const nearby = PARTS.filter(
-        (p) => p.id !== best!.part && !this.sim.parts.get(p.id)!.body,
-      )
-        .map((p) => ({
-          p,
-          distance: new Vector3(...p.pos).distanceTo(local),
-        }))
-        .filter((p) => p.distance < 3.5)
-        .sort((a, b) => a.distance - b.distance)
-        .slice(0, 2);
-      for (const [id, amount] of [
-        [best.part, strike.damage],
-        ...nearby.map(({ p }) => [p.id, strike.damage * 0.65]),
-      ] as [string, number][]) {
-        const def = PARTS.find((p) => p.id === id)!;
-        const dent = local
-          .clone()
-          .sub(new Vector3(...def.pos))
-          .clamp(
-            new Vector3(...def.size).multiplyScalar(-0.5),
-            new Vector3(...def.size).multiplyScalar(0.5),
-          );
-        this.sim.damage(id, amount, dent);
-      }
+      this.sim.damage("chassis-front", 10000);
       this.sim.damageEvents.push({
         source: "axe",
         part: best.part,

@@ -49,7 +49,7 @@ export class ResizedPrefab {
   controls(input: Input) {
     const guided = this.guided = this.sim.guidedPipe.beforeStep();
     const dungeon = this.sim.dungeon;
-    if (guided || dungeon.gauntlet.holding || dungeon.mailboxHolding || dungeon.speedTubeHolding || dungeon.balloonHolding) return {};
+    if (guided || dungeon.mailboxHolding || dungeon.speedTubeHolding || dungeon.balloonHolding) return {};
     return this.sim.fairground.controls(input);
   }
   before() {

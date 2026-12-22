@@ -1551,7 +1551,7 @@
     {"id":"reef-seaweed-70","kind":"reef-seaweed","x":-91.37345925478253,"y":-0.3599999999999999,"z":335.978590665683,"yaw":-1.1230204007858804,"variant":{"variation":0.923976723337546}},
     {"id":"reef-set-signals-eel-sweep-1","kind":"reef-set-signals-eel-sweep","x":-0.3,"y":1.9,"z":36.5,"yaw":-0.07785648954296912,"variant":{"period":5.74,"side":-1,"slot":0}},
     {"id":"reef-eel-sweep-signals-1","kind":"reef-eel-sweep-signals","x":-0.3,"y":1.9,"z":36.5,"yaw":-0.07785648954296912,"variant":{"period":5.74,"side":-1,"slot":0}},
-    {"id":"reef-bolt-press-1","kind":"reef-bolt-press","x":-55.5,"y":1.9,"z":161.1,"yaw":-1.6207547225168386,"variant":{"period":6.43,"side":1,"slot":1}},
+    {"id":"reef-bolt-press-1","kind":"reef-bolt-press","x":-55.5,"y":1.9,"z":161.1,"yaw":-1.6207547225168386,"variant":{"period":5.82,"side":1,"slot":1}},
     {"id":"reef-set-signals-eel-pendulum-1","kind":"reef-set-signals-eel-pendulum","x":-92,"y":1.9,"z":242.2,"yaw":-0.4160645057238227,"variant":{"period":4.13,"side":-1,"slot":2}},
     {"id":"reef-eel-pendulum-signals-1","kind":"reef-eel-pendulum-signals","x":-92,"y":1.9,"z":242.2,"yaw":-0.4160645057238227,"variant":{"period":4.13,"side":-1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":-1.1,"y":1.9,"z":97.5},

@@ -10,8 +10,9 @@ it("a real spike impact tears off parts and launches the truck and debris", () =
   s.body.setTranslation(start, true);
   s.run(0.1);
   expect(s.snapshot().hammerImpacts.length).toBe(1);
-  expect(s.snapshot().velocity.y).toBeGreaterThan(12);
-  expect(s.snapshot().integrity).toBeLessThan(0.8);
+  const wreck = s.parts.get("chassis-front")!.body!;
+  expect(wreck.linvel().y).toBeGreaterThan(12);
+  expect(s.status).toBe("wrecked");
   expect([...s.parts.values()].some((p) => !!p.body)).toBe(true);
   expect(
     [...s.parts.values()]
@@ -19,7 +20,7 @@ it("a real spike impact tears off parts and launches the truck and debris", () =
       .some((p) => p.body!.linvel().y > 8),
   ).toBe(true);
   s.run(0.6);
-  expect(s.body.translation().y - start.y).toBeGreaterThan(5);
+  expect(wreck.translation().y - start.y).toBeGreaterThan(5);
   expect(s.snapshot().hammerImpacts.length).toBe(1);
   expect(Number.isFinite(s.snapshot().speed)).toBe(true);
   s.dispose();
@@ -49,7 +50,7 @@ it("rotor tangential motion changes the horizontal launch direction", () => {
   s.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
   s.run(0.1);
   expect(s.snapshot().hammerImpacts.length).toBe(1);
-  expect(s.snapshot().velocity.x).toBeLessThan(-10);
+  expect(s.parts.get("chassis-front")!.body!.linvel().x).toBeLessThan(-10);
   expect(s.snapshot().hammerImpacts[0].deltaVelocity[0]).toBeLessThan(-15);
   s.dispose();
 });

@@ -8,7 +8,7 @@ import { WINDOW_GATE, type DungeonHazard } from "./dungeon-hazards";
 import { hammerStrike } from "./hammer-impact";
 import type { Simulation } from "./simulation";
 import {
-  CLAW_CLOSE, CLAW_HOLD, SCREW_POSITIONS, SPIKE_FALL, SPIKE_SIDE_X, TANK,
+  CLAW_CLOSE, SCREW_POSITIONS, SPIKE_FALL, SPIKE_SIDE_X, TANK,
   VOLCANO_PLUME_RADIUS, VOLCANO_RIM, WINDOW_GATE_COOLDOWN,
   screwLift, screwWave, volcanoPhase, windowGateBlocked,
 } from "./gauntlet-timing";
@@ -22,15 +22,12 @@ type TankState = {
   kind: "drill-tank";
   body: R.RigidBody;
   yaw: number;
-  contactTicks: number;
-  pulses: number;
+  drilling: boolean;
 };
 type ClawState = {
   kind: "crusher-claw";
   started: number;
   caught: boolean;
-  release: number;
-  anchor?: R.Vector;
 };
 type MachineState = TankState | ClawState
   | { kind: "screw-field"; wave: number; hits: Set<number> }
@@ -65,10 +62,10 @@ export class GauntletPhysics {
         const points = [-3.9, 0.3, -3.3, 3.9, 0.3, -3.3, 0, 0.3, 4.4,
           -3.9, 2.7, -3.3, 3.9, 2.7, -3.3, 0, 2.7, 4.4];
         this.sim.world.createCollider(R.ColliderDesc.convexHull(new Float32Array(points))!, body);
-        state = { kind: h.kind, body, yaw, contactTicks: 0, pulses: 0 };
+        state = { kind: h.kind, body, yaw, drilling: false };
         break;
       }
-      case "crusher-claw": state = { kind: h.kind, started: -Infinity, release: -Infinity, caught: false }; break;
+      case "crusher-claw": state = { kind: h.kind, started: -Infinity, caught: false }; break;
       case "screw-field": state = { kind: h.kind, wave: -1, hits: new Set() }; break;
       case "spike-gates": state = { kind: h.kind, started: [-Infinity, -Infinity] }; break;
       case "window-gate": state = { kind: h.kind, lastHit: -Infinity }; break;
@@ -104,16 +101,11 @@ export class GauntletPhysics {
       case "volcano": striking = volcanoPhase(time + h.phase).erupting; break;
       case "spike-gates": striking = state.started.some((start) => time - start >= SPIKE_FALL && time - start <= 0.52); break;
       case "window-gate": striking = windowGateBlocked(time + h.phase); break;
-      case "drill-tank": striking = state.contactTicks > 0; break;
-      case "crusher-claw": striking = time - state.started < CLAW_CLOSE || time < state.release; break;
+      case "drill-tank": striking = state.drilling; break;
+      case "crusher-claw": striking = time - state.started < CLAW_CLOSE; break;
     }
     return { x: pose.x, z: pose.z, contacts, striking,
       colliders: state.kind === "drill-tank" ? state.body.numColliders() : 0 };
-  }
-  get holding() {
-    for (const { state } of this.machines.values())
-      if (state.kind === "crusher-claw" && this.sim.time < state.release) return true;
-    return false;
   }
   private steerTank(h: DungeonHazard, state: TankState, player: R.Vector) {
     const p = state.body.translation();
@@ -136,12 +128,6 @@ export class GauntletPhysics {
     const player = s.body.translation();
     for (const { h, state } of this.machines.values()) {
       if (state.kind === "drill-tank") this.steerTank(h, state, player);
-      if (state.kind === "crusher-claw" && state.anchor && s.time < state.release) {
-        const still = { x: 0, y: 0, z: 0 };
-        s.body.setTranslation(state.anchor, true);
-        s.body.setLinvel(still, true);
-        s.body.setAngvel(still, true);
-      }
     }
   }
   private screwHit(h: DungeonHazard, state: Extract<MachineState, { kind: "screw-field" }>, p: R.Vector) {
@@ -167,7 +153,7 @@ export class GauntletPhysics {
       backwards.normalize().multiplyScalar(27);
       backwards.y = 17;
       if(this.settings.get(h.id)?.enableHitbox!==false)s.body.applyImpulse(backwards.multiplyScalar(s.body.mass()), true);
-      s.applyHazardDamage(h.kind, 0.1);
+      s.applyHazardDamage(h.kind, 1);
       return true;
     }
     return false;
@@ -186,12 +172,11 @@ export class GauntletPhysics {
     const tank = state.body.translation();
     const local = localPosition({ ...h, ...tank, yaw: state.yaw }, p);
     if (Math.abs(local.x) > 2.65 || local.z < 3.8 || local.z > 11.5 || local.y < 0 || local.y > 4.8) {
-      state.contactTicks = 0;
+      state.drilling = false;
       return false;
     }
-    if (++state.contactTicks % Math.round(0.1 / DT)) return false;
-    state.pulses++;
-    this.sim.applyHazardDamage(h.kind, 0.05, state.pulses % 2 === 0 ? 1 : "prepare");
+    state.drilling = true;
+    this.sim.applyHazardDamage(h.kind, 1);
     return true;
   }
   private windowHit(h: DungeonHazard, state: Extract<MachineState, { kind: "window-gate" }>, p: R.Vector, local: { x: number; y: number; z: number }) {
@@ -212,22 +197,19 @@ export class GauntletPhysics {
     const delta = windowGateDeltaVelocity(radius, normal, incoming);
     const world = new Vector3(delta.x * cos + delta.z * sin, delta.y, -delta.x * sin + delta.z * cos);
     if(this.settings.get(h.id)?.enableHitbox!==false)s.body.applyImpulseAtPoint(world.multiplyScalar(s.body.mass()), new Vector3(p.x, p.y + 1, p.z), true);
-    s.applyHazardDamage(h.kind, 0.15, 1);
+    s.applyHazardDamage(h.kind, 1);
     return true;
   }
-  private clawHit(h: DungeonHazard, state: ClawState, p: R.Vector, local: R.Vector) {
+  private clawHit(h: DungeonHazard, state: ClawState, local: R.Vector) {
     const s = this.sim;
-    if (s.time - state.started >= 2.7 && clawReach(local) && !this.holding) {
+    if (s.time - state.started >= 2.7 && clawReach(local)) {
       state.started = s.time;
       state.caught = false;
     }
     const age = s.time - state.started;
     if (state.caught || age < CLAW_CLOSE || age >= CLAW_CLOSE + 2 * DT || !clawReach(local)) return false;
     state.caught = true;
-    state.anchor = { ...p };
-    state.release = this.settings.get(h.id)?.enableHitbox===false?s.time:s.time + CLAW_HOLD;
-    s.applyHazardDamage(h.kind, 0.9, 5);
-    if (s.status === "wrecked") state.release = s.time;
+    s.applyHazardDamage(h.kind, 1);
     return true;
   }
   after() {
@@ -261,7 +243,7 @@ export class GauntletPhysics {
           launched ||= hit;
           break;
         case "drill-tank": hit = this.drillHit(h, state, p); break;
-        case "crusher-claw": hit = this.clawHit(h, state, p, local); break;
+        case "crusher-claw": hit = this.clawHit(h, state, local); break;
       }
       if (hit) machine.contacts++;
     }

@@ -834,7 +834,7 @@
     {"id":"ocean-ship-15","kind":"ocean-ship","x":-194.0621348787099,"y":-0.2500000000000001,"z":247.39038966968656,"yaw":0.23814745454094166,"variant":{"variation":0.7118993543554097}},
     {"id":"ocean-pier-posts-56","kind":"ocean-pier-posts","x":-190.5,"y":-0.3599999999999999,"z":206.06537128938362,"yaw":-3.141592653589793},
     {"id":"ocean-set-tunnel-boat-split-1","kind":"ocean-set-tunnel-boat-split","x":0.7,"y":1.9,"z":43.4,"yaw":0.07841033873864174,"variant":{"period":4.36,"side":1,"slot":0}},
-    {"id":"ocean-wave-tide-1","kind":"ocean-wave-tide","x":-0.7,"y":1.9,"z":148.2,"yaw":-0.3329860366546053,"variant":{"period":5.05,"side":-1,"slot":1}},
+    {"id":"ocean-wave-tide-1","kind":"ocean-wave-tide","x":-0.7,"y":1.9,"z":148.2,"yaw":-0.3329860366546053,"variant":{"period":5.88,"side":-1,"slot":1}},
     {"id":"ocean-anchor-pendulum-1","kind":"ocean-anchor-pendulum","x":-106,"y":1.9,"z":190,"yaw":-1.577888406469216,"variant":{"period":5.74,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":2.7,"y":1.9,"z":65.6},
     {"id":"race-gift-2","kind":"race-gift","x":5.5,"y":1.9,"z":106.2},

@@ -1,6 +1,6 @@
 import type { Kit } from "./kit";
 import { prop } from "./actors";
-import { trafficX, type Theme, type PassingCar } from "./tour";
+import type { Theme } from "./tour";
 const both = [-1, 1];
 export function detail(k: Kit, theme: Theme, index: number, seed: number) {
   const {
@@ -167,35 +167,16 @@ export function bubbles(k: Kit) {
   }
 }
 
-export function trafficCrossing(k: Kit, cars: PassingCar[]) {
+export function trafficCrossing(k: Kit) {
   k.box(0x4d4951, 0, -1.92, 0, 51, 0.24, 8);
   for (const side of both)
     k.box(0xf8c867, 0, -1.78, side * 3.55, 51, 0.04, 0.2);
-  for (const car of cars) {
-    const color = [0xb33236, 0x2a8482, 0xffb433, 0x659443][car.index];
-    const node = k.group(
-      0,
-      0,
-      0,
-      0,
-      () => prop(k, "cart", color, 0x191916, 0xf8d662),
-      0.9,
-    );
-    k.animate((time) => {
-      const hit = car.crash;
-      if (!hit) {
-        node.position.x = trafficX(car, time);
-        return;
-      }
-      const age = time - hit.time;
-      node.position.set(
-        hit.x + age * 9,
-        17 * age - 10 * age * age,
-        hit.direction * age * 16,
-      );
-      node.rotation.set(8 * age, 3 * age, age * 4);
-      node.scale.setScalar(0.9 * Math.min(1, Math.max(0, (1.7 - age) * 5)));
-      node.visible = age < 1.7;
-    });
-  }
+  // The road and its stripes stay safe. Only a moving car can hit the player.
+  const cars = k.group(0, 0, 0, 0, () => {
+    for (const [i, color] of [0xb33236, 0x2a8482, 0xffb433, 0x659443].entries()) {
+      const car = k.group(0, 0, 0, 0, () => prop(k, "cart", color, 0x191916, 0xf8d662), 0.9);
+      k.animate(time => { car.position.x = ((time * 6 + i * 11) % 44) - 22; });
+    }
+  });
+  k.markAttack(cars);
 }

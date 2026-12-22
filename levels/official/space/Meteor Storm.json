@@ -1454,7 +1454,7 @@
     {"id":"orbit-solar-array-48","kind":"orbit-solar-array","x":233.2960423626937,"y":-0.15,"z":447.16623853626663,"yaw":1.1238943554088474,"variant":{"variation":0.4708631946705282}},
     {"id":"orbit-bollard-88","kind":"orbit-bollard","x":216.3498500410933,"y":-0.2599999999999998,"z":441.6,"yaw":-1.5707963267948966},
     {"id":"orbit-set-impact-meteor-impact-1","kind":"orbit-set-impact-meteor-impact","x":0,"y":2,"z":36.4,"variant":{"period":5.28,"side":1,"slot":0}},
-    {"id":"orbit-meteor-impact-impact-1","kind":"orbit-meteor-impact-impact","x":0,"y":2,"z":36.4,"variant":{"period":5.28,"side":1,"slot":0}},
+    {"id":"orbit-meteor-impact-impact-1","kind":"orbit-meteor-impact-impact","x":0,"y":2,"z":36.4,"variant":{"period":3.42,"side":1,"slot":0}},
     {"id":"orbit-set-impact-meteor-rise-1","kind":"orbit-set-impact-meteor-rise","x":84.2,"y":2,"z":193.3,"yaw":1.1199275748719781,"variant":{"period":5.97,"side":-1,"slot":1}},
     {"id":"orbit-meteor-rise-impact-1","kind":"orbit-meteor-rise-impact","x":84.2,"y":2,"z":193.3,"yaw":1.1199275748719781,"variant":{"period":5.97,"side":-1,"slot":1}},
     {"id":"orbit-set-impact-meteor-impact-2","kind":"orbit-set-impact-meteor-impact","x":199.8,"y":2,"z":300.8,"yaw":0.007092079674321307,"variant":{"period":6.66,"side":1,"slot":2}},

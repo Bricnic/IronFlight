@@ -86,11 +86,7 @@ export function placeModel(k: Kit, p: CustomPrefab, tour?: Tour) {
       case "bubbles":
         return bubbles(k);
       case "crossing":
-        return trafficCrossing(
-          k,
-          tour?.crossings.get(p.id)?.cars ??
-            Array.from({ length: 4 }, (_, index) => ({ index })),
-        );
+        return trafficCrossing(k);
       case "actor":
         return actor(k, f, tour?.placed.get(p.id) ?? placedEncounter(p));
       case "set":

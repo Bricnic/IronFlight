@@ -1331,7 +1331,7 @@
     {"id":"orbit-solar-array-35","kind":"orbit-solar-array","x":208.28441829026315,"y":-0.15,"z":360.05588966648565,"yaw":0.5643394456755608,"variant":{"variation":0.9262970711570233}},
     {"id":"orbit-bollard-72","kind":"orbit-bollard","x":192.00409620286345,"y":-0.2599999999999998,"z":345.19634039329,"yaw":-2.031186618325698},
     {"id":"orbit-panel-guard-1","kind":"orbit-panel-guard","x":0,"y":2,"z":43.5,"variant":{"period":6.66,"side":1,"slot":0}},
-    {"id":"orbit-panel-sweep-1","kind":"orbit-panel-sweep","x":180.1,"y":2,"z":240.1,"variant":{"period":5.05,"side":1,"slot":2}},
+    {"id":"orbit-panel-sweep-1","kind":"orbit-panel-sweep","x":180.1,"y":2,"z":240.1,"variant":{"period":5.21,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":4.9,"y":2,"z":80.3},
     {"id":"race-gift-2","kind":"race-gift","x":23.3,"y":2,"z":150.4},
     {"id":"race-gift-3","kind":"race-gift","x":94.2,"y":2,"z":170.3},

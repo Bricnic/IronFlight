@@ -16856,7 +16856,7 @@
     {"id":"volcano-basalt-columns-19","kind":"volcano-basalt-columns","x":-121.52655706632726,"y":-0.20000000000000018,"z":32.261804593750746,"yaw":-1.5505152400780344,"variant":{"variation":0.6291682661976665}},
     {"id":"volcano-basalt-columns-20","kind":"volcano-basalt-columns","x":-75.24593624276304,"y":-1.5999999999999996,"z":-29.445389813481096,"yaw":-3.6409607325475455,"variant":{"variation":0.7116183324251324}},
     {"id":"volcano-volcano-5","kind":"volcano-volcano","x":-145.15495106544324,"y":-1.5999999999999996,"z":19.469072431121113,"yaw":-1.4031361004411966,"variant":{"variation":0.2712290727067739}},
-    {"id":"volcano-plume-rise-1","kind":"volcano-plume-rise","x":-6.8,"y":1.9,"z":37.7,"yaw":-0.057080782406264574,"variant":{"period":4.36,"side":1,"slot":1}},
+    {"id":"volcano-plume-rise-1","kind":"volcano-plume-rise","x":-6.8,"y":1.9,"z":37.7,"yaw":-0.057080782406264574,"variant":{"period":4.62,"side":1,"slot":1}},
     {"id":"race-gift-1","kind":"race-gift","x":78,"y":1.9,"z":25.4},
     {"id":"race-gift-2","kind":"race-gift","x":49.7,"y":1.9,"z":77.4},
     {"id":"race-gift-3","kind":"race-gift","x":21.9,"y":1.9,"z":18.8},

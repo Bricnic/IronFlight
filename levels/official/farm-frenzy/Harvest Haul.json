@@ -1030,6 +1030,7 @@
     },
     {
       "id": "tractor-1",
+      "delay": 3.5,
       "kind": "farm-tractor",
       "x": -60,
       "z": 275,

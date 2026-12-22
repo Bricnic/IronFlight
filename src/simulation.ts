@@ -948,7 +948,6 @@ export class Simulation {
     for (const prefab of this.resizedPrefabs) input = prefab.controls(input);
     guided ||= this.resizedPrefabs.some(p => p.guided);
     if (guided) input = {};
-    else if (this.dungeon.gauntlet.holding) input = { brake: 1 };
     else if (
       this.dungeon.mailboxHolding ||
       this.dungeon.speedTubeHolding ||
@@ -1458,6 +1457,7 @@ export class Simulation {
     }
     if (
       !guided &&
+      !lethal &&
       !resizedHit &&
       !hammerHit &&
       !axeHit &&
@@ -1635,10 +1635,6 @@ export class Simulation {
         }
       } else this.applyHazardDamage("tomb",run.tour.tomb.damage);
       run.tour.tomb.damage=0;
-    }
-    if (run?.tour?.trafficHit && run.status === "running" && !run.awaitingRespawn) {
-      run.tour.trafficHit = false;
-      this.applyHazardDamage("traffic", .05);
     }
     if (run?.tour?.lastHit && run.status === "running" && !run.awaitingRespawn) {
       // Cosmetic panels take the blow first. No control lock during a jump.
@@ -1941,32 +1937,7 @@ export class Simulation {
         true,
       );
       if(!allowsDamage(settings,this.body.translation()))continue;
-      const q = new Quaternion().copy(this.body.rotation()).invert();
-      const local = hit.point
-        .clone()
-        .sub(this.body.translation())
-        .applyQuaternion(q);
-      const nearby = this.partDefs.filter(
-        (p) => p.id !== hit.part && !this.parts.get(p.id)!.body,
-      )
-        .map((p) => ({ p, distance: new Vector3(...p.pos).distanceTo(local) }))
-        .filter((p) => p.distance < 3.5)
-        .sort((a, b) => a.distance - b.distance)
-        .slice(0, 2);
-      for (const [id, amount] of [
-        [hit.part, strike.damage],
-        ...nearby.map(({ p }) => [p.id, strike.damage * 0.65]),
-      ] as [string, number][]) {
-        const def = this.partDefs.find((p) => p.id === id)!;
-        const dent = local
-          .clone()
-          .sub(new Vector3(...def.pos))
-          .clamp(
-            new Vector3(...def.size).multiplyScalar(-0.5),
-            new Vector3(...def.size).multiplyScalar(0.5),
-          );
-        this.damage(id, amount, dent);
-      }
+      this.damage("chassis-front", 10000);
       this.damageEvents.push({
         source: "hammer",
         part: hit.part,

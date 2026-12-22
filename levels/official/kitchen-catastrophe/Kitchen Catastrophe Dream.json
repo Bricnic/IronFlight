@@ -1152,7 +1152,7 @@
     {"id":"kitchen-cans-105","kind":"kitchen-cans","x":-13.998592443004306,"y":21.340000000000003,"z":655.3000199653475,"yaw":1.556612880803588},
     {"id":"kitchen-plate-stack-61","kind":"kitchen-plate-stack","x":32.29125336866184,"y":-0.15,"z":660.5367649444786,"yaw":1.6628665921890053,"variant":{"variation":0.32277882169000804}},
     {"id":"kitchen-cans-106","kind":"kitchen-cans","x":15.52883938800764,"y":21.340000000000003,"z":655.7188487856455,"yaw":-1.5849797727862052},
-    {"id":"kitchen-apple-dive-1","kind":"kitchen-apple-dive","x":-4.5,"y":1.9,"z":92.6,"yaw":-0.12786991855999988,"variant":{"period":5.74,"side":-1,"slot":0}},
+    {"id":"kitchen-apple-dive-1","kind":"kitchen-apple-dive","x":-4.5,"y":1.9,"z":92.6,"yaw":-0.12786991855999988,"variant":{"period":5.26,"side":-1,"slot":0}},
     {"id":"kitchen-set-arch-door-pendulum-1","kind":"kitchen-set-arch-door-pendulum","x":4.9,"y":7.5,"z":507.9,"yaw":0.14888994760949723,"variant":{"period":4.13,"side":-1,"slot":2}},
     {"id":"kitchen-door-pendulum-arch-1","kind":"kitchen-door-pendulum-arch","x":4.9,"y":7.5,"z":507.9,"yaw":0.14888994760949723,"variant":{"period":4.13,"side":-1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":-7.1,"y":1.9,"z":113.5},

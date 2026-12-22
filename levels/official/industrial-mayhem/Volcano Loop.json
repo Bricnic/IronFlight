@@ -484,7 +484,7 @@
     {"id":"plant-storage-tanks-51","kind":"plant-storage-tanks","x":-31.8487268862794,"y":-0.7500000000000001,"z":-133.9762160660592,"yaw":3.197472278316509,"variant":{"variation":0.5621736072935164}},
     {"id":"plant-barrels-88","kind":"plant-barrels","x":-34.78773295505042,"y":-0.8599999999999999,"z":-114.41467328661798,"yaw":-0.05708078240626335},
     {"id":"plant-rock-guard-1","kind":"plant-rock-guard","x":100,"y":1.9,"z":-43.6,"variant":{"period":5.97,"side":-1,"slot":0}},
-    {"id":"plant-fire-rise-1","kind":"plant-fire-rise","x":78.1,"y":1.9,"z":84.5,"yaw":-0.8253768505207382,"variant":{"period":4.7,"side":1,"slot":2}},
+    {"id":"plant-fire-rise-1","kind":"plant-fire-rise","x":78.1,"y":1.9,"z":84.5,"yaw":-0.8253768505207382,"variant":{"period":4.26,"side":1,"slot":2}},
     {"id":"plant-lava-tide-climb-1","kind":"plant-lava-tide-climb","x":5.6,"y":1.9,"z":100.1,"yaw":-1.577888406469216,"variant":{"period":6.66,"side":1,"slot":3}},
     {"id":"race-gift-1","kind":"race-gift","x":100,"y":1.9,"z":21.1},
     {"id":"race-gift-2","kind":"race-gift","x":63,"y":1.9,"z":97.1},

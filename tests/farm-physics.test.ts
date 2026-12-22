@@ -39,7 +39,7 @@ it("patrols the harvester lane ping-pong over a 9s period", () => {
 it("patrols the tractor lane ping-pong over a 12s period", () => {
   expect(TRACTOR.period).toBe(12);
   expect(TRACTOR.span).toBe(40);
-  expect(TRACTOR.damage).toBe(60);
+  expect(TRACTOR.damage).toBeGreaterThanOrEqual(10000);
   expect(tractorLane(0)).toBeCloseTo(-20, 5);
   expect(tractorLane(3)).toBeCloseTo(0, 5);
   expect(tractorLane(6)).toBeCloseTo(20, 5);
@@ -109,17 +109,17 @@ it("wrecks a truck standing in the sweeper blades at blade-down", () => {
   }
 });
 
-it("damages but never wrecks a truck the tractor touches", () => {
+it("wrecks a truck the tractor touches", () => {
   const sim = startLevel("custom:harvest-haul");
   try {
-    // Tractor-1 (phase 8.5) crosses z=275 around t=0.5: park on the lane.
-    sim.body.setTranslation({ x: -60, y: 2, z: 275 }, true);
+    // The tractor starts near z=272 and travels toward decreasing Z.
+    sim.body.setTranslation({ x: -60, y: 2, z: 270 }, true);
     for (let i = 0; i < Math.ceil(1 / DT); i++) sim.step({});
     expect(
       sim.damageEvents.some((e) => e.source === "farm-tractor"),
       "farm-tractor damage event",
     ).toBe(true);
-    expect(sim.trackRun!.status, "contact survivable").toBe("running");
+    expect(sim.trackRun!.reason).toBe("wrecked");
   } finally {
     sim.dispose();
   }
@@ -128,10 +128,10 @@ it("damages but never wrecks a truck the tractor touches", () => {
 it("boosts a truck tucked in the tractor slipstream", () => {
   const sim = startLevel("custom:harvest-haul");
   try {
-    // Tractor-1 heads +Z from z=271.7: park 10 behind in the draft box.
-    sim.body.setTranslation({ x: -60, y: 2, z: 262 }, true);
+    // Stay ten metres behind the tractor as it heads down the lane.
+    sim.body.setTranslation({ x: -60, y: 2, z: 282 }, true);
     for (let i = 0; i < Math.ceil(1 / DT); i++) sim.step({});
-    expect(sim.body.translation().z, "draft shoves +Z").toBeGreaterThan(266);
+    expect(sim.body.translation().z, "draft shoves -Z").toBeLessThan(278);
     expect(sim.trackRun!.status, "draft never wrecks").toBe("running");
     expect(
       sim.damageEvents.some((e) => e.source === "farm-tractor"),

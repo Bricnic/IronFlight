@@ -332,7 +332,7 @@
     {"id":"plant-storage-tanks-47","kind":"plant-storage-tanks","x":-5.654763373678099,"y":-0.15,"z":384.15529230109536,"yaw":1.5016573512159848,"variant":{"variation":0.05669235554523766}},
     {"id":"plant-barrels-88","kind":"plant-barrels","x":-20.731085213476447,"y":8.24,"z":382.9543820622796,"yaw":-1.6136272594636234},
     {"id":"plant-set-mirror-window-pendulum-1","kind":"plant-set-mirror-window-pendulum","x":0,"y":12.7,"z":-123.8,"variant":{"period":4.82,"side":1,"slot":0}},
-    {"id":"plant-window-pendulum-mirror-1","kind":"plant-window-pendulum-mirror","x":0,"y":12.7,"z":-123.8,"variant":{"period":4.82,"side":1,"slot":0}},
+    {"id":"plant-window-pendulum-mirror-1","kind":"plant-window-pendulum-mirror","x":0,"y":12.7,"z":-123.8,"variant":{"period":3.73,"side":1,"slot":0}},
     {"id":"plant-set-mirror-window-sweep-1","kind":"plant-set-mirror-window-sweep","x":-36,"y":8.9,"z":239.4,"yaw":0.00709207967431981,"variant":{"period":6.2,"side":1,"slot":2}},
     {"id":"plant-window-sweep-mirror-1","kind":"plant-window-sweep-mirror","x":-36,"y":8.9,"z":239.4,"yaw":0.00709207967431981,"variant":{"period":6.2,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":0,"y":12.9,"z":-71.6},

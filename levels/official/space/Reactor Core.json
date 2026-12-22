@@ -1078,7 +1078,7 @@
     {"id":"orbit-solar-array-32","kind":"orbit-solar-array","x":-3.0598344188183546,"y":-0.15,"z":33.16154056838713,"yaw":4.263259701282256,"variant":{"variation":0.4371192026883364}},
     {"id":"orbit-bollard-64","kind":"orbit-bollard","x":14.766631636070088,"y":-0.2599999999999998,"z":33.7,"yaw":1.5707963267948966},
     {"id":"orbit-set-pulse-core-catch-1","kind":"orbit-set-pulse-core-catch","x":-30,"y":2,"z":77.5,"variant":{"period":4.82,"side":-1,"slot":0}},
-    {"id":"orbit-beam-press-1","kind":"orbit-beam-press","x":-19.7,"y":2,"z":210.7,"yaw":0.4831256648173342,"variant":{"period":5.51,"side":1,"slot":1}},
+    {"id":"orbit-beam-press-1","kind":"orbit-beam-press","x":-19.7,"y":2,"z":210.7,"yaw":0.4831256648173342,"variant":{"period":6,"side":1,"slot":1}},
     {"id":"orbit-set-pulse-core-slalom-1","kind":"orbit-set-pulse-core-slalom","x":30,"y":2,"z":111.2,"yaw":3.141592653589793,"variant":{"period":6.2,"side":-1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":-30,"y":2,"z":108.7},
     {"id":"race-gift-2","kind":"race-gift","x":-24.5,"y":2,"z":170.6},

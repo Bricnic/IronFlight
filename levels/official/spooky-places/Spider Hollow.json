@@ -136,7 +136,7 @@
     {"id":"crypt-headstone-30","kind":"crypt-headstone","x":85.51891664066352,"y":-0.15,"z":-127.37377625470981,"yaw":2.061573893293277,"variant":{"variation":0.7884166629519314}},
     {"id":"crypt-headstone-31","kind":"crypt-headstone","x":82.78663298115134,"y":-0.15,"z":-143.01542674810625,"yaw":2.0949634945211044,"variant":{"variation":0.3980904258787632}},
     {"id":"crypt-headstone-32","kind":"crypt-headstone","x":18.732295223511755,"y":-0.15,"z":-144.04555990514345,"yaw":4.878584537972235,"variant":{"variation":0.1811006823554635}},
-    {"id":"crypt-spider-drop-1","kind":"crypt-spider-drop","x":48,"y":1.9,"z":78.8,"yaw":2.330293547954126,"variant":{"period":5.51,"side":-1,"slot":1}},
+    {"id":"crypt-spider-drop-1","kind":"crypt-spider-drop","x":48,"y":1.9,"z":78.8,"yaw":2.330293547954126,"variant":{"period":6.08,"side":-1,"slot":1}},
     {"id":"crypt-web-guard-canopy-1","kind":"crypt-web-guard-canopy","x":50,"y":2,"z":-60.5,"yaw":3.141592653589793,"variant":{"period":6.2,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":-57.4,"y":1.9,"z":141.5},
     {"id":"race-gift-2","kind":"race-gift","x":-22.8,"y":1.9,"z":110.6},

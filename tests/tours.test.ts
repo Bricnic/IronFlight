@@ -1,10 +1,79 @@
-import { it, expect } from "vitest";
+import { it, expect, beforeAll } from "vitest";
+import R from "@dimforge/rapier3d-compat";
+import { initPhysics, Simulation } from "../src/simulation";
+import { registerCustomTrack } from "../src/custom-level";
+import { Kit } from "../src/tours/kit";
+import { sceneKinds, sceneModel } from "../src/tours/prefabs";
+import { placeModel } from "../src/tours/place-model";
+import { SceneryPhysics } from "../src/tours/physics";
+import { layout } from "../src/tours/layout";
 import { Tour, movement, offset } from "../src/tours/tour";
 import { alternateLane } from "../src/tours/routes";
 import { isMarker } from "../src/tours/actors";
 import { isRisk } from "../src/tours/tour";
 import catalog from "../src/tours/catalog.json";
 import { officialTracks } from "../src/official-levels";
+
+beforeAll(initPhysics);
+
+it("wrecks a parked vehicle when Circuit Breaker's raised beam descends", () => {
+  const track = officialTracks.find(t => t.id === "custom:circuit-breaker")!;
+  registerCustomTrack(track);
+  const press = track.custom!.prefabs.find(p => p.kind === "board-beam-press")!;
+  const sim = new Simulation();
+  try {
+    sim.startTrack("custom:circuit-breaker");
+    const period = press.variant!.period!;
+    sim.trackRun!.elapsed = period / 4;
+    sim.body.setTranslation({ x: press.x, y: 2, z: press.z }, true);
+    sim.run(0.2);
+    expect(sim.status).toBe("driving");
+    sim.run(period / 2);
+    expect(sim.status).toBe("wrecked");
+    expect(sim.damageEvents.filter(e => e.source === press.kind)).toHaveLength(1);
+  } finally { sim.dispose(); }
+});
+
+it("builds moving sensors for every lethal actor and honors the editor hurtbox switch", () => {
+  for (const kind of sceneKinds) {
+    const model = sceneModel(kind)!;
+    if (!model.lethal || model.model !== "actor") continue;
+    const kit = new Kit();
+    const prefab = { kind, id: kind, x: 0, z: 0 };
+    placeModel(kit, prefab);
+    placeModel(kit, { ...prefab, id: "disabled", enableHurtbox: false });
+    expect(kit.props, kind).toHaveLength(1);
+    const [prop] = kit.props;
+    expect(prop.mode, kind).toBe("lethal");
+    expect(prop.attack, kind).toBeDefined();
+    expect(prop.animate, kind).toBeDefined();
+    expect(prop.parts.length, kind).toBeGreaterThan(0);
+  }
+});
+
+// Lethal actors use Rapier contacts, independent of the scoring plane.
+function probe(id: string, motion: string) {
+  const track = officialTracks.find(t => t.id === id)!;
+  const tour = Tour.forTrack(track)!;
+  const actor = tour.events.find(e => e.motion === motion)!;
+  const prop = layout(tour, track).props.find(p => tour.placed.get(p.id) === actor && p.attack)!;
+  const world = new R.World({ x: 0, y: 0, z: 0 });
+  const events = new R.EventQueue(true);
+  const car = world.createRigidBody(R.RigidBodyDesc.dynamic());
+  world.createCollider(R.ColliderDesc.cuboid(1.1, 0.85, 2), car);
+  const physics = new SceneryPhysics(world, [prop], new Map());
+  return {
+    actor, tour,
+    touch(time: number, x: number, z: number) {
+      const p = offset(actor.pose, x, 0, z);
+      car.setTranslation(p, true);
+      physics.before(p, time);
+      world.step(events);
+      return physics.after(events, car, time);
+    },
+    dispose() { events.free(); world.free(); },
+  };
+}
 
 it("keeps scripted passes on shipped tracks, separate from community edits", () => {
   const ids = Object.keys(catalog.courses);
@@ -134,22 +203,24 @@ function driveThrough(tour: Tour, i: number, time: number, dx = 0) {
     time,
   );
 }
-it("Foundry hammers strike again after a clean pass or a collision, once per contact", () => {
-  const t = story("foundry-run");
-  const stamp = t.events.find(e => e.motion === "press")!;
-  const at = (z: number) => offset(stamp.pose, 0, 0, z);
-  t.step(at(-1), at(1), stamp.period * 0.25);
-  expect(t.reward).toBe(stamp);
-  t.step(at(1), at(1), stamp.period * 0.75);
-  expect(t.lastHit).toBe(stamp);
-  t.step(at(1), at(1), stamp.period * 0.76);
-  expect(t.lastHit).toBeUndefined();
-  t.step(at(1), at(1), stamp.period * 1.25);
-  t.step(at(1), at(-1), stamp.period * 1.75);
-  expect(t.lastHit).toBe(stamp);
-  expect(t.cleared).toBe(1);
-  expect(t.reward).toBeUndefined();
-});
+it.each(["foundry-run", "custom:circuit-breaker"])(
+  "%s presses strike a stopped driver once per contact, even after a clean pass", id => {
+    const p = probe(id, "press");
+    try {
+      const { tour, actor } = p;
+      const t = actor.period;
+      expect(p.touch(t * 0.25, 0, 0)).toBeUndefined();
+      tour.step(offset(actor.pose, 0, 0, -1), offset(actor.pose, 0, 0, 1), t * 0.25);
+      expect(tour.reward).toBe(actor);
+      const first = p.touch(t * 0.75, 0, 0);
+      expect(first).toBeDefined();
+      expect(p.touch(t * 0.76, 0, 0)).toBeUndefined();
+      expect(p.touch(t * 1.25, 0, 0)).toBeUndefined();
+      expect(p.touch(t * 1.75, 0, 0)).toBe(first);
+      expect(tour.cleared).toBe(1);
+    } finally { p.dispose(); }
+  },
+);
 it("uses placeable crushers instead of scripted crate passes on Birthday Table Loop", () => {
   const level = officialTracks.find(t => t.id === "custom:birthday-table-loop")!;
   expect(Tour.forTrack(level)!.events).toEqual([]);
@@ -176,28 +247,37 @@ it("only the tomato can jam the pin and never skips the spoon", () => {
   driveThrough(miss, 1, 2, 5);
   expect(miss.events[2].time).toBeUndefined();
 });
-it.each(["custom:canyon-dust-run","custom:wild-west-frontier-dream"])(
-  "knocks a passing car off the road exactly once in %s", id => {
-    const t = story(id);
-    const {pose,cars} = t.crossing!;
-    const before=offset(pose,0,0,-1), after=offset(pose,0,0,1);
-    t.step(before,after,0);
-    expect(t.trafficHit).toBe(true);
-    expect(cars[2].crash?.direction).toBe(1);
-    t.step(before,after,.01);
-    expect(t.trafficHit).toBe(false);
-  }
+it.each(["custom:canyon-dust-run", "custom:wild-west-frontier-dream"])(
+  "lets traffic keep moving and leaves the gaps between cars safe in %s", id => {
+    const track = officialTracks.find(t => t.id === id)!;
+    const tour = Tour.forTrack(track)!;
+    const prop = layout(tour, track).props.find(p => p.label === "traffic-crossing")!;
+    const world = new R.World({ x: 0, y: 0, z: 0 });
+    const events = new R.EventQueue(true);
+    try {
+      const car = world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(
+        prop.pose.x, prop.pose.y, prop.pose.z,
+      ));
+      world.createCollider(R.ColliderDesc.cuboid(1, 0.85, 2), car);
+      const physics = new SceneryPhysics(world, [prop], new Map());
+      for (const t of [0, 5.5 / 6, 44 / 6]) {
+        physics.before(prop.pose, t);
+        world.step(events);
+        expect(physics.after(events, car, t)).toBe(t === 5.5 / 6 ? undefined : prop.label);
+      }
+      expect(prop.brokenAt).toBeUndefined();
+    } finally { events.free(); world.free(); }
+  },
 );
 it.each(["custom:meteor-storm", "custom:thunderhead-alley"])(
   "clears the impact hazard after its visible cooldown in %s",
   (id) => {
     for (const age of [0.1, 1.23, 1.27, 1.45]) {
-      const t = story(id),
-        e = t.events[0];
-      expect(e.motion).toBe("impact");
-      const time = e.period * 0.75 + age;
-      driveThrough(t, 0, time);
-      expect(t.lastHit === e).toBe(age < 1.25);
+      const p = probe(id, "impact");
+      try {
+        const time = p.actor.period * 0.75 + age;
+        expect(!!p.touch(time, p.actor.side * 3, 0)).toBe(age < 1.25);
+      } finally { p.dispose(); }
     }
   },
 );

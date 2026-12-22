@@ -478,8 +478,8 @@ it("classifies every prefab kind into exactly one picker section", () => {
     expect(prefabSection(kind), kind).toBe("colliders");
   for (const kind of ["barrel", "supply-crate", "glass-pane", "fragile-ice"])
     expect(prefabSection(kind), kind).toBe("destructibles");
-  for (const kind of ["raptor", "cave-caterpillar", "ufo", "dragon", "crusher-claw", "shark-pool", "bumper-arena"])
+  for (const kind of ["cave-caterpillar", "ufo", "dragon", "shark-pool", "bumper-arena"])
     expect(prefabSection(kind), kind).toBe("dangerous");
-  for (const kind of ["hands", "book", "lime-chomper", "boulder", "volcano", "pelican", "asteroid", "spider"])
+  for (const kind of ["raptor", "crusher-claw", "hands", "book", "lime-chomper", "boulder", "volcano", "pelican", "asteroid", "spider"])
     expect(prefabSection(kind), kind).toBe("lethal");
 });

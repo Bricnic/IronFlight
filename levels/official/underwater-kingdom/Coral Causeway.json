@@ -897,7 +897,7 @@
     {"id":"reef-tower-9","kind":"reef-tower","x":-190.02478994214908,"y":-0.2500000000000001,"z":248.1033098809421,"yaw":-0.5602213775089497,"variant":{"variation":0.7564568675588816}},
     {"id":"reef-seaweed-56","kind":"reef-seaweed","x":-185.8,"y":-0.3599999999999999,"z":205.02854989282787,"yaw":-3.141592653589793,"variant":{"variation":0.7564568675588816}},
     {"id":"reef-set-arch-clam-press-1","kind":"reef-set-arch-clam-press","x":0,"y":1.9,"z":29.4,"yaw":-0.042830932668727326,"variant":{"period":4.59,"side":1,"slot":0}},
-    {"id":"reef-clam-press-arch-1","kind":"reef-clam-press-arch","x":0,"y":1.9,"z":29.4,"yaw":-0.042830932668727326,"variant":{"period":4.59,"side":1,"slot":0}},
+    {"id":"reef-clam-press-arch-1","kind":"reef-clam-press-arch","x":0,"y":1.9,"z":29.4,"yaw":-0.042830932668727326,"variant":{"period":2.9,"side":1,"slot":0}},
     {"id":"reef-set-arch-clam-rise-1","kind":"reef-set-arch-clam-rise","x":-94.4,"y":1.9,"z":190,"yaw":-1.5707963267948966,"variant":{"period":5.97,"side":1,"slot":2}},
     {"id":"reef-clam-rise-arch-1","kind":"reef-clam-rise-arch","x":-94.4,"y":1.9,"z":190,"yaw":-1.5707963267948966,"variant":{"period":5.97,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":-9.1,"y":2.2,"z":63.5},

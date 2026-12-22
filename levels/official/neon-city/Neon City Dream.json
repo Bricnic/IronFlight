@@ -1257,7 +1257,7 @@
     {"id":"city-building-57","kind":"city-building","x":32.272596684983,"y":-0.15,"z":666.1495471382514,"yaw":1.16329300402198,"variant":{"variation":0.32465666928328574}},
     {"id":"city-bollard-106","kind":"city-bollard","x":16.992348516825587,"y":0.3400000000000003,"z":663.5,"yaw":-1.5707963267948966},
     {"id":"city-set-cable-sign-dive-1","kind":"city-set-cable-sign-dive","x":2.1,"y":1.9,"z":329.6,"yaw":0.463647609000805,"variant":{"period":5.97,"side":1,"slot":1}},
-    {"id":"city-sign-dive-cable-1","kind":"city-sign-dive-cable","x":2.1,"y":1.9,"z":329.6,"yaw":0.463647609000805,"variant":{"period":5.97,"side":1,"slot":1}},
+    {"id":"city-sign-dive-cable-1","kind":"city-sign-dive-cable","x":2.1,"y":1.9,"z":329.6,"yaw":0.463647609000805,"variant":{"period":5.78,"side":1,"slot":1}},
     {"id":"race-gift-1","kind":"race-gift","x":-6.2,"y":2,"z":106.3},
     {"id":"race-gift-2","kind":"race-gift","x":2.6,"y":1.9,"z":225.6},
     {"id":"race-gift-3","kind":"race-gift","x":13.2,"y":1.9,"z":342.4},

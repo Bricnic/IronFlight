@@ -1497,7 +1497,7 @@
     {"id":"toys-toy-blocks-59","kind":"toys-toy-blocks","x":30.04210045724176,"y":-0.15,"z":665.4160661483184,"yaw":1.2505437075952068,"variant":{"variation":0.006014351034536958}},
     {"id":"toys-balloon-106","kind":"toys-balloon","x":14.476071859244257,"y":0.3400000000000003,"z":663.5,"yaw":-1.5707963267948966,"variant":{"index":52}},
     {"id":"toys-set-fall-domino-pendulum-1","kind":"toys-set-fall-domino-pendulum","x":-0.3,"y":1.9,"z":57.5,"yaw":-0.07080343256990868,"variant":{"period":5.28,"side":1,"slot":0}},
-    {"id":"toys-domino-pendulum-fall-1","kind":"toys-domino-pendulum-fall","x":-0.3,"y":1.9,"z":57.5,"yaw":-0.07080343256990868,"variant":{"period":5.28,"side":1,"slot":0}},
+    {"id":"toys-domino-pendulum-fall-1","kind":"toys-domino-pendulum-fall","x":-0.3,"y":1.9,"z":57.5,"yaw":-0.07080343256990868,"variant":{"period":4.58,"side":1,"slot":0}},
     {"id":"toys-set-fall-domino-guard-1","kind":"toys-set-fall-domino-guard","x":2.2,"y":1.9,"z":329.9,"yaw":0.4733560418349147,"variant":{"period":5.97,"side":-1,"slot":1}},
     {"id":"toys-domino-guard-fall-1","kind":"toys-domino-guard-fall","x":2.2,"y":1.9,"z":329.9,"yaw":0.4733560418349147,"variant":{"period":5.97,"side":-1,"slot":1}},
     {"id":"toys-set-fall-domino-high-1","kind":"toys-set-fall-domino-high","x":-0.3,"y":1.9,"z":480.4,"yaw":0.021273386024061255,"variant":{"period":6.66,"side":1,"slot":2}},

@@ -71,7 +71,9 @@ it("plays scenery, traps, pickups and actors placed in a blank editor level", ()
   );
   const run = new TrackRun(track);
   expect(run.tour?.local).toBe(true);
-  expect(layout(run.tour!, track).props.map((p) => p.id)).toEqual([house.id]);
+  expect(layout(run.tour!, track).props.map(p => [p.id, p.mode])).toEqual([
+    [house.id, "solid"], [actor.id, "lethal"],
+  ]);
   expect(run.tour?.placed.get(actor.id)?.pose).toMatchObject({
     x: 8,
     y: 2,

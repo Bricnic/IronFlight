@@ -57,6 +57,7 @@ function range(prop: SceneryProp) {
         size.length() / 2,
     );
   }
+  if (prop.attack) return radius + 36 * Math.max(1, prop.node.scale.x);
   return radius + (prop.animate ? 30 : 18);
 }
 
@@ -154,6 +155,12 @@ export class SceneryPhysics {
       // Rendering may already have moved the root since the previous step.
       const previous = this.lastRoot.get(prop)!;
       prop.animate(time, prop.node);
+      if (prop.attack) {
+        const active = prop.attack.visible;
+        if (colliders[0].isEnabled() !== active)
+          for (const c of colliders) c.setEnabled(active);
+        if (!active) continue;
+      }
       prop.node.updateMatrixWorld(true);
       const stationary = previous.equals(prop.node.matrixWorld);
       if (!stationary) previous.copy(prop.node.matrixWorld);

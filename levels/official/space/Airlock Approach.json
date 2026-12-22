@@ -931,7 +931,7 @@
     {"id":"orbit-bollard-55","kind":"orbit-bollard","x":-188.2,"y":-0.2599999999999998,"z":174.4951653392054},
     {"id":"orbit-bollard-56","kind":"orbit-bollard","x":-188.2,"y":-0.2599999999999998,"z":205.6683377532754,"yaw":-3.141592653589793},
     {"id":"orbit-set-tunnel-airlock-press-1","kind":"orbit-set-tunnel-airlock-press","x":0,"y":2,"z":36.3,"variant":{"period":4.36,"side":1,"slot":0}},
-    {"id":"orbit-airlock-press-tunnel-1","kind":"orbit-airlock-press-tunnel","x":0,"y":2,"z":36.3,"variant":{"period":4.36,"side":1,"slot":0}},
+    {"id":"orbit-airlock-press-tunnel-1","kind":"orbit-airlock-press-tunnel","x":0,"y":2,"z":36.3,"variant":{"period":3.38,"side":1,"slot":0}},
     {"id":"race-gift-1","kind":"race-gift","x":4.5,"y":2,"z":73.6},
     {"id":"race-gift-2","kind":"race-gift","x":9.9,"y":1.9,"z":114.9},
     {"id":"race-gift-3","kind":"race-gift","x":-6.2,"y":2,"z":160.3},

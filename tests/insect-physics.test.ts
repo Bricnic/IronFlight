@@ -64,7 +64,8 @@ it("wrecks a truck parked in the frog pond at gulp time", () => {
 it("spares a truck parked clear of the frog pond", () => {
   const sim = startLevel("custom:ant-colony-assault");
   try {
-    sim.body.setTranslation({ x: 0, y: 2, z: 60 }, true);
+    // Keep clear of the moving ant as well as the tongue.
+    sim.body.setTranslation({ x: 0, y: 2, z: 45 }, true);
     for (let i = 0; i < Math.ceil(7 / DT); i++) sim.step({});
     expect(sim.trackRun!.status).toBe("running");
     expect(
@@ -76,7 +77,7 @@ it("spares a truck parked clear of the frog pond", () => {
   }
 });
 
-it("mauls a truck sitting on the centipede lane without wrecking it", () => {
+it("wrecks a truck sitting on the centipede lane", () => {
   const sim = startLevel("custom:lily-pad-leap");
   try {
     // Pedia-1 crawls x=7 past z=70 at t=2.5: park on the lane.
@@ -89,7 +90,7 @@ it("mauls a truck sitting on the centipede lane without wrecking it", () => {
       sim.damageEvents.some((e) => e.source === "centipede-patrol"),
       "centipede-patrol damage event",
     ).toBe(true);
-    expect(sim.trackRun!.status, "contact is heavy but survivable").toBe("running");
+    expect(sim.trackRun!.reason).toBe("wrecked");
   } finally {
     sim.dispose();
   }

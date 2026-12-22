@@ -48,8 +48,7 @@ it("registers the robot as a dungeon hazard", () => {
   for (const list of [PREFAB_KINDS, DUNGEON_PREFAB_KINDS])
     expect(list).toContain("robot");
   expect(ROBOT_STOMP_RADIUS).toBeGreaterThanOrEqual(5);
-  expect(ROBOT_STOMP_DAMAGE).toBeGreaterThan(0);
-  expect(ROBOT_STOMP_DAMAGE).toBeLessThan(50);
+  expect(ROBOT_STOMP_DAMAGE).toBeGreaterThanOrEqual(10000);
 });
 
 it("builds an animated robot model headlessly", () => {
@@ -69,7 +68,7 @@ it("builds an animated robot model headlessly", () => {
   expect(labels).toBe(1);
 });
 
-it("stomps moderately without wrecking the truck", () => {
+it("wrecks the truck under a descending foot", () => {
   registerCustomTrack(
     toTrack(
       validateCustomLevel({
@@ -97,8 +96,8 @@ it("stomps moderately without wrecking the truck", () => {
     sim.run(4);
     const health = sim.parts.get("chassis-front")!.health;
     expect(full - health).toBeGreaterThan(0);
-    expect(full - health).toBeLessThan(full);
-    expect(sim.status).toBe("driving");
+    expect(health).toBe(0);
+    expect(sim.status).toBe("wrecked");
     expect(
       sim.damageEvents.some((event) => event.source === "robot"),
     ).toBe(true);

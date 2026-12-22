@@ -799,7 +799,7 @@
     {"id":"west-mesa-12","kind":"west-mesa","x":55.490750450159666,"y":-4,"z":414.9420763868568,"yaw":1.5631014434894113,"variant":{"variation":0.8028105075936764}},
     {"id":"west-cactus-fence-68","kind":"west-cactus-fence","x":15.805836393954019,"y":-0.2599999999999998,"z":394.7225291040467,"yaw":-1.979704155745822},
     {"id":"west-wind-pendulum-1","kind":"west-wind-pendulum","x":0,"y":2,"z":56.7,"variant":{"period":5.05,"side":1,"slot":0}},
-    {"id":"west-rail-press-climb-1","kind":"west-rail-press-climb","x":0,"y":2,"z":203.3,"variant":{"period":5.74,"side":-1,"slot":1}},
+    {"id":"west-rail-press-climb-1","kind":"west-rail-press-climb","x":0,"y":2,"z":203.3,"variant":{"period":5.93,"side":-1,"slot":1}},
     {"id":"west-rock-sweep-1","kind":"west-rock-sweep","x":28.4,"y":2,"z":329.2,"yaw":0.09374154154424866,"variant":{"period":6.43,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":-0.2,"y":1.9,"z":86.9},
     {"id":"race-gift-2","kind":"race-gift","x":-0.4,"y":1.9,"z":154.5},

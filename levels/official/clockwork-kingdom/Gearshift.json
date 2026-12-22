@@ -941,7 +941,7 @@
     {"id":"works-barrels-55","kind":"works-barrels","x":185.5,"y":-0.3599999999999999,"z":204.9400075287558,"yaw":3.141592653589793},
     {"id":"works-clock-tower-12","kind":"works-clock-tower","x":186.69205832481384,"y":-0.2500000000000001,"z":134.71996698901057,"yaw":3.587817073753339,"variant":{"variation":0.5800020631868392}},
     {"id":"works-barrels-56","kind":"works-barrels","x":185.5,"y":-0.3599999999999999,"z":173.90407517040148},
-    {"id":"works-gear-rise-bypass-1","kind":"works-gear-rise-bypass","x":9.6,"y":1.9,"z":62.7,"yaw":-0.10110337173629856,"variant":{"period":5.74,"side":1,"slot":0}},
+    {"id":"works-gear-rise-bypass-1","kind":"works-gear-rise-bypass","x":9.6,"y":1.9,"z":62.7,"yaw":-0.10110337173629856,"variant":{"period":4.36,"side":1,"slot":0}},
     {"id":"works-gear-pendulum-bypass-1","kind":"works-gear-pendulum-bypass","x":129.3,"y":1.9,"z":190,"yaw":1.5707963267948966,"variant":{"period":4.13,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":7.1,"y":1.9,"z":70.5},
     {"id":"race-gift-2","kind":"race-gift","x":5.8,"y":1.9,"z":128.1},

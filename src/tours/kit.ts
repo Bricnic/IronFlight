@@ -29,6 +29,7 @@ export type Stamp = {
 type Batch = { mesh: T.InstancedMesh; items: Stamp[] };
 type Site = {
   node: T.Object3D;
+  attack?: T.Object3D;
   collider?: SceneryProp;
   items: Stamp[];
   animate?: (time: number, node: T.Object3D) => void;
@@ -46,6 +47,7 @@ export interface SceneryProp {
   pose: Frame;
   node: T.Object3D;
   parts: Stamp[];
+  attack?: T.Object3D;
   animate?: Site["animate"];
   brokenAt?: number;
 }
@@ -120,9 +122,19 @@ export class Kit extends T.Group {
     placement?: { id: string; collisionMode?: CollisionMode },
   ) {
     const node = this.at(a, build, distance);
+    // Only the moving object hurts. Leave out warning lights, impact
+    // decals, clouds and the static frame the mechanism is hung from.
+    const attack = this.site.attack;
+    const geometry = attack
+      ? this.site.items.filter(part => {
+          for (let n: T.Object3D | null = part.parent; n; n = n.parent)
+            if (n === attack) return true;
+          return false;
+        })
+      : this.site.items;
     // A footprint is a flat contact shadow. Its nominal depth and width can
     // dwarf the actual object. Light strips, halos and ripples are decals too.
-    const parts = this.site.items.filter(
+    let parts = geometry.filter(
       ({ shape, texture }) =>
         (defaultMode === "lethal" && shape === "hoop") ||
         (shape !== "footprint" &&
@@ -130,6 +142,8 @@ export class Kit extends T.Group {
           shape !== "hoop" &&
           texture !== "lit"),
     );
+    // Flames and electric arcs are made entirely of luminous geometry.
+    if (attack && !parts.length) parts = geometry;
     if (parts.length) {
       const id =
         placement?.id ??
@@ -145,12 +159,16 @@ export class Kit extends T.Group {
           : placement?.collisionMode ?? this.overrides[id] ?? defaultMode,
         node,
         parts,
+        attack,
         animate: this.site.animate,
       };
       this.site.collider = prop;
       this.props.push(prop);
     }
     return node;
+  }
+  markAttack(node: T.Object3D) {
+    this.site.attack = node;
   }
   group(
     x: number,

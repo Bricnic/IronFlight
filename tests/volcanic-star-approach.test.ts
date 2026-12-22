@@ -8,7 +8,8 @@ beforeAll(initPhysics);
 // These hand-edited tracks have no recorded lap. Start on the road before
 // the star and use the normal suspension and controls to cross the pickup.
 it.each([
-  {id:"custom:hot-heels",x:-119,y:3.2,z:181,yaw:1.24},
+  // Start beside the hammer's sweep and aim down the outside edge of the road.
+  {id:"custom:hot-heels",x:-119,y:3.95,z:184,yaw:1.3},
   {id:"custom:peak-danger",x:-123,y:95.3,z:67,yaw:1.26},
 ])("can drive along the upper road to collect the star in $id", ({id,x,y,z,yaw})=>{
   const track=officialFileTracks.find(t=>t.id===id)!;

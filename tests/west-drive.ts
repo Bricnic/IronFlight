@@ -22,7 +22,7 @@ export const WEST_ROUTES: Record<string, number[][]> = {
     [0, 315, 4, 4], [0, 330, 14, 8], [0, 375, 10, 8],
   ],
   "custom:desperado-ridge": [
-    [0, 30, 14, 8], [0, 90, 14, 8], [-4, 120, 8, 3],
+    [0, 30, 18, 8], [0, 90, 18, 8], [-4, 120, 8, 3],
     [0, 150, 14, 8], [0, 175, 4, 4], [0, 225, 4, 4], [0, 270, 14, 8],
     [0, 330, 14, 8], [0, 395, 10, 8],
   ],
@@ -92,7 +92,7 @@ export function driveWestLevelToCompletion(id: `custom:${string}`, objective: "s
 const DREAM_ID = "custom:wild-west-frontier-dream";
 /** Driven route as [x, z, speed, reach] waypoints with a flight segment. */
 export const WEST_DREAM_ROUTE = [
-  [0, 60, 14, 8], [-8, 120, 12, 8], [8, 180, 12, 8],
+  [3, 68, 16, 3], [-8, 120, 12, 8], [8, 180, 12, 8],
   [0, 215, 4, 4], [0, 265, 4, 4], [0, 330, 14, 8], [55, 380, 10, 9],
   [0, 430, 12, 8], [0, 480, 16, 8], [0, 535, 20, 12],
   [0, 600, 14, 10], [0, 665, 14, 8],

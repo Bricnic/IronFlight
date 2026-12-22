@@ -1132,7 +1132,7 @@
     {"id":"works-gears-58","kind":"works-gears","x":32.1513405959732,"y":-0.15,"z":658.6353544769934,"yaw":1.4071729167976295,"variant":{"variation":0.2987381580751389}},
     {"id":"works-barrels-106","kind":"works-barrels","x":16.03325001984696,"y":20.439999999999998,"z":655.8260035463808,"yaw":-1.5849797727862052},
     {"id":"works-set-arc-gear-pendulum-1","kind":"works-set-arc-gear-pendulum","x":-1,"y":1.9,"z":64.6,"yaw":-0.1067356726491357,"variant":{"period":6.66,"side":1,"slot":0}},
-    {"id":"works-gear-pendulum-arc-1","kind":"works-gear-pendulum-arc","x":-1,"y":1.9,"z":64.6,"yaw":-0.1067356726491357,"variant":{"period":6.66,"side":1,"slot":0}},
+    {"id":"works-gear-pendulum-arc-1","kind":"works-gear-pendulum-arc","x":-1,"y":1.9,"z":64.6,"yaw":-0.1067356726491357,"variant":{"period":5.12,"side":1,"slot":0}},
     {"id":"works-hand-dive-1","kind":"works-hand-dive","x":0.5,"y":1.9,"z":480.3,"yaw":0.14888994760949725,"variant":{"period":5.05,"side":1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":-7.1,"y":1.9,"z":113.5},
     {"id":"race-gift-2","kind":"race-gift","x":0.7,"y":1.9,"z":243.6},

@@ -729,7 +729,7 @@
     {"id":"cloud-bank-58","kind":"cloud-bank","x":16.580974323907867,"y":-0.3599999999999999,"z":371.8,"yaw":-1.5707963267948966},
     {"id":"cloud-set-impact-bolt-impact-1","kind":"cloud-set-impact-bolt-impact","x":0,"y":1.9,"z":57.5,"variant":{"period":6.43,"side":-1,"slot":0}},
     {"id":"cloud-bolt-impact-impact-1","kind":"cloud-bolt-impact-impact","x":0,"y":1.9,"z":57.5,"variant":{"period":6.43,"side":-1,"slot":0}},
-    {"id":"cloud-press-1","kind":"cloud-press","x":-7.7,"y":1.9,"z":169.1,"yaw":0.17795356540980026,"variant":{"period":4.13,"side":1,"slot":1}},
+    {"id":"cloud-press-1","kind":"cloud-press","x":-7.7,"y":1.9,"z":169.1,"yaw":0.17795356540980026,"variant":{"period":3.78,"side":1,"slot":1}},
     {"id":"cloud-set-impact-bolt-impact-2","kind":"cloud-set-impact-bolt-impact","x":0.2,"y":1.9,"z":294.4,"yaw":-0.007092079674319695,"variant":{"period":4.82,"side":-1,"slot":2}},
     {"id":"cloud-bolt-impact-impact-2","kind":"cloud-bolt-impact-impact","x":0.2,"y":1.9,"z":294.4,"yaw":-0.007092079674319695,"variant":{"period":4.82,"side":-1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":-0.5,"y":1.9,"z":88},

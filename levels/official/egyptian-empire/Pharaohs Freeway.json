@@ -1016,7 +1016,7 @@
     {"id":"desert-pyramid-31","kind":"desert-pyramid","x":-197.3132465531118,"y":-0.2500000000000001,"z":225.44433845137246,"yaw":0.4204070576184873,"variant":{"variation":0.20633406448177993}},
     {"id":"desert-rock-torch-58","kind":"desert-rock-torch","x":-194.2,"y":-0.3599999999999999,"z":210.2448603399098,"yaw":-3.141592653589793,"variant":{"variation":0.20633406448177993}},
     {"id":"desert-set-signals-slab-press-1","kind":"desert-set-signals-slab-press","x":-11.5,"y":1.9,"z":143.2,"yaw":-0.04376765179525449,"variant":{"period":6.66,"side":1,"slot":1}},
-    {"id":"desert-slab-press-signals-1","kind":"desert-slab-press-signals","x":-11.5,"y":1.9,"z":143.2,"yaw":-0.04376765179525449,"variant":{"period":6.66,"side":1,"slot":1}},
+    {"id":"desert-slab-press-signals-1","kind":"desert-slab-press-signals","x":-11.5,"y":1.9,"z":143.2,"yaw":-0.04376765179525449,"variant":{"period":5.89,"side":1,"slot":1}},
     {"id":"race-gift-1","kind":"race-gift","x":8.5,"y":1.9,"z":71.6},
     {"id":"race-gift-2","kind":"race-gift","x":-6.8,"y":1.9,"z":132.7},
     {"id":"race-gift-3","kind":"race-gift","x":-5.5,"y":1.9,"z":159.9},
