@@ -27,8 +27,8 @@ function plume(nitro: boolean) {
      varying float facing;
      void main(){
        local=position;
-       vec4 eye=modelViewMatrix*vec4(position,1.);
-       facing=dot(normalize(normalMatrix*normal),normalize(-eye.xyz));
+       vec4 eye=modelViewMatrix*instanceMatrix*vec4(position,1.);
+       facing=dot(normalize(normalMatrix*mat3(instanceMatrix)*normal),normalize(-eye.xyz));
        gl_Position=projectionMatrix*eye;
      }`,
     fragmentShader: `
@@ -47,6 +47,65 @@ function plume(nitro: boolean) {
        gl_FragColor=vec4(color,.88*smoothstep(.1,.8,heat));
      }`,
   });
+}
+// Allocate on level entry and reuse across impacts. The flash is a light
+// source for the existing lighting budget, never a new light in the scene.
+class Explosion extends T.Group {
+  readonly light: T.PointLight;
+  private readonly particle = new T.Object3D();
+  private readonly cores: T.InstancedMesh;
+  private readonly streaks: T.InstancedMesh;
+  constructor(readonly nitro: boolean, sphere: T.BufferGeometry, pebble: T.BufferGeometry,
+              fuel: T.Material, sparks: T.Material) {
+    super();
+    this.light = new T.PointLight(nitro ? 0x44ff33 : 0xff7221, 0, 28);
+    this.cores = new T.InstancedMesh(sphere, fuel, 44);
+    this.streaks = new T.InstancedMesh(pebble, sparks, 44);
+    for (const mesh of [this.cores, this.streaks]) {
+      mesh.frustumCulled = false;
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      this.add(mesh);
+    }
+    this.name = nitro ? "nitro-explosion" : "tnt-explosion";
+    this.visible = false;
+  }
+
+  prime() {
+    // A zero-area triangle batch exercises both GPU pipelines and buffers.
+    if (this.visible) return;
+    this.visible = true;
+    for (const mesh of [this.cores, this.streaks]) {
+      mesh.count = 1;
+      mesh.setMatrixAt(0, new T.Matrix4().makeScale(0, 0, 0));
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  show(b: Burst, age: number, simple: boolean) {
+    this.visible = true;
+    this.position.set(b.x, b.y + 1, b.z);
+    this.light.position.copy(this.position);
+    this.light.intensity = 1800 * Math.max(0, 1 - age * 2);
+    const fade = Math.max(0, 1 - age / 0.9);
+    const n = simple ? 18 : 44;
+    const m = this.particle;
+    for (let i = 0; i < n * 2; i++) {
+      const spark = i % 2;
+      const r = (this.nitro ? 22 : 13) * age * (0.23 + (i % 11) / 12) * (spark ? 1.68 : 1);
+      m.position.set(Math.cos(i * 2.4) * r, age * (5 + i % 14 - 13 * age), Math.sin(i * 2.4) * r);
+      if (spark) {
+        m.lookAt(0, 0, 0);
+        m.scale.set(0.085, 0.077, 0.88).multiplyScalar(fade);
+      } else {
+        m.rotation.set(age * i, 0.7 * i, 5 * age);
+        m.scale.setScalar((this.nitro ? 3.7 : 2.12) * (0.53 + (i % 7) * 0.11) * fade);
+      }
+      m.updateMatrix();
+      (spark ? this.streaks : this.cores).setMatrixAt(i >> 1, m.matrix);
+    }
+    this.cores.count = this.streaks.count = n;
+    this.cores.instanceMatrix.needsUpdate = this.streaks.instanceMatrix.needsUpdate = true;
+  }
 }
 const u = new T.Vector3(0, 1, 0);
 
@@ -115,6 +174,19 @@ export class MineView extends T.Group {
     color: 0x625868,
     roughness: 0.91,
   });
+  private readonly explosions: Explosion[] = [];
+  private readonly flashLight = new T.PointLight(0xffffff, 0, 28);
+  private primeBlasts = false;
+  private explosion(nitro: boolean) {
+    let fx = this.explosions.find(o => o.nitro === nitro && !o.visible);
+    if (!fx) {
+      fx = new Explosion(nitro, this.sphere, this.pebble, this.plumes[+nitro], this.sparks[+nitro]);
+      this.explosions.push(fx);
+    }
+    if (!fx.parent) this.add(fx);
+    return fx;
+  }
+
   private trainPending = false;
   private portalPending = false;
 
@@ -124,6 +196,10 @@ export class MineView extends T.Group {
     compile: (object: T.Object3D) => void,
     prepareNight: (train: T.Group, fade: T.Mesh) => void,
   ) {
+    if (this.primeBlasts) {
+      for (const fx of this.explosions) if (fx.parent) fx.prime();
+      this.primeBlasts = false;
+    }
     if (this.portalPending && portalsEnabled) {
       // Draw a transparent frame once so the driver also uploads the dynamic
       // buffers and creates its points pipeline. Reset stale particles on retry.
@@ -179,6 +255,14 @@ export class MineView extends T.Group {
       this.sconces.length > 0 ||
       !!s.courseTrack?.custom?.solids.some((s) => s.script);
     if (!this.visible) return;
+    for (const fx of this.explosions) fx.visible = false;
+    const nitro = level?.prefabs.some(p => p.kind === "nitro-barrel");
+    const tnt = level?.prefabs.some(p => p.kind === "tnt-pile");
+    this.primeBlasts = !!(nitro || tnt);
+    if (nitro) this.explosion(true);
+    if (tnt) this.explosion(false);
+    // Courses without torches also need a stable light count.
+    if (this.primeBlasts && !this.lighting) this.add(this.flashLight);
     this.star ??= buildGoldStar(1);
     this.fade.frustumCulled = false;
     this.fade.renderOrder = 9999;
@@ -329,11 +413,25 @@ export class MineView extends T.Group {
         this.remove(g);
         this.blasts.delete(b);
       }
+    for (const fx of this.explosions) fx.visible = false;
+    this.flashLight.intensity = 0;
     for (const b of s.mines.bursts) {
+      if (b.kind === "nitro-barrel" || b.kind === "tnt-pile") {
+        if (t - b.at >= 0.9) continue;
+        const fx = this.explosion(b.kind === "nitro-barrel");
+        fx.show(b, t - b.at, simple);
+        if (fx.light.intensity > 0) {
+          if (this.lighting) this.lighting.flashes.push(fx.light);
+          else if (fx.light.intensity > this.flashLight.intensity) {
+            this.flashLight.position.copy(fx.light.position);
+            this.flashLight.color.copy(fx.light.color);
+            this.flashLight.intensity = fx.light.intensity;
+          }
+        }
+        continue;
+      }
       let g = this.blasts.get(b);
       const breach = b.kind === "millipede-wall";
-      const big = b.kind === "nitro-barrel",
-        blast = big || b.kind === "tnt-pile";
       if (!g) {
         g = new T.Group();
         this.add(g);
@@ -343,14 +441,8 @@ export class MineView extends T.Group {
           g.rotation.y = b.yaw;
           g.position.y = b.y + 5;
         }
-        for (let i = 0; i < (breach ? 6 : blast ? 88 : 51); i++) {
-          if (blast)
-            g.add(
-              i % 2 === 0
-                ? new T.Mesh(this.sphere, this.plumes[Number(big)])
-                : new T.Mesh(this.pebble, this.sparks[Number(big)]),
-            );
-          else if (b.kind === "warning-sign")
+        for (let i = 0; i < (breach ? 6 : 51); i++) {
+          if (b.kind === "warning-sign")
             g.add(new T.Mesh(this.splinter, this.timber));
           else
             g.add(
@@ -360,19 +452,9 @@ export class MineView extends T.Group {
               ),
             );
         }
-        if (blast) g.add(new T.PointLight(big ? 0x44ff33 : 0xff7221, 1200, 28));
       }
       const a = t - b.at;
       g.children.forEach((m, i) => {
-        if (m instanceof T.PointLight) {
-          m.intensity = 1800 * Math.max(0, 1 - a * 2);
-          if (this.lighting) {
-            m.visible = false;
-            m.position.copy(g.position);
-            if (m.intensity > 0) this.lighting.flashes.push(m);
-          }
-          return;
-        }
         if (breach) {
           // Six chunks fan out from different points across the cracked face.
           const side = (i % 3) - 1;
@@ -389,37 +471,16 @@ export class MineView extends T.Group {
             .multiplyScalar(Math.min(1, Math.max(0, (1.35 - a) * 4)));
           return;
         }
-        const spark = blast && i % 2;
-        const r =
-          (big ? 22 : blast ? 13 : 9) *
-          a *
-          (0.23 + (i % 11) / 12) *
-          (spark ? 1.68 : 1);
+        const r = 9 * a * (0.23 + (i % 11) / 12);
         const azimuth = i * 2.4;
-        const speed = blast ? 5 + (i % 14) : 4 + (i % 15);
-        m.position.set(
-          Math.cos(azimuth) * r,
-          a * speed - 13 * a * a,
-          Math.sin(azimuth) * r,
-        );
-        const fade = Math.max(0, 1 - a / (blast ? 0.9 : 1.21));
+        m.position.set(Math.cos(azimuth) * r, a * (4 + (i % 15)) - 13 * a * a, Math.sin(azimuth) * r);
         m.rotation.set(a * i, 0.7 * i, 5 * a);
-        if (spark) {
-          m.lookAt(g.position);
-          m.scale.set(0.085, 0.077, 0.88).multiplyScalar(fade);
-        } else if (blast) {
-          m.scale.setScalar(
-            (big ? 3.7 : 2.12) * (0.53 + (i % 7) * 0.11) * fade,
+        m.scale
+          .set(1, 0.48 + (i % 4) * 0.18, 0.61 + (i % 5) * 0.16)
+          .multiplyScalar(
+            (b.kind === "warning-sign" ? 0.82 : 0.38) *
+              (0.19 + (i % 7) * 0.16) * Math.max(0, 1 - a / 1.21),
           );
-        } else {
-          m.scale
-            .set(1, 0.48 + (i % 4) * 0.18, 0.61 + (i % 5) * 0.16)
-            .multiplyScalar(
-              (b.kind === "warning-sign" ? 0.82 : 0.38) *
-                (0.19 + (i % 7) * 0.16) *
-                fade,
-            );
-        }
       });
     }
     this.fade.visible =

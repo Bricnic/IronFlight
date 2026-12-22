@@ -26,6 +26,50 @@ function gallery() {
   return level;
 }
 
+it.each([false, true])("primes and reuses blast buffers with a constant light count (torches %s)", async torches => {
+  await initPhysics();
+  const level = torches ? gallery() : blankLevel("Barrels");
+  level.prefabs.push({ id: "nitro", kind: "nitro-barrel", x: 0, z: -40 },
+    { id: "tnt", kind: "tnt-pile", x: 10, z: -40 });
+  const track = toTrack(validateCustomLevel(level));
+  registerCustomTrack(track);
+  const sim = new Simulation(), view = new MineView();
+  const lights = () => {
+    const result: T.Object3D[] = [];
+    view.traverseVisible(o => { if (o instanceof T.PointLight) result.push(o); });
+    return result;
+  };
+  try {
+    sim.startTrack(track.id);
+    view.update(sim);
+    view.prepareCutscenes(false, () => {}, () => {});
+    const fx = view.getObjectByName("nitro-explosion")!;
+    const batches = fx.children as T.InstancedMesh[];
+    const initial = lights();
+    expect(batches).toHaveLength(2);
+    expect(batches.every(m => m.isInstancedMesh && m.count === 1)).toBe(true);
+    const buffers = batches.map(m => m.instanceMatrix);
+    view.update(sim);
+    expect(fx.visible).toBe(false);
+    sim.step({});
+    expect(sim.status).toBe("wrecked");
+    view.update(sim);
+    expect(fx.visible).toBe(true);
+    expect(batches.map(m => m.count)).toEqual([44, 44]);
+    view.update(sim, true);
+    expect(batches.map(m => m.count)).toEqual([18, 18]);
+    batches.forEach((m, i) => expect(m.instanceMatrix).toBe(buffers[i]));
+    expect(lights()).toEqual(initial);
+    if (torches) expect(view.lighting!.flashes).toHaveLength(1);
+    sim.run(1.5);
+    view.update(sim);
+    expect(fx.visible).toBe(false);
+    expect(lights()).toEqual(initial);
+  } finally {
+    sim.dispose();
+  }
+});
+
 it.each([6, 8, 12])(
   "keeps %i shader slots through darkness, bends, a pickup, flashes and teleports",
   (budget) => {
