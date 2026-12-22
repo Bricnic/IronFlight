@@ -40,6 +40,7 @@ import {
   limeJawPose,
   LIME_JAW,
   dungeonHazards,
+  krakenYaw,
   snapStriking,
   SNAP_CYCLE,
   DUNGEON_STRIKE,
@@ -262,6 +263,7 @@ type Mechanism = {
   colliders: R.Collider[];
   contacts: number;
   lastCycle: number;
+  krakenYaw?: number;
   bite?: { started: number; turn: number; hit: boolean };
   laser?: { debt: number; lastEvent: number };
   body?: R.RigidBody;
@@ -1176,7 +1178,8 @@ export class DungeonPhysics {
         solid(BAY_SKULL.w, BAY_SKULL.h, BAY_SKULL.d, 0, 0);
       }
     } else if (h.kind === "kraken-tentacle") {
-      // Snap-strike zone only (DUNGEON_STRIKE): no static collider, like the jaw traps.
+      // Staggered tentacles can start partway through a slap.
+      m.krakenYaw = krakenYaw(h, this.sim.body.translation(), this.sim.time, DT);
     } else if (h.kind === "storm-cloud") {
       // Radial strike zone only: no static collider, like the snap traps.
       m.storm = { hits: 0, last: -Infinity, armed: true };
@@ -3325,6 +3328,9 @@ export class DungeonPhysics {
     const s = this.sim,
       p = s.body.translation();
     for (const m of this.mechanisms) {
+      // Keep the visible aim current even outside an editor-defined hurtbox.
+      if (m.h.kind === "kraken-tentacle")
+        m.krakenYaw = krakenYaw(m.h, p, s.time, DT, m.krakenYaw);
       if(m.h.kind!=="boulder" && m.settings && (m.settings.enableHurtbox===false || !touches(m.settings,p))) continue;
       const h = m.h;
       if (isChocolateTrap(h.kind)) {
@@ -3619,11 +3625,11 @@ export class DungeonPhysics {
       if (!snapStriking(shifted) || cycle === m.lastCycle) continue;
       const dx = p.x - h.x,
         dz = p.z - h.z;
-      if(h.kind==="kraken-tentacle"){
-        const yaw=h.yaw??(h.x<0?Math.PI/2:-Math.PI/2);
-        const reach=Math.min(9.6,Math.max(0,dx*Math.sin(yaw)+dz*Math.cos(yaw)));
-        const dist=Math.hypot(dx-reach*Math.sin(yaw),dz-reach*Math.cos(yaw));
-        if(shifted-cycle*SNAP_CYCLE<1.89 || dist>3.1-reach*0.15)continue;
+      if (h.kind === "kraken-tentacle") {
+        if (shifted - cycle * SNAP_CYCLE < 1.89) continue;
+        const yaw = m.krakenYaw!, x = Math.sin(yaw), z = Math.cos(yaw);
+        const reach = Math.min(9.6, Math.max(0, dx * x + dz * z));
+        if (Math.hypot(dx - reach * x, dz - reach * z) > 3.1 - reach * 0.15) continue;
       } else if (dx * dx + dz * dz > strike.radius * strike.radius) continue;
       // Same-story only: deck traps ignore the undercroft and vice versa.
       if (Math.abs(p.y - ((h.y ?? 0) + 1.5)) > 4) continue;

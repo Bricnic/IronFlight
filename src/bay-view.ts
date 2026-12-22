@@ -375,9 +375,10 @@ export function buildBayHazard(root: T.Group, kind: BayHazardKind): T.Group[] {
  * Kraken slam cycle: raised and swaying while open, crashing down as the
  * trap shuts. Cannon balls are positioned from physics, not from openness.
  */
-export function poseBayHazard(kind: BayHazardKind, pivots: T.Group[], open: number, time: number) {
+export function poseBayHazard(kind: BayHazardKind, pivots: T.Group[], open: number, time: number, yaw = 0) {
   if (kind === "kraken-tentacle" && pivots[0]) {
-    pivots[0].rotation.x=(1-open)*1.43;
+    // Only turn the arm. Its suckers face local +Z and the foam stays rooted.
+    pivots[0].rotation.set((1 - open) * 1.43, yaw, 0, "YXZ");
     for(let i=0;i<pivots.length;i++){
       const part=pivots[i];
       if(i>0)part.rotation.x=open*0.15*Math.cos(time*2.9-i*0.32)+(1-open)*(i<5?0.049:-0.006);

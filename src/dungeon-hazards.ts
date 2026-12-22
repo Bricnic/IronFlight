@@ -40,6 +40,8 @@ export function dungeonHazards(track?: Track): DungeonHazard[] {
 }
 /** Open crossing window, violent 0.2 s slam, shut hold, quick reopen. 3.2-second cycle. */
 export const SNAP_CYCLE = 3.2;
+const SLAM_START = 1.7;
+const LIFT_START = 2.6;
 function cycle(time: number) {
   return ((time % SNAP_CYCLE) + SNAP_CYCLE) % SNAP_CYCLE;
 }
@@ -50,11 +52,11 @@ export function snapOpenness(time: number) {
     v = Math.max(0, Math.min(1, v));
     return v * v;
   };
-  if (t < 1.7) return 1;
-  if (t < 1.9) return 1 - slam((t - 1.7) / 0.2);
-  if (t < 2.6) return 0;
+  if (t < SLAM_START) return 1;
+  if (t < 1.9) return 1 - slam((t - SLAM_START) / 0.2);
+  if (t < LIFT_START) return 0;
   if (t < 3.2) {
-    const u = (t - 2.6) / 0.6;
+    const u = (t - LIFT_START) / 0.6;
     return 1 - (1 - u) * (1 - u);
   }
   return 1;
@@ -64,7 +66,24 @@ export const SNAP_STRIKE_START = 1.75;
 /** True from mid-slam through the end of the hold. */
 export function snapStriking(time: number) {
   const t = cycle(time);
-  return t >= SNAP_STRIKE_START && t < 2.6;
+  return t >= SNAP_STRIKE_START && t < LIFT_START;
+}
+
+/** Track while raised, commit before the downswing, then turn back as the arm lifts. */
+export function krakenYaw(
+  h: DungeonHazard, player: { x: number; z: number },
+  time: number, dt: number, previous?: number,
+) {
+  const t = cycle(time + h.phase);
+  if (previous !== undefined && t >= SLAM_START && t < LIFT_START) return previous;
+  const dx = player.x - h.x, dz = player.z - h.z;
+  if (dx * dx + dz * dz < 1e-8) return previous ?? h.yaw ?? 0;
+  const target = Math.atan2(dx, dz);
+  if (previous === undefined || t < LIFT_START) return target;
+  // Take the shortest turn during recovery, even across the +/- pi seam.
+  const delta = Math.atan2(Math.sin(target - previous), Math.cos(target - previous));
+  const limit = Math.PI * dt / (SNAP_CYCLE - LIFT_START);
+  return previous + Math.max(-limit, Math.min(limit, delta));
 }
 /** Strike-zone radius and downward slam per trap kind; the shut trap is instantly lethal. */
 export const DUNGEON_STRIKE: Record<

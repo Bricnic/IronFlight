@@ -140,7 +140,7 @@ const labelMessages: Record<string, [string, string]> = {
   boulder: ["BOULDER DASH", "ROLLS WHEN CLOSE / SLOW OR DODGE"],
   train: ["IRON HORSE", "THUNDERS THROUGH ONCE / CROSS FIRST"],
   cannon: ["CANNON BATTERY", "FIRES DOWNRANGE / TIME THE GAPS"],
-  "kraken-tentacle": ["KRAKEN", "SLAMS SHUT / NEVER SWERVE WIDE"],
+  "kraken-tentacle": ["KRAKEN", "DODGE AS THE ARM FALLS"],
   "storm-cloud": ["STORM CELL", "TWO STRIKES / AVOID THE SHADOW"],
   catapult: ["SIEGE ENGINE", "LOBS STONES / MIND THE SHADOW"],
   "laser-grid": ["LASER GRID", "BEAMS CYCLE / CROSS WHEN DARK"],
@@ -2213,8 +2213,9 @@ export class DungeonView extends T.Group {
       } else if (isCandyLethal(m.h.kind)) {
         poseCandyLethal(m.h.kind, m.pivots, open);
       } else if (m.h.kind === "kraken-tentacle") {
-        m.root.rotation.y=m.h.yaw ?? (m.h.x<0 ? Math.PI/2 : -Math.PI/2);
-        poseBayHazard(m.h.kind, m.pivots, open, s.time + m.h.phase);
+        const yaw = s.dungeon.mechanisms.find(({ h }) => h.id === m.h.id)?.krakenYaw
+          ?? m.root.rotation.y;
+        poseBayHazard(m.h.kind, m.pivots, open, s.time + m.h.phase, yaw - m.root.rotation.y);
       } else if (isSweetDream(m.h.kind)) {
         poseSweetDream(m.h.kind, m.pivots, s.time + m.h.phase);
       } else if (isWinterDream(m.h.kind)) {

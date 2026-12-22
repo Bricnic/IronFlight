@@ -3,6 +3,7 @@ import { DT } from "../src/clock";
 import {
   blankLevel,
   registerCustomTrack,
+  toTrack,
   validateCustomLevel,
 } from "../src/custom-level";
 import { CANNON, DUNGEON_STRIKE } from "../src/dungeon-hazards";
@@ -77,6 +78,40 @@ it("wrecks a truck parked in the ball lane", () => {
       sim.damageEvents.some((e) => e.source === "cannon"),
       "cannon damage event",
     ).toBe(true);
+  } finally {
+    sim.dispose();
+  }
+});
+
+it("locks the last raised aim, misses a dodge, and hits in the new direction next cycle", () => {
+  const level = blankLevel("Kraken aim");
+  level.prefabs = [{ id: "arm", kind: "kraken-tentacle", x: 0, z: 0, yaw: -Math.PI / 2 }];
+  const track = toTrack(validateCustomLevel(level));
+  registerCustomTrack(track);
+  const sim = new Simulation();
+  try {
+    sim.startTrack(track.id);
+    const arm = sim.dungeon.mechanisms.find(m => m.h.id === "arm")!;
+    const park = (x: number, z: number) => sim.body.setTranslation({ x, y: 2, z }, true);
+    const until = (time: number) => sim.run(time - sim.time, { brake: 1 });
+    park(0, 8);
+    until(1.6);
+    expect(arm.krakenYaw).toBeCloseTo(0);
+    park(8, 0);
+    until(1.7);
+    expect(arm.krakenYaw).toBeCloseTo(Math.PI / 2);
+    // The slap has begun but its damaging window hasn't opened yet.
+    park(0, -8);
+    until(2.55);
+    expect(arm.krakenYaw).toBeCloseTo(Math.PI / 2);
+    expect(arm.contacts).toBe(0);
+    expect(sim.status).toBe("driving");
+    until(3.3);
+    expect(Math.abs(arm.krakenYaw!)).toBeCloseTo(Math.PI);
+    until(5.3);
+    expect(arm.contacts).toBe(1);
+    expect(sim.status).toBe("wrecked");
+    expect(sim.damageEvents.filter(e => e.source === "kraken-tentacle")).toHaveLength(1);
   } finally {
     sim.dispose();
   }
