@@ -173,9 +173,13 @@ export function trafficCrossing(k: Kit) {
     k.box(0xf8c867, 0, -1.78, side * 3.55, 51, 0.04, 0.2);
   // The road and its stripes stay safe. Only a moving car can hit the player.
   const cars = k.group(0, 0, 0, 0, () => {
-    for (const [i, color] of [0xb33236, 0x2a8482, 0xffb433, 0x659443].entries()) {
+    // Three cars fit the existing road at 16.5 m intervals, including the wrap.
+    const colors = [0xb33236, 0x2a8482, 0xffb433];
+    const spacing = 16.5, span = colors.length * spacing;
+    for (const [i, color] of colors.entries()) {
+      const offset = (i + 0.5) * spacing;
       const car = k.group(0, 0, 0, 0, () => prop(k, "cart", color, 0x191916, 0xf8d662), 0.9);
-      k.animate(time => { car.position.x = ((time * 6 + i * 11) % 44) - 22; });
+      k.animate(time => { car.position.x = ((time * 6 + offset) % span) - span / 2; });
     }
   });
   k.markAttack(cars);

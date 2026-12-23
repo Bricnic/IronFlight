@@ -260,10 +260,16 @@ it.each(["custom:canyon-dust-run", "custom:wild-west-frontier-dream"])(
       ));
       world.createCollider(R.ColliderDesc.cuboid(1, 0.85, 2), car);
       const physics = new SceneryPhysics(world, [prop], new Map());
-      for (const t of [0, 5.5 / 6, 44 / 6]) {
+      // A full crossing cycle includes the gap between the last car and the first.
+      const spacing = 16.5, count = prop.attack!.children.length;
+      expect(count).toBe(3);
+      for (let i = 0; i <= count * 2; i++) {
+        const t = (i * spacing / 2) / 6;
         physics.before(prop.pose, t);
+        const xs = prop.attack!.children.map(c => c.position.x).sort((a, b) => a - b);
+        for (let j = 1; j < xs.length; j++) expect(xs[j] - xs[j - 1]).toBeCloseTo(spacing);
         world.step(events);
-        expect(physics.after(events, car, t)).toBe(t === 5.5 / 6 ? undefined : prop.label);
+        expect(physics.after(events, car, t)).toBe(i % 2 ? undefined : prop.label);
       }
       expect(prop.brokenAt).toBeUndefined();
     } finally { events.free(); world.free(); }
