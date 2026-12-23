@@ -42,26 +42,25 @@ it("holds fire briefly after a checkpoint respawn, then launches", () => {
   try {
     // Wreck once so the respawn cycle stamps the grace window.
     sim.damage("chassis-front", 10000);
-    for (let i = 0; i < Math.ceil(8 / DT); i++) sim.step({});
+    for (let i = 0; i < 8 / DT && !Number.isFinite(sim.lastRespawnAt); i++)
+      sim.step({});
+    expect(sim.lastRespawnAt).toBe(sim.time);
     expect(sim.trackRun!.respawns, "respawned").toBe(1);
     expect(sim.status, "driving again").toBe("driving");
     // Park on the first crossing inside the grace window.
     sim.body.setTranslation({ x: 0, y: 2, z: 150 }, true);
-    for (let i = 0; i < Math.ceil(3 / DT); i++) sim.step({});
+    sim.run(TRAIN.grace - DT);
     expect(
       trainOf(sim, "train-a").train?.launchedAt,
       "no point-blank launch",
     ).toBeUndefined();
     expect(sim.trackRun!.status).toBe("running");
     // Once grace expires the crossing goes live again.
-    for (let i = 0; i < Math.ceil(5 / DT); i++) {
-      sim.step({});
-      if (sim.trackRun!.status !== "running") break;
-    }
+    sim.run(3 * DT);
     expect(
       trainOf(sim, "train-a").train?.launchedAt,
       "launches after grace",
-    ).not.toBeUndefined();
+    ).toBeCloseTo(sim.lastRespawnAt + TRAIN.grace, 1);
   } finally {
     sim.dispose();
   }
