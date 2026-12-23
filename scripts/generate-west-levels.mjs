@@ -129,7 +129,7 @@ function rails(ctx, id, x, z) {
   straight(ctx, "r-straight", 0, -30, 0, 150);
   arc(ctx, "r-turn", -40, 150, 40, 0, Math.PI / 2, 16, 10);
   straight(ctx, "r-leg", -40, 190, -200, 190);
-  for (const [x, z] of [[0, 40], [0, 100], [0, 150], [-19, 184], [-40, 190], [-100, 190], [-160, 190]])
+  for (const [x, z] of [[0, 60], [0, 100], [0, 150], [-19, 184], [-40, 190], [-100, 190], [-160, 190]])
     checkpoint(ctx, x, z);
   checkpoint(ctx, -195, 190);
   prefab(ctx, "gold-star", 6, 100, { id: "gold-star-1", y: 2 });
