@@ -9772,7 +9772,7 @@
     {
       "id": "book-press-4",
       "kind": "book-press",
-      "x": 11,
+      "x": 10.2,
       "y": 0,
       "z": 90,
       "yaw": 0,
@@ -10597,7 +10597,7 @@
       "y": 0,
       "z": 2983.040251703,
       "yaw": -1.047197551,
-      "resizeScale": 1,
+      "resizeScale": 0.78,
       "motion": {
         "phase": 2.22
       }
@@ -10609,7 +10609,7 @@
       "y": 0,
       "z": 2998.040251703,
       "yaw": -1.047197551,
-      "resizeScale": 1,
+      "resizeScale": 0.78,
       "motion": {
         "phase": 1.68
       }

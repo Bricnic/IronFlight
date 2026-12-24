@@ -5809,7 +5809,7 @@
       "y": 0,
       "z": 1130.61578462,
       "yaw": 1.308996939,
-      "resizeScale": 1,
+      "resizeScale": 0.78,
       "motion": {
         "phase": 3.7826
       }
