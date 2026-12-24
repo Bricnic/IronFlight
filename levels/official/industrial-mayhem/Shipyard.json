@@ -282,7 +282,7 @@
     {"id":"plant-rope-press-dock-1","kind":"plant-rope-press-dock","x":-53.2,"y":1.9,"z":125.7,"yaw":3.1051124944668436,"variant":{"period":6.43,"side":1,"slot":0}},
     {"id":"race-gift-1","kind":"race-gift","x":-53.1,"y":1.9,"z":125.3},
     {"id":"race-gift-2","kind":"race-gift","x":5.8,"y":1.9,"z":96.5},
-    {"id":"race-gift-3","kind":"race-gift","x":104.7,"y":3.4,"z":44.8},
+    {"id":"race-gift-3","kind":"race-gift","x":104.7,"y":3.82,"z":44.8},
     {"id":"race-gift-4","kind":"race-gift","x":144.1,"y":5.9,"z":42.7},
     {"id":"race-gift-5","kind":"race-gift","x":169.3,"y":5.9,"z":42.7},
     {"id":"gold-gift-1","kind":"gold-gift","x":37,"y":1.9,"z":139},

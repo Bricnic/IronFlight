@@ -25821,7 +25821,7 @@
     {"id":"race-gift-1","kind":"race-gift","x":54.3,"y":16.1,"z":50.6},
     {"id":"race-gift-2","kind":"race-gift","x":-19.5,"y":27.6,"z":-52.6},
     {"id":"race-gift-3","kind":"race-gift","x":-3.2,"y":36.2,"z":44.2},
-    {"id":"race-gift-4","kind":"race-gift","x":8.2,"y":45.4,"z":21.2},
+    {"id":"race-gift-4","kind":"race-gift","x":8.2,"y":45.97,"z":21.2},
     {"id":"race-gift-5","kind":"race-gift","x":-68,"y":20.7,"z":-85.7},
     {"id":"gold-gift-1","kind":"gold-gift","x":-28,"y":26.9,"z":-44},
     {"id":"prize-teeth-1","kind":"prize-teeth","x":-28,"y":26.9,"z":-44,"yaw":2.0420352248333655,"variant":{"period":3.65,"plates":[[0,-2.03803525,-4,0.02],[0,-1.82009747,0,0.2]]}},

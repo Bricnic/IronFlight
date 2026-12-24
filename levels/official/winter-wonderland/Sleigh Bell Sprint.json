@@ -33491,7 +33491,7 @@
     {"id":"snow-sled-dive-landing-1","kind":"snow-sled-dive-landing","x":-87.7,"y":2.1,"z":20,"yaw":1.5707963267948966,"variant":{"period":6.43,"side":1,"slot":4}},
     {"id":"race-gift-1","kind":"race-gift","x":-177.1,"y":2,"z":-160},
     {"id":"race-gift-2","kind":"race-gift","x":-150,"y":2.1,"z":-35.4},
-    {"id":"race-gift-3","kind":"race-gift","x":-53.1,"y":2.1,"z":20},
+    {"id":"race-gift-3","kind":"race-gift","x":-53.1,"y":3.15,"z":20},
     {"id":"race-gift-4","kind":"race-gift","x":30,"y":2.1,"z":89.2},
     {"id":"race-gift-5","kind":"race-gift","x":70,"y":2.1,"z":212},
     {"id":"gold-gift-1","kind":"gold-gift","x":-143.55,"y":1.95,"z":-10},

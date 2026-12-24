@@ -26661,7 +26661,7 @@
     {"id":"volcano-basalt-columns-42","kind":"volcano-basalt-columns","x":-184.98832157800467,"y":16.5,"z":309.32673573808347,"yaw":-0.3054084478035217,"variant":{"variation":0.9228231874294579}},
     {"id":"volcano-basalt-columns-43","kind":"volcano-basalt-columns","x":-199.6745221036387,"y":11.100000000000001,"z":306.3239831165524,"yaw":0.3757437508377357,"variant":{"variation":0.31860999180935323}},
     {"id":"volcano-plume-rise-climb-1","kind":"volcano-plume-rise-climb","x":-3.2,"y":78.8,"z":215.9,"yaw":-0.007142735669413377,"variant":{"period":6.43,"side":1,"slot":1}},
-    {"id":"race-gift-1","kind":"race-gift","x":-2,"y":62,"z":130},
+    {"id":"race-gift-1","kind":"race-gift","x":-2,"y":64.64,"z":130},
     {"id":"race-gift-2","kind":"race-gift","x":-6,"y":95,"z":339},
     {"id":"race-gift-3","kind":"race-gift","x":-199,"y":95,"z":291},
     {"id":"race-gift-4","kind":"race-gift","x":-167,"y":95,"z":70},

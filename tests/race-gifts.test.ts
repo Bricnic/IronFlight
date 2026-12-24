@@ -1,6 +1,7 @@
 import { beforeAll, it, expect } from "vitest";
 import { initPhysics, Simulation } from "../src/simulation";
-import { officialTracks } from "../src/official-levels";
+import { officialFileTracks, officialTracks } from "../src/official-levels";
+import { slab } from "../src/road-surface";
 import { TrackRun } from "../src/track-run";
 import { registerCustomTrack } from "../src/custom-level";
 import positions from "../src/race-gifts.json";
@@ -9,17 +10,20 @@ it("reserves rings for arena pickups and physical finish gates", () => {
   for (const track of officialTracks) {
     for (const p of track.collectibles) {
       const kind = p.kind ?? "ring";
-      expect(kind === "gift" || (kind === "ring" && track.mode === "arena"), track.id).toBe(true);
+      expect(
+        kind === "gift" || (kind === "ring" && track.mode === "arena"),
+        track.id,
+      ).toBe(true);
     }
     if (track.mode !== "arena")
-      expect(track.rings?.some(r => !r.goal) ?? false, track.id).toBe(false);
+      expect(track.rings?.some((r) => !r.goal) ?? false, track.id).toBe(false);
   }
 });
 it("places distinct gifts on race routes, including both Stormfall Canyon branches", () => {
   for (const track of officialTracks) {
     const r = new TrackRun(track),
       b = r.gifts.boxes;
-    const expected=track.id==="custom:stormfall-canyon"?11:5;
+    const expected = track.id === "custom:stormfall-canyon" ? 11 : 5;
     expect(b.length, track.id).toBe(track.mode === "race" ? expected : 0);
     if (track.mode !== "race") continue;
     expect(positions).toHaveProperty(track.id);
@@ -31,6 +35,40 @@ it("places distinct gifts on race routes, including both Stormfall Canyon branch
     for (const box of b) r.step(0.1, box, box, 1);
     expect(r.gifts.count, track.id).toBe(expected);
   }
+});
+it("keeps the bottom ribbon of every official gift clear of the road, including on banked turns", () => {
+  const buried: string[] = [];
+  for (const track of officialFileTracks) {
+    const level = track.custom!;
+    const floors = level.solids
+      .filter(
+        (s) =>
+          ["road", "ground", "tile", "ramp"].includes(s.kind) &&
+          s.enableHitbox !== false,
+      )
+      .map(slab);
+    for (const g of new TrackRun(track).gifts.all) {
+      const size = g.size ?? 1;
+      // Sweep out to the spinning lid corners. Exclude elevated overpasses.
+      let highest = -Infinity;
+      for (let i = -1; i < 32; i++) {
+        const radius = i < 0 ? 0 : 2 * size,
+          a = (i * Math.PI) / 16;
+        for (const floor of floors) {
+          const top = floor(
+            g.x + radius * Math.cos(a),
+            g.z + radius * Math.sin(a),
+          );
+          if (top < g.y + 1.3 * size) highest = Math.max(highest, top);
+        }
+      }
+      if (highest >= g.y - 1.17 * size)
+        buried.push(
+          `${track.name} (${g.x}, ${g.z}) bottom ${g.y - 1.17 * size} floor ${highest}`,
+        );
+    }
+  }
+  expect(buried).toEqual([]);
 });
 it("repairs once at five, restoring exactly one lost part and its collider", () => {
   const track = officialTracks.find(

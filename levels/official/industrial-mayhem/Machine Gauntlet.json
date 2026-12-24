@@ -316,7 +316,7 @@
     {"id":"plant-screw-rise-1","kind":"plant-screw-rise","x":-0.6,"y":10.9,"z":238.1,"yaw":-0.17921574477690233,"variant":{"period":5.74,"side":-1,"slot":2}},
     {"id":"race-gift-1","kind":"race-gift","x":25,"y":10.9,"z":-69.4},
     {"id":"race-gift-2","kind":"race-gift","x":6.4,"y":10.9,"z":-20.2},
-    {"id":"race-gift-3","kind":"race-gift","x":-0.2,"y":9.9,"z":89.8},
+    {"id":"race-gift-3","kind":"race-gift","x":-0.2,"y":10.45,"z":89.8},
     {"id":"race-gift-4","kind":"race-gift","x":-11.9,"y":10.9,"z":181.5},
     {"id":"race-gift-5","kind":"race-gift","x":-2.9,"y":10.9,"z":247.8},
     {"id":"gold-gift-1","kind":"gold-gift","x":20.89,"y":10.9,"z":-87.39},
