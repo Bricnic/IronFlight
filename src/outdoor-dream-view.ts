@@ -90,9 +90,15 @@ function buildTrailArch(root: T.Group): T.Group[] {
 
 /** Waterfall: banded cliff, translucent falls, pulsing foam. */
 function buildFalls(root: T.Group, spillLength?: number): T.Group[] {
+  // A spillway already has a cliff behind it. Clad just the exposed
+  // half metre beyond the lip so the two sets of side faces never overlap.
+  const depth = spillLength ? 0.5 : 4;
   for (let i = 0; i < 3; i++)
-    mesh(root, new T.BoxGeometry(10, 4.5, 4), mat(ROCK_BANDS[(i + 1) % 4], 0.85), 0, 2.25 + i * 4.4, -1);
-  mesh(root, new T.BoxGeometry(10.5, 1, 4.5), mat(0x6a8a4d, 0.8), 0, 13.8, -1);
+    mesh(root, new T.BoxGeometry(10, 4.4, depth), mat(ROCK_BANDS[(i + 1) % 4], 0.85),
+      0, 2.2 + i * 4.4, 1 - depth / 2);
+  const cap = spillLength ? 0.75 : 4.5;
+  mesh(root, new T.BoxGeometry(spillLength ? 10 : 10.5, 1.1, cap),
+    mat(0x6a8a4d, 0.8), 0, 13.75, 1.25 - cap / 2);
   const falls = mesh(
     root,
     new T.BoxGeometry(7, 12, 0.6),
