@@ -179,6 +179,8 @@ it("Skyline Circuit: rounds the ring west and collects the star at the far rail"
   const sim = new Simulation();
   sim.startTrack("skyline-circuit");
   try {
+    // Reach the outer rail during the gap in the crossing pistons.
+    sim.run(1.35, { brake: 1 });
     // Round the ring counterclockwise past the west road, line up
     // through the north gate waypoint, then run straight at the far
     // outer rail: 11u+ clear of the book crusher, 14u+ clear of the
