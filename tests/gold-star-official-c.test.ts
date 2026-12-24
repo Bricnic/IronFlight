@@ -321,7 +321,7 @@ it("Tabletop Brawl: crosses the table to the southwest lamp and collects the sta
   const star = expectStarGeometry(file, { x: -140, y: 1.9, z: 140 }, "lamp-sw");
   const sim = race(file);
   try {
-    const diag = driveRoute(sim, [[-132, -40, 9, 6], [-140, 140, 9, 0]], 90, star);
+    const diag = driveRoute(sim, [[-132, -40, 9, 6], [-145, 100, 12, 7], [-140, 140, 12, 0]], 90, star);
     expectCollected(diag, file);
     expect(sim.trackRun!.elapsed, `${file} star collected at ${sim.trackRun!.elapsed.toFixed(1)}s`).toBeGreaterThanOrEqual(10);
     expect(sim.trackRun!.snapshot().stars).toEqual([STAR_ID]);
