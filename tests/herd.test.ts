@@ -1,5 +1,29 @@
 import { expect, it } from "vitest";
 import { buildRigs, Rig } from "../src/journeys/rig";
+import { officialFileTracks } from "../src/official-levels";
+import { slab } from "../src/road-surface";
+
+it("roots upright tree ferns and cycads on the actual surface, including slopes", () => {
+  for (const track of officialFileTracks) {
+    const level = track.custom!;
+    if (level.backgroundTemplate !== "thunderfoot-valley") continue;
+    const ground = level.solids.filter((s) => s.kind !== "trigger").map(slab);
+    for (const p of level.prefabs) {
+      if (p.kind !== "tree-fern" && p.kind !== "cycad") continue;
+      const r = new Rig(p);
+      r.pose(0);
+      const trunk = r.pieces[0];
+      const base = trunk.world.y - (trunk.h * r.scale) / 2;
+      const floor = Math.max(
+        ...ground.map((f) => f(trunk.world.x, trunk.world.z)),
+      );
+      const label = track.name + " / " + p.id;
+      expect(base, label).toBeCloseTo(floor, 4);
+      expect(trunk.rotation.x, label).toBeCloseTo(0);
+      expect(trunk.rotation.z, label).toBeCloseTo(0);
+    }
+  }
+});
 
 it("the four planted feet stay put and only crush during the downstroke", () => {
   const r = new Rig({
