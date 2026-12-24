@@ -157,6 +157,8 @@ it("Foundry Run: runs the road north and cuts west to the fourth block star", { 
   const sim = new Simulation();
   sim.startTrack("foundry-run");
   try {
+    // Let the first two presses cycle before approaching the piston bank.
+    sim.run(2.25, { brake: 1 });
     // Up the launch straight past the ramp, along the second leg,
     // then west across the third leg to the star: 10u+ clear of the
     // burner, 20u+ clear of the teeth and hammer, south of the flame.
