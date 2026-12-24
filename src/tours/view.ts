@@ -2,7 +2,7 @@ import * as T from "three";
 import { TombArrows } from "./arrows";
 import type { Kit } from "./kit";
 import { layout } from "./layout";
-import { BAY_DEPTH } from "./tour";
+import { BAY_DEPTH, GORGE_WATER_Y } from "./tour";
 import { trailer } from "./trailer";
 import type { TrackRun } from "../track-run";
 
@@ -97,15 +97,15 @@ export class TourView extends T.Group {
             tour.theme.landscape === "ocean"
               ? 0.009
               : tour.theme.landscape === "gorge"
-                ? -18
+                ? GORGE_WATER_Y
                 : -2.3;
-          if (tour.theme.landscape === "ocean") {
+          if (tour.theme.landscape === "ocean" || run.track.id === "sky-slide") {
             this.water.material.transparent = true;
             this.water.material.uniforms.opacity.value = 0.78;
             this.seabed = new T.MeshBasicMaterial({ color: 0x04374b });
             const bottom = new T.Mesh(this.water.geometry, this.seabed);
             // The parent's local Z points up after the surface rotation.
-            bottom.position.z = -BAY_DEPTH - this.water.position.y;
+            bottom.position.z = -BAY_DEPTH - (tour.theme.landscape === "ocean" ? this.water.position.y : 0);
             this.water.add(bottom);
           }
           this.add(this.water);

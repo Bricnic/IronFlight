@@ -1,3 +1,4 @@
+import { BAY_DEPTH, GORGE_WATER_Y } from "./tours/tour";
 import { alternateLane, roomWalls } from "./tours/routes";
 import { tombSolid } from "./tours/prefabs";
 import { comicHazards } from "./comic-hazards.ts";
@@ -936,8 +937,8 @@ export function courseSolids(track: Track): CourseSolid[] {
     );
   }
   if (track.id === "sky-slide") {
-    // Finish pad only: no ground anywhere under the slide, so edge falls
-    // reach the wreck plane.
+    // TourView renders the river and bed. Match those planes exactly while
+    // keeping the channel and trampoline pad driveable.
     solids[0] = {
       id: "ground",
       kind: "ground",
@@ -949,6 +950,22 @@ export function courseSolids(track: Track): CourseSolid[] {
       d: 160,
       color: 0x4a7d5b,
     };
+    solids.push({
+      id: "slide-ocean",
+      kind: "ground",
+      liquid: true, invisible: true,
+      x: 0, y: GORGE_WATER_Y - BAY_DEPTH / 2, z: 1150,
+      w: 2400, h: BAY_DEPTH, d: 4400,
+      color: 0x036482,
+    });
+    solids.push({
+      id: "slide-seabed",
+      kind: "ground",
+      invisible: true,
+      x: 0, y: GORGE_WATER_Y - BAY_DEPTH - 0.5, z: 1150,
+      w: 2400, h: 1, d: 4400,
+      color: 0x04374b,
+    });
     // Water channel: one pitched ramp per path segment, overlapping at joints.
     for (let i = 1; i < track.path.length; i++) {
       const a = track.path[i - 1],

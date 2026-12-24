@@ -24,6 +24,7 @@ type Definition = {
 };
 export const themes: Record<string, Theme> = catalog.themes;
 export const BAY_DEPTH = 8;
+export const GORGE_WATER_Y = -18;
 const courses: Record<string, Definition> = catalog.courses;
 export type Frame = Position & { yaw: number };
 export function offset(a: Frame, side: number, up = 0, along = 0): Frame {
