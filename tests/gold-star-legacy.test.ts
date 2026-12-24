@@ -142,6 +142,8 @@ it("Triple Loop: cuts west across the runup to the floodlight pole and collects 
   const sim = new Simulation();
   sim.startTrack("triple-loop");
   try {
+    // Cross the west row of teeth while it is retracted.
+    sim.run(1.8, { brake: 1 });
     const diag = driveRoute(sim, [[-45, -80, 8, 0]], 40, star);
     expectCollected(diag, "triple-loop");
     expect(sim.trackRun!.elapsed, `triple-loop star collected at ${sim.trackRun!.elapsed.toFixed(1)}s`).toBeGreaterThanOrEqual(10);
