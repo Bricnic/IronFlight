@@ -5,6 +5,7 @@ import type { Simulation } from "../simulation";
 export class TourSound {
   private ctx?: AudioContext;
   private run?: TrackRun;
+  private lastCue=0;
   private beat = -1;
   private lastKey = -1;
   private lastNoteAt = -Infinity;
@@ -42,6 +43,10 @@ export class TourSound {
   }
   update(sim: Simulation) {
     const run = sim.trackRun;
+    if(sim.journey.cue!==this.lastCue){
+      this.lastCue=sim.journey.cue;
+      if(this.lastCue){ this.play(392,.11); this.play(880,.16,.025,.06); }
+    }
     if (run !== this.run) {
       this.run = run;
       this.keys.clear();

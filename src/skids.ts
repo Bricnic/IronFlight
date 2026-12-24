@@ -1,5 +1,5 @@
 import * as T from "three";
-type Stroke = { wheel: number; points: T.Vector3[]; heat?: number[] };
+type Stroke = { wheel: number; points: T.Vector3[]; ink?: boolean; heat?: number[] };
 /** Ribbons retain rubber for the run. Alpha feathers across the tread and over each stroke's first/last meter. */
 export class SkidView extends T.Group {
   private source?: Stroke[];
@@ -26,7 +26,7 @@ export class SkidView extends T.Group {
         const material = new T.ShaderMaterial({
           uniforms: { length: { value: 0 }, clock: { value: time } },
           vertexShader: `attribute float born; varying float lit; attribute float distanceAlong; varying vec2 tread; void main(){ lit=born; tread=vec2(uv.x,distanceAlong); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-          fragmentShader: `varying float lit;uniform float clock;uniform float length; varying vec2 tread; void main(){ float edge=1.0-smoothstep(0.23,0.5,abs(tread.x-0.5)); float ends=smoothstep(0.0,1.1,tread.y)*smoothstep(0.0,1.1,length-tread.y); float grain=0.88+0.12*sin(tread.x*97.0+sin(tread.y*29.0)); float heat=1.0-smoothstep(0.0,4.0,clock-lit);gl_FragColor=vec4(mix(vec3(0.018,0.016,0.014),vec3(1.,.025,.005),heat),edge*ends*grain*(0.68+.32*heat)); }`,
+          fragmentShader: `varying float lit;uniform float clock;uniform float length; varying vec2 tread; void main(){ float edge=1.0-smoothstep(0.23,0.5,abs(tread.x-0.5)); float ends=smoothstep(0.0,1.1,tread.y)*smoothstep(0.0,1.1,length-tread.y); float grain=0.88+0.12*sin(tread.x*97.0+sin(tread.y*29.0)); float heat=1.0-smoothstep(0.0,4.0,clock-lit);gl_FragColor=vec4(mix(vec3(0.018,0.016,0.014),${stroke.ink?"vec3(.02,.22,.76)":"vec3(1.,.025,.005)"},heat),edge*ends*grain*(0.68+.32*heat)); }`,
           transparent: true,
           depthWrite: false,
           side: T.DoubleSide,

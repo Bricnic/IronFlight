@@ -21,6 +21,7 @@ export const scriptFiles = [
   "mine-train.ts",
   "nightmare.ts",
   "shaft.ts",
+  "journey.ts",
 ] as const;
 export function customHurtbox(p: CustomPrefab) {
   return [p.hurtX, p.hurtY, p.hurtZ, p.hurtW, p.hurtH, p.hurtD].some(

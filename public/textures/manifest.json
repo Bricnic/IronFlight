@@ -900,6 +900,156 @@
           "bytes": 97464
         }
       }
+    },
+    {
+      "id": "paper_stock",
+      "source": "Gemini original - paperbound-seas",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/paper_stock_diffuse.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "c3a88939db4e14776193efb427f46db3474784c5bf757c81dbc9025362bf34cb",
+          "bytes": 258156
+        },
+        "normal": {
+          "file": "/textures/paper_stock_normal.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "a8a0ef09b4588653c8d73bb07897a0c576ac14767cdadc9559d050da30ac10a0",
+          "bytes": 253370
+        },
+        "roughness": {
+          "file": "/textures/paper_stock_roughness.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "3acbf7e38b82ef9f842a314361cc60ea12f66c489ecc8d81258d40a3190bbe20",
+          "bytes": 139525
+        }
+      }
+    },
+    {
+      "id": "paper_gilt",
+      "source": "Gemini original - paperbound-seas",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/paper_gilt_diffuse.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "4a61a0d1be755a34664c7e06256998191b25dca9fe7b87da042a57ba9254a5c6",
+          "bytes": 513181
+        },
+        "normal": {
+          "file": "/textures/paper_gilt_normal.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "c24dc5ab153c498b9279a31c27ef5579aeec696fb85a7349b965d37d006eecfb",
+          "bytes": 547483
+        },
+        "roughness": {
+          "file": "/textures/paper_gilt_roughness.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "dc7f7f86d4e8eef08712992a1383ffefad6023c0e1a206937f8128587f2b6a7f",
+          "bytes": 337969
+        }
+      }
+    },
+    {
+      "id": "paper_cloth",
+      "source": "Gemini original - paperbound-seas",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/paper_cloth_diffuse.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "20ec2771d6a247eed6028bdd42bd53a72f978b53684f297330af4eae62b6e88e",
+          "bytes": 531437
+        },
+        "normal": {
+          "file": "/textures/paper_cloth_normal.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "46b9482720701cecea5d3243600c7195e55b110e877f7f7cc65c3863f9cd95e6",
+          "bytes": 553223
+        },
+        "roughness": {
+          "file": "/textures/paper_cloth_roughness.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "0d3dd01ec967bf40c6029611ce5e25368d7f1a2ae78726000d7664e18987268e",
+          "bytes": 338816
+        }
+      }
+    },
+    {
+      "id": "paper_chart",
+      "source": "Gemini original - paperbound-seas",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/paper_chart_diffuse.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "3a66c76ac510c248f46f3fb842d1415dd4a04d802f0cf9c93b8d53bcd8daca24",
+          "bytes": 429413
+        },
+        "normal": {
+          "file": "/textures/paper_chart_normal.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "162ef40c039a4503b4b6e7c61887e2910979ae966f27725782edeef732061b41",
+          "bytes": 449384
+        },
+        "roughness": {
+          "file": "/textures/paper_chart_roughness.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "d1b1d2fcc19b7b81e31e98e6e939be5a4f0c48c0947685fa9ada741cb3aabfce",
+          "bytes": 265914
+        }
+      }
+    },
+    {
+      "id": "paper_ink",
+      "source": "Gemini original - paperbound-seas",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/paper_ink_diffuse.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "b8cf9f630098eee81f870dbfdf02db85ea7e33b5f7dc216543d278357c688b2a",
+          "bytes": 373017
+        },
+        "normal": {
+          "file": "/textures/paper_ink_normal.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "1a47df5fdaf6cdcdb24b2acd5b477d1169addfeac1792ed44cc7874c2b6a1fbd",
+          "bytes": 365607
+        },
+        "roughness": {
+          "file": "/textures/paper_ink_roughness.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "cb6b8f65b3a9010cfc258b21cc3fcec26f19bdae5377fb032d775b968850fceb",
+          "bytes": 215734
+        }
+      }
+    },
+    {
+      "id": "paper_brass",
+      "source": "Gemini original - paperbound-seas",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/paper_brass_diffuse.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "fb2adc8b5ca48585e2678adc1c10f0aa14b973d41be3dc233d0ca43115261538",
+          "bytes": 523259
+        },
+        "normal": {
+          "file": "/textures/paper_brass_normal.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "7da36f94ccbd6135b633db648c6ba7835029960be990a7d64bfa81d0c3790690",
+          "bytes": 553061
+        },
+        "roughness": {
+          "file": "/textures/paper_brass_roughness.jpg",
+          "url": "Gemini original - paperbound-seas",
+          "sha256": "720f6a0f7c9c9699f12c0654f5ce03da7bbe809bccac5769331ca36e039653a7",
+          "bytes": 335414
+        }
+      }
     }
   ]
 }

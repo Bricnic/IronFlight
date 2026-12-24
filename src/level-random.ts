@@ -17,7 +17,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "egypt" | "mines" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "egypt" | "mines" | "paper" | "random";
   width: number;
   length: number;
   name: string;
@@ -56,8 +56,9 @@ export function diversityUnrelatedProb(diversity: number): number {
  * run off the road network. Trains stay out too: the 34-long consist spawns
  * 70 off its crossing, which a blind placement can park across the road.
  */
+import { isJourney } from "./journeys/types";
 export const DIVERSITY_POOL = [...PREFAB_KINDS].filter(
-  (k) => k !== "checkpoint" && k !== "train" && !sceneModel(k) && !(pickupKinds as readonly string[]).includes(k),
+  (k) => !isJourney(k) && k !== "checkpoint" && k !== "train" && !sceneModel(k) && !(pickupKinds as readonly string[]).includes(k),
 );
 
 function mulberry32(seed: number) {
@@ -520,6 +521,34 @@ const THEMES: Record<string, ThemeDef> = {
     ],
     decorProp: ["data-chip", "pixel-cube", "sign", "barrel"],
   },
+  paper: {
+    "background": "paperbound-seas",
+    "texture": "paper_stock",
+    "color": 16777215,
+    "lethal": [
+      {
+        "kind": "book-press",
+        "clearance": 12
+      },
+      {
+        "kind": "compass-cutter",
+        "clearance": 22
+      }
+    ],
+    "blocking": [
+      "book-press"
+    ],
+    "decorSolid": [
+      {
+        "kind": "brass-spool",
+        "clearance": 11
+      }
+    ],
+    "decorProp": [
+      "paper-house",
+      "blotter"
+    ]
+  },
   mines: {
     background: "magical-mines",
     texture: "mine_dirt",
@@ -552,7 +581,7 @@ const THEMES: Record<string, ThemeDef> = {
   },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),
@@ -755,7 +784,8 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
       z: p.z,
       ...(themeKey === "toys" ? { y: TOYS_TRAP_Y } : {}),
     };
-    if (PRESS.has(kind) || kind === "dragon")
+    if (isJourney(kind)) prefab.yaw=Math.atan2(b.x-a.x,b.z-a.z);
+    else if (PRESS.has(kind) || kind === "dragon")
       prefab.yaw = Math.atan2(-(b.z - a.z), b.x - a.x);
     else if (kind === "boulder")
       // Rolls across the road: same numbers as the gantry formula, but here
@@ -791,6 +821,7 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
       placed.push(p);
       const prefab: CustomPrefab = { id: `lethal-${i}`, kind: flankKind, x: p.x, z: p.z };
       if (
+        isJourney(flankKind) ||
         flankKind === "lime-chomper" ||
         flankKind === "dragon" ||
         flankKind === "cannon" ||
@@ -805,7 +836,7 @@ export function generateRandomLevel(params: RandomLevelParams, seed: number): Cu
         const ax = p.x - bx, az = p.z - bz;
         const len = Math.hypot(ax, az) || 1;
         prefab.yaw =
-          flankKind === "dragon"
+          isJourney(flankKind) ? Math.atan2(-az,ax) : flankKind === "dragon"
             ? Math.atan2(az / len, -(ax / len))
             : Math.atan2(ax / len, az / len);
       } else if (

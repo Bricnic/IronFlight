@@ -1,3 +1,4 @@
+import { isJourney } from "./journeys/types";
 import {
   blankLevel,
   groundHeightAt,
@@ -687,6 +688,11 @@ export class EditorStore {
         }
       }
     }
+    if ("name" in patch && (current.kind === "prefab" || current.kind==="solid")) {
+      const target = current.item.name || current.item.id;
+      for (const p of this.level.prefabs) if (p.motion?.target === target)
+        p.motion.target = (typeof patch.name === "string" && patch.name) || current.item.id;
+    }
     if ("name" in patch && current.kind === "prefab" && current.item.kind === "magic-portal-exit") {
       const exit = current.item;
       for (const entry of this.level.prefabs)
@@ -798,7 +804,7 @@ export class EditorStore {
     const def=validateSavedPrefab(structuredClone(raw));
     const group=this.uniqueGroup(def.name);
     const taken=new Set([...this.level.solids,...this.level.prefabs].map(i=>i.id));
-    const exits=new Set(this.level.prefabs.filter(p=>p.kind==="magic-portal-exit").map(p=>p.name||p.id));
+    const exits=new Set([...this.level.prefabs,...this.level.solids].map(p=>p.name||p.id));
     const renamed=new Map<string,string>();
     const selections:Selection[]=[];
     for(const member of [...def.solids,...def.prefabs]){
@@ -808,7 +814,7 @@ export class EditorStore {
       member.x+=at.x;member.y=(member.y??0)+at.y;member.z+=at.z;
       if(def.solids.length+def.prefabs.length>1)member.group=group; else delete member.group;
       delete member.locked;
-      if(member.kind==="magic-portal-exit"){
+      if(member.kind==="magic-portal-exit"||isJourney(member.kind)||member.kind==="trigger"){
         let name=key,i=2;
         while(exits.has(name))name=key.slice(0,70)+" "+i++;
         if(name!==member.id)member.name=name;
@@ -817,6 +823,7 @@ export class EditorStore {
       }
       selections.push({kind:"w" in member?"solid":"prefab",id:member.id});
     }
+    for(const p of def.prefabs)if(p.motion?.target && renamed.has(p.motion.target))p.motion.target=renamed.get(p.motion.target);
     for(const p of def.prefabs)if(p.destination&&renamed.has(p.destination))p.destination=renamed.get(p.destination);
     this.pushHistory();
     this.level.solids.push(...def.solids);
@@ -860,6 +867,9 @@ export class EditorStore {
     this.pushHistory();
     const groups = new Map<string, string>();
     const selections: Selection[] = [];
+    const links=new Map<string,string>();
+    const copied:CustomPrefab[]=[];
+    const names=new Set([...this.level.solids,...this.level.prefabs].map(p=>p.name||p.id));
     for (const entry of source) {
       const copy = structuredClone(entry.item);
       copy.x += dx; copy.z += dz;
@@ -871,7 +881,17 @@ export class EditorStore {
       if (entry.kind === "solid" || entry.kind === "prefab") {
         const list = entry.kind === "solid" ? this.level.solids : this.level.prefabs;
         const object = copy as CustomSolid | CustomPrefab;
+        const key=object.name||object.id;
         object.id = this.nextId(object.kind, new Set(list.map(s => s.id)));
+        if(isJourney(object.kind)||object.kind==="trigger"){
+          if(object.name){
+            let i=2;
+            while(names.has(object.name))object.name=key.slice(0,70)+" "+i++;
+          }
+          names.add(object.name||object.id);
+          links.set(key,object.name||object.id);
+          if(entry.kind==="prefab")copied.push(object as CustomPrefab);
+        }
         if (entry.kind === "solid") this.level.solids.push(object as CustomSolid);
         else this.level.prefabs.push(object as CustomPrefab);
         selection = { kind: entry.kind, id: object.id };
@@ -882,6 +902,8 @@ export class EditorStore {
       } else continue;
       selections.push(selection);
     }
+    for(const p of copied)if(p.motion?.target&&links.has(p.motion.target))
+      p.motion.target=links.get(p.motion.target);
     this.selectionKindFilter = undefined;
     this.selections = selections;
     this.selection = selections[0] ?? null;

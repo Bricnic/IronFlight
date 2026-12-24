@@ -25,7 +25,8 @@ export type CollectionId =
   | "kitchen-catastrophe"
   | "digital-dimension"
   | "egyptian-empire"
-  | "magical-mines";
+  | "magical-mines"
+  | "paperbound-seas";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -440,6 +441,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:magical-mines-nightmare",
     ],
     dream: "custom:magical-mines-nightmare",
+  },
+  {
+    "id": "paperbound-seas",
+    "name": "Paperbound Seas",
+    "theme": "Pull red tabs, unfold bridges and jump the spine of a nautical atlas.",
+    "art": "/collections/paperbound-seas.jpg",
+    "trackIds": [
+      "custom:first-edition",
+      "custom:sounding-line",
+      "custom:the-red-thread",
+      "custom:whale-in-the-margin",
+      "custom:cut-along-the-coast",
+      "custom:binding-straits",
+      "custom:lantern-room",
+      "custom:paperbound-seas-dream"
+    ],
+    "dream": "custom:paperbound-seas-dream"
   },
 ];
 

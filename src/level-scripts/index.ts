@@ -10,8 +10,12 @@ export class LevelScripts extends Triggers {
   train?: MineTrain;
   nightmare?: Nightmare;
   shaft?: Shaft;
+  private event?: CustomSolid;
   private fire = (s: CustomSolid) => {
     switch (s.script) {
+      case "journey.ts":
+        this.event = s;
+        break;
       case "mine-train.ts":
         this.train = new MineTrain(this);
         break;
@@ -38,6 +42,11 @@ export class LevelScripts extends Triggers {
       (trigger, car) =>
         trigger.script !== "shaft.ts" || Shaft.canStart(trigger, car.y),
     );
+    if (this.event) {
+      s.journey.startScene(this.event);
+      this.event = undefined;
+    }
+    if (s.journey.advanceScene()) return null;
     if (this.train?.advance(s)) return null;
     if (this.shaft) return {};
     const next = this.nightmare?.drive(s, input);

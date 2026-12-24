@@ -237,7 +237,7 @@ export class CourseView extends T.Group {
           .translate(0, -s.h / 2, 0)
       : new T.BoxGeometry(s.w, s.h, s.d);
     if (solidNeedsUVScaling(s, stone, cliff)) {
-      scaleSolidUVs(geometry, s, s.kind === "ground" || !!s.footprint, s.kind === "lava" ? (isBulkLava(s) ? 33 : 9) : s.kind === "slime" ? 33 : s.texture?.startsWith("mine_") ? 13 : 3);
+      scaleSolidUVs(geometry, s, s.kind === "ground" || !!s.footprint, s.kind === "lava" ? (isBulkLava(s) ? 33 : 9) : s.kind === "slime" ? 33 : s.texture?.startsWith("mine_") ? 13 : /^(paper|herd|rail)_/.test(s.texture??"") ? 15 : 3);
     }
     if (
       stone ||

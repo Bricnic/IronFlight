@@ -1,4 +1,5 @@
 import { sceneKinds, sceneModel, pickupKinds, validVariant, type Variant } from "./tours/prefabs";
+import { journeyKinds, isJourney, validMotion, type Motion } from "./journeys/types";
 export const mineKinds = [
   "tnt-pile",
   "nitro-barrel",
@@ -52,6 +53,12 @@ export const TEXTURE_IDS = [
   "castle_stone_01",
   "neon_asphalt_01",
   "mine_dirt",
+  "paper_stock",
+  "paper_gilt",
+  "paper_cloth",
+  "paper_chart",
+  "paper_ink",
+  "paper_brass",
   "mine_rock",
   "mine_gold",
   "mine_gems",
@@ -727,6 +734,7 @@ export const PREFAB_KINDS = [
   ...sceneKinds,
   ...pickupKinds,
   ...mineKinds,
+  ...journeyKinds,
   ...PROP_PREFAB_KINDS,
   ...COMIC_PREFAB_KINDS,
   ...COURSE_PREFAB_KINDS,
@@ -756,6 +764,7 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
 export type PrefabSection = "colliders" | "destructibles" | "dangerous" | "lethal";
 
 const LETHAL_PREFAB_KINDS = new Set<string>([
+  "book-press", "compass-cutter",
   "hammer", "axe", "robot",
   "farm-tractor", "centipede-patrol", ...DINOSAUR_PREFAB_KINDS,
   "screw-field", "drill-tank", "window-gate", "crusher-claw",
@@ -790,6 +799,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([
+  "type-block",
   "slime-volcano",
   "tnt-pile","millipede-wall","mole-hole","mine-rubble",
   "cave-caterpillar",
@@ -816,6 +826,7 @@ const DANGEROUS_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DESTRUCTIBLE_PREFAB_KINDS = new Set<string>([
+  "paper-house", "blotter",
   "glow-mushroom", "cloud-puff", "firefly", "cave-fairy",
   "warning-sign",
   ...PROP_PREFAB_KINDS,
@@ -885,6 +896,7 @@ export interface CustomSolid extends ContactSettings {
   pianoKey?: number;
 }
 export interface CustomPrefab extends ContactSettings {
+  motion?: Motion;
   variant?: Variant;
   collisionMode?: CollisionMode;
   /** Name of a magic-portal-exit. Omit or use "random" to sample all exits. */
@@ -1246,6 +1258,8 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     exits.add(key);
   }
   for (const [i, p] of prefabs.entries()) {
+    if (p?.motion !== undefined)
+      check(errors, isJourney(p.kind) && validMotion(p.motion), `Invalid motion on ${p.id}`);
     if (p?.destination !== undefined)
       check(errors, p.kind === "magic-portal" && (p.destination === "random" || exits.has(p.destination)),
         `Unknown portal destination on ${p.id}`);

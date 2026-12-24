@@ -2191,6 +2191,30 @@ const brimstone = vehicle(
   },
 );
 
+const bookworm = vehicle(
+  "bookworm", "The Bookworm",
+  "A gilt-edged paper speedster with a folding fan spoiler and a whale mascot.",
+  [0x166a9e,0xf9ecbb,0xdc493d,.85,9],
+  k=>{
+    coachwork(k,1.32,-.98);
+    const foil=finish(0xe0a638,.23,.78),stock=finish(0xffebbd,.64,.04);
+    for(const side of sides){
+      for(let i=0;i<4;i++){
+        k.panel("hood",[.42,.066,1.75],[side*(1.09-.05*i),.39+i*.084,1.72],i===3?foil:stock);
+        k.panel("bed",[.4,.066,1.55],[side*(1.09-.05*i),.4+i*.084,-1.7],i===3?foil:stock);
+      }
+      k.bar("hood",[.64*side,.68,1],[.64*side,.68,2.58],.045,foil);
+      k.bar("bed",[side*.8,.49,-1.65],[side*1.26,1.04,-2.32],.08,foil);
+      for(let i=0;i<6;i++)
+        k.panel("bed",[.26,.05,.77],[side*(.11+i*.21),1.06+i*.038,-2.22],i%2?stock:k.paint).rotation.z=side*(i%2?.52:-.18);
+      k.bar("hood",[0,.87,1.54],[side*.18,.98,1.5],.06,foil);
+    }
+    k.panel("hood",[.28,.37,.4],[0,.54,1.91],foil);
+    k.mesh("hood",new T.SphereGeometry(.19,32,20),[0,.84,1.91],foil).scale.set(1,.92,1.69);
+    k.bar("hood",[0,.83,1.82],[0,.88,1.54],.078,foil);
+  }
+);
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2216,6 +2240,7 @@ export const DREAM_VEHICLES = [
   dataRunner,
   sunChariot,
   brimstone,
+  bookworm,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

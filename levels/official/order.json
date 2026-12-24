@@ -778,5 +778,45 @@
     "file": "/official/magical-mines/Magical Mines Nightmare.json",
     "thumbnail": "/tracks/magical-mines-nightmare.png",
     "description": "Strafe past rolling boulders. Reach the Sunstone on the left to destroy your pursuer."
+  },
+  {
+    "file": "/official/paperbound-seas/First Edition.json",
+    "thumbnail": "/tracks/first-edition.png",
+    "description": "Climb the cover clasp, snake through the pop-up town and jump the spine onto the first chart."
+  },
+  {
+    "file": "/official/paperbound-seas/Sounding Line.json",
+    "thumbnail": "/tracks/sounding-line.png",
+    "description": "Trace a coastal S around two soundings. Choose an accordion crossing, then jump a missing pier."
+  },
+  {
+    "file": "/official/paperbound-seas/The Red Thread.json",
+    "thumbnail": "/tracks/the-red-thread.png",
+    "description": "Follow a loose thread around the spool, cross under your earlier route and jump between overlapping pages."
+  },
+  {
+    "file": "/official/paperbound-seas/Whale in the Margin.json",
+    "thumbnail": "/tracks/whale-in-the-margin.png",
+    "description": "Descend a scalloped cliff. The whale breaches beside two separate jumps, first to a reef island and then back to shore."
+  },
+  {
+    "file": "/official/paperbound-seas/Cut Along the Coast.json",
+    "thumbnail": "/tracks/cut-along-the-coast.png",
+    "description": "Thread three compass arcs in a widening spiral, then jump through a punched hole to the lower chart."
+  },
+  {
+    "file": "/official/paperbound-seas/Binding Straits.json",
+    "thumbnail": "/tracks/binding-straits.png",
+    "description": "Braid between the two banks of the spine. Jump a snapped stitch, dive beneath a drawbridge and climb its reverse ramp."
+  },
+  {
+    "file": "/official/paperbound-seas/Lantern Room.json",
+    "thumbnail": "/tracks/lantern-room.png",
+    "description": "Loop up the lighthouse exterior, jump into the lens housing and jump out again onto a descending paper causeway."
+  },
+  {
+    "file": "/official/paperbound-seas/Paperbound Seas Dream.json",
+    "thumbnail": "/tracks/paperbound-seas-dream.png",
+    "description": "The Last Page. Follow the loose bookmark across the closing atlas. Jump from the final unfurling sheet onto the desk."
   }
 ]

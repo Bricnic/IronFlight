@@ -37,6 +37,8 @@ import { SceneryPhysics } from "./tours/physics";
 import RAPIER from "@dimforge/rapier3d-compat";
 import { Quaternion, Vector3 } from "three";
 import { solidQuaternion } from "./euler";
+import { Journey } from "./level-scripts/journey";
+import { isJourney } from "./journeys/types";
 import { DT } from "./clock";
 import { ROUTES, routeSolids } from "./routes";
 import { DEFAULT_WEATHER, isPermanentNight, type WeatherFlags } from "./weather";
@@ -203,6 +205,7 @@ export class Simulation {
   scripts!: LevelScripts;
   portals!: MagicPortals;
   mines!: MineHazards;
+  journey!: Journey;
   slide!: SlideSystems;
   props!: Destructibles;
   private events!: RAPIER.EventQueue;
@@ -304,7 +307,7 @@ export class Simulation {
   steeringAngle = 0;
   boostTicks = 0;
   hammerPhase = 0;
-  skidStrokes: { wheel: number; points: Vector3[]; heat?:number[] }[] = [];
+  skidStrokes: { wheel: number; points: Vector3[]; ink?:boolean; heat?:number[] }[] = [];
   private activeSkids = new Map<number, number>();
   get ridingLoop() { return !!this.loopRide }
   private loopRide?: {angle:number;x:number;speed:number;offset:number;height:number};
@@ -814,10 +817,11 @@ export class Simulation {
     this.axes = new AxeArray(prefabSim);
     this.scripts = new LevelScripts(this.courseTrack?.custom);
     this.portals = new MagicPortals(this.courseTrack?.custom);
+    this.journey = new Journey(this);
     this.mines = new MineHazards(this.world, this.courseTrack?.custom);
     this.slide = new SlideSystems(prefabSim);
     const resizedGroups = new Map<number, import("./custom-level").CustomPrefab[]>();
-    for (const p of this.courseTrack?.custom?.prefabs ?? []) if (p.resizeScale !== undefined && p.resizeScale !== 1) {
+    for (const p of this.courseTrack?.custom?.prefabs ?? []) if (!isJourney(p.kind) && p.resizeScale !== undefined && p.resizeScale !== 1) {
       if (!resizedGroups.has(p.resizeScale)) resizedGroups.set(p.resizeScale, []);
       resizedGroups.get(p.resizeScale)!.push(p);
     }
@@ -1435,11 +1439,12 @@ export class Simulation {
     }
     // Suspension only uses fixed surfaces. A rotating hammer must not become
     // driveable ground and inject suspension impulses into a passing tire.
+    this.journey.before(this);
     if (!this.sinking && !guided && this.parts.get("chassis-front")!.health > 0)
       this.vehicle.updateVehicle(
         DT,
         RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC |
-          (this.carouselCount ? 0 : RAPIER.QueryFilterFlags.EXCLUDE_KINEMATIC) |
+          (this.carouselCount || this.journey.hasPlatforms ? 0 : RAPIER.QueryFilterFlags.EXCLUDE_KINEMATIC) |
           RAPIER.QueryFilterFlags.EXCLUDE_SENSORS,
       );
     this.hammerPhase += hammerAngle(DT) * this.tuning.hammerSpeed;
@@ -1649,6 +1654,7 @@ export class Simulation {
       }
     }
     this.mines.step(this);
+    this.journey.after(this);
     const race = this.trackRun;
     const racing = race?.status === "running" && !race.awaitingRespawn;
     if ((!race || racing) && this.status === "driving") this.updateLiquids();
@@ -1898,7 +1904,7 @@ export class Simulation {
       if (index === undefined) {
         index = this.skidStrokes.length;
         this.activeSkids.set(i, index);
-        this.skidStrokes.push({ wheel: i, points: [], ...(this.vehicleId==="brimstone" && {heat:[]}) });
+        this.skidStrokes.push({ wheel: i, points: [], ...(this.vehicleId==="brimstone" && {heat:[]}), ...(this.vehicleId==="bookworm" && {heat:[],ink:true}) });
       }
       const points = this.skidStrokes[index].points;
       const p = new Vector3().copy(point).add(new Vector3(0, 0.025, 0));
@@ -2351,6 +2357,7 @@ export class Simulation {
     this.mailboxDeathPending = false;
     this.loopRide=undefined;
     this.scripts.respawn();
+    this.journey.restore();
     this.dungeon.resetLatchedHazards();
     this.lastRespawnAt = this.time;
     this.repairParts();

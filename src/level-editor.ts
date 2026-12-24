@@ -1,6 +1,7 @@
 import {sceneModel} from "./tours/prefabs";
 import type { SavedPrefab } from "./prefab-library";
 import {groundHeightAt,isMine} from "./custom-level";
+import {isJourney,type Motion} from "./journeys/types";
 import { hurtSize, scriptFiles } from "./contacts";
 import * as T from "three";
 import { partitionListKinds } from "./editor-list";
@@ -382,6 +383,7 @@ export function createLevelEditor(
     ["digital", "Digital Dimension"],
     ["egypt", "Egyptian Empire"],
     ["mines", "Magical Mines"],
+    ["paper", "Paperbound Seas"],
   ])
     randomTheme.append(el("option", { value }, label));
   randomTheme.value = RANDOM_DEFAULTS.theme;
@@ -1045,6 +1047,34 @@ export function createLevelEditor(
     objectName.placeholder = "Automatic name";
     objectName.addEventListener("change", () => store.renameSelected(objectName.value));
     objectNameRow.append(objectName); props.append(objectNameRow);
+    if (current.kind === "prefab" && isJourney(current.item.kind)) {
+      const p=current.item,motion=p.motion??{};
+      const change=(patch:Motion)=>store.updateSelected({motion:{...motion,...patch}});
+      const control=(name:string,field:HTMLElement)=>{
+        const row=el("label",{class:"prop-row"},name+" ");row.append(field);props.append(row);
+      };
+      const target=el("select",{"data-prop":"target"});
+      target.append(el("option",{value:""},"Unlinked"));
+      for(const other of [...level.prefabs,...level.solids.filter(s=>s.kind==="trigger")]){
+        if(other===p)continue;
+        const name=other.name||other.id;
+        target.append(el("option",{value:name},name));
+      }
+      target.value=motion.target??"";
+      target.onchange=()=>change({target:target.value||undefined});
+      control("Target",target);
+      for(const [key,label] of [["phase","Preview / phase (s)"],["duration","Cycle (s)"],["angle","Open angle (°)"]] as const){
+        const field=el("input",{type:"number",step:".1","data-prop":key});
+        field.value=String(motion[key]??"");
+        field.onchange=()=>change({[key]:field.value===""?undefined:Number(field.value)});
+        control(label,field);
+      }
+      for(const [key,label] of [["mirror","Mirror hinge"],["latched","Start latched"]] as const){
+        const field=el("input",{type:"checkbox","data-prop":key});
+        field.checked=!!motion[key];field.onchange=()=>change({[key]:field.checked});
+        control(label,field);
+      }
+    }
     if (current.kind === "prefab" && item.kind === "magic-portal") {
       const row = el("label", { class: "prop-row" }, "Destination ");
       const dest = el("select", { "data-prop": "destination", "aria-label": "Portal destination" });
@@ -1594,7 +1624,7 @@ export function createLevelEditor(
     (async () => {
       try {
         const theme = randomTheme.value as RandomLevelParams["theme"];
-        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "random"].includes(theme))
+        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "random"].includes(theme))
           throw new Error("Unknown theme");
         const params = {
           checkpoints: readInt(randomCheckpoints, "Checkpoints", 1, 20),

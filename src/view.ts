@@ -19,6 +19,7 @@ import { LooseBlocksView } from "./loose-blocks-view";
 import { BurningCoalsView } from "./burning-coals-view";
 import { FragileIceView } from "./fragile-ice-view";
 import * as T from "three";
+import { JourneyView } from "./journeys/view";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { deformGeometry } from "./damage";
 import { ROUTES, routeSolids } from "./routes";
@@ -84,6 +85,7 @@ export class GameView {
   private giftTwinkles = new GiftTwinkles();
   private shoulderUntil=-1;
   private shoulderYaw=0;
+  private journeyView = new JourneyView();
   private tourView = new TourView();
   private mineView = new MineView();
   private dungeon = new DungeonView();
@@ -162,6 +164,7 @@ export class GameView {
       this.dungeon,
       this.embers,
       this.mineView,
+      this.journeyView,
       this.tourView,
       this.giftView,
       this.giftTwinkles,
@@ -1025,6 +1028,7 @@ export class GameView {
     this.loop.update(s.time);
     this.skids.update(s.skidStrokes,s.time);
     this.embers.update(s,root,q);
+    this.journeyView.update(s,root);
     this.fire.update(
       s,
       s.parts.get("chassis-front")?.body
@@ -1255,9 +1259,10 @@ export class GameView {
     if (!frozen) {
       if (!presenting) {
         if (transit) portalCamera(this.camera, transit, root);
+        else if(s.journey.scene)s.journey.camera(this.camera,root);
         else s.scripts.camera(this.camera, root);
       }
-      if(!presenting && !this.overview && !transit && !debris && !s.scripts.shaft && !s.scripts.train && !s.scripts.nightmare && !s.guidedPipe.snapshot() && !s.ridingLoop) {
+      if(!presenting && !this.overview && !transit && !debris && !s.journey.scene && !s.scripts.shaft && !s.scripts.train && !s.scripts.nightmare && !s.guidedPipe.snapshot() && !s.ridingLoop) {
         if (s.courseTrack?.id==="custom:pyramid-panic" && root.z < -52 && s.trackRun?.checkpoint===0) {
           const reveal=1-T.MathUtils.smoothstep(root.z,-142,-52);
           const destination=this.camera.quaternion.clone();
