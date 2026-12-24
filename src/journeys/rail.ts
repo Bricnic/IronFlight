@@ -183,7 +183,7 @@ export function railPose(r: Rig, t: number) {
     }
     case "station-clock": {
       const a = PI * (1 - min(1, t / 200)) * 2;
-      b[1].move(2 * sin(a), 21 + 2 * cos(a), -3.12, 0, 0, -a);
+      b[1].move(2 * sin(a), 21 + 2 * cos(a), -3.32, 0, 0, -a);
       break;
     }
     case "brake-lever":
@@ -298,17 +298,34 @@ export function railModel(b: Sculpt, v: Piece) {
       break;
     case "arcade":
       for (const k of [-1, 1]) {
-        b.box(steel, 4, 19, 5, 17 * k, 9.5);
+        b.box(steel, 4, 16.9, 5, 17 * k, 8.45);
         for (let j = -1; j <= 1; j++)
-          b.box(gold, 0.27, 18, 0.29, (17 + j) * k, 9, -2.54);
+          b.box(gold, 0.27, 18, 0.29, (17 + j) * k, 9, -2.6);
         for (let j = 0; j < 5; j++)
-          b.box(light, 2.7, 1.6, 0.25, k * 17, 2 + j * 3, -2.58);
+          b.box(light, 2.7, 1.6, 0.32, k * 17, 2 + j * 3, -2.65);
+        // Stop each step inside the post and recess its faces on both sides.
+        // The header projects beyond the posts so its corners stay distinct.
         for (let j = 0; j < 4; j++)
-          b.box(j % 2 ? gold : teal, 6 + j * 2, 1.1, 5, (16 - j) * k, 14 + j);
+          b.box(
+            j % 2 ? gold : teal,
+            2.4 + j * 2,
+            1,
+            4.6,
+            (14.2 - j) * k,
+            13.5 + j,
+          );
         for (let j = 0; j < 7; j++)
-          b.box(gold, 2, 0.5, 1, k * (6 + j * 1.62), 21 - 0.15 * j * j, -2.8);
+          b.box(
+            gold,
+            1.52,
+            0.5,
+            1.25,
+            k * (6 + j * 1.62),
+            21 - 0.15 * j * j,
+            -2.8,
+          );
       }
-      b.box(steel, 40, 3.4, 5, 0, 18.6);
+      b.box(steel, 40, 3.4, 5.36, 0, 18.6);
       b.drum(gold, 5.74, 4, 0, 21, -0.82, PI / 2, 0, 5.74, 60);
       b.drum(light, 5.03, 4.1, 0, 21, -0.92, PI / 2, 0, 5.03, 60);
       for (let i = 0; i < 12; i++)
