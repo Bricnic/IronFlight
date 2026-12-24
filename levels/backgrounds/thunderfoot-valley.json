@@ -1,25 +1,37 @@
 {
   "name": "thunderfoot-valley",
   "sky": {
-    "top": 5814749,
-    "horizon": 14219359
+    "top": 4426430,
+    "horizon": 13628668
   },
   "fog": {
-    "color": 14219359,
-    "near": 175,
-    "far": 550
+    "color": 12573917,
+    "near": 135,
+    "far": 495
   },
   "sun": {
-    "color": 16764292,
+    "color": 16769194,
     "intensity": 2.7
   },
   "hemi": {
-    "sky": 16768417,
+    "sky": 16380634,
     "ground": 7354152,
     "intensity": 2.1
   },
   "env": 0.8,
   "shapes": [
+    {
+      "kind": "mesa",
+      "texture": "herd_fern",
+      "count": 14,
+      "radius": 430,
+      "y": -61,
+      "size": [
+        86,
+        157
+      ],
+      "seed": 427
+    },
     {
       "kind": "hill",
       "texture": "herd_fern",
@@ -43,8 +55,8 @@
       220,
       460
     ],
-    "color": 16764292,
-    "opacity": 0.86,
+    "color": 16774897,
+    "opacity": 0.76,
     "drift": 1.6,
     "seed": 48
   }
