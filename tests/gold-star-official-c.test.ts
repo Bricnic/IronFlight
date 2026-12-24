@@ -306,8 +306,7 @@ it("North Pole Summit: bypasses both traps south and collects by the cocoa cart"
     const route: Waypoint[] = [
       [-340, -170, 10, 6], [-335, -180, 7, 5], [-300, -180, 8, 5],
       [-260, -180, 8, 5], [-220, -180, 8, 5], [-190, -180, 8, 5],
-      [-185, -170, 7, 5], [-155, -170, 10, 6], [-155, -150, 7, 5],
-      [-155, -143, 5, 0],
+      [-185, -170, 7, 5], [-167, -159, 8, 6], [-155, -143, 12, 0],
     ];
     const diag = driveRoute(sim, route, 150, star);
     expectCollected(diag, file);
