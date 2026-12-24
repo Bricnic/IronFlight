@@ -51,6 +51,17 @@ export class JourneyView extends T.Group {
   });
   private pieces = new T.InstancedMesh(this.scrap, this.confetti, 160);
   private stamp = new T.Object3D();
+  private pad = new T.InstancedMesh(
+    new T.CircleGeometry(1, 24),
+    new T.MeshBasicMaterial({
+      color: 0x35190f,
+      transparent: true,
+      opacity: 0.4,
+      depthWrite: false,
+    }),
+    116,
+  );
+  private prints: { at: T.Vector3; yaw: number; born: number }[] = [];
   private init(s: Simulation) {
     this.clear();
     this.roots.clear();
@@ -62,7 +73,9 @@ export class JourneyView extends T.Group {
     this.meshes.clear();
     this.source = s.journey.rigs;
     this.pieces.frustumCulled = false;
-    this.add(this.pieces);
+    this.prints = [];
+    this.pad.frustumCulled = false;
+    this.add(this.pieces, this.pad);
     for (const r of this.source) {
       if (r.p.invisible) continue;
       const group = new T.Group();
@@ -133,7 +146,28 @@ export class JourneyView extends T.Group {
   update(s: Simulation, car: T.Vector3) {
     if (this.source !== s.journey.rigs) this.init(s);
     const time = s.journey.time + s.journey.sceneTime;
-    let count = 0;
+    let count = 0,
+      pads = 0;
+    const mark = (
+      pos: T.Vector3,
+      x: number,
+      z: number,
+      w: number,
+      d: number,
+      a: number,
+    ) => {
+      if (pads >= 116) return;
+      this.stamp.scale.set(w, d, 1);
+      this.stamp.rotation.set(-Math.PI / 2, a, 0, "YXZ");
+      this.stamp.position.set(
+        pos.x + x * Math.cos(a) + z * Math.sin(a),
+        pos.y + 0.033,
+        pos.z + z * Math.cos(a) - x * Math.sin(a),
+      );
+      this.stamp.updateMatrix();
+      this.pad.setMatrixAt(pads++, this.stamp.matrix);
+      this.stamp.scale.setScalar(1);
+    };
     const spray = (origin: T.Vector3, u: number, amount: number) => {
       for (let i = 0; i < amount && count < 160; i++) {
         this.stamp.position
@@ -156,13 +190,63 @@ export class JourneyView extends T.Group {
         continue;
       }
       r.pieces.forEach((v, i) => transform(g.children[i], v));
-      if (r.warning && r.p.kind === "book-press")
+      if (
+        r.warning &&
+        [
+          "book-press",
+          "herd-crossing",
+          "runner-flock",
+          "mud-print",
+          "falling-basalt",
+        ].includes(r.p.kind)
+      )
         spray(r.origin, r.warning, 16);
+      if (r.p.kind === "herd-crossing") {
+        for (const v of r.pieces)
+          if (v.style === "ankle") {
+            const spot = v.world.clone();
+            spot.y = r.origin.y;
+            mark(spot, 0, 0, 5 * r.scale, 5 * r.scale, 0);
+          }
+      }
       if (r.p.kind === "compass-cutter")
         g.children[3].scale.x = Math.max(0.02, r.warning);
     }
     if (s.vehicleId === "bookworm" && Math.abs(s.body.angvel().y) > 0.34)
       spray(car, (s.time * 2) % 1, 10);
+    if (s.vehicleId === "ridgeback") {
+      const last = this.prints.at(-1);
+      if (!last || last.at.distanceToSquared(car) > 16) {
+        const p = car.clone();
+        p.y -= 1.86;
+        const yaw = new T.Euler().setFromQuaternion(
+          new T.Quaternion().copy(s.body.rotation()),
+          "YXZ",
+        ).y;
+        this.prints.push({ at: p, yaw, born: s.time });
+      }
+      while (
+        this.prints.length > 12 ||
+        (this.prints.length && s.time - this.prints[0].born > 1.65)
+      )
+        this.prints.shift();
+      for (const { at, yaw, born } of this.prints)
+        for (const k of [-1, 1]) {
+          const r = 1 - (s.time - born) / 1.65;
+          mark(at, k * 1.1, 0, 0.36 * r, 0.52 * r, yaw);
+          for (const i of [-1, 0, 1])
+            mark(
+              at,
+              k * 1.1 + i * 0.31,
+              0.62 - i * i * 0.13,
+              0.15 * r,
+              0.32 * r,
+              yaw,
+            );
+        }
+    }
+    this.pad.count = pads;
+    this.pad.instanceMatrix.needsUpdate = true;
     this.pieces.count = count;
     this.pieces.instanceMatrix.needsUpdate = true;
   }

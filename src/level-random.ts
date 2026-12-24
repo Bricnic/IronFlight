@@ -17,7 +17,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "egypt" | "mines" | "paper" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "egypt" | "mines" | "paper" | "thunderfoot" | "random";
   width: number;
   length: number;
   name: string;
@@ -549,6 +549,39 @@ const THEMES: Record<string, ThemeDef> = {
       "blotter"
     ]
   },
+  thunderfoot: {
+    "background": "thunderfoot-valley",
+    "texture": "herd_clay",
+    "color": 16777215,
+    "lethal": [
+      {
+        "kind": "falling-basalt",
+        "clearance": 14
+      },
+      {
+        "kind": "club-tail",
+        "clearance": 20
+      }
+    ],
+    "blocking": [
+      "falling-basalt"
+    ],
+    "decorSolid": [
+      {
+        "kind": "tree-fern",
+        "clearance": 14
+      },
+      {
+        "kind": "fossil-arch",
+        "clearance": 22
+      }
+    ],
+    "decorProp": [
+      "cycad",
+      "split-log",
+      "seed-pod"
+    ]
+  },
   mines: {
     background: "magical-mines",
     texture: "mine_dirt",
@@ -581,7 +614,7 @@ const THEMES: Record<string, ThemeDef> = {
   },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),

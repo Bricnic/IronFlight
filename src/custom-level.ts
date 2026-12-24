@@ -53,6 +53,12 @@ export const TEXTURE_IDS = [
   "castle_stone_01",
   "neon_asphalt_01",
   "mine_dirt",
+  "herd_clay",
+  "herd_mud",
+  "herd_fern",
+  "herd_basalt",
+  "herd_wood",
+  "herd_hide",
   "paper_stock",
   "paper_gilt",
   "paper_cloth",
@@ -764,6 +770,7 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
 export type PrefabSection = "colliders" | "destructibles" | "dangerous" | "lethal";
 
 const LETHAL_PREFAB_KINDS = new Set<string>([
+  "herd-crossing","falling-basalt",
   "book-press", "compass-cutter",
   "hammer", "axe", "robot",
   "farm-tractor", "centipede-patrol", ...DINOSAUR_PREFAB_KINDS,
@@ -799,6 +806,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([
+  "club-tail","seed-pod",
   "type-block",
   "slime-volcano",
   "tnt-pile","millipede-wall","mole-hole","mine-rubble",
@@ -826,6 +834,7 @@ const DANGEROUS_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DESTRUCTIBLE_PREFAB_KINDS = new Set<string>([
+  "cycad","split-log",
   "paper-house", "blotter",
   "glow-mushroom", "cloud-puff", "firefly", "cave-fairy",
   "warning-sign",

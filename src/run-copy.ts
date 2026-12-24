@@ -2,7 +2,7 @@ import type { Track } from "./tracks";
 import type { Medal, TrackRun } from "./track-run";
 type RunSnapshot = ReturnType<TrackRun["snapshot"]>;
 export function modeLabel(track: Track) {
-  if(track.id==="custom:magical-mines-nightmare")return "Nightmare";
+  if(track.id.endsWith("-nightmare"))return "Nightmare";
   if (track.mode === "arena") return `${track.limit}s COLLECTION`;
   if (track.mode === "demolition") return "DEMOLITION";
   if (track.controls === "strafe") return "SLIDE RUN";

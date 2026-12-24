@@ -26,7 +26,8 @@ export type CollectionId =
   | "digital-dimension"
   | "egyptian-empire"
   | "magical-mines"
-  | "paperbound-seas";
+  | "paperbound-seas"
+  | "thunderfoot-valley";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -458,6 +459,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:paperbound-seas-dream"
     ],
     "dream": "custom:paperbound-seas-dream"
+  },
+  {
+    "id": "thunderfoot-valley",
+    "name": "Thunderfoot Valley",
+    "theme": "Chase the migrating herd across flooded footprints, swaying tails and collapsing basalt.",
+    "art": "/collections/thunderfoot-valley.jpg",
+    "trackIds": [
+      "custom:puddle-jumper",
+      "custom:right-of-way",
+      "custom:the-long-tail",
+      "custom:floodplain-shuffle",
+      "custom:walking-thunder",
+      "custom:the-falling-forest",
+      "custom:crown-of-the-mesa",
+      "custom:thunderfoot-valley-nightmare"
+    ],
+    "dream": "custom:thunderfoot-valley-nightmare"
   },
 ];
 

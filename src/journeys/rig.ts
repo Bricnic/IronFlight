@@ -1,6 +1,7 @@
 import { Euler, Quaternion, Vector3 } from "three";
 import type R from "@dimforge/rapier3d-compat";
 import { prefabY, type CustomPrefab } from "../custom-level";
+import { herdSetup, herdPose } from "./herd";
 import { isJourney } from "./types";
 
 export type Contact =
@@ -10,6 +11,9 @@ export type Contact =
   | "break"
   | "bump"
   | "switch"
+  | "club"
+  | "pod"
+  | "mud"
   | "decal";
 export const clamp = (t: number) => Math.max(0, Math.min(1, t));
 export const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
@@ -50,6 +54,8 @@ export class Rig {
   warning = 0;
   progress = 0;
   near = 110;
+  dodge = 0;
+  occupied = false;
   constructor(public p: CustomPrefab) {
     this.origin.set(p.x, prefabY(p), p.z);
     this.basis.setFromEuler(
@@ -72,6 +78,7 @@ export class Rig {
       .divideScalar(this.scale);
   }
   setup() {
+    herdSetup(this);
     switch (this.p.kind) {
       case "pull-tab":
         this.add("tab", "switch", 9, 0.16, 3.2);
@@ -150,6 +157,7 @@ export class Rig {
     const u = (this.progress = smooth(
       (t - this.started) / (m?.duration ?? 1.2),
     ));
+    herdPose(this, t);
     switch (p.kind) {
       case "pull-tab":
         b[0].move(0, 0.09 - 0.08 * u, 0);
@@ -163,7 +171,6 @@ export class Rig {
             -18 + (i + 0.5) * 6 * Math.cos(a),
             i % 2 ? a : -a,
           );
-
         }
         break;
       }

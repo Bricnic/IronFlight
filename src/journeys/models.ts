@@ -1,3 +1,4 @@
+import { herdModel } from "./herd";
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Piece } from "./rig";
@@ -369,7 +370,7 @@ export function model(v: Piece) {
           b.drum(sea, 3.8, 11, k * 5, 0, 0, 0, k * 1.3, 0.06, 4);
       break;
     default:
-      b.box(blue, w, h, d);
+      if (!herdModel(b, v)) b.box(blue, w, h, d);
   }
   return b.bake();
 }

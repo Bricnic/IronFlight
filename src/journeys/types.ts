@@ -14,6 +14,19 @@ export const journeyKinds = [
   "paper-cape",
   "paper-sloop",
   "closing-atlas",
+  "herd-crossing",
+  "footprint-ramp",
+  "club-tail",
+  "runner-flock",
+  "falling-basalt",
+  "mud-print",
+  "tree-fern",
+  "fossil-arch",
+  "cycad",
+  "split-log",
+  "seed-pod",
+  "valley-calf",
+  "fallen-redwood",
 ] as const;
 export type JourneyKind = (typeof journeyKinds)[number];
 export function isJourney(kind: string): kind is JourneyKind {
@@ -22,6 +35,7 @@ export function isJourney(kind: string): kind is JourneyKind {
 
 export interface Motion {
   target?: string;
+  index?: number;
   duration?: number;
   phase?: number;
   angle?: number;
@@ -33,6 +47,8 @@ export function validMotion(m: Motion) {
     !!m &&
     typeof m === "object" &&
     !Array.isArray(m) &&
+    (m.index === undefined ||
+      (Number.isInteger(m.index) && m.index >= 0 && m.index < 4)) &&
     (m.target === undefined || typeof m.target === "string") &&
     (m.duration === undefined ||
       (Number.isFinite(m.duration) &&

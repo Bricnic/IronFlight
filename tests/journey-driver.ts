@@ -6,6 +6,8 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
   const path: { x: number; z: number; id: string }[] = [];
   const targets = l.prefabs.filter((p) =>
     [
+      "falling-basalt",
+      "club-tail",
       "book-press",
       "magic-portal",
       "gold-star",
@@ -44,6 +46,9 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
           flat = 66;
           ramp = 66;
         } else if (p.kind === "magic-portal" && portals) to = dx;
+        else if (p.kind === "falling-basalt" && Math.abs(dx) < 2)
+          to = p.motion?.mirror ? 8 : -8;
+        else if (p.kind === "club-tail") to = -Math.sign(dx) * 5;
         else if (p.kind === "book-press" && Math.abs(dx) < 2) to = 9;
         else if (p.kind === "type-block") to = -Math.sign(dx) * 6;
         else if (p.kind === "compass-cutter" && Math.abs(dx) < 15)

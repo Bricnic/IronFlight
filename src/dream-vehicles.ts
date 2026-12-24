@@ -44,6 +44,7 @@ function spinnersOf(root: T.Group): SpinnerNode[] {
 }
 /** Attached flame-flicker, twinkle and shaft-centered spinner animations. */
 export function animateDream(root: T.Group, time: number): void {
+  for(const fin of root.userData.ridgeFins??[])fin.rotation.x=-.42+.16*Math.sin(5*time+fin.position.z);
   for (const f of flamesOf(root)) {
     const s =
       1 +
@@ -2215,6 +2216,20 @@ const bookworm = vehicle(
   }
 );
 
+const ridgeback=vehicle("ridgeback","Ridgeback","Bronze fins, amber headlamps and overlapping plates straight out of the fern forest.",[0x135446,0xe5ac56,0x5c2c1d,.86,9],k=>{
+ coachwork(k,1.38,-.93);
+ const bronze=finish(0xc87938,.29,.74),amber=new T.MeshStandardMaterial({color:0xffb535,emissive:0xe7750b,emissiveIntensity:1.1});
+ for(const side of sides){
+  for(let i=0;i<5;i++)k.panel("hood",[1.04,.16,.46],[side*.52,.61+i*.014,2.37-i*.36],i%2?bronze:k.paint).rotation.x=-.13;
+  k.bar("bed",[side*.83,.32,-1.33],[side*1.09,.88,-2.3],.14,bronze);
+  for(let j=0;j<3;j++){
+    const fin=k.mesh("bed",new T.ConeGeometry(.31,.88,8),[side*1.01,.86,-1.46-j*.32],bronze);
+    fin.rotation.x=-.42;(k.root.userData.ridgeFins??=[]).push(fin);
+    k.oval("hood",[.3,.23,.2],[side*(.42+j*.31),.5,2.65],amber);
+  }
+  k.bar("bumper-front",[side*1,.14,2.62],[side*.93,.78,2.68],.065,bronze);
+ }
+});
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2241,6 +2256,7 @@ export const DREAM_VEHICLES = [
   sunChariot,
   brimstone,
   bookworm,
+  ridgeback,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

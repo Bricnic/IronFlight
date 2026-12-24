@@ -1050,6 +1050,156 @@
           "bytes": 335414
         }
       }
+    },
+    {
+      "id": "herd_clay",
+      "source": "Gemini original - thunderfoot-valley",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/herd_clay_diffuse.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "c7c3fa426625bc20a7235da66dcf30a3d859cec3fd8a22f9430aeb1c3b09bbe1",
+          "bytes": 534725
+        },
+        "normal": {
+          "file": "/textures/herd_clay_normal.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "c200967c97df6f81bfa4172a5e544dba8e04cad74b8bef94f9d428a6bb640da8",
+          "bytes": 556891
+        },
+        "roughness": {
+          "file": "/textures/herd_clay_roughness.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "07859c0306e5657decf72cac50d5be0e19fc85c164203d153f39f2db57a3c92c",
+          "bytes": 343292
+        }
+      }
+    },
+    {
+      "id": "herd_mud",
+      "source": "Gemini original - thunderfoot-valley",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/herd_mud_diffuse.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "65bf5159f3d02dfc7f92393e80904f56a104c961a40b084c295f8737b410c499",
+          "bytes": 536948
+        },
+        "normal": {
+          "file": "/textures/herd_mud_normal.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "3e9e831a694300f57a3337b719b3b9ef994873e3019277323b5708b3ba000805",
+          "bytes": 542399
+        },
+        "roughness": {
+          "file": "/textures/herd_mud_roughness.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "197c0f0a3af9cf31ea2e67354759cfadbbdcccab5f9c9c370c524d4dcd6cfd6c",
+          "bytes": 330622
+        }
+      }
+    },
+    {
+      "id": "herd_fern",
+      "source": "Gemini original - thunderfoot-valley",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/herd_fern_diffuse.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "e13a2195b480710f73d6f44982da8f7505b49a184d278c3e878000b1175b6a08",
+          "bytes": 545268
+        },
+        "normal": {
+          "file": "/textures/herd_fern_normal.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "998820c600e7bf9e2b5d306e81d392fd5fdcb1e5b480fc36899a1b20781bc175",
+          "bytes": 580760
+        },
+        "roughness": {
+          "file": "/textures/herd_fern_roughness.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "b05b6b60229ec42ba352fc11222a1d56a382b7ff4510d1a9bf5562e2ddc9738c",
+          "bytes": 351273
+        }
+      }
+    },
+    {
+      "id": "herd_basalt",
+      "source": "Gemini original - thunderfoot-valley",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/herd_basalt_diffuse.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "8d323811ddf513060f992e85769412caa0608fe4748a5035c907f04b21af211d",
+          "bytes": 341325
+        },
+        "normal": {
+          "file": "/textures/herd_basalt_normal.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "46d0ad9aeee195bd7fd3bd58288e5df60c9cfbc2cba3868a20c4b8355479634e",
+          "bytes": 375436
+        },
+        "roughness": {
+          "file": "/textures/herd_basalt_roughness.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "91da02512a5efd73726022958edb8e881f095a28ce5d872331b9532899c9d6d0",
+          "bytes": 214971
+        }
+      }
+    },
+    {
+      "id": "herd_wood",
+      "source": "Gemini original - thunderfoot-valley",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/herd_wood_diffuse.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "fe1605eaac9bed7a450419993263163fd3e87b960d164ee9a7a4f59938c677e4",
+          "bytes": 341306
+        },
+        "normal": {
+          "file": "/textures/herd_wood_normal.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "c363603f53871e5eb75d16b4edc3c731dc0550d3932f776ced345b1d44cef8ac",
+          "bytes": 343598
+        },
+        "roughness": {
+          "file": "/textures/herd_wood_roughness.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "24f1da27e05b827aa09f583414a90265d4637becb9da85366184b911e5231204",
+          "bytes": 201426
+        }
+      }
+    },
+    {
+      "id": "herd_hide",
+      "source": "Gemini original - thunderfoot-valley",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/herd_hide_diffuse.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "ad61d907d5819b4f022d3f30dba14f5f9c99f8ecf88889f84f4f36687c4145d9",
+          "bytes": 626331
+        },
+        "normal": {
+          "file": "/textures/herd_hide_normal.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "5578cc06a6a9094a98d232dadfb5fc2331b19554713ff94089ea69a71e1e9758",
+          "bytes": 646502
+        },
+        "roughness": {
+          "file": "/textures/herd_hide_roughness.jpg",
+          "url": "Gemini original - thunderfoot-valley",
+          "sha256": "39058d6debc49681b5e3c3426833c1ae66b6a967d44d222386c9621def8bd15a",
+          "bytes": 392172
+        }
+      }
     }
   ]
 }

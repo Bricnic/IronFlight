@@ -818,5 +818,45 @@
     "file": "/official/paperbound-seas/Paperbound Seas Dream.json",
     "thumbnail": "/tracks/paperbound-seas-dream.png",
     "description": "The Last Page. Follow the loose bookmark across the closing atlas. Jump from the final unfurling sheet onto the desk."
+  },
+  {
+    "file": "/official/thunderfoot-valley/Puddle Jumper.json",
+    "thumbnail": "/tracks/puddle-jumper.png",
+    "description": "Weave among the first prints, climb a horseshoe ridge and jump a split log to see the herd."
+  },
+  {
+    "file": "/official/thunderfoot-valley/Right of Way.json",
+    "thumbnail": "/tracks/right-of-way.png",
+    "description": "Cross the herd twice on a slant. Turn beneath its raised necks and use the first fresh clay ramp to clear a creek."
+  },
+  {
+    "file": "/official/thunderfoot-valley/The Long Tail.json",
+    "thumbnail": "/tracks/the-long-tail.png",
+    "description": "Descend a banked corkscrew through the cycads. Clear a fallen trunk, then pass two alternating tail sweeps."
+  },
+  {
+    "file": "/official/thunderfoot-valley/Floodplain Shuffle.json",
+    "thumbnail": "/tracks/floodplain-shuffle.png",
+    "description": "Cross three braided channels. Jump to a long gravel island, dodge the flock and jump back to the far bank."
+  },
+  {
+    "file": "/official/thunderfoot-valley/Walking Thunder.json",
+    "thumbnail": "/tracks/walking-thunder.png",
+    "description": "Climb alongside the herd. Chain two fresh clay ramps over successive ravines, with a permanent rest terrace between them."
+  },
+  {
+    "file": "/official/thunderfoot-valley/The Falling Forest.json",
+    "thumbnail": "/tracks/the-falling-forest.png",
+    "description": "Dive beneath an overhang, turn onto the forest floor and jump a shattered column. Retrace the valley high on the opposite wall."
+  },
+  {
+    "file": "/official/thunderfoot-valley/Crown of the Mesa.json",
+    "thumbnail": "/tracks/crown-of-the-mesa.png",
+    "description": "Wind behind a waterfall, jump across its roar to a shelf and loop up a second terrace. Leap through a broken stone rib onto the summit."
+  },
+  {
+    "file": "/official/thunderfoot-valley/Thunderfoot Valley Nightmare.json",
+    "thumbnail": "/tracks/thunderfoot-valley-nightmare.png",
+    "description": "The Great Crossing. Run inside the herd during a cloudburst. Switch between two moving gaps, then jump a breached riverbank to the nursery ridge."
   }
 ]

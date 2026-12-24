@@ -194,6 +194,14 @@ it("steps to the next and previous level with wraparound", () => {
     "Binding Straits",
     "Lantern Room",
     "Paperbound Seas Dream",
+    "Puddle Jumper",
+    "Right of Way",
+    "The Long Tail",
+    "Floodplain Shuffle",
+    "Walking Thunder",
+    "The Falling Forest",
+    "Crown of the Mesa",
+    "Thunderfoot Valley Nightmare",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -538,14 +546,15 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:heart-of-the-mountain", 1)).toBe("custom:magical-mines-nightmare");
   expect(stepTrackId("custom:magical-mines-nightmare", -1)).toBe("custom:heart-of-the-mountain");
   expect(stepTrackId("custom:magical-mines-nightmare", 1)).toBe("custom:first-edition");
-  expect(stepTrackId("custom:paperbound-seas-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:paperbound-seas-dream");
+  expect(stepTrackId("custom:paperbound-seas-dream", 1)).toBe("custom:puddle-jumper");
+  expect(stepTrackId("custom:thunderfoot-valley-nightmare", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:thunderfoot-valley-nightmare");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:paperbound-seas-dream",
+    "custom:thunderfoot-valley-nightmare",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:paperbound-seas-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:thunderfoot-valley-nightmare");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

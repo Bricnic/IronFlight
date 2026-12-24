@@ -619,7 +619,7 @@ async function boot() {
       view.xrHud.flash(xrTitle, detail ?? "", bannerUntil);
   }
   function showDreamCarBanner(carName: string) {
-    showGoldBanner(carName === "Brimstone" ? "NIGHTMARE CAR UNLOCKED!" : "DREAM CAR UNLOCKED!", carName);
+    showGoldBanner(["Brimstone","Ridgeback"].includes(carName) ? "NIGHTMARE CAR UNLOCKED!" : "DREAM CAR UNLOCKED!", carName);
   }
   function showStarBanner(dreamName?: string) {
     if (!dreamName) return showGoldBanner("GOLD STAR!");

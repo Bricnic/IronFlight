@@ -383,6 +383,7 @@ export function createLevelEditor(
     ["digital", "Digital Dimension"],
     ["egypt", "Egyptian Empire"],
     ["mines", "Magical Mines"],
+    ["thunderfoot", "Thunderfoot Valley"],
     ["paper", "Paperbound Seas"],
   ])
     randomTheme.append(el("option", { value }, label));
@@ -1063,6 +1064,12 @@ export function createLevelEditor(
       target.value=motion.target??"";
       target.onchange=()=>change({target:target.value||undefined});
       control("Target",target);
+      if(p.kind==="footprint-ramp"){
+        const index=el("select",{"data-prop":"foot"});
+        ["Front left","Front right","Rear left","Rear right"].forEach((name,i)=>index.append(el("option",{value:String(i)},name)));
+        index.value=String(motion.index??0);index.onchange=()=>change({index:Number(index.value)});
+        control("Foot",index);
+      }
       for(const [key,label] of [["phase","Preview / phase (s)"],["duration","Cycle (s)"],["angle","Open angle (°)"]] as const){
         const field=el("input",{type:"number",step:".1","data-prop":key});
         field.value=String(motion[key]??"");
@@ -1624,7 +1631,7 @@ export function createLevelEditor(
     (async () => {
       try {
         const theme = randomTheme.value as RandomLevelParams["theme"];
-        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "random"].includes(theme))
+        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "random"].includes(theme))
           throw new Error("Unknown theme");
         const params = {
           checkpoints: readInt(randomCheckpoints, "Checkpoints", 1, 20),
