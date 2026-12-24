@@ -3,6 +3,8 @@ import type { Simulation } from "../src/simulation";
 const { cos, sin, min, max, hypot, atan2 } = Math;
 /** Follow the authored ribbon using steering and throttle alone. */
 export function driver(l: CustomLevel, portals = false, detours = true) {
+  // Rail sidings need the full departure taper to line up with the next bridge.
+  const giftReach = l.backgroundTemplate === "midnight-switchyard" ? 132 : 110;
   const path: { x: number; z: number; id: string }[] = [];
   const targets = l.prefabs.filter((p) =>
     [
@@ -34,7 +36,7 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
         const dx = (p.x - x) * cos(yaw) - (p.z - z) * sin(yaw);
         const dz = (p.x - x) * sin(yaw) + (p.z - z) * cos(yaw);
         if (
-          Math.abs(dz) > 110 ||
+          Math.abs(dz) > (p.kind === "gold-gift" ? giftReach : 110) ||
           Math.abs(dx) > 26 ||
           Math.abs((p.yaw ?? 0) - yaw) > 0.005
         )
@@ -48,10 +50,12 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
           flat = 66;
           ramp = 66;
         } else if (p.kind === "magic-portal" && portals) to = dx;
-        else if (
-          (p.kind === "semaphore" || p.kind === "mail-crane") &&
-          Math.abs(dx) < 13
-        )
+        else if (p.kind === "mail-crane" && Math.abs(dx) < 13) {
+          // Clear the cage at full swing and return in time for narrow bridges.
+          to = -Math.sign(dx) * 12;
+          flat = 8;
+          ramp = 46;
+        } else if (p.kind === "semaphore" && Math.abs(dx) < 13)
           to = -Math.sign(dx) * 9;
         else if (p.kind === "falling-basalt" && Math.abs(dx) < 2)
           to = p.motion?.mirror ? 8 : -8;

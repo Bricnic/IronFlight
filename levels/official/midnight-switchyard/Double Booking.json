@@ -9881,9 +9881,9 @@
     {
       "id": "mail-crane-132",
       "kind": "mail-crane",
-      "x": -61.830997497,
+      "x": -64.422591266,
       "y": 0,
-      "z": 1249.84092743,
+      "z": 1252.620071495,
       "yaw": 0.820304748,
       "resizeScale": 1,
       "motion": {
@@ -10176,14 +10176,16 @@
     {
       "id": "mail-crane-242",
       "kind": "mail-crane",
-      "x": 303.35224406,
+      "x": 300.963121309,
       "y": 0,
-      "z": 2257.526753083,
+      "z": 2262.425180635,
       "yaw": 1.117010721,
       "resizeScale": 1,
       "motion": {
-        "phase": 3.5,
-        "mirror": true
+        "phase": 0.5,
+        "mirror": true,
+        "postDepth": 22,
+        "duration": 6.5
       }
     },
     {

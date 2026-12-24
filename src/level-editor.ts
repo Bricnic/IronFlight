@@ -1065,6 +1065,14 @@ export function createLevelEditor(
       target.value=motion.target??"";
       target.onchange=()=>change({target:target.value||undefined});
       control("Target",target);
+      if(p.kind==="mail-crane"){
+        const depth=el("input",{type:"number",min:"0",max:"500",step:"any","data-prop":"postDepth"});
+        depth.value=String(motion.postDepth??0);
+        depth.onchange=()=>{
+          if(depth.reportValidity())change({postDepth:Number(depth.value)});
+        };
+        control("Post depth below road",depth);
+      }
       if(p.kind==="rail-path"){
         const points=el("textarea",{"data-prop":"points","aria-label":"Local track points"});
         points.value=JSON.stringify(motion.points??[[0,0,-180],[0,0,0],[0,0,180]]);

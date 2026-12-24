@@ -12374,9 +12374,9 @@
     {
       "id": "mail-crane-60",
       "kind": "mail-crane",
-      "x": 125.014707199,
+      "x": 122.327701429,
       "y": 0,
-      "z": 516.536926129,
+      "z": 519.223931896,
       "yaw": 0.785398163,
       "resizeScale": 1,
       "motion": {
@@ -13125,27 +13125,31 @@
     {
       "id": "mail-crane-397",
       "kind": "mail-crane",
-      "x": 824.760628606,
+      "x": 819.743877155,
       "y": -10,
-      "z": 3458.985187632,
+      "z": 3456.855702982,
       "yaw": -0.401425728,
       "resizeScale": 1,
       "motion": {
-        "phase": 4.5,
-        "mirror": true
+        "phase": 0.55,
+        "mirror": true,
+        "postDepth": 22,
+        "duration": 6.48
       }
     },
     {
       "id": "mail-crane-398",
       "kind": "mail-crane",
-      "x": 815.383081522,
+      "x": 810.366330071,
       "y": -10,
-      "z": 3481.077304115,
+      "z": 3478.947819465,
       "yaw": -0.401425728,
       "resizeScale": 1,
       "motion": {
-        "phase": 5.5,
-        "mirror": true
+        "phase": 3.02,
+        "mirror": true,
+        "postDepth": 22,
+        "duration": 6.48
       }
     },
     {
@@ -13187,9 +13191,9 @@
     {
       "id": "mail-crane-484",
       "kind": "mail-crane",
-      "x": 1030.635455989,
+      "x": 1031.098559495,
       "y": -10,
-      "z": 4097.997553727,
+      "z": 4094.225878351,
       "yaw": 1.448623279,
       "resizeScale": 1,
       "motion": {

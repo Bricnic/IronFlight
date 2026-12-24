@@ -52,6 +52,7 @@ export interface Motion {
   index?: number;
   duration?: number;
   phase?: number;
+  postDepth?: number;
   angle?: number;
   mirror?: boolean;
   latched?: boolean;
@@ -79,6 +80,8 @@ export function validMotion(m: Motion) {
     (m.angle === undefined ||
       (Number.isFinite(m.angle) && Math.abs(m.angle) <= 90)) &&
     (m.phase === undefined || Number.isFinite(m.phase)) &&
+    (m.postDepth === undefined ||
+      (Number.isFinite(m.postDepth) && m.postDepth >= 0 && m.postDepth <= 500)) &&
     [m.mirror, m.latched].every(
       (v) => v === undefined || typeof v === "boolean",
     )

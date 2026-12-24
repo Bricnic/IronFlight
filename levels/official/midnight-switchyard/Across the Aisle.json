@@ -7380,14 +7380,16 @@
     {
       "id": "mail-crane-135",
       "kind": "mail-crane",
-      "x": 97.742968904,
+      "x": 101.098323945,
       "y": 0,
-      "z": 1122.275707135,
+      "z": 1126.570365742,
       "yaw": -0.907571211,
       "resizeScale": 1,
       "motion": {
-        "phase": 1.5,
-        "mirror": false
+        "phase": 0.2,
+        "mirror": false,
+        "postDepth": 22,
+        "duration": 6.03
       }
     },
     {

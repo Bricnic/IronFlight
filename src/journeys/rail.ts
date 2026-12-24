@@ -6,6 +6,9 @@ const smooth = (t: number) => {
   t = min(1, max(0, t));
   return t * t * (3 - 2 * t);
 };
+// Distance from the post to the center of the lane being guarded.
+const craneReach = 10.8;
+const suspension = 12.7;
 function curve(r: Rig) {
   const c = new CatmullRomCurve3(
     (
@@ -61,12 +64,18 @@ export function railSetup(r: Rig) {
       r.add("signal", "club", 11, 1.25, 1.3);
       r.add("post", "wall", 1.1, 9, 1.1).move(0, 4.5, 0);
       break;
-    case "mail-crane":
+    case "mail-crane": {
+      const depth = r.p.motion?.postDepth ?? 0;
       r.add("cage", "crush", 5.6, 5, 5);
-      r.add("chain", "wall", 0.23, 12, 0.23);
-      r.add("post", "wall", 1.1, 17, 1.1).move(0, 8.5, 0);
-      r.add("boom", "wall", 13, 0.85, 1.6).move(5 * r.side, 16, 0);
+      r.add("chain", "wall", 0.24, suspension, 0.24);
+      r.add("post", "wall", 1.4, 17 + depth, 1.4).move(0, (17 - depth) / 2, 0);
+      r.add("boom", "wall", craneReach + 3, 0.85, 1.6).move(
+        (craneReach * r.side) / 2,
+        16,
+        0,
+      );
       break;
+    }
     case "steam-valve":
       r.add("vent", "steam", 5, 0.19, 5).move(0, 0.06, 0);
       break;
@@ -167,12 +176,20 @@ export function railPose(r: Rig, t: number) {
       break;
     }
     case "mail-crane": {
-      const f = phase(m?.duration ?? 6.5);
-      const a = -0.35 + 0.7 * (smooth((f - 1) / 1.55) - smooth((f - 4) / 1.55));
-      b[0].move(side * (6 + 12 * sin(a)), 15 - 12 * cos(a), 0, 0, 0, side * a);
-      b[0].live = (f > 1 && f < 2.55) || (f > 4 && f < 5.55);
-      b[1].move(side * (6 + 6 * sin(a)), 15 - 6 * cos(a), 0, 0, 0, side * a);
-      r.warning = f < 1 ? f : f >= 3 && f < 4 ? f - 3 : 0;
+      const period = m?.duration ?? 6.5;
+      const theta = (phase(period) * 2 * PI) / period;
+      // A single pendulum phase drives both shapes. Only the instantaneous
+      // reversals have zero velocity, so the cage never pauses at either end.
+      const angle = -side * 0.52 * cos(theta);
+      const dx = suspension * sin(angle),
+        dy = suspension * cos(angle);
+      const pivotX = side * craneReach,
+        pivotY = 15.7;
+      b[0].move(pivotX + dx, pivotY - dy, 0, 0, 0, angle);
+      b[1].move(pivotX + dx / 2, pivotY - dy / 2, 0, 0, 0, angle);
+      b[0].live = Math.abs(sin(theta)) > 0.12;
+      r.warning = (phase(period / 2) / period) * 2;
+      r.warning = r.warning < 0.5 ? r.warning * 2 : 0;
       break;
     }
     case "steam-valve": {
