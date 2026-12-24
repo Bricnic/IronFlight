@@ -24,13 +24,14 @@ export function buildLaserStorm(root: T.Group, h: DungeonHazard) {
     blending: T.AdditiveBlending,
   });
   const orb = new T.IcosahedronGeometry(1, 2);
-  const count = STORM_PAIRS * 2;
+  const count = h.beamWidth ? 2 : STORM_PAIRS * 2;
+  if (h.beamWidth) core.color.setHex(0x149dff);
   const motes = new T.InstancedMesh(orb, core, count);
   const auras = new T.InstancedMesh(orb, halo, count);
   for (const mesh of [motes, auras]) {
     mesh.userData.animate = true;
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    mesh.boundingSphere = new T.Sphere(new T.Vector3(), 84);
+    mesh.boundingSphere = new T.Sphere(new T.Vector3(), h.beamWidth ? h.beamWidth / 2 + 4 : 84);
     root.add(mesh);
   }
   const shaft = new T.CylinderGeometry(1, 1, 1, 10);
@@ -49,9 +50,9 @@ export function buildLaserStorm(root: T.Group, h: DungeonHazard) {
     const { live, pair, next, charge } = stormFrame(h, time);
     const selected = live ? pair : next;
     for (let i = 0; i < count; i++) {
-      const p = stormMote(i, time);
+      const p = stormMote(i, time, h.beamWidth);
       const pulse = i >> 1 === selected ? (live ? 1.4 : charge) : 0;
-      const r = 0.27 + 0.1 * Math.sin(i + time * 3) + pulse * 0.58;
+      const r = (h.beamWidth ? 0.67 : 0.27) + 0.1 * Math.sin(i + time * 3) + pulse * 0.58;
       motes.setMatrixAt(i, transform.makeScale(r, r, r).setPosition(p));
       auras.setMatrixAt(i, transform.makeScale(2 * r, 2 * r, 2 * r).setPosition(p));
     }
@@ -59,8 +60,8 @@ export function buildLaserStorm(root: T.Group, h: DungeonHazard) {
     ray.visible = glow.visible = live || charge > 0;
     filament.visible = live;
     if (!ray.visible) return;
-    const a = stormMote(selected * 2, time),
-      b = stormMote(selected * 2 + 1, time);
+    const a = stormMote(selected * 2, time, h.beamWidth),
+      b = stormMote(selected * 2 + 1, time, h.beamWidth);
     const length = a.distanceTo(b);
     const rotation = new T.Quaternion().setFromUnitVectors(up, b.clone().sub(a).normalize());
     for (const mesh of [ray, glow, filament]) {

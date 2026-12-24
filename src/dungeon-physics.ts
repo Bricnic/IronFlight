@@ -3335,8 +3335,8 @@ export class DungeonPhysics {
     const s = this.sim, h = m.h;
     const frame = stormFrame(h, s.time);
     if (!frame.live) return;
-    const a = canyonWorldPoint(h, stormMote(frame.pair * 2, s.time));
-    const b = canyonWorldPoint(h, stormMote(frame.pair * 2 + 1, s.time));
+    const a = canyonWorldPoint(h, stormMote(frame.pair * 2, s.time, h.beamWidth));
+    const b = canyonWorldPoint(h, stormMote(frame.pair * 2 + 1, s.time, h.beamWidth));
     const centre = a.clone().lerp(b, 0.5);
     // Reject distant cells before crossing into Rapier for each car part.
     const p = s.body.translation();
@@ -3347,7 +3347,7 @@ export class DungeonPhysics {
     for (let i = 0; i < s.body.numColliders(); i++) {
       if (!s.body.collider(i).intersectsShape(beam, centre, rotation)) continue;
       m.contacts++;
-      s.applyHazardDamage(h.kind, 1);
+      s.burnLaser();
       break;
     }
   }

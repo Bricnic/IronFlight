@@ -2801,19 +2801,19 @@
     {
       "id": "laser-storm-4",
       "kind": "laser-storm",
-      "x": -147,
+      "x": -148,
       "y": 14.5,
-      "z": -32,
+      "z": -31,
       "yaw": 2.15,
       "delay": 1.9
     },
     {
       "id": "laser-storm-5",
       "kind": "laser-storm",
-      "x": -144,
+      "x": -143,
       "y": 14.5,
-      "z": 35,
-      "yaw": -0.09,
+      "z": 33,
+      "yaw": -0.16,
       "delay": 2.35
     },
     {
@@ -3953,6 +3953,19 @@
           ]
         ]
       }
+    },
+    {
+      "id": "laser-storm-9",
+      "kind": "laser-storm",
+      "x": 125,
+      "y": 14.5,
+      "z": -76.97,
+      "yaw": -1.31824,
+      "name": "First crossing",
+      "variant": {
+        "width": 26
+      },
+      "delay": 0.3
     },
     {
       "id": "mesa-rock-15",

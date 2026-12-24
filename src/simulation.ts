@@ -11,6 +11,7 @@ import { ResizedPrefab } from "./resized-prefabs";
 import { DungeonPhysics } from "./dungeon-physics";
 import { GuidedPipe } from "./guided-pipe";
 import { LooseBlocks } from "./loose-blocks";
+import { LASER_SECONDS } from "./canyon-hazards";
 import { BurningCoals } from "./burning-coals";
 import { FragileIce } from "./fragile-ice";
 import { Fairground, CAROUSEL_OMEGA } from "./fairground";
@@ -271,6 +272,9 @@ export class Simulation {
   smolderDamageTaken = 0;
   smolderRemaining = 0;
   private smolderTriggered = false;
+  private laserTick = -1;
+  private laserExposure = 0;
+  private laserPart?: string;
   /** Mystic venom: upside-down cloudy vision until this time. */
   poisonUntil = 0;
   poisonRemaining = 0;
@@ -655,6 +659,9 @@ export class Simulation {
     this.smolderDamageTaken = 0;
     this.smolderRemaining = 0;
     this.smolderTriggered = false;
+    this.laserTick = -1;
+    this.laserExposure = 0;
+    this.laserPart = undefined;
     this.poisonUntil = 0;
     this.poisonRemaining = 0;
     this.poisonTaken = 0;
@@ -901,7 +908,7 @@ export class Simulation {
         : 1)
     );
   }
-  breakRandomPart(source: string) {
+  private randomAttachedPart() {
     const remaining = this.partDefs.filter((p) => this.parts.get(p.id)!.health > 0);
     // Shed bodywork before wheels and structural pieces so early hits remain survivable.
     const panels = remaining.filter(
@@ -913,11 +920,47 @@ export class Simulation {
       : wheels.length
         ? wheels
         : remaining;
-    if (!attached.length) return;
-    const part = attached[Math.floor(Math.random() * attached.length)];
+    return attached[Math.floor(Math.random() * attached.length)];
+  }
+  breakRandomPart(source: string) {
+    const part = this.randomAttachedPart();
+    if (!part) return;
     this.damage(part.id, this.parts.get(part.id)!.health);
     this.damageEvents.push({ source, part: part.id, time: this.time });
     return this.parts.get(part.id)!.body;
+  }
+  /** Count time inside the union of live beams, including resized instances. */
+  burnLaser() {
+    if (this.laserTick === this.ticks || this.status !== "driving") return;
+    this.laserTick = this.ticks;
+    this.inFlames = true;
+    const interval = Math.round(0.25 / DT);
+    const left = interval - this.laserExposure % interval;
+    if (!this.laserPart || !this.parts.get(this.laserPart)?.health)
+      this.laserPart = this.randomAttachedPart()?.id;
+    const id = this.laserPart;
+    if (!id) return;
+    if (left === interval)
+      this.damageEvents.push({source: "laser-storm", part: id, time: this.time});
+
+    // Pay for the random part out of the same damage budget as the burn.
+    // A glancing hit costs only the fraction of a second actually exposed.
+    const before = this.remainingHealth();
+    const capacity = this.partDefs.reduce((sum, p) => sum + p.hp, 0);
+    const hp = this.parts.get(id)!.health;
+    const share = hp / left;
+    const budget = capacity * DT / LASER_SECONDS;
+    const fraction = Math.min(1, Math.max(0, budget - share) / Math.max(1e-9, before - hp));
+    this.damage(id, share);
+    if (left === 1) {
+      this.damageEvents.push({source: "laser-storm-part", part: id, time: this.time});
+      this.laserPart = undefined;
+    }
+    for (const [key, state] of this.parts)
+      if (key !== id) this.damage(key, state.health * fraction);
+    if (++this.laserExposure >= Math.round(LASER_SECONDS / DT))
+      this.damage("chassis-front", 10000);
+    this.fireDamageTaken += (before - this.remainingHealth()) / capacity;
   }
   private burnDragonFire(intensity: number) {
     this.inFlames = true;
@@ -1521,6 +1564,8 @@ export class Simulation {
       for (const part of this.partDefs)
         this.fireDamage(part.id, part.hp * 0.01 * DT * barrelExposure);
     }
+    // Smolder continues after escaping the beam, without stacking extra
+    // damage on top of the two-second direct exposure budget.
     this.updateSmolder();
     this.updatePoison();
     if (this.inFlames || this.smolderRemaining > 1e-9)
@@ -2040,6 +2085,8 @@ export class Simulation {
       this.smolderRemaining = 0.25;
       return;
     }
+    // The beam already deals the full contact rate. Apply residual heat on exit.
+    if (this.laserTick === this.ticks - 1) return;
     if (this.smolderRemaining <= 1e-9) {
       this.smolderRemaining = 0;
       return;
@@ -2241,6 +2288,9 @@ export class Simulation {
     this.smolderDamageTaken = 0;
     this.smolderRemaining = 0;
     this.smolderTriggered = false;
+    this.laserTick = -1;
+    this.laserExposure = 0;
+    this.laserPart = undefined;
     this.poisonUntil = 0;
     this.poisonRemaining = 0;
     this.poisonTaken = 0;

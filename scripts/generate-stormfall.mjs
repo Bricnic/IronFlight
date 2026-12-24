@@ -120,8 +120,8 @@ for (const [x, z, yaw, delay] of [
   [143, -73, 1.29, 1.8],
   [75, -48, 1.65, 2.9],
   [-26, -47, 1.36, 1.3],
-  [-147, -32, 2.15, 1.9],
-  [-144, 35, -0.09, 2.35],
+  [-148, -31, 2.15, 1.9],
+  [-143, 33, -0.16, 2.35],
   [-111, 116, 2.16, 1.35],
   [-39, 29, 0.5, 1.6],
   [64, 32, -0.2, 2.6],
@@ -288,6 +288,10 @@ for (const z of [-4, 0, 4]) for (let x = -6; x <= 6; x += 2) plates.push([x, -1.
 place("prize-teeth", -54, 33, 0, 1.9, { variant: { period: 3.5, plates } });
 // The horizon mesas sit at Y=0. Raise the whole plateau above the
 // valley floor so the falls land in water and the backdrop stays grounded.
+// A fixed pair on the first straight demonstrates the charge and safe interval.
+place("laser-storm", 125, -76.97, direction(main[1],main[2]), 0, {
+  name: "First crossing", variant: { width: 26 }, delay: 0.3,
+});
 const elevation = 14.5;
 for (const p of [level.spawn, ...level.checkpoints, ...level.prefabs, ...level.solids])
   p.y += elevation;

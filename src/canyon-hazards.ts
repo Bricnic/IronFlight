@@ -6,21 +6,23 @@ import { slab } from "./road-surface";
 // Each cell spans about 110 x 100 m. Interleave low sweeps with aerial
 // strikes, leaving time to see the charging pair and brake before it fires.
 export const STORM_PAIRS = 12;
-export const STRIKE_INTERVAL = 1.15;
+export const LASER_SECONDS = 2;
+export const STRIKE_INTERVAL = LASER_SECONDS + 1.5;
 export const BEAM_RADIUS = 0.18;
 export function stormFrame(h: DungeonHazard, time: number) {
   const t = time + (h.delay === undefined ? h.phase : -h.delay);
   const step = Math.floor(t / STRIKE_INTERVAL);
   const age = t - step * STRIKE_INTERVAL;
   return {
-    pair: (((step * 5) % STORM_PAIRS) + STORM_PAIRS) % STORM_PAIRS,
-    next: ((((step + 1) * 5) % STORM_PAIRS) + STORM_PAIRS) % STORM_PAIRS,
-    live: (h.delay === undefined || t >= 0) && age < 0.21,
+    pair: h.beamWidth ? 0 : (((step * 5) % STORM_PAIRS) + STORM_PAIRS) % STORM_PAIRS,
+    next: h.beamWidth ? 0 : ((((step + 1) * 5) % STORM_PAIRS) + STORM_PAIRS) % STORM_PAIRS,
+    live: (h.delay === undefined || t >= 0) && age < LASER_SECONDS - 1e-9,
     charge: h.delay === undefined || step >= -1 ? Math.max(0, 1 - (STRIKE_INTERVAL - age) / 0.85) : 0,
   };
 }
 
-export function stormMote(i: number, time: number) {
+export function stormMote(i: number, time: number, beamWidth?: number) {
+  if (beamWidth) return new Vector3(((i % 2 ? 1 : -1) * beamWidth) / 2, 1.4, 0);
   const pair = i >> 1,
     side = i % 2 ? 1 : -1;
   const phase = i * 3.71 + time * 0.72;

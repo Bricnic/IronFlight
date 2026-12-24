@@ -30,7 +30,9 @@ it("passes official race, geometry, pace and secret approach checks", () => {
   expect(roads.every((s) => s.texture === "red_bricks")).toBe(true);
   expect(prefabSection("laser-storm")).toBe("lethal");
   expect(prefabSection("slime-volcano")).toBe("dangerous");
-  expect(level.prefabs.filter((p) => p.kind === "laser-storm")).toHaveLength(8);
+  const storms = dungeonHazards(track).filter((h) => h.kind === "laser-storm");
+  expect(storms.filter((h) => !h.beamWidth)).toHaveLength(8);
+  expect(storms.filter((h) => h.beamWidth)).toHaveLength(1);
   expect(track.goldStars).toHaveLength(1);
   const run = new TrackRun(track);
   for (const kind of ["gift", "star"] as const) {
@@ -61,8 +63,8 @@ it("keeps every restart clear of low strikes throughout the time limit", () => {
       const { pair, live } = stormFrame(cell, time);
       if (!live) continue;
       const beam = new Line3(
-        canyonWorldPoint(cell, stormMote(pair * 2, time)),
-        canyonWorldPoint(cell, stormMote(pair * 2 + 1, time)),
+        canyonWorldPoint(cell, stormMote(pair * 2, time, cell.beamWidth)),
+        canyonWorldPoint(cell, stormMote(pair * 2 + 1, time, cell.beamWidth)),
       );
       for (const p of restarts)
         closest = Math.min(closest, beam.closestPointToPoint(p, true, nearest).distanceTo(p));
@@ -125,7 +127,7 @@ it("can drive the rim to a gold finish on one life with the storms running", () 
   });
 }, 60000);
 
-it("kills only on contact with the live blue segment in a rotated cell", () => {
+it("burns only on contact with the live blue segment in a rotated cell", () => {
   const h = dungeonHazards(track).find((p) => p.kind === "laser-storm")!;
   const at = h.delay! + 0.08;
   expect(stormFrame(h, at).live).toBe(true);
@@ -140,9 +142,54 @@ it("kills only on contact with the live blue segment in a rotated cell", () => {
     s.time = at;
     s.dungeon.after();
     expect(s.damageEvents.at(-1)?.source).toBe("laser-storm");
-    expect(s.status).toBe("wrecked");
+    expect(s.status).toBe("driving");
+    expect(s.fireDamageTaken).toBeCloseTo(DT / 2, 5);
   });
 });
+
+it("holds a fixed beam across the opening straight and burns for exactly two seconds", () => {
+  const h = dungeonHazards(track).find((p) => p.beamWidth)!;
+  expect(h.beamWidth).toBe(26);
+  const start = h.delay!;
+  expect(stormFrame(h, start - 0.01).live).toBe(false);
+  expect(stormFrame(h, start).live).toBe(true);
+  expect(stormFrame(h, start + 2 - DT).live).toBe(true);
+  expect(stormFrame(h, start + 2).live).toBe(false);
+  expect(stormMote(0, start, h.beamWidth)).toEqual(stormMote(0, start + 1, h.beamWidth));
+  drive((s) => {
+    const pos = { x: h.x, y: h.y! + 1.4, z: h.z };
+    s.body.setTranslation(pos, true);
+    s.world.propagateModifiedBodyPositionsToColliders();
+    for (let i = 0; i < 2 / DT; i++) {
+      s.ticks = i;
+      s.time = start + i * DT;
+      s.dungeon.after();
+      s.dungeon.after(); // Overlapping beams still count as one tick.
+      const losses = s.damageEvents.filter((e) => e.source === "laser-storm-part");
+      expect(losses.length).toBe(Math.floor(((i + 1) * DT) / 0.25));
+      expect(s.fireDamageTaken).toBeCloseTo(((i + 1) * DT) / 2, 4);
+      if (i < 2 / DT - 1) expect(s.status).toBe("driving");
+    }
+    expect(s.status).toBe("wrecked");
+    expect(
+      new Set(s.damageEvents.filter((e) => e.source === "laser-storm-part").map((e) => e.part)).size,
+    ).toBe(8);
+  });
+});
+
+it("counts partial exposures and smolders after leaving a hot beam", () =>
+  drive((s) => {
+    for (let tick = 0; tick < 150; tick++) {
+      s.ticks = tick;
+      s.burnLaser();
+    }
+    s.step();
+    expect(s.smolderRemaining).toBeGreaterThan(0);
+    const before = s.integrity;
+    s.run(0.25);
+    expect(s.integrity).toBeLessThan(before);
+    expect(s.smolderDamageTaken).toBeGreaterThan(0);
+  }));
 
 it("lands three harmless plumes on the deck, slows and damages only in wet slime for five seconds", () => {
   const h = dungeonHazards(track).find((p) => p.kind === "slime-volcano")!;
@@ -219,7 +266,8 @@ it("matches resized storms to the beam and resolves resized shots on the origina
     s.body.setTranslation(s.resizedPrefabs[0].space.toWorld(p), true);
     s.world.propagateModifiedBodyPositionsToColliders();
     scaledSim.dungeon.after();
-    expect(s.status).toBe("wrecked");
+    expect(s.status).toBe("driving");
+    expect(s.fireDamageTaken).toBeCloseTo(DT / 2, 5);
   } finally {
     s.dispose();
   }

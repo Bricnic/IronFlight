@@ -12,6 +12,8 @@ export type DungeonHazard = {
   yaw?: number;
   scale?: number;
   spots?: { x: number; z: number }[];
+  /** One stationary pair spanning the local X axis, instead of a drifting field. */
+  beamWidth?: number;
   spillLength?: number;
   splashes?: { x: number; y: number; z: number }[];
   seed?: number;
@@ -30,6 +32,7 @@ export function dungeonHazards(track?: Track): DungeonHazard[] {
       kind: p.kind as DungeonKind,
       x: p.x,
       z: p.z,
+      ...(p.kind === "laser-storm" && p.variant?.width && { beamWidth: p.variant.width }),
       ...(p.kind === "waterfall" && p.variant?.depth && { spillLength: p.variant.depth }),
       ...(p.kind === "slime-volcano" && { splashes: splashTargets(p, track.custom!.solids) }),
       // Stagger neighbors so adjacent traps never snap in sync.
