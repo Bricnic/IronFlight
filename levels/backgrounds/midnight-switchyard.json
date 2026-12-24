@@ -1,0 +1,53 @@
+{
+  "name": "midnight-switchyard",
+  "sky": {
+    "top": 1053489,
+    "horizon": 4215163
+  },
+  "fog": {
+    "color": 4215163,
+    "near": 100,
+    "far": 410
+  },
+  "sun": {
+    "color": 11851007,
+    "intensity": 1.4
+  },
+  "hemi": {
+    "sky": 4215163,
+    "ground": 2698069,
+    "intensity": 1.25
+  },
+  "env": 0.8,
+  "shapes": [
+    {
+      "kind": "snow-peak",
+      "texture": "snow_01",
+      "color": 5010062,
+      "count": 11,
+      "radius": 350,
+      "y": -39,
+      "size": [
+        54,
+        107
+      ],
+      "seed": 110
+    },
+    {"kind":"moon","count":1,"radius":405,"y":96,"size":[36,36],"seed":304,"color":16120575}
+  ],
+  "clouds": {
+    "count": 16,
+    "y": [
+      48,
+      175
+    ],
+    "radius": [
+      220,
+      460
+    ],
+    "color": 11851007,
+    "opacity": 0.86,
+    "drift": 1.6,
+    "seed": 48
+  }
+}

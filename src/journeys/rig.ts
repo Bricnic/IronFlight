@@ -1,6 +1,7 @@
 import { Euler, Quaternion, Vector3 } from "three";
 import type R from "@dimforge/rapier3d-compat";
 import { prefabY, type CustomPrefab } from "../custom-level";
+import { railSetup, railPose } from "./rail";
 import { herdSetup, herdPose } from "./herd";
 import { isJourney } from "./types";
 
@@ -13,6 +14,8 @@ export type Contact =
   | "switch"
   | "club"
   | "pod"
+  | "steam"
+  | "lever"
   | "mud"
   | "decal";
 export const clamp = (t: number) => Math.max(0, Math.min(1, t));
@@ -46,6 +49,8 @@ export class Rig {
   basis = new Quaternion();
   scale: number;
   target?: Rig;
+  mount?: { coach: Piece; offset: Vector3; relative: Quaternion };
+  released = Infinity;
   started = Infinity;
   side = 1;
   broken = Infinity;
@@ -54,6 +59,7 @@ export class Rig {
   warning = 0;
   progress = 0;
   near = 110;
+  path?: import("three").CatmullRomCurve3;
   dodge = 0;
   occupied = false;
   constructor(public p: CustomPrefab) {
@@ -79,6 +85,7 @@ export class Rig {
   }
   setup() {
     herdSetup(this);
+    railSetup(this);
     switch (this.p.kind) {
       case "pull-tab":
         this.add("tab", "switch", 9, 0.16, 3.2);
@@ -150,6 +157,11 @@ export class Rig {
     }
   }
   pose(t: number) {
+    if (this.mount) {
+      const { coach, offset, relative } = this.mount;
+      this.origin.copy(offset).applyQuaternion(coach.rotation).add(coach.world);
+      this.basis.copy(coach.rotation).multiply(relative);
+    }
     const { p, pieces: b } = this,
       m = p.motion;
     const time = t + (m?.phase ?? 0);
@@ -158,6 +170,7 @@ export class Rig {
       (t - this.started) / (m?.duration ?? 1.2),
     ));
     herdPose(this, t);
+    railPose(this, t);
     switch (p.kind) {
       case "pull-tab":
         b[0].move(0, 0.09 - 0.08 * u, 0);
@@ -267,5 +280,9 @@ export function buildRigs(prefabs: CustomPrefab[]) {
   const names = new Map(rigs.map((r) => [r.p.name || r.p.id, r]));
   for (const r of rigs)
     if (r.p.motion?.target) r.target = names.get(r.p.motion.target);
-  return rigs;
+  return rigs.sort(
+    (a, b) =>
+      Number(b.p.kind === "express-train") -
+      Number(a.p.kind === "express-train"),
+  );
 }

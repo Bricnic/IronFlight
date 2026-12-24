@@ -15,20 +15,21 @@ it("reserves rings for arena pickups and physical finish gates", () => {
       expect(track.rings?.some(r => !r.goal) ?? false, track.id).toBe(false);
   }
 });
-it("places five distinct stationary targets on every race and none in other modes", () => {
+it("places distinct gifts on race routes, including both Stormfall Canyon branches", () => {
   for (const track of officialTracks) {
     const r = new TrackRun(track),
       b = r.gifts.boxes;
-    expect(b.length, track.id).toBe(track.mode === "race" ? 5 : 0);
+    const expected=track.id==="custom:stormfall-canyon"?11:5;
+    expect(b.length, track.id).toBe(track.mode === "race" ? expected : 0);
     if (track.mode !== "race") continue;
     expect(positions).toHaveProperty(track.id);
     expect(new Set(b.map((p) => [p.x, p.y, p.z].join())).size, track.id).toBe(
-      5,
+      expected,
     );
     r.step(4.99, b[0], b[0], 1);
     expect(r.gifts.count).toBe(0);
     for (const box of b) r.step(0.1, box, box, 1);
-    expect(r.gifts.count, track.id).toBe(5);
+    expect(r.gifts.count, track.id).toBe(expected);
   }
 });
 it("repairs once at five, restoring exactly one lost part and its collider", () => {

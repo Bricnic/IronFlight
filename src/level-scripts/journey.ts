@@ -15,12 +15,97 @@ export class Journey {
   scene?: CustomSolid;
   sceneTime = 0;
   private gate = 0;
+  private trains = new Set<number>();
+  deck = new Vector3();
+  private savedClock = 0;
+  private rescue = false;
+  private parcels: { coach: Piece; offset: Vector3; index: number }[] = [];
+  private uncoupled = false;
+  private diverted = false;
+  private readonly cargo: { body: R.RigidBody; born: number }[] = [];
+  get looseCargo() {
+    return this.cargo;
+  }
+  private spill(s: Simulation, rig: Rig) {
+    for (const i of [-1, 0, 1]) {
+      const at = new Vector3(i * 1.25, 1.4 + Math.abs(i), 0)
+        .applyQuaternion(rig.basis)
+        .add(rig.origin);
+      const speed = new Vector3(i * 5, 4, 8).applyQuaternion(rig.basis);
+      const body = s.world.createRigidBody(
+        R.RigidBodyDesc.dynamic()
+          .setTranslation(at.x, at.y, at.z)
+          .setLinvel(speed.x, speed.y, speed.z)
+          .setAngvel({ x: i * 2, y: 1, z: 3 }),
+      );
+      s.world.createCollider(
+        R.ColliderDesc.cuboid(0.84, 0.42, 0.54)
+          .setMass(14)
+          .setRestitution(0.42),
+        body,
+      );
+      this.cargo.push({ body, born: s.time });
+    }
+  }
+  get duration() {
+    return this.scene?.id === "divert" ? 4 : 2;
+  }
+  groundSpeed(s: Simulation) {
+    this.deck.set(0, 0, 0);
+    if (!this.trains.size) return this.deck;
+    let wheels = 0;
+    for (let i = 0; i < 4; i++) {
+      const floor = s.vehicle.wheelGroundObject(i);
+      if (!floor || !this.trains.has(floor.handle)) continue;
+      const body = floor.parent();
+      if (body) {
+        this.deck.add(body.velocityAtPoint(s.body.translation()));
+        wheels++;
+      }
+    }
+    return wheels ? this.deck.divideScalar(wheels) : this.deck;
+  }
+
   private refuge = 0;
   private saved?: { time: number; states: number[][] };
   constructor(s: Simulation) {
     const meshes = new Map<string, R.ColliderDesc>();
+    this.rescue = s.courseTrack?.id === "custom:midnight-switchyard-nightmare";
     this.rigs = buildRigs(s.courseTrack?.custom?.prefabs ?? []);
+    for (const train of this.rigs)
+      if (train.p.kind === "express-train") train.pose(0);
+    const pickups =
+      s.courseTrack?.custom?.prefabs.filter((p) => p.kind === "race-gift") ??
+      [];
+    pickups.forEach((p, index) => {
+      const train = this.rigs.find(
+        (r) =>
+          r.p.kind === "express-train" &&
+          (r.p.name || r.p.id) === p.motion?.target,
+      );
+      const coach = train?.pieces[p.motion?.index ?? 0];
+      if (coach)
+        this.parcels.push({
+          coach,
+          index,
+          offset: new Vector3(p.x, p.y ?? 1.9, p.z)
+            .sub(coach.world)
+            .applyQuaternion(coach.rotation.clone().invert()),
+        });
+    });
     for (const r of this.rigs) {
+      if (
+        r.target?.p.kind === "express-train" &&
+        ["vent-cover", "luggage-cart", "semaphore"].includes(r.p.kind)
+      ) {
+        const coach = r.target.pieces[r.p.motion?.index ?? 0];
+        const inverse = coach.rotation.clone().invert();
+        r.mount = {
+          coach,
+          offset: r.origin.clone().sub(coach.world).applyQuaternion(inverse),
+          relative: inverse.multiply(r.basis),
+        };
+      }
       r.pose(0);
       for (const v of r.pieces) {
         if (v.contact === "decal") continue;
@@ -53,6 +138,9 @@ export class Journey {
         let desc: R.ColliderDesc;
         if (
           [
+            "station-clock",
+            "rail-water-tower",
+            "turntable",
             "tree-fern",
             "herd-crossing",
             "valley-calf",
@@ -83,12 +171,20 @@ export class Journey {
           }
           desc = meshes.get(key)!;
         } else desc = R.ColliderDesc.cuboid(v.w * half, v.h * half, v.d * half);
-        s.world.createCollider(desc.setFriction(0.85), b);
+        const collider = s.world.createCollider(desc.setFriction(0.85), b);
+        if (r.p.kind === "express-train" || r.p.kind === "turntable")
+          this.trains.add(collider.handle);
         b.setEnabled(v.solid);
       }
     }
   }
   startScene(trigger: CustomSolid) {
+    if (trigger.id === "divert" && this.diverted) return;
+    if (trigger.id === "divert") {
+      this.diverted = true;
+      for (const rig of this.rigs)
+        if (rig.p.motion?.rescue) rig.started = this.time;
+    }
     this.scene = trigger;
     this.sceneTime = 0;
     for (const r of this.rigs)
@@ -99,7 +195,7 @@ export class Journey {
     if (!this.scene) return false;
     this.sceneTime += DT;
     for (const r of this.rigs) if (r.active) r.pose(this.time + this.sceneTime);
-    if (this.sceneTime + 1e-8 >= 2) {
+    if (this.sceneTime + 1e-8 >= this.duration) {
       this.scene = undefined;
       this.time += this.sceneTime;
       this.sceneTime = 0;
@@ -110,7 +206,7 @@ export class Journey {
   camera(camera: Camera, car: Vector3) {
     if (!this.scene) return;
     const a = this.scene.yaw ?? 0,
-      u = this.sceneTime / 2;
+      u = this.sceneTime / this.duration;
     const offset = new Vector3(
       14 * Math.sin(u * Math.PI),
       7 + 6 * Math.sin(u * Math.PI),
@@ -119,7 +215,30 @@ export class Journey {
     camera.position
       .copy(car)
       .add(offset.applyAxisAngle(new Vector3(0, 1, 0), a));
-    if (this.scene.id === "rescue") {
+    if (this.scene.id === "divert") {
+      const engine = this.rigs.find((r) => r.p.motion?.rescue)?.pieces[0];
+      if (engine) {
+        camera.position
+          .copy(engine.world)
+          .add(
+            new Vector3(28, 12, 29 - 58 * u).applyAxisAngle(
+              new Vector3(0, 1, 0),
+              a,
+            ),
+          );
+        camera.lookAt(engine.world);
+      }
+    } else if (this.scene.id === "departure") {
+      const axis = new Vector3(0, 1, 0);
+      camera.position
+        .copy(car)
+        .add(new Vector3(-22, 14, -17 + 24 * u).applyAxisAngle(axis, a));
+      camera.lookAt(
+        car
+          .clone()
+          .add(new Vector3(17, -2, 18 + 22 * u).applyAxisAngle(axis, a)),
+      );
+    } else if (this.scene.id === "rescue") {
       const turn = new Vector3(0, 1, 0);
       const target = new Vector3(-34 + 21 * u, 3, -31)
         .applyAxisAngle(turn, a)
@@ -137,7 +256,10 @@ export class Journey {
         car.z,
       );
   }
-  restore() {
+  restore(s: Simulation) {
+    if (this.rescue && s.trackRun) s.trackRun.elapsed = this.savedClock;
+    for (const item of this.cargo) s.world.removeRigidBody(item.body);
+    this.cargo.length = 0;
     this.time = this.saved?.time ?? 0;
     this.refuge = this.time + 3;
     this.rigs.forEach((r, i) => {
@@ -146,6 +268,7 @@ export class Journey {
         r.p.motion?.mirror ? -1 : 1,
         Infinity,
       ];
+      if (r.p.motion?.rescue && this.uncoupled) r.released = this.time - 3;
       r.active = false;
       r.lastHit = -Infinity;
       r.pose(this.time);
@@ -156,12 +279,25 @@ export class Journey {
     const checkpoint = s.trackRun?.checkpoint ?? 0;
     if (checkpoint !== this.gate) {
       this.gate = checkpoint;
+      this.savedClock = s.trackRun?.elapsed ?? 0;
       this.saved = {
         time: this.time,
         states: this.rigs.map((r) => [r.started, r.side, r.broken]),
       };
     }
+    if (
+      this.rescue &&
+      s.trackRun &&
+      s.trackRun.elapsed + DT >= 200 &&
+      !s.trackRun.awaitingRespawn &&
+      s.status === "driving"
+    ) {
+      s.applyHazardDamage("safety-buffers", 1);
+      return;
+    }
     this.time += DT;
+    while (this.cargo.length && s.time - this.cargo[0].born > 8)
+      s.world.removeRigidBody(this.cargo.shift()!.body);
     const car = s.body.translation();
     for (const r of this.rigs) {
       const x = r.origin.x - car.x,
@@ -184,12 +320,15 @@ export class Journey {
             )
               tree.broken = this.time;
       }
-      if (r.p.kind === "footprint-ramp") {
+      if (r.p.kind === "footprint-ramp" || r.p.kind === "transfer-ramp") {
         const p = r.local(car);
         r.occupied = Math.abs(p.x) < 7 && Math.abs(p.z) < 16;
       }
-      const previous = r.progress;
+      const previous = r.progress,
+        ready = r.warning;
       r.pose(this.time);
+      if (r.p.kind === "transfer-ramp" && ready < 1 && r.warning === 1)
+        this.cue++;
       if (r.p.kind === "accordion-bridge" && previous < 1 && r.progress === 1)
         this.cue++;
       for (const v of r.pieces) {
@@ -213,6 +352,16 @@ export class Journey {
       }
     }
   }
+  private updateParcels(s: Simulation) {
+    for (const { coach, offset, index } of this.parcels) {
+      const gift = s.trackRun?.gifts.boxes[index];
+      if (gift && !gift.taken)
+        Object.assign(
+          gift,
+          offset.clone().applyQuaternion(coach.rotation).add(coach.world),
+        );
+    }
+  }
   private touches(s: Simulation, v: Piece) {
     for (let i = 0; i < s.body.numColliders(); i++)
       if (s.body.collider(i).intersectsShape(v.shape!, v.world, v.rotation))
@@ -220,6 +369,7 @@ export class Journey {
     return false;
   }
   after(s: Simulation) {
+    this.updateParcels(s);
     if (
       !this.rigs.length ||
       s.status !== "driving" ||
@@ -234,6 +384,7 @@ export class Journey {
         if (
           !v.shape ||
           (!v.live &&
+            v.contact !== "lever" &&
             v.contact !== "mud" &&
             v.contact !== "switch" &&
             v.contact !== "break")
@@ -244,6 +395,31 @@ export class Journey {
           10 + (v.w + v.d) * r.scale
         )
           continue;
+        if (v.contact === "lever" || v.contact === "steam") {
+          const p = r.local(car);
+          if (
+            p.y >= 0 &&
+            p.y < 3.5 &&
+            Math.abs(p.x) < v.w / 2 + 1 &&
+            Math.abs(p.z) < v.d / 2 + 1
+          ) {
+            if (v.contact === "steam" && v.live && allowsDamage(r.p, car)) {
+              s.applyHazardDamage(r.p.kind, 0.2);
+              s.launchVehicle(2);
+              r.lastHit = this.time;
+            } else if (v.contact === "lever" && r.started === Infinity) {
+              r.started = this.time;
+              if (r.target) r.target.started = this.time;
+              if (r.p.name?.startsWith("Uncoupler") && !this.uncoupled) {
+                this.uncoupled = true;
+                for (const rig of this.rigs)
+                  if (rig.p.motion?.rescue) rig.released = this.time;
+              }
+              this.cue++;
+            }
+          }
+          continue;
+        }
         if (v.contact === "mud") {
           const p = r.local(car);
           if (
@@ -288,6 +464,9 @@ export class Journey {
         if (v.contact === "break") {
           if (r.p.enableHitbox === false) continue;
           r.broken = this.time;
+          if (r.p.kind === "luggage-cart") this.spill(s, r);
+          if (r.p.kind === "vent-cover" && allowsDamage(r.p, car))
+            s.applyHazardDamage(r.p.kind, 0.05);
           const vel = s.body.linvel();
           s.body.setLinvel({ x: vel.x * 0.8, y: vel.y, z: vel.z * 0.8 }, true);
         } else if (allowsDamage(r.p, car) && this.time >= this.refuge) {

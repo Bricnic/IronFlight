@@ -883,7 +883,7 @@ export class EditorStore {
         const object = copy as CustomSolid | CustomPrefab;
         const key=object.name||object.id;
         object.id = this.nextId(object.kind, new Set(list.map(s => s.id)));
-        if(isJourney(object.kind)||object.kind==="trigger"){
+        if(isJourney(object.kind)||object.kind==="race-gift"||object.kind==="trigger"){
           if(object.name){
             let i=2;
             while(names.has(object.name))object.name=key.slice(0,70)+" "+i++;

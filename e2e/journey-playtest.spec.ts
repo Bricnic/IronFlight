@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 for (const [world, level] of [
   ["paperbound-seas", "First Edition"],
   ["thunderfoot-valley", "Puddle Jumper"],
+  ["midnight-switchyard", "Last Departure"],
 ]) {
   test(
     "open and drive " + world + " from the level editor",

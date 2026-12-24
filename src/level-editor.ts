@@ -1,7 +1,7 @@
 import {sceneModel} from "./tours/prefabs";
 import type { SavedPrefab } from "./prefab-library";
 import {groundHeightAt,isMine} from "./custom-level";
-import {isJourney,type Motion} from "./journeys/types";
+import {isJourney,validMotion,type Motion} from "./journeys/types";
 import { hurtSize, scriptFiles } from "./contacts";
 import * as T from "three";
 import { partitionListKinds } from "./editor-list";
@@ -383,6 +383,7 @@ export function createLevelEditor(
     ["digital", "Digital Dimension"],
     ["egypt", "Egyptian Empire"],
     ["mines", "Magical Mines"],
+    ["switchyard", "Midnight Switchyard"],
     ["thunderfoot", "Thunderfoot Valley"],
     ["paper", "Paperbound Seas"],
   ])
@@ -1048,7 +1049,7 @@ export function createLevelEditor(
     objectName.placeholder = "Automatic name";
     objectName.addEventListener("change", () => store.renameSelected(objectName.value));
     objectNameRow.append(objectName); props.append(objectNameRow);
-    if (current.kind === "prefab" && isJourney(current.item.kind)) {
+    if (current.kind === "prefab" && (isJourney(current.item.kind)||current.item.kind==="race-gift")) {
       const p=current.item,motion=p.motion??{};
       const change=(patch:Motion)=>store.updateSelected({motion:{...motion,...patch}});
       const control=(name:string,field:HTMLElement)=>{
@@ -1064,6 +1065,25 @@ export function createLevelEditor(
       target.value=motion.target??"";
       target.onchange=()=>change({target:target.value||undefined});
       control("Target",target);
+      if(p.kind==="rail-path"){
+        const points=el("textarea",{"data-prop":"points","aria-label":"Local track points"});
+        points.value=JSON.stringify(motion.points??[[0,0,-180],[0,0,0],[0,0,180]]);
+        points.onchange=()=>{
+          try{
+            const data=JSON.parse(points.value);
+            if(!validMotion({points:data}))throw new Error();
+            points.setCustomValidity("");change({points:data});
+          }catch{points.setCustomValidity("Enter 2 to 64 [x,y,z] points.");points.reportValidity();}
+        };
+        control("Spline points",points);
+      }
+      if(["transfer-ramp","vent-cover","luggage-cart","race-gift","semaphore"].includes(p.kind)){
+        const coach=el("select",{"data-prop":"coach"});
+        for(let j=0;j<8;j++)coach.append(el("option",{value:String(j)},j?"Coach "+j:"Locomotive"));
+        coach.value=String(motion.index??0);
+        coach.onchange=()=>change({index:Number(coach.value)});
+        control("Coach",coach);
+      }
       if(p.kind==="footprint-ramp"){
         const index=el("select",{"data-prop":"foot"});
         ["Front left","Front right","Rear left","Rear right"].forEach((name,i)=>index.append(el("option",{value:String(i)},name)));
@@ -1631,7 +1651,7 @@ export function createLevelEditor(
     (async () => {
       try {
         const theme = randomTheme.value as RandomLevelParams["theme"];
-        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "random"].includes(theme))
+        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "switchyard", "random"].includes(theme))
           throw new Error("Unknown theme");
         const params = {
           checkpoints: readInt(randomCheckpoints, "Checkpoints", 1, 20),

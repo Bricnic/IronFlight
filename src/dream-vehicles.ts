@@ -44,6 +44,7 @@ function spinnersOf(root: T.Group): SpinnerNode[] {
 }
 /** Attached flame-flicker, twinkle and shaft-centered spinner animations. */
 export function animateDream(root: T.Group, time: number): void {
+  for(const rod of root.userData.sideRods??[])rod.position.y=rod.userData.restY+.085*Math.sin(time*9);
   for(const fin of root.userData.ridgeFins??[])fin.rotation.x=-.42+.16*Math.sin(5*time+fin.position.z);
   for (const f of flamesOf(root)) {
     const s =
@@ -2230,6 +2231,25 @@ const ridgeback=vehicle("ridgeback","Ridgeback","Bronze fins, amber headlamps an
   k.bar("bumper-front",[side*1,.14,2.62],[side*.93,.78,2.68],.065,bronze);
  }
 });
+const nightPorter=vehicle("night-porter","Night Porter","A black enamel streamliner with brass side rods and an illuminated pilot.",[0x152233,0xdb963e,0x993622,.84,9],k=>{
+ coachwork(k,1.28,-.96);
+ const gold=finish(0xeab050,.24,.76),steel=finish(0x17212f,.28,.66),light=new T.MeshStandardMaterial({color:0xffdf9a,emissive:0xffae35,emissiveIntensity:1.3});
+ k.bar("hood",[0,.58,.93],[0,.68,2.51],.51,steel);
+ k.bar("hood",[0,.68,2.47],[0,.68,2.65],.46,gold);
+ k.bar("hood",[0,.68,2.62],[0,.68,2.72],.35,light);
+ for(const side of sides){
+   for(let i=0;i<6;i++){
+     const x=side*(.12+i*.17);
+     k.bar("bumper-front",[x,.42,2.58],[x*1.2,-.12,2.89-Math.abs(x)*.2],.046,gold);
+     k.panel("hood",[.11,.19,.089],[side*1.14,.4,1.03+i*.22],light);
+   }
+   k.bar("bumper-front",[0,-.12,2.89],[side*1.21,-.12,2.69],.064,gold);
+   k.bar("bed",[side*.85,.36,-1.2],[side*.85,.6,-2.54],.22,steel);
+   k.bar("bed",[side*.8,.39,-1.8],[side*1.1,.4,-1.8],.12,gold);
+   const rod=k.bar("bed",[side*1.08,.4,-1.25],[side*1.08,.4,-2.4],.088,gold);
+   rod.userData.restY=rod.position.y;(k.root.userData.sideRods??=[]).push(rod);
+ }
+});
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2257,6 +2277,7 @@ export const DREAM_VEHICLES = [
   brimstone,
   bookworm,
   ridgeback,
+  nightPorter,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

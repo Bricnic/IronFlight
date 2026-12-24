@@ -211,4 +211,29 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:the-long-drop": [1570.53, -80.05, 1388.65], // nitro-barrel-20
   "custom:heart-of-the-mountain": [-9.69, -109.97, 1784.14], // low-hazard-92--10-0
   "custom:magical-mines-nightmare": [238.02, -56.92, 1506.13], // low-hazard-42--10-6
+  // New journeys
+  "custom:first-edition": [105.623095,8.9,822.218038],
+  "custom:sounding-line": [43.763406,1.9,1128.208768],
+  "custom:the-red-thread": [872.680069,-4.1,-87.432097],
+  "custom:whale-in-the-margin": [-457.163325,-7.1,2458.315543],
+  "custom:cut-along-the-coast": [775.533033,1.9,211.254732],
+  "custom:binding-straits": [-1015.998764,1.9,2990.540252],
+  "custom:lantern-room": [2812.820164,1.9,-471.788311],
+  "custom:paperbound-seas-dream": [-288.765933,11.9,1415.516602],
+  "custom:puddle-jumper": [-422.313281,11.9,718.405646],
+  "custom:right-of-way": [-53.19617,11.9,1108.951587],
+  "custom:the-long-tail": [1464.927139,1.9,-68.054957],
+  "custom:floodplain-shuffle": [904.79193,1.9,1932.964658],
+  "custom:walking-thunder": [-1125.367422,11.9,1173.75991],
+  "custom:the-falling-forest": [1259.481861,11.9,1097.363989],
+  "custom:crown-of-the-mesa": [2970.834557,-18.1,2667.647468],
+  "custom:thunderfoot-valley-nightmare": [1142.99513,1.9,1057.32595],
+  "custom:last-departure": [415.95556,1.9,697.939242],
+  "custom:across-the-aisle": [117.203597,1.9,1127.692944],
+  "custom:smoke-on-the-pass": [-265.575933,11.9,1919.710319],
+  "custom:double-booking": [285.443184,1.9,2266.871703],
+  "custom:turntable-waltz": [1061.029876,1.9,183.871999],
+  "custom:night-mail": [805.113651,-8.1,3463.681865],
+  "custom:three-trains-to-twelve": [1661.431473,21.9,312.113958],
+  "custom:midnight-switchyard-nightmare": [-120.828344,1.9,1499.253089],
 };

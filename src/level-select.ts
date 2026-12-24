@@ -403,7 +403,7 @@ export function createLevelSelect(
       else if (unlockedNames.length > 1)
         lines.push(`New tracks unlocked: ${unlockedNames.join(", ")}!`);
       if (unlockedCarName)
-        lines.push(`New ${["Brimstone","Ridgeback"].includes(unlockedCarName)?"Nightmare":"dream"} car unlocked: ${unlockedCarName}!`);
+        lines.push(`New ${["Brimstone","Ridgeback","Night Porter"].includes(unlockedCarName)?"Nightmare":"dream"} car unlocked: ${unlockedCarName}!`);
       if (lines.length) {
         unlock.hidden = false;
         unlock.textContent = lines.join(" ");

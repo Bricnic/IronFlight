@@ -1200,6 +1200,156 @@
           "bytes": 392172
         }
       }
+    },
+    {
+      "id": "rail_teal",
+      "source": "Gemini original - midnight-switchyard",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/rail_teal_diffuse.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "59d53e28e793d41869ef1c91f2fa61e8c544a3f9f4d211652174635ac6abfd3f",
+          "bytes": 204726
+        },
+        "normal": {
+          "file": "/textures/rail_teal_normal.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "a284806448c2c419f1cfd82ee24ba505ea74da2ba3c500ea7bff00324e873751",
+          "bytes": 204325
+        },
+        "roughness": {
+          "file": "/textures/rail_teal_roughness.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "86f65cc80d0abec53176aac031cd6626e5d0a21896586febef0c7009ed09a228",
+          "bytes": 107710
+        }
+      }
+    },
+    {
+      "id": "rail_red",
+      "source": "Gemini original - midnight-switchyard",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/rail_red_diffuse.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "f2abe1c6f56cead10bafe4c11e79d9c77f34f39dd45a48d623e8a1fd8076c49a",
+          "bytes": 157342
+        },
+        "normal": {
+          "file": "/textures/rail_red_normal.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "7afbed684e660eddae48ad8eb0b7fcacb60e2bff2b4f690fa1bb0335a92c48f4",
+          "bytes": 157507
+        },
+        "roughness": {
+          "file": "/textures/rail_red_roughness.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "892aed4c24ae04fdc8507edceee35be6b6834545f740c66df56d869dc8894302",
+          "bytes": 88900
+        }
+      }
+    },
+    {
+      "id": "rail_slate",
+      "source": "Gemini original - midnight-switchyard",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/rail_slate_diffuse.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "6a13994d7769f52de33f9852ba08b5c1c106d56b377d17379e47df73ef4b3a72",
+          "bytes": 474801
+        },
+        "normal": {
+          "file": "/textures/rail_slate_normal.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "937189ed59d27a95c86c931f96991d038bb079ad396d6d1d08c12b16f39c7b31",
+          "bytes": 507588
+        },
+        "roughness": {
+          "file": "/textures/rail_slate_roughness.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "899ee327d2632960a88705a76b5cfadbc0d9388a05e0196e0a7aa0e6529872cb",
+          "bytes": 304872
+        }
+      }
+    },
+    {
+      "id": "rail_tread",
+      "source": "Gemini original - midnight-switchyard",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/rail_tread_diffuse.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "7e528f6e81e4dc1308d33502d5ef2ca756f09eaf1107abd67431b7bfab5d9eee",
+          "bytes": 503084
+        },
+        "normal": {
+          "file": "/textures/rail_tread_normal.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "409a012e4a528364360daf0e4754a629c78771c81f278f12ccfcf270bb14794f",
+          "bytes": 514878
+        },
+        "roughness": {
+          "file": "/textures/rail_tread_roughness.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "1746022f2ff02eae7990dce1661b45d54d958be46716bc0829b45dbb35e2f19f",
+          "bytes": 311034
+        }
+      }
+    },
+    {
+      "id": "rail_stone",
+      "source": "Gemini original - midnight-switchyard",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/rail_stone_diffuse.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "9c9c0c38549db52328846acf89d73fcba5e16a7575ea88d1e83e70a8c9cbc285",
+          "bytes": 440603
+        },
+        "normal": {
+          "file": "/textures/rail_stone_normal.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "b97e2bc1d323c85ad785e0e90b41e9d49c7987ee08ea8e56f222d55727ff307c",
+          "bytes": 494914
+        },
+        "roughness": {
+          "file": "/textures/rail_stone_roughness.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "8b1fe1976ad7b8519d9274825209d0047a0a2c60dbd3cf152fc854c2e80251bb",
+          "bytes": 285233
+        }
+      }
+    },
+    {
+      "id": "rail_glass",
+      "source": "Gemini original - midnight-switchyard",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/rail_glass_diffuse.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "044d35039deae832baf77f3118974d2d94bbe226de05688a1a26ad6e6467901c",
+          "bytes": 394230
+        },
+        "normal": {
+          "file": "/textures/rail_glass_normal.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "34c1e8897ad879888c3a9b7ea255bcb242d5c3a40e33b08a22e4e22d50ca7561",
+          "bytes": 390817
+        },
+        "roughness": {
+          "file": "/textures/rail_glass_roughness.jpg",
+          "url": "Gemini original - midnight-switchyard",
+          "sha256": "3145799701ba9302e6f9a68b51bde9784a79e82d144fd2db54fffd800921671e",
+          "bytes": 240762
+        }
+      }
     }
   ]
 }

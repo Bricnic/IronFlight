@@ -50,8 +50,8 @@ function goldRun(trackId: string) {
   };
 }
 
-it("covers all 180 official levels in 26 collections with no duplicates", () => {
-  expect(LEVEL_COLLECTIONS).toHaveLength(26);
+it("covers all 188 official levels in 27 collections with no duplicates", () => {
+  expect(LEVEL_COLLECTIONS).toHaveLength(27);
   expect(LEVEL_COLLECTIONS.map((c) => c.name)).toEqual([
     "Sweet Celebrations",
     "Winter Wonderland",
@@ -79,10 +79,11 @@ it("covers all 180 official levels in 26 collections with no duplicates", () => 
     "Magical Mines",
     "Paperbound Seas",
     "Thunderfoot Valley",
+    "Midnight Switchyard",
   ]);
   const ids = collectionOrderIds();
-  expect(ids).toHaveLength(180);
-  expect(new Set(ids).size).toBe(180);
+  expect(ids).toHaveLength(188);
+  expect(new Set(ids).size).toBe(188);
   expect(new Set(ids)).toEqual(new Set(officialTracks.map((t) => t.id)));
   for (const track of officialTracks)
     expect(collectionForTrack(track.id)?.trackIds).toContain(track.id);
@@ -96,7 +97,7 @@ it("ships one artwork file per collection", () => {
 });
 
 it("stores every official file level in a collection subfolder", () => {
-  expect(officialFileTracks).toHaveLength(172);
+  expect(officialFileTracks).toHaveLength(180);
   for (const track of officialFileTracks) {
     expect(track.sourceFile?.startsWith("levels/official/")).toBe(true);
     const rel = track.sourceFile!.slice("levels/official/".length);
@@ -257,7 +258,7 @@ it("steps through unlocked levels only, with wraparound", () => {
     LEVEL_COLLECTIONS.flatMap((c) => unlockedIds(c, scores)),
   );
   // Fresh save: the first two levels in each collection are unlocked.
-  expect(unlocked.size).toBe(52);
+  expect(unlocked.size).toBe(54);
   // Locked tracks are skipped: dungeon (spooky #1, unlocked) next-unlocked
   // is haunted-hollow (spooky #2), not spider-hollow (spooky #3, locked).
   expect(stepUnlockedTrackId("custom:dungeon", 1, unlocked)).toBe(
@@ -339,11 +340,12 @@ it("steps through unlocked levels only, with wraparound", () => {
   // Wraparound stays inside the unlocked set.
   expect(stepUnlockedTrackId("custom:gilded-fault", 1, unlocked)).toBe("custom:first-edition");
   expect(stepUnlockedTrackId("custom:sounding-line", 1, unlocked)).toBe("custom:puddle-jumper");
-  expect(stepUnlockedTrackId("custom:right-of-way", 1, unlocked)).toBe(
+  expect(stepUnlockedTrackId("custom:right-of-way", 1, unlocked)).toBe("custom:last-departure");
+  expect(stepUnlockedTrackId("custom:across-the-aisle", 1, unlocked)).toBe(
     "custom:birthday-cake-circuit",
   );
   let at: string | undefined;
-  for (let i = 0; i < 52; i++) {
+  for (let i = 0; i < 54; i++) {
     at = stepUnlockedTrackId(at, 1, unlocked);
     expect(unlocked.has(at)).toBe(true);
   }

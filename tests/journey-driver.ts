@@ -6,6 +6,8 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
   const path: { x: number; z: number; id: string }[] = [];
   const targets = l.prefabs.filter((p) =>
     [
+      "mail-crane",
+      "semaphore",
       "falling-basalt",
       "club-tail",
       "book-press",
@@ -46,6 +48,11 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
           flat = 66;
           ramp = 66;
         } else if (p.kind === "magic-portal" && portals) to = dx;
+        else if (
+          (p.kind === "semaphore" || p.kind === "mail-crane") &&
+          Math.abs(dx) < 13
+        )
+          to = -Math.sign(dx) * 9;
         else if (p.kind === "falling-basalt" && Math.abs(dx) < 2)
           to = p.motion?.mirror ? 8 : -8;
         else if (p.kind === "club-tail") to = -Math.sign(dx) * 5;
@@ -57,7 +64,41 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
         const shift = to * max(0, min(1, (ramp + flat - Math.abs(dz)) / ramp));
         if (Math.abs(shift) > Math.abs(off)) off = shift;
       }
+      if (s.id.startsWith("lip-")) {
+        const pair = l.prefabs.find(
+          (p) =>
+            p.kind === "transfer-ramp" && Math.hypot(x - p.x, z - p.z) < 118,
+        );
+        if (pair)
+          off =
+            -Math.sign(Math.sin((pair.yaw ?? 0) - yaw)) *
+            7 *
+            max(0, min(1, (a + len / 2) / len));
+      }
       path.push({ x: x + cos(yaw) * off, z: z - sin(yaw) * off, id: s.id });
+    }
+    if (
+      s.id.startsWith("lip-") &&
+      l.backgroundTemplate === "midnight-switchyard"
+    ) {
+      const start = path.at(-1)!;
+      const pair = l.prefabs.find(
+        (p) =>
+          p.kind === "transfer-ramp" &&
+          Math.hypot(start.x - p.x, start.z - p.z) < 69,
+      );
+      for (let d = 3; d <= 120; d += 3) {
+        const off = pair
+          ? Math.sign(Math.sin((pair.yaw ?? 0) - yaw)) *
+            14 *
+            max(0, min(1, (d - 37) / 50))
+          : 0;
+        path.push({
+          x: start.x + d * sin(yaw) + off * cos(yaw),
+          z: start.z + d * cos(yaw) - off * sin(yaw),
+          id: "roof",
+        });
+      }
     }
   }
   let j = 0,

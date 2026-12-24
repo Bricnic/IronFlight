@@ -27,7 +27,8 @@ export type CollectionId =
   | "egyptian-empire"
   | "magical-mines"
   | "paperbound-seas"
-  | "thunderfoot-valley";
+  | "thunderfoot-valley"
+  | "midnight-switchyard";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -476,6 +477,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:thunderfoot-valley-nightmare"
     ],
     "dream": "custom:thunderfoot-valley-nightmare"
+  },
+  {
+    "id": "midnight-switchyard",
+    "name": "Midnight Switchyard",
+    "theme": "Race through the glass terminus, jump between moving expresses and divert the runaway.",
+    "art": "/collections/midnight-switchyard.jpg",
+    "trackIds": [
+      "custom:last-departure",
+      "custom:across-the-aisle",
+      "custom:smoke-on-the-pass",
+      "custom:double-booking",
+      "custom:turntable-waltz",
+      "custom:night-mail",
+      "custom:three-trains-to-twelve",
+      "custom:midnight-switchyard-nightmare"
+    ],
+    "dream": "custom:midnight-switchyard-nightmare"
   },
 ];
 

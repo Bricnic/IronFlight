@@ -53,6 +53,12 @@ export const TEXTURE_IDS = [
   "castle_stone_01",
   "neon_asphalt_01",
   "mine_dirt",
+  "rail_teal",
+  "rail_red",
+  "rail_slate",
+  "rail_tread",
+  "rail_stone",
+  "rail_glass",
   "herd_clay",
   "herd_mud",
   "herd_fern",
@@ -770,6 +776,7 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
 export type PrefabSection = "colliders" | "destructibles" | "dangerous" | "lethal";
 
 const LETHAL_PREFAB_KINDS = new Set<string>([
+  "mail-crane",
   "herd-crossing","falling-basalt",
   "book-press", "compass-cutter",
   "hammer", "axe", "robot",
@@ -806,6 +813,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([
+  "semaphore","steam-valve",
   "club-tail","seed-pod",
   "type-block",
   "slime-volcano",
@@ -834,6 +842,7 @@ const DANGEROUS_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DESTRUCTIBLE_PREFAB_KINDS = new Set<string>([
+  "luggage-cart","vent-cover",
   "cycad","split-log",
   "paper-house", "blotter",
   "glow-mushroom", "cloud-puff", "firefly", "cave-fairy",
@@ -1268,7 +1277,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
   }
   for (const [i, p] of prefabs.entries()) {
     if (p?.motion !== undefined)
-      check(errors, isJourney(p.kind) && validMotion(p.motion), `Invalid motion on ${p.id}`);
+      check(errors, (isJourney(p.kind)||p.kind==="race-gift") && validMotion(p.motion), `Invalid motion on ${p.id}`);
     if (p?.destination !== undefined)
       check(errors, p.kind === "magic-portal" && (p.destination === "random" || exits.has(p.destination)),
         `Unknown portal destination on ${p.id}`);

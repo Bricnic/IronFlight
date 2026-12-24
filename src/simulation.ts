@@ -1043,7 +1043,8 @@ export class Simulation {
     const forward = new Vector3(0, 0, 1).applyQuaternion(
       new Quaternion().copy(this.body.rotation()),
     );
-    const longitudinal = forward.dot(speed);
+    const deck=this.journey.groundSpeed(this);
+    const longitudinal = forward.dot(speed)-forward.dot(deck);
     const officialRouteX = ROUTES.find((r) => r.id === this.stage)?.x;
     const customLoop = this.courseTrack?.custom?.prefabs.find(
       (p) => p.kind === "loop",
@@ -1322,7 +1323,7 @@ export class Simulation {
       );
       lateral.y = 0;
       lateral.normalize();
-      const slip = lateral.dot(new Vector3().copy(this.body.linvel()).sub(this.fairgroundDeckVelocity()));
+      const slip = lateral.dot(new Vector3().copy(this.body.linvel()).sub(this.fairgroundDeckVelocity()).sub(deck));
       this.body.applyImpulse(
         lateral.multiplyScalar(
           -slip * this.body.mass() * Math.min(1, 6 * DT) * frontGrip * gripScale,
@@ -1368,7 +1369,7 @@ export class Simulation {
     // four-wheel service brake and apply additional tuned deceleration at COM.
     // Clamp to current speed so even maximum handbrake cannot reverse motion.
     if (grounded && braking > 0) {
-      const horizontal = new Vector3(speed.x, 0, speed.z);
+      const horizontal = new Vector3(speed.x-deck.x, 0, speed.z-deck.z);
       const magnitude = horizontal.length();
       const extraDeceleration = Math.min(60, Math.max(0, braking - 1) * 4);
       if (magnitude > 0)
@@ -1440,6 +1441,13 @@ export class Simulation {
     // Suspension only uses fixed surfaces. A rotating hammer must not become
     // driveable ground and inject suspension impulses into a passing tire.
     this.journey.before(this);
+    if(deck.lengthSq()>.01 && brake>0){
+      const v=this.body.linvel();
+      // Brake in the frame of the supporting coach. Once airborne the
+      // vehicle keeps its existing velocity without a second impulse.
+      const blend=Math.min(1,brake*14*DT);
+      this.body.setLinvel({x:v.x+(deck.x-v.x)*blend,y:v.y,z:v.z+(deck.z-v.z)*blend},true);
+    }
     if (!this.sinking && !guided && this.parts.get("chassis-front")!.health > 0)
       this.vehicle.updateVehicle(
         DT,
@@ -2357,7 +2365,7 @@ export class Simulation {
     this.mailboxDeathPending = false;
     this.loopRide=undefined;
     this.scripts.respawn();
-    this.journey.restore();
+    this.journey.restore(this);
     this.dungeon.resetLatchedHazards();
     this.lastRespawnAt = this.time;
     this.repairParts();

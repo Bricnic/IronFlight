@@ -50,6 +50,11 @@ export class JourneyView extends T.Group {
     side: T.DoubleSide,
   });
   private pieces = new T.InstancedMesh(this.scrap, this.confetti, 160);
+  private bags = new T.InstancedMesh(
+    new T.BoxGeometry(1.68, 0.84, 1.08),
+    new T.MeshStandardMaterial({ color: 0xb05021 }),
+    36,
+  );
   private stamp = new T.Object3D();
   private pad = new T.InstancedMesh(
     new T.CircleGeometry(1, 24),
@@ -75,7 +80,8 @@ export class JourneyView extends T.Group {
     this.pieces.frustumCulled = false;
     this.prints = [];
     this.pad.frustumCulled = false;
-    this.add(this.pieces, this.pad);
+    this.bags.frustumCulled = false;
+    this.add(this.pieces, this.pad, this.bags);
     for (const r of this.source) {
       if (r.p.invisible) continue;
       const group = new T.Group();
@@ -85,7 +91,19 @@ export class JourneyView extends T.Group {
       for (const v of r.pieces) {
         const key = [v.style, v.w, v.h, v.d].join("/");
         if (!this.meshes.has(key)) this.meshes.set(key, model(v));
-        const mesh = new T.Mesh(this.meshes.get(key), this.mat);
+        const mesh = new T.Mesh(
+          this.meshes.get(key),
+          [
+            "arcade",
+            "engine",
+            "sleeper",
+            "coach",
+            "signal",
+            "transfer",
+          ].includes(v.style)
+            ? lit
+            : this.mat,
+        );
         mesh.receiveShadow = true;
         mesh.castShadow = true;
         group.add(mesh);
@@ -101,6 +119,13 @@ export class JourneyView extends T.Group {
         );
         this.meshes.set(r.p.id + "/cord", geo);
         group.add(new T.Mesh(geo, cord));
+      }
+      if (r.p.kind === "transfer-ramp") {
+        for (const k of [-1, 1]) {
+          const bulb = new T.Mesh(bulbGeo, lamp);
+          bulb.position.x = 5 * k;
+          group.add(bulb);
+        }
       }
       if (r.p.kind === "atlas-beacon") {
         const lens = new T.Mesh(
@@ -183,6 +208,10 @@ export class JourneyView extends T.Group {
       }
     };
     for (const [r, g] of this.roots) {
+      if (r.mount) {
+        g.position.copy(r.origin);
+        g.quaternion.copy(r.basis);
+      }
       g.visible = r.active && time < r.broken;
       if (!r.active) continue;
       if (time >= r.broken) {
@@ -193,6 +222,9 @@ export class JourneyView extends T.Group {
       if (
         r.warning &&
         [
+          "semaphore",
+          "steam-valve",
+          "mail-crane",
           "book-press",
           "herd-crossing",
           "runner-flock",
@@ -201,6 +233,20 @@ export class JourneyView extends T.Group {
         ].includes(r.p.kind)
       )
         spray(r.origin, r.warning, 16);
+      if (r.p.kind === "transfer-ramp") {
+        for (const k of [-1, 1])
+          g.children[k < 0 ? 1 : 2].position
+            .set(k * (5 - 4.55 * r.warning), 0.5, 12.5)
+            .applyQuaternion(r.pieces[0].rot)
+            .add(r.pieces[0].pos);
+      }
+      if (
+        r.p.motion?.rescue &&
+        s.journey.scene?.id === "divert" &&
+        s.journey.sceneTime > 2.1
+      ) {
+        spray(r.pieces[0].world, (s.journey.sceneTime - 2.1) / 2, 84);
+      }
       if (r.p.kind === "herd-crossing") {
         for (const v of r.pieces)
           if (v.style === "ankle") {
@@ -212,6 +258,14 @@ export class JourneyView extends T.Group {
       if (r.p.kind === "compass-cutter")
         g.children[3].scale.x = Math.max(0.02, r.warning);
     }
+    if (
+      s.vehicleId === "night-porter" &&
+      s.skidStrokes.some(
+        (st) =>
+          st.points.length && st.points.at(-1)!.distanceToSquared(car) < 15,
+      )
+    )
+      spray(car, (s.time * 4) % 1, 9);
     if (s.vehicleId === "bookworm" && Math.abs(s.body.angvel().y) > 0.34)
       spray(car, (s.time * 2) % 1, 10);
     if (s.vehicleId === "ridgeback") {
@@ -245,11 +299,26 @@ export class JourneyView extends T.Group {
             );
         }
     }
+    this.bags.count = Math.min(36, s.journey.looseCargo.length);
+    for (let i = 0; i < this.bags.count; i++) {
+      const bag = s.journey.looseCargo[i].body;
+      this.stamp.position.copy(bag.translation());
+      this.stamp.quaternion.copy(bag.rotation());
+      this.stamp.updateMatrix();
+      this.bags.setMatrixAt(i, this.stamp.matrix);
+    }
+    this.bags.instanceMatrix.needsUpdate = true;
     this.pad.count = pads;
     this.pad.instanceMatrix.needsUpdate = true;
     this.pieces.count = count;
     this.pieces.instanceMatrix.needsUpdate = true;
   }
 }
+const lit = new T.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.4,
+  emissive: 0x152035,
+});
+const bulbGeo = new T.SphereGeometry(0.24, 12, 9);
 const lamp = new T.MeshBasicMaterial({ color: 0xffdc68 });
 const cord = new T.MeshStandardMaterial({ color: 0xda3021 });

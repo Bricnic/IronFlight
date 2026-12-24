@@ -858,5 +858,45 @@
     "file": "/official/thunderfoot-valley/Thunderfoot Valley Nightmare.json",
     "thumbnail": "/tracks/thunderfoot-valley-nightmare.png",
     "description": "The Great Crossing. Run inside the herd during a cloudburst. Switch between two moving gaps, then jump a breached riverbank to the nursery ridge."
+  },
+  {
+    "file": "/official/midnight-switchyard/Last Departure.json",
+    "thumbnail": "/tracks/last-departure.png",
+    "description": "Slalom through the baggage hall, bank around the roundhouse and jump onto the last coach before the express pulls out."
+  },
+  {
+    "file": "/official/midnight-switchyard/Across the Aisle.json",
+    "thumbnail": "/tracks/across-the-aisle.png",
+    "description": "Ride the teal line around a lake. Jump right to the scarlet sleeper and leave by a sloping service platform."
+  },
+  {
+    "file": "/official/midnight-switchyard/Smoke on the Pass.json",
+    "thumbnail": "/tracks/smoke-on-the-pass.png",
+    "description": "Climb three hillside switchbacks, dive through a snow shed and launch from its broken gallery onto the mail train."
+  },
+  {
+    "file": "/official/midnight-switchyard/Double Booking.json",
+    "thumbnail": "/tracks/double-booking.png",
+    "description": "Follow a pair of winding viaducts. Transfer left to a short freight train, drive its full length and jump right to a sleeper."
+  },
+  {
+    "file": "/official/midnight-switchyard/Turntable Waltz.json",
+    "thumbnail": "/tracks/turntable-waltz.png",
+    "description": "Drive an offset figure eight through two roundhouses. Use a rotating bridge to line up a jump through the opposite doorway."
+  },
+  {
+    "file": "/official/midnight-switchyard/Night Mail.json",
+    "thumbnail": "/tracks/night-mail.png",
+    "description": "Descend a succession of curved sorting chutes. Jump a broken conveyor and choose a short crane gauntlet or a longer moving freight route."
+  },
+  {
+    "file": "/official/midnight-switchyard/Three Trains to Twelve.json",
+    "thumbnail": "/tracks/three-trains-to-twelve.png",
+    "description": "Spiral down from the observatory, jump to a climbing express and change trains over the waterfall. Cross back over your own line at the summit."
+  },
+  {
+    "file": "/official/midnight-switchyard/Midnight Switchyard Nightmare.json",
+    "thumbnail": "/tracks/midnight-switchyard-nightmare.png",
+    "description": "The Runaway. Overtake a runaway locomotive on parallel lines. Make two transfers and jump through the clock arch to the emergency siding."
   }
 ]

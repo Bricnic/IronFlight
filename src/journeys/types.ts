@@ -27,6 +27,18 @@ export const journeyKinds = [
   "seed-pod",
   "valley-calf",
   "fallen-redwood",
+  "rail-path",
+  "express-train",
+  "transfer-ramp",
+  "turntable",
+  "semaphore",
+  "mail-crane",
+  "steam-valve",
+  "station-clock",
+  "rail-water-tower",
+  "luggage-cart",
+  "vent-cover",
+  "brake-lever",
 ] as const;
 export type JourneyKind = (typeof journeyKinds)[number];
 export function isJourney(kind: string): kind is JourneyKind {
@@ -35,6 +47,8 @@ export function isJourney(kind: string): kind is JourneyKind {
 
 export interface Motion {
   target?: string;
+  rescue?: boolean;
+  points?: [number, number, number][];
   index?: number;
   duration?: number;
   phase?: number;
@@ -47,8 +61,16 @@ export function validMotion(m: Motion) {
     !!m &&
     typeof m === "object" &&
     !Array.isArray(m) &&
+    (m.points === undefined ||
+      (Array.isArray(m.points) &&
+        m.points.length >= 2 &&
+        m.points.length <= 64 &&
+        m.points.every(
+          (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite),
+        ))) &&
+    (m.rescue === undefined || typeof m.rescue === "boolean") &&
     (m.index === undefined ||
-      (Number.isInteger(m.index) && m.index >= 0 && m.index < 4)) &&
+      (Number.isInteger(m.index) && m.index >= 0 && m.index < 8)) &&
     (m.target === undefined || typeof m.target === "string") &&
     (m.duration === undefined ||
       (Number.isFinite(m.duration) &&

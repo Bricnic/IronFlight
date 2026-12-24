@@ -34,6 +34,7 @@ export const DREAM_CARS: { collection: CollectionId; car: string }[] = [
   { collection: "kitchen-catastrophe", car: "turbo-toaster" },
   { collection: "digital-dimension", car: "data-runner" },
   { collection: "egyptian-empire", car: "sun-chariot" },
+  { collection: "midnight-switchyard", car: "night-porter" },
   { collection: "thunderfoot-valley", car: "ridgeback" },
   { collection: "paperbound-seas", car: "bookworm" },
   { collection: "magical-mines", car: "brimstone" },
