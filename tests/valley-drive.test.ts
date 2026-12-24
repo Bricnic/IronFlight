@@ -18,7 +18,7 @@ for (const [n, t] of officialFileTracks
         const follow = driver(t.custom!, shortcuts);
         const run = sim.trackRun!;
         let trail: string[] = [];
-        const ideal = n === 7 ? 180 : 120 + 30 * n;
+        const ideal = n === 7 ? 90 : 60 + 15 * n;
         for (
           let i = 0;
           i < (ideal + 25) * 120 &&
