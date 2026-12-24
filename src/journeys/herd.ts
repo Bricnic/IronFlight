@@ -140,9 +140,10 @@ export function herdPose(r: Rig, t: number) {
       const a =
         ((-(m?.angle ?? 8) * PI) / 180) *
         (step((f - 3) / 0.7) - step((f - 11.7) / 0.3));
-      const height = -13.5 * sin(a);
-      if (!r.occupied || height >= b[0].pos.y + 0.34)
-        b[0].move(0, height - 0.34, 0, a);
+      // Pin the low edge of the top face just above the road, even when folded.
+      const center = 0.055 + 13.5 * Math.abs(sin(a)) - 0.34 * cos(a);
+      if (!r.occupied || center >= b[0].pos.y)
+        b[0].move(0, center, 0, a);
       break;
     }
     case "falling-basalt": {
@@ -357,7 +358,7 @@ export function herdModel(b: Sculpt, v: Piece) {
     case "clay":
       b.box(0xbb5c2a, 12, 0.68, 27);
       for (let i = -2; i <= 2; i++)
-        b.box(0xce823b, 0.26, 0.08, 27, i * 2, 0.35);
+        b.box(0xce823b, 0.26, 0.08, 26.84, i * 2, 0.35);
       break;
     case "pool":
       b.oval(0x885332, 5.5, 0.08, 7.5);

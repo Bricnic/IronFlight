@@ -45,6 +45,16 @@ it("the four planted feet stay put and only crush during the downstroke", () => 
   expect(r.pieces[1].live).toBe(true);
   expect(r.pieces.filter((v) => v.live)).toHaveLength(1);
 });
+it("keeps both ends of a folding ramp clear of the road", () => {
+  const bank = new Rig({ kind: "footprint-ramp", id: "bank", x: 0, z: 0 });
+  for (let tick = 0; tick <= 240; tick++) {
+    bank.pose(tick / 20);
+    const deck = bank.pieces[0];
+    const angle = 2 * Math.atan2(deck.rot.x, deck.rot.w);
+    const low = deck.pos.y + deck.h / 2 * Math.cos(angle) - deck.d / 2 * Math.abs(Math.sin(angle));
+    expect(low).toBeCloseTo(0.055, 5);
+  }
+});
 it("leaves the clay bank under the car until the last wheel clears", () => {
   const [animal, bank] = buildRigs([
     { kind: "herd-crossing", id: "herd", name: "Herd", x: 0, z: 0 },
