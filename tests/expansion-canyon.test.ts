@@ -3,7 +3,7 @@ import { Simulation, initPhysics } from "../src/simulation";
 import { getTrack } from "../src/tracks";
 import { courseAvailable, courseSolids } from "../src/course";
 import { axeDefs } from "../src/axes";
-import { courseDriver } from "./course-driver";
+import { canyonDriver } from "./course-driver";
 beforeAll(initPhysics);
 it("canyon catalog finalizes eight elevated gates", () => {
   const track = getTrack("canyon-plunge");
@@ -27,13 +27,14 @@ it("a full ramp-to-finish drive clears the canyon within the medal window", () =
   const track = getTrack("canyon-plunge");
   const s = new Simulation();
   s.startTrack(track.id);
+  const drive = canyonDriver();
   let flew = false;
   for (
     let i = 0;
     i < 120 * track.limit! && s.trackRun?.status === "running";
     i++
   ) {
-    s.step(courseDriver(s.snapshot(false), track));
+    s.step(drive(s.snapshot(false), track));
     if (i % 12 === 0) {
       const p = s.snapshot(false).position;
       if (p.z > 845 && p.z < 867 && p.y > 5) flew = true;

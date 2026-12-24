@@ -64,6 +64,17 @@ export function courseDriver(
     brake: s.signedSpeed > speed + 1 ? 0.35 : 0,
   };
 }
+/** Brake at spawn for the falling rock, then wait on the straight after
+ * the first checkpoint to cross the boulder sweep and cliff drop safely. */
+export function canyonDriver() {
+  let release: number | undefined;
+  return (s: ReturnType<Simulation["snapshot"]>, track: Track) => {
+    const elapsed = s.run!.elapsed;
+    if (release === undefined && s.position.z > 350) release = elapsed + 3.6;
+    if (elapsed + 1e-6 < (release ?? 2.5)) return { brake: 1 };
+    return courseDriver(s, track);
+  };
+}
 /** Pure-pursuit strafe driver: lateral centering only, flow provides speed. */
 function strafeDriver(s: ReturnType<Simulation["snapshot"]>, track: Track) {
   if (s.run?.bounced) return { steer: 0, throttle: 0, brake: 0 };

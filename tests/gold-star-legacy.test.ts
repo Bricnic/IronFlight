@@ -4,7 +4,7 @@ import { TRACKS, getTrack, type TrackId } from "../src/tracks";
 import { courseProps, courseSolids } from "../src/course";
 import { arenaSolids } from "../src/arena";
 import { initPhysics, Simulation } from "../src/simulation";
-import { courseDriver } from "./course-driver";
+import { canyonDriver, courseDriver } from "./course-driver";
 
 /**
  * Gold-star placement proofs for the 8 code-defined legacy tracks in
@@ -245,6 +245,7 @@ it("Canyon Plunge: clears the gorge and collects the star on the axe-dodge line"
   const track = getTrack("canyon-plunge");
   const sim = new Simulation();
   sim.startTrack("canyon-plunge");
+  const drive = canyonDriver();
   try {
     // Ride the proven course driver down the ramp, over the gorge and
     // on past the first axe: its dodge line runs right through the star.
@@ -253,7 +254,7 @@ it("Canyon Plunge: clears the gorge and collects the star on the axe-dodge line"
       if (sim.trackRun!.stars.has(STAR_ID)) break;
       const p = sim.body.translation();
       minDist = Math.min(minDist, Math.hypot(p.x - star.x, p.y - star.y, p.z - star.z));
-      sim.step(courseDriver(sim.snapshot(false), track));
+      sim.step(drive(sim.snapshot(false), track));
     }
     expectCollected(diagOf(sim, minDist, 0), "canyon-plunge");
     expect(sim.trackRun!.elapsed, `canyon-plunge star collected at ${sim.trackRun!.elapsed.toFixed(1)}s`).toBeGreaterThanOrEqual(10);
