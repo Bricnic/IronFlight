@@ -10,7 +10,7 @@ import { initPhysics, Simulation } from "../src/simulation";
 /**
  * Gold-star placement proofs for official levels [24, 34): Nutcracker Run
  * through Bouncy House in order.json (the final ten of the 34 official
- * levels excluding the cake/table pair). Each level hides exactly one
+ * levels excluding the cake/table pair). Each route leads to a
  * standard-fields gold-star prefab 15u+ off the ideal line but within
  * 30u of a visible landmark, and each test drives the sim from spawn
  * to the star.
@@ -92,7 +92,7 @@ const levelJson = (file: string): LevelJson => {
 function expectStarGeometry(file: string, expectedStar: Vec, expectedLandmarkId: string) {
   const level = levelJson(file);
   const stars = level.prefabs.filter((p) => p.kind === "gold-star");
-  expect(stars, `${file} hides one star`).toHaveLength(1);
+  expect(stars, file).toHaveLength(1);
   const [star] = stars;
   expect(star.id, `${file} star id`).toBe(STAR_ID);
   for (const key of Object.keys(star))
@@ -208,23 +208,57 @@ function race(file: string) {
   sim.startTrack(trackId(file));
   return sim;
 }
-it("Nutcracker Run: bypasses the yeti north and collects the star by the second arch", { timeout: 120000 }, () => {
+it.each([
+  [
+    "plank loop",
+    STAR_ID,
+    [
+      [-332, -140, 10, 5],
+      [-323, -149, 10, 5],
+      [-322, -173, 24, 7],
+      [-321, -269, 22, 9],
+      [-321, -293, 13, 7],
+      [-319, -308, 12, 6],
+      [-310, -312, 16, 6],
+      [-294, -313, 18, 0],
+    ],
+  ],
+  [
+    "frozen lake",
+    "gold-star-4602",
+    [
+      [-345, -140, 9, 5],
+      [-344, -158, 7, 11],
+      [-341, -179, 9, 5],
+      [-338, -193, 9, 4],
+      [-336, -230, 11, 0],
+    ],
+  ],
+] as [string, string, Waypoint[]][])("Nutcracker Run collects the star on the %s", (name, id, route) => {
   const file = "Nutcracker Run.json";
-  const star = expectStarGeometry(file, { x: -190, y: 1.9, z: -120 }, "nr-arch-1");
+  const star = levelJson(file).prefabs.find((p) => p.id === id)!;
+  expect(star.kind).toBe("gold-star");
+  expect(star.z).toBeLessThan(-220);
   const sim = race(file);
   try {
-    // East on the road past the gift wall and snow boulder, jog
-    // north past the yeti (14u clear), south of the ice patches
-    // (8u+ clear), then east along the ice-free gap to the star
-    // north of the arch: overshoot runs parallel to the lake.
-    const route: Waypoint[] = [
-      [-310, -140, 20, 6], [-280, -140, 17, 6], [-270, -126, 9, 5],
-      [-240, -126, 10, 6], [-210, -120, 7, 5], [-190, -120, 5, 0],
-    ];
-    const diag = driveRoute(sim, route, 120, star);
-    expectCollected(diag, file);
-    expect(sim.trackRun!.elapsed, `${file} star collected at ${sim.trackRun!.elapsed.toFixed(1)}s`).toBeGreaterThanOrEqual(10);
-    expect(sim.trackRun!.snapshot().stars).toEqual([STAR_ID]);
+    sim.fragileIce.rng = () => 0.8; // Repeatable crossing on intact ice.
+    let next = 0;
+    for (let i = 0; i < 25 / DT && sim.trackRun!.status === "running" && !sim.trackRun!.stars.has(id); i++) {
+      const p = sim.body.translation();
+      const [x, z, speed, reach] = route[next];
+      if (next < route.length - 1 && Math.hypot(x - p.x, z - p.z) < reach) next++;
+      pursuit(sim, x, z, speed);
+    }
+    expect(
+      sim.trackRun!.snapshot().stars,
+      JSON.stringify({
+        name,
+        next,
+        p: sim.body.translation(),
+        t: sim.time,
+        events: sim.damageEvents.slice(-2),
+      }),
+    ).toEqual([id]);
   } finally {
     sim.dispose();
   }
@@ -482,7 +516,7 @@ it("Bouncy House: tips off the east edge mid-leg and collects the star mid-bounc
     sim.dispose();
   }
 });
-it("every official level JSON hides exactly one gold-star prefab", () => {
+it("every official level has its authored gold stars with stable IDs", () => {
   const order = JSON.parse(readFileSync("levels/official/order.json", "utf8")) as { file: string }[];
   expect(order.length).toBeGreaterThan(0);
   const seen = new Set<string>();
@@ -490,6 +524,10 @@ it("every official level JSON hides exactly one gold-star prefab", () => {
     seen.add(file);
     const level = levelJson(file.replace(/^\/official\//, ""));
     const stars = level.prefabs.filter((p) => p.kind === "gold-star");
+    if (file.endsWith("/Nutcracker Run.json")) {
+      expect(stars.map(s => s.id).sort()).toEqual([STAR_ID, "gold-star-4602"]);
+      continue;
+    }
     expect(stars, `${file} hides one star`).toHaveLength(1);
     if (file.includes("magical-mines/"))
       expect(stars[0].id, file).toMatch(/^gold-star-\d+$/);

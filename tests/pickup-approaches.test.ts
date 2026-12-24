@@ -16,6 +16,34 @@ it("rejects three independent safe bearings, including across the 0/360 seam", (
   expect(threeApproaches([0, 6, 171, 350])).toEqual([6, 171, 350]);
 });
 
+it("distinguishes a suspended collapsing deck from planks backed by a road", () => {
+  const track = toTrack({
+    name: "Bridge",
+    mode: "race",
+    spawn: { x: 0, y: 2, z: -40, yaw: 0 },
+    checkpoints: [],
+    medals: { gold: 1, silver: 2, bronze: 3 },
+    solids: [],
+    prefabs: [
+      { kind: "rickety-plank", id: "span", x: 0, y: 0, z: 0, resizeScale: 16 },
+    ],
+  });
+  const pickup = { x: 0, y: 1.9, z: 0 };
+  expect(approaches(track, pickup, "gift").directions).toHaveLength(0);
+  track.custom!.solids.push({
+    kind: "ground",
+    id: "road",
+    x: 0,
+    y: -1,
+    z: 0,
+    w: 90,
+    h: 2,
+    d: 90,
+    color: 0x555555,
+  });
+  expect(approaches(track, pickup, "gift").triple).toBeDefined();
+});
+
 it("measures height from the local deck and never exempts a high gift", () => {
   const deck = toTrack({
     name: "Test slab",
@@ -62,9 +90,18 @@ it("limits straight safe approaches to every official gold gift and star, in eve
     for (const lane of track.legacy ? ROUTES.map((r) => r.id) : ["default"]) {
       const run = new TrackRun(track, lane);
       expect(run.gifts.bonus, track.name).toBeDefined();
-      expect(track.goldStars, track.name).toHaveLength(1);
-      for (const kind of ["gift", "star"] as const) {
-        const pickup = kind === "gift" ? run.gifts.bonus! : track.goldStars![0];
+      // Nutcracker Run has separate secrets on the plank loop and the frozen lake.
+      expect(track.goldStars, track.name).toHaveLength(
+        track.id === "custom:nutcracker-run" ? 2 : 1,
+      );
+      const pickups = [
+        { kind: "gift" as const, pickup: run.gifts.bonus! },
+        ...track.goldStars!.map((pickup) => ({
+          kind: "star" as const,
+          pickup,
+        })),
+      ];
+      for (const { kind, pickup } of pickups) {
         const { triple } = approaches(track, pickup, kind, run.traps);
         if (triple)
           problems.push(
@@ -104,31 +141,36 @@ it.each([
   ["Pyramid Panic", "star", "teeth"],
   ["Pyramid Panic", "gift", "teeth"],
   ["Cirrus Sprint", "star", "ice"],
-])("wrecks the car only on raised spikes by the %s %s", (name, prize, style) => {
-  const track = officialTracks.find((t) => t.name === name)!;
-  registerCustomTrack(track);
-  const sim = new Simulation();
-  try {
-    sim.startTrack(track.id);
-    sim.step({});
-    const run = sim.trackRun!;
-    const pickup = prize === "star" ? track.goldStars![0] : run.gifts.bonus;
-    const trap = run.traps.find((t) => t.origin === pickup)!;
-    expect(trap.style).toBe(style);
-    const plate = trap.plates[Math.floor(trap.plates.length / 2)];
-    const pos = { x: plate.x, y: plate.y + 1.9, z: plate.z };
-    sim.body.setTranslation(pos, true);
-    sim.previousPosition.copy(pos);
-    expect(touching(trap, pos, 0)).toBe(false);
-    sim.step({});
-    expect(sim.integrity).toBe(1);
-    sim.ticks = Math.round(2 / DT);
-    expect(touching(trap, pos, 2)).toBe(true);
-    sim.step({});
-    expect(sim.integrity).toBe(0);
-    expect(sim.status).toBe("wrecked");
-    expect(sim.damageEvents.filter((e) => e.source === "floor-" + style)).toHaveLength(1);
-  } finally {
-    sim.dispose();
-  }
-});
+])(
+  "wrecks the car only on raised spikes by the %s %s",
+  (name, prize, style) => {
+    const track = officialTracks.find((t) => t.name === name)!;
+    registerCustomTrack(track);
+    const sim = new Simulation();
+    try {
+      sim.startTrack(track.id);
+      sim.step({});
+      const run = sim.trackRun!;
+      const pickup = prize === "star" ? track.goldStars![0] : run.gifts.bonus;
+      const trap = run.traps.find((t) => t.origin === pickup)!;
+      expect(trap.style).toBe(style);
+      const plate = trap.plates[Math.floor(trap.plates.length / 2)];
+      const pos = { x: plate.x, y: plate.y + 1.9, z: plate.z };
+      sim.body.setTranslation(pos, true);
+      sim.previousPosition.copy(pos);
+      expect(touching(trap, pos, 0)).toBe(false);
+      sim.step({});
+      expect(sim.integrity).toBe(1);
+      sim.ticks = Math.round(2 / DT);
+      expect(touching(trap, pos, 2)).toBe(true);
+      sim.step({});
+      expect(sim.integrity).toBe(0);
+      expect(sim.status).toBe("wrecked");
+      expect(
+        sim.damageEvents.filter((e) => e.source === "floor-" + style),
+      ).toHaveLength(1);
+    } finally {
+      sim.dispose();
+    }
+  },
+);

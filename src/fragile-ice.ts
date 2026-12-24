@@ -45,6 +45,7 @@ const SENSOR_W = FRAGILE_ICE_SIZE - 0.1;
 export type FragileIceTile = {
   id: string;
   kind: "fragile-ice" | "rickety-plank";
+  collapseDelay?: number;
   x: number;
   z: number;
   y?: number;
@@ -59,6 +60,7 @@ export function fragileIceHazards(track?: Track): FragileIceTile[] {
     .map((p) => ({
       id: p.id,
       kind: p.kind as FragileIceTile["kind"],
+      ...(p.kind === "rickety-plank" && p.variant?.period && { collapseDelay: p.variant.period }),
       x: p.x,
       z: p.z,
       ...(p.y === undefined ? {} : { y: p.y }),
@@ -273,7 +275,7 @@ export class FragileIce {
           t.armed = true;
           t.armedAt = s.time;
         }
-        if (t.armed && s.time - t.armedAt >= RICKETY_COLLAPSE_DELAY)
+        if (t.armed && s.time - t.armedAt >= (t.h.collapseDelay ?? RICKETY_COLLAPSE_DELAY))
           this.shatter(t);
         continue;
       }

@@ -39,6 +39,7 @@ export function approaches(
   const surfaces: Slab[] = track.legacy
     ? [...routeSolids(), ...arenaSolids()]
     : [...courseSolids(track)];
+  const permanentCount = surfaces.length;
   const near = (p: { x: number; z: number }, extra = 0) =>
     Math.hypot(p.x - pickup.x, p.z - pickup.z) <= runup + extra;
   const traps: ((p: Position) => boolean)[] = [];
@@ -74,7 +75,8 @@ export function approaches(
   }
   const floors: ReturnType<typeof slab>[] = [];
   const walls: ReturnType<typeof slab>[] = [];
-  for (const s of surfaces) {
+  const unstable: ReturnType<typeof slab>[] = [];
+  for (const [index, s] of surfaces.entries()) {
     if (!near(s, Math.hypot(s.w, s.d, s.h) / 2)) continue;
     const top = slab(s);
     if (s.kind === "lava" || s.kind === "slime") {
@@ -84,6 +86,7 @@ export function approaches(
         );
     } else if (s.kind !== "trigger" && s.enableHitbox !== false) {
       floors.push(top);
+      if (index >= permanentCount) unstable.push(top);
       if (["barrier", "container", "support", "grandstand"].includes(s.kind))
         walls.push((x, z) => {
           const y = top(x, z);
@@ -99,6 +102,19 @@ export function approaches(
     }
     return y;
   };
+  // A route that needs a collapsing plank above a drop or a breakable
+  // ice sheet above freezing water isn't a safe straight approach. Keep
+  // counting tiles backed by a driveable slab at the same elevation.
+  if (unstable.length) {
+    const permanent = floors.slice(0, floors.length - unstable.length);
+    traps.push((q) => {
+      const y = q.y - ride;
+      return (
+        unstable.some((top) => Math.abs(top(q.x, q.z) - y) < 0.01) &&
+        !permanent.some((top) => Math.abs(top(q.x, q.z) - y) <= 0.7)
+      );
+    });
+  }
   const base = floor(pickup.x, pickup.z, pickup.y + 0.1);
   const elevated =
     kind === "star" && Number.isFinite(base) && pickup.y >= base + truckHeight;
