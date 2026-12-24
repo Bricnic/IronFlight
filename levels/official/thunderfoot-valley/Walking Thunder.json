@@ -7854,9 +7854,9 @@
     {
       "id": "race-gift-2",
       "kind": "race-gift",
-      "x": -4,
+      "x": 2.2,
       "y": 1.9,
-      "z": 62,
+      "z": 218,
       "yaw": 0
     },
     {
@@ -9531,7 +9531,7 @@
       "yaw": 0.401425728,
       "resizeScale": 1,
       "motion": {
-        "phase": 4.18
+        "phase": 6.4
       }
     },
     {
@@ -10154,7 +10154,7 @@
       "yaw": 0.087266463,
       "resizeScale": 1,
       "motion": {
-        "phase": 5.7
+        "phase": 6.4
       }
     },
     {

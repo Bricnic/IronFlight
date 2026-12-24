@@ -57,6 +57,12 @@ it("clears the spinning gifts and their lowest ribbon above slopes and seams", (
   for (const track of officialFileTracks) {
     const l = track.custom!;
     if (!buildRigs(l.prefabs).length) continue;
+    const opening = l.prefabs.find((p) => p.kind === "race-gift")!;
+    // Keep the opening gift beyond the five-second pickup delay.
+    expect(
+      Math.hypot(opening.x - track.spawn.x, opening.z - track.spawn.z),
+      track.name,
+    ).toBeGreaterThan(160);
     const surfaces = l.solids
       .filter((s) => s.kind !== "trigger" && s.enableHitbox !== false)
       .map(slab);

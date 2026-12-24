@@ -59,6 +59,7 @@ for (const [n, t] of officialFileTracks
         sim.dispose();
         expect(run.status, log).toBe("completed");
         expect(run.stars.size, log).toBe(1);
+        if (!shortcuts) expect(run.gifts.boxes[0].taken, log).toBe(true);
         expect(run.gifts.bonus?.taken, log).toBe(true);
         if (!shortcuts)
           expect(Math.abs(run.elapsed - ideal), log).toBeLessThan(2);
