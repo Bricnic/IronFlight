@@ -264,30 +264,25 @@ export function model(v: Piece) {
     case "cape":
       for (let j = -1; j <= 1; j++) {
         const height = 17 + 6 * (1 - Math.abs(j));
-        b.drum(
-          j === 0 ? blue : sea,
-          13,
-          height,
-          j * 7,
-          height / 2 - 7,
-          j * 4,
-          0,
-          0.12 * j,
-          0.08,
-          5,
-        );
-        b.drum(
-          cream,
-          4.7,
-          height * 0.35,
-          j * 7 - 0.7 * j,
-          height * 0.825 - 7,
-          j * 4,
-          0,
-          0.12 * j,
-          0.05,
-          5,
-        );
+        // Join a truncated mountain to its cap along a single tilted rim.
+        const tilt = 0.12 * j,
+          snow = height * 0.35,
+          rim = 4.6;
+        for (const top of [false, true]) {
+          const offset = top ? (height - snow) / 2 : -snow / 2;
+          b.add(
+            top
+              ? new T.CylinderGeometry(0, rim, snow, 5, 1, true)
+              : new T.CylinderGeometry(rim, 13, height - snow, 5),
+            top ? cream : j === 0 ? blue : sea,
+            j * 7 - offset * Math.sin(tilt),
+            height / 2 - 7 + offset * Math.cos(tilt),
+            j * 4,
+            0,
+            0,
+            tilt,
+          );
+        }
         for (let i = 0; i < 5; i++)
           b.drum(
             i % 2 ? blue : sea,
