@@ -401,8 +401,7 @@ it("Spider Hollow: runs the hollow road south and collects the star by the barre
     const route: Waypoint[] = [
       [-20, 190, 14, 8], [-40, 165, 14, 8], [-60, 140, 10, 8],
       [-35.9, 118.8, 14, 8], [-8.4, 103.8, 14, 8], [19.1, 88.8, 14, 8],
-      [50, 80, 10, 8], [52, 60, 8, 6], [60, 52, 7, 5],
-      [68, 46, 6, 4], [74, 40, 5, 0],
+      [65, 78, 9, 6], [75, 62, 10, 6], [74, 40, 11, 0],
     ];
     const diag = driveRoute(sim, route, 150, star);
     expectCollected(diag, file);
