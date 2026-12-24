@@ -205,6 +205,8 @@ it("Scrapyard Sweep: cuts past the east corner stack to the start sign star", { 
   const sim = new Simulation();
   sim.startTrack("scrapyard-sweep");
   try {
+    // Take the diagonal through the staggered pistons during their low phase.
+    sim.run(1.35, { brake: 1 });
     // Straight cut across the yard, 20u south of the corner stack
     // and 30u+ clear of every crusher.
     const diag = driveRoute(sim, [[84, -70, 8, 0]], 60, star);
