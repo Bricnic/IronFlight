@@ -56,6 +56,7 @@ export const TEXTURE_IDS = [
   "mine_gold",
   "mine_gems",
   "mine_fissure",
+  "red_bricks",
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 export const PROP_PREFAB_KINDS = [
@@ -641,6 +642,8 @@ export function isEgyptHazard(kind: string): kind is EgyptHazardKind {
   return (EGYPT_HAZARD_KINDS as readonly string[]).includes(kind);
 }
 export const DUNGEON_PREFAB_KINDS = [
+  "laser-storm",
+  "slime-volcano",
   "chocolate-pendulum",
   "chocolate-stomper",
   "hands",
@@ -768,6 +771,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
   "lime-chomper",
   "boulder",
   "volcano",
+  "laser-storm",
   "spike-gates",
   "pelican",
   "spider",
@@ -786,6 +790,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([
+  "slime-volcano",
   "tnt-pile","millipede-wall","mole-hole","mine-rubble",
   "cave-caterpillar",
   "cave-moth",
@@ -909,7 +914,7 @@ export interface CustomPrefab extends ContactSettings {
   roll?: number;
   /** Body scale for dinosaurs and jaw traps; oversized dinosaurs bite much harder. */
   scale?: number;
-  /** Pelican perch rotation: exactly 3 course spots. Omitted, it picks 3 random checkpoints. */
+  /** Three pelican perches (world coordinates) or slime landing offsets (volcano-local). */
   spots?: { x: number; z: number }[];
   /** Pelican RNG seed for deterministic spots in tests. Omitted, fully random. */
   seed?: number;
@@ -1331,11 +1336,11 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     check(
       errors,
       p?.spots === undefined ||
-        (p?.kind === "pelican" &&
+        ((p?.kind === "pelican" || p?.kind === "slime-volcano") &&
           Array.isArray(p.spots) &&
           p.spots.length === 3 &&
           p.spots.every((s) => finite(s?.x) && finite(s?.z))),
-      `prefab ${p?.id ?? i} spots must be exactly 3 finite x/z points on a pelican`,
+      `prefab ${p?.id ?? i} spots must be exactly 3 finite x/z points on a pelican or slime-volcano`,
     );
     check(
       errors,
@@ -1353,6 +1358,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
       p?.delay === undefined ||
         ((p?.kind === "cannon" ||
           p?.kind === "storm-cloud" ||
+          p?.kind === "laser-storm" ||
           p?.kind === "catapult" ||
           p?.kind === "laser-grid" ||
           p?.kind === "leaping-koi" ||
@@ -1375,7 +1381,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
           p?.kind === "scarab-mortar") &&
           finite(p.delay) &&
           p.delay >= 0),
-      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc, bubble-geyser, frog-gulp, centipede-patrol, clockhand-sweeper, spring-launcher, mixer-blade, toaster-launcher, antivirus-sweeper, glitch-mortar, anubis-sweeper or scarab-mortar`,
+      `prefab ${p?.id ?? i} delay must be a nonnegative finite number on a cannon, storm-cloud, laser-storm, catapult, laser-grid, leaping-koi, hanabi-mortar, petal-gust, windmill-sweeper, combine-harvester, farm-tractor, eel-arc, bubble-geyser, frog-gulp, centipede-patrol, clockhand-sweeper, spring-launcher, mixer-blade, toaster-launcher, antivirus-sweeper, glitch-mortar, anubis-sweeper or scarab-mortar`,
     );
   }
   for (const [i, item] of [spawn, ...solids, ...prefabs, ...checkpoints, ...collectibles, ...demolish, ...rings].entries()) {

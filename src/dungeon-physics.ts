@@ -2,6 +2,7 @@ import { customHurtbox, touches, manifoldTouches, PASS_THROUGH_CAR } from "./con
 import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
+import { BEAM_RADIUS, CONE_SCALE, canyonWorldPoint, slimeFrame, stormFrame, stormMote } from "./canyon-hazards";
 import { CHOCOLATE, chocolatePose, isChocolateTrap } from "./chocolate-traps";
 import { giftCrusherPose } from "./gift-crusher";
 import { Euler, Quaternion, Vector3 } from "three";
@@ -263,6 +264,7 @@ type Mechanism = {
   colliders: R.Collider[];
   contacts: number;
   lastCycle: number;
+  slimeContact?: number;
   krakenYaw?: number;
   bite?: { started: number; turn: number; hit: boolean };
   laser?: { debt: number; lastEvent: number };
@@ -500,6 +502,12 @@ export class DungeonPhysics {
         solid(CANDY_PRESS.postW, CANDY_PRESS.postH, CANDY_PRESS.postD, -CANDY_PRESS.postX, 0);
         solid(CANDY_PRESS.postW, CANDY_PRESS.postH, CANDY_PRESS.postD, CANDY_PRESS.postX, 0);
       }
+    } else if (h.kind === "laser-storm") {
+      // Only the live segment has a hurtbox. The motes are harmless.
+    } else if (h.kind === "slime-volcano") {
+      m.colliders.push(world.createCollider(R.ColliderDesc.cone(3.5 * CONE_SCALE, 6.7 * CONE_SCALE)
+        .setTranslation(h.x, (h.y ?? 0) + 3.5 * CONE_SCALE, h.z)
+        .setRotation(yawQuat())));
     } else if (isGauntletMachine(h.kind)) {
       this.gauntlet.add(m.h);
       if (h.kind === "start-gate") {
@@ -3323,6 +3331,52 @@ export class DungeonPhysics {
       }
     }
   }
+  private updateStorm(m: Mechanism) {
+    const s = this.sim, h = m.h;
+    const frame = stormFrame(h, s.time);
+    if (!frame.live) return;
+    const a = canyonWorldPoint(h, stormMote(frame.pair * 2, s.time));
+    const b = canyonWorldPoint(h, stormMote(frame.pair * 2 + 1, s.time));
+    const centre = a.clone().lerp(b, 0.5);
+    // Reject distant cells before crossing into Rapier for each car part.
+    const p = s.body.translation();
+    const halfLength = a.distanceTo(b) / 2;
+    if (centre.distanceToSquared(p) > (halfLength + 10) ** 2) return;
+    const beam = new R.Capsule(halfLength, BEAM_RADIUS);
+    const rotation = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), b.sub(a).normalize());
+    for (let i = 0; i < s.body.numColliders(); i++) {
+      if (!s.body.collider(i).intersectsShape(beam, centre, rotation)) continue;
+      m.contacts++;
+      s.applyHazardDamage(h.kind, 1);
+      break;
+    }
+  }
+
+  private updateSlime(m: Mechanism) {
+    const s = this.sim, h = m.h, p = s.body.translation();
+    const wet = h.splashes?.some((target, i) => {
+      if (!Number.isFinite(target.y) || Math.abs(p.y - (h.y ?? 0) - target.y - 1.1) > 1.3) return false;
+      const { radius } = slimeFrame(s.time, h.phase, i);
+      if (!radius) return false;
+      const at = canyonWorldPoint(h, new Vector3().copy(target));
+      return Math.hypot(at.x - p.x, at.z - p.z) < radius + 0.65;
+    });
+    if (!wet) {
+      m.slimeContact = undefined;
+      return;
+    }
+    const v = s.body.linvel(), drag = Math.exp(-1.65 * DT);
+    s.body.setLinvel({ x: v.x * drag, y: v.y, z: v.z * drag }, true);
+    // Momentum can carry a car through the slick. Below 9 m/s the
+    // corrosive film drains health in quarter-second ticks.
+    if (Math.hypot(v.x, v.z) >= 9) return;
+    if (m.slimeContact === undefined || s.time >= m.slimeContact + 0.25) {
+      m.slimeContact = s.time;
+      m.contacts++;
+      s.applyHazardDamage(h.kind, 0.045);
+    }
+  }
+
   after() {
     const launched = this.gauntlet.after();
     const s = this.sim,
@@ -3333,6 +3387,12 @@ export class DungeonPhysics {
         m.krakenYaw = krakenYaw(m.h, p, s.time, DT, m.krakenYaw);
       if(m.h.kind!=="boulder" && m.settings && (m.settings.enableHurtbox===false || !touches(m.settings,p))) continue;
       const h = m.h;
+      if (h.kind === "laser-storm" || h.kind === "slime-volcano") {
+        if (s.status !== "driving" || s.trackRun?.awaitingRespawn) continue;
+        if (h.kind === "laser-storm") this.updateStorm(m);
+        else this.updateSlime(m);
+        continue;
+      }
       if (isChocolateTrap(h.kind)) {
         if (s.status !== "driving" || s.trackRun?.awaitingRespawn) continue;
         let hit = false;

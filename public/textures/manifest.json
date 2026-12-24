@@ -875,6 +875,31 @@
           "bytes": 287510
         }
       }
+    },
+    {
+      "id": "red_bricks",
+      "source": "scripts/generate-red-bricks.mjs",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/red_bricks_diffuse.jpg",
+          "url": "scripts/generate-red-bricks.mjs",
+          "sha256": "9bd91317a77034007f58c45170504ead326abfaed02aca4cf8079b932e83ea28",
+          "bytes": 110037
+        },
+        "normal": {
+          "file": "/textures/red_bricks_normal.jpg",
+          "url": "scripts/generate-red-bricks.mjs",
+          "sha256": "0e629a68c89a0fb42828c4d522be8d052a57483cf7ead99b2d70128b633f009d",
+          "bytes": 98631
+        },
+        "roughness": {
+          "file": "/textures/red_bricks_roughness.jpg",
+          "url": "scripts/generate-red-bricks.mjs",
+          "sha256": "df4240f6649162247756c6388d484646e7d5247b1320adae1a36c765ecf912ed",
+          "bytes": 97464
+        }
+      }
     }
   ]
 }

@@ -75,9 +75,9 @@ function screwField(root: T.Group, h: DungeonHazard): Animate {
   };
 }
 
-function volcano(root: T.Group, h: DungeonHazard): Animate {
+export function volcanoCone(root: T.Group, slime = false) {
   const rock = surface(0x77412d, 0.04, 0.87), rim = surface(0xa64a22, 0.06, 0.67);
-  const lava = new T.MeshStandardMaterial({ color: 0xff7626, emissive: 0xff3810, emissiveIntensity: 1.8 });
+  const lava = new T.MeshStandardMaterial({ color: slime ? 0x6bc911 : 0xff7626, emissive: slime ? 0x266203 : 0xff3810, emissiveIntensity: 1.8 });
   const profile = [[0, 0], [7.1, 0], [6.9, 1.1], [5.6, 2.7], [4.65, 4.5], [3.5, 6.55], [3.1, 7], [2.2, 7], [1.95, 5.8], [0, 5.8]];
   const mountain = new T.LatheGeometry(profile.map(([x, y]) => new T.Vector2(x, y)), 32);
   const pos = mountain.attributes.position;
@@ -91,6 +91,11 @@ function volcano(root: T.Group, h: DungeonHazard): Animate {
   mesh(root, new T.CylinderGeometry(2.23, 2.0, 0.28, 28), lava, [0, 5.94, 0]);
   const lip = mesh(root, new T.TorusGeometry(2.63, 0.36, 9, 28), rim, [0, VOLCANO_RIM - 0.1, 0]);
   lip.rotation.x = Math.PI / 2;
+  return lava;
+}
+
+function volcano(root: T.Group, h: DungeonHazard): Animate {
+  const lava = volcanoCone(root);
   const plume = new T.Group();
   root.add(plume);
   const ash = new T.MeshStandardMaterial({ color: 0x3d3030, transparent: true, opacity: 0.62, depthWrite: false, roughness: 1 });

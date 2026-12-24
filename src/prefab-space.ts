@@ -53,6 +53,8 @@ export class PrefabSpace {
       if (key === "translation") return () => space.toLocal(target.translation());
       if (key === "setTranslation") return (p: R.Vector) => target.setTranslation(space.toWorld(p));
       if (key === "setTranslationWrtParent") return (p: R.Vector) => target.setTranslationWrtParent(space.vector(p));
+      if (key === "intersectsShape") return (shape: R.Shape, at: R.Vector, rotation: R.Rotation) =>
+        target.intersectsShape(space.scaleShape(shape), space.toWorld(at), rotation);
       if (key === "setShape") return (shape: R.Shape) => target.setShape(space.scaleShape(shape));
       if (key === "setHalfExtents") return (size: R.Vector) => target.setHalfExtents(space.vector(size));
       if (key === "halfExtents") return () => space.vector(target.halfExtents(), 1 / space.factor);

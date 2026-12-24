@@ -135,6 +135,11 @@
     "description": "Smash the block wall, jump the cacti, skim the shark pool at full speed, then drive the dino mouth tunnel to the gray platform finish."
   },
   {
+    "file": "/official/outdoor-adventures/Stormfall Canyon.json",
+    "thumbnail": "/tracks/stormfall-canyon.png",
+    "description": "Race the red-brick rim through blue laser storms. Watch the charging beams, dodge sticky eruptions and brave the waterfall spur for the star."
+  },
+  {
     "file": "/official/toybox-adventures/Rock and Roll.json",
     "thumbnail": "/tracks/rock-and-roll.png",
     "description": "Cross the screw field, jump the coal flames, ride the giant seesaw, creep past two rolling boulders, thread the dino loop and race the gray straight."

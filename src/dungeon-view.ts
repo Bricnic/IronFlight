@@ -19,7 +19,6 @@ import {
   ASTEROID,
   type DungeonHazard,
 } from "./dungeon-hazards";
-import { dungeonHazards } from "./dungeon-hazards";
 import { isBayDecor, isBayHazard, isCandyDecor, isCandyLethal, isChristmasDecor, isChristmasLethal, isClockworkDecor, isClockworkHazard, isDigitalDecor, isDigitalHazard, isEgyptDecor, isEgyptHazard, isKitchenDecor, isKitchenHazard, isCloudDecor, isCloudHazard, isDinosaur, isFarmDecor, isFarmHazard, isGauntletMachine, isInsectDecor, isInsectHazard, isMedievalDecor, isMedievalHazard, isNeonDecor, isNeonHazard, isSakuraDecor, isSakuraHazard, isUnderwaterDecor, isUnderwaterHazard, isSweetDream, isWinterDream, isSpookyDream, isToyboxDream, isStuntDream, isIndustrialDream, isOutdoorDream, isTempleDecor, isWestDecor, isWestHazard } from "./custom-level";
 import { buildDinosaur, dinosaurAimPitch, poseDinosaur } from "./dinosaur-view";
 import { buildAnchor, buildPelican, buildShip, layAnchorChain, posePelican } from "./shipyard-view";
@@ -29,6 +28,7 @@ import { buildAlien, buildAsteroid, buildHabitatDome, buildMeteor, buildMoonRock
 import { buildMailbox, buildSpeedTube, buildTeeterTotter, poseMailbox } from "./screwball-view";
 import { buildBalloon, buildBirthdayCandle, buildBirthdayCake, buildBirthdayCard, buildBouncyCastle, buildCandleFlame, poseBalloon, poseBirthdayCard } from "./birthday-view";
 import { buildLimeChomper } from "./toy-track-view";
+import { buildLaserStorm, buildSlimeVolcano } from "./canyon-view";
 import { buildGauntletMachine } from "./gauntlet-view";
 import { buildFlagpole, buildGuidedPipe } from "./guided-pipe-view";
 import { buildCandyDecor } from "./candy-view";
@@ -1189,7 +1189,7 @@ export function buildDungeonModel(h: DungeonHazard): Model {
   } else if (isIndustrialDream(h.kind)) {
     model.pivots = buildIndustrialDream(root, h.kind);
   } else if (isOutdoorDream(h.kind)) {
-    model.pivots = buildOutdoorDream(root, h.kind);
+    model.pivots = buildOutdoorDream(root, h.kind, h.spillLength);
   } else if (isTempleDecor(h.kind)) {
     model.pivots = buildTempleDecor(root, h.kind);
   } else if (isWestDecor(h.kind)) {
@@ -1263,6 +1263,10 @@ export function buildDungeonModel(h: DungeonHazard): Model {
   } else if (isCandyLethal(h.kind)) {
     model.pivots = buildCandyLethal(root, h.kind);
     root.add(buildDungeonLabel(h, 14.5));
+  } else if (h.kind === "laser-storm") {
+    model.machine = buildLaserStorm(root, h);
+  } else if (h.kind === "slime-volcano") {
+    model.machine = buildSlimeVolcano(root, h);
   } else if (isGauntletMachine(h.kind)) {
     model.machine = buildGauntletMachine(root, { ...h, kind: h.kind });
   } else if (isDinosaur(h.kind)) {
@@ -1475,7 +1479,7 @@ export class DungeonView extends T.Group {
       this.models = [];
       this.key = key;
       if (s.courseTrack)
-        for (const h of dungeonHazards(s.courseTrack)) {
+        for (const { h } of s.dungeon.mechanisms) {
           const m = buildDungeonModel(h);
           this.models.push(m);
           this.add(m.root);

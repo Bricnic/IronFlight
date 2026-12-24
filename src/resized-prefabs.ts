@@ -1,4 +1,5 @@
 import { ComicPhysics } from "./comic-physics";
+import { splashTargets } from "./canyon-hazards";
 import { DungeonPhysics } from "./dungeon-physics";
 import { Fairground } from "./fairground";
 import { GuidedPipe } from "./guided-pipe";
@@ -37,6 +38,13 @@ export class ResizedPrefab {
     components.props = new Destructibles(s.world, false, courseProps(track));
     components.comic = new ComicPhysics(s);
     components.dungeon = new DungeonPhysics(s);
+    // The scaled simulation has no deck of its own. Sample the real course
+    // at the scaled landing offsets, then return to local units for playback.
+    for (const { h } of components.dungeon.mechanisms) {
+      if (h.kind !== "slime-volcano") continue;
+      const original = prefabs.find(p => p.id === h.id)!;
+      h.splashes = splashTargets(original, source.courseTrack!.custom!.solids);
+    }
     components.looseBlocks = new LooseBlocks(s);
     components.burningCoals = new BurningCoals(s);
     components.fragileIce = new FragileIce(s);

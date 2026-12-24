@@ -57,6 +57,7 @@ it("steps to the next and previous level with wraparound", () => {
     "North Pole Summit",
     "Tabletop Brawl",
     "Sharkbite Run",
+    "Stormfall Canyon",
     "Rock and Roll",
     "Shipyard",
     "Spider Hollow",
@@ -242,8 +243,10 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:tabletop-brawl", -1)).toBe("custom:north-pole-summit");
   expect(stepTrackId("custom:tabletop-brawl", 1)).toBe("custom:sharkbite-run");
   expect(stepTrackId("custom:sharkbite-run", -1)).toBe("custom:tabletop-brawl");
-  expect(stepTrackId("custom:sharkbite-run", 1)).toBe("custom:rock-and-roll");
-  expect(stepTrackId("custom:rock-and-roll", -1)).toBe("custom:sharkbite-run");
+  expect(stepTrackId("custom:sharkbite-run", 1)).toBe("custom:stormfall-canyon");
+  expect(stepTrackId("custom:stormfall-canyon", -1)).toBe("custom:sharkbite-run");
+  expect(stepTrackId("custom:stormfall-canyon", 1)).toBe("custom:rock-and-roll");
+  expect(stepTrackId("custom:rock-and-roll", -1)).toBe("custom:stormfall-canyon");
   expect(stepTrackId("custom:rock-and-roll", 1)).toBe("custom:shipyard");
   expect(stepTrackId("custom:shipyard", -1)).toBe("custom:rock-and-roll");
   expect(stepTrackId("custom:shipyard", 1)).toBe("custom:spider-hollow");

@@ -89,7 +89,7 @@ function buildTrailArch(root: T.Group): T.Group[] {
 }
 
 /** Waterfall: banded cliff, translucent falls, pulsing foam. */
-function buildFalls(root: T.Group): T.Group[] {
+function buildFalls(root: T.Group, spillLength?: number): T.Group[] {
   for (let i = 0; i < 3; i++)
     mesh(root, new T.BoxGeometry(10, 4.5, 4), mat(ROCK_BANDS[(i + 1) % 4], 0.85), 0, 2.25 + i * 4.4, -1);
   mesh(root, new T.BoxGeometry(10.5, 1, 4.5), mat(0x6a8a4d, 0.8), 0, 13.8, -1);
@@ -116,7 +116,40 @@ function buildFalls(root: T.Group): T.Group[] {
     foam.add(puff);
   }
   root.add(foam);
-  return [foam];
+  if (!spillLength) return [foam];
+
+  // A drive-off crest wraps the sheet from the deck over the cliff cap.
+  const path = new T.CatmullRomCurve3([
+    new T.Vector3(0, 14.4, -spillLength),
+    new T.Vector3(0, 14.45, 0.9),
+    new T.Vector3(0, 14.1, 1.7),
+    new T.Vector3(0, 12.2, 1.94),
+    new T.Vector3(0, 0.25, 2.4),
+  ]);
+  const sheet = new T.PlaneGeometry(1, 1, 18, 36);
+  const points = sheet.attributes.position;
+  for (let row = 0; row <= 36; row++) {
+    const p = path.getPoint(row / 36);
+    for (let col = 0; col <= 18; col++) {
+      const ripple = 0.045 * Math.sin(col * 5 + row * 0.63);
+      points.setXYZ(row * 19 + col, (col - 9) * 0.42, p.y + ripple, p.z + ripple);
+    }
+  }
+  sheet.computeVertexNormals();
+  const water = mat(0x189cdb, 0.15, {side:T.DoubleSide, emissive:0x07556b});
+  mesh(root, sheet, water).castShadow = false;
+  const streaks = new T.Group();
+  const ribbon = new T.SphereGeometry(1, 8, 6);
+  for (let i = 0; i < 22; i++) {
+    const bead = new T.Mesh(ribbon, foamMat);
+    bead.userData.animate = true;
+    bead.scale.set(0.035 + 0.034 * (i % 4), 0.045, 0.34 + 0.09 * (i % 6));
+    bead.position.x = (i - 10.5) * 0.33;
+    streaks.add(bead);
+  }
+  root.add(streaks);
+  streaks.userData.path = path;
+  return [foam, streaks];
 }
 
 function poseFoam(foam: T.Group, time: number) {
@@ -179,11 +212,11 @@ function buildCompass(root: T.Group): T.Group[] {
   return [needle];
 }
 
-export function buildOutdoorDream(root: T.Group, kind: OutdoorDreamKind): T.Group[] {
+export function buildOutdoorDream(root: T.Group, kind: OutdoorDreamKind, spillLength?: number): T.Group[] {
   if (kind === "pine-tree") return buildPine(root);
   if (kind === "mesa-rock") return buildMesa(root);
   if (kind === "trail-arch") return buildTrailArch(root);
-  if (kind === "waterfall") return buildFalls(root);
+  if (kind === "waterfall") return buildFalls(root, spillLength);
   if (kind === "raft-pond") return buildRaft(root);
   return buildCompass(root);
 }
@@ -192,6 +225,18 @@ export function buildOutdoorDream(root: T.Group, kind: OutdoorDreamKind): T.Grou
 export function poseOutdoorDream(kind: OutdoorDreamKind, pivots: T.Group[], time: number) {
   const pivot = pivots[0];
   if (!pivot) return;
-  if (kind === "waterfall") poseFoam(pivot, time);
+  if (kind === "waterfall") {
+    poseFoam(pivot, time);
+    const streaks = pivots[1];
+    if (!streaks) return;
+    const path = streaks.userData.path as T.CatmullRomCurve3;
+    streaks.children.forEach((bead, i) => {
+      const t = (time * 0.77 + i * 0.618) % 1;
+      const p = path.getPoint(t), tangent = path.getTangent(t);
+      bead.position.y = p.y + tangent.z * 0.06;
+      bead.position.z = p.z - tangent.y * 0.06;
+      bead.rotation.x = Math.atan2(-tangent.y, tangent.z);
+    });
+  }
   else if (kind === "compass-rock") pivot.rotation.y = time * 1.2;
 }

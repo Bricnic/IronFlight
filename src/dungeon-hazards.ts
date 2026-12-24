@@ -1,3 +1,4 @@
+import { splashTargets } from "./canyon-hazards";
 import type { Track } from "./tracks.ts";
 import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type ClockworkHazardKind, type DigitalHazardKind, type DinosaurKind, type EgyptHazardKind, type FarmHazardKind, type InsectHazardKind, type KitchenHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
 export type DungeonKind = (typeof DUNGEON_PREFAB_KINDS)[number];
@@ -11,6 +12,8 @@ export type DungeonHazard = {
   yaw?: number;
   scale?: number;
   spots?: { x: number; z: number }[];
+  spillLength?: number;
+  splashes?: { x: number; y: number; z: number }[];
   seed?: number;
   trigger?: number;
   delay?: number;
@@ -27,6 +30,8 @@ export function dungeonHazards(track?: Track): DungeonHazard[] {
       kind: p.kind as DungeonKind,
       x: p.x,
       z: p.z,
+      ...(p.kind === "waterfall" && p.variant?.depth && { spillLength: p.variant.depth }),
+      ...(p.kind === "slime-volcano" && { splashes: splashTargets(p, track.custom!.solids) }),
       // Stagger neighbors so adjacent traps never snap in sync.
       phase: i * 1.7,
       ...(p.y === undefined ? {} : { y: p.y }),

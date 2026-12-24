@@ -157,6 +157,7 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "canyon-plunge",
       "sky-slide",
       "custom:sharkbite-run",
+      "custom:stormfall-canyon",
       "custom:outdoor-adventures-dream",
     ],
     dream: "custom:outdoor-adventures-dream",

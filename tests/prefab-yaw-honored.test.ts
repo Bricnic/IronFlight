@@ -332,6 +332,7 @@ const PHYSICS_EXEMPT = new Map<string, string>([
   ["alien", "NO_COLLIDERS: radial touch zone plus planar wander; model carries yaw"],
   ["ufo", "NO_COLLIDERS: radial laser range plus planar cruise; model carries yaw"],
   ["kraken-tentacle", "NO_COLLIDERS: rooted base carries yaw, arm tracks the car until the downswing"],
+  ["laser-storm", "NO_COLLIDERS: live beams rotate with the cell and intersect the car directly"],
   ["storm-cloud", "NO_COLLIDERS: radial strike zone on a fixed period; model carries yaw"],
   ["eel-arc", "NO_COLLIDERS: radial strike zone on a fixed period; model carries yaw"],
   ["frog-gulp", "NO_COLLIDERS: radial strike zone on a fixed period; model carries yaw"],

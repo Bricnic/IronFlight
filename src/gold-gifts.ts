@@ -65,6 +65,7 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "canyon-plunge": [6.8, 23.92, 759.8], // Timed crossing before the gorge
   "sky-slide": [65.25, 44.2, 773.6], // ice rise
   "custom:sharkbite-run": [4.682, 1.9, 22.177], // Narrow blast lane
+  "custom:stormfall-canyon": [66, 16.4, 41], // Nitro alley at the first fork
   "custom:outdoor-adventures-dream": [62.492, 1.9, 413.093], // Narrow blast lane
 
   // Space
