@@ -12,7 +12,7 @@ import { ResizedPrefab } from "./resized-prefabs";
 import { DungeonPhysics } from "./dungeon-physics";
 import { GuidedPipe } from "./guided-pipe";
 import { LooseBlocks } from "./loose-blocks";
-import { LASER_SECONDS } from "./canyon-hazards";
+import { LASER_BURN_SECONDS } from "./canyon-hazards";
 import { BurningCoals } from "./burning-coals";
 import { FragileIce } from "./fragile-ice";
 import { Fairground, CAROUSEL_OMEGA } from "./fairground";
@@ -963,7 +963,7 @@ export class Simulation {
     if (this.laserTick === this.ticks || this.status !== "driving") return;
     this.laserTick = this.ticks;
     this.inFlames = true;
-    const interval = Math.round(0.25 / DT);
+    const interval = Math.round(LASER_BURN_SECONDS / (4 * DT));
     const left = interval - this.laserExposure % interval;
     if (!this.laserPart || !this.parts.get(this.laserPart)?.health)
       this.laserPart = this.randomAttachedPart()?.id;
@@ -978,7 +978,7 @@ export class Simulation {
     const capacity = this.partDefs.reduce((sum, p) => sum + p.hp, 0);
     const hp = this.parts.get(id)!.health;
     const share = hp / left;
-    const budget = capacity * DT / LASER_SECONDS;
+    const budget = capacity * DT / LASER_BURN_SECONDS;
     const fraction = Math.min(1, Math.max(0, budget - share) / Math.max(1e-9, before - hp));
     this.damage(id, share);
     if (left === 1) {
@@ -987,7 +987,7 @@ export class Simulation {
     }
     for (const [key, state] of this.parts)
       if (key !== id) this.damage(key, state.health * fraction);
-    if (++this.laserExposure >= Math.round(LASER_SECONDS / DT))
+    if (++this.laserExposure >= Math.round(LASER_BURN_SECONDS / DT))
       this.damage("chassis-front", 10000);
     this.fireDamageTaken += (before - this.remainingHealth()) / capacity;
   }

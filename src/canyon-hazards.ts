@@ -6,9 +6,12 @@ import { slab } from "./road-surface";
 // Each cell spans about 110 x 100 m. Interleave low sweeps with aerial
 // strikes, leaving time to see the charging pair and brake before it fires.
 export const STORM_PAIRS = 12;
+// Strike visibility and the time needed to burn through a healthy car are independent.
 export const LASER_SECONDS = 2;
+export const LASER_BURN_SECONDS = 1.5;
 export const STRIKE_INTERVAL = LASER_SECONDS + 1.5;
 export const BEAM_RADIUS = 0.18;
+export const LIVE_GLOW_RADIUS = 4 * BEAM_RADIUS;
 export function stormFrame(h: DungeonHazard, time: number) {
   const t = time + (h.delay === undefined ? h.phase : -h.delay);
   const step = Math.floor(t / STRIKE_INTERVAL);

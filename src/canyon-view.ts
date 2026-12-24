@@ -1,6 +1,7 @@
 import * as T from "three";
 import {
   BEAM_RADIUS,
+  LIVE_GLOW_RADIUS,
   CONE_SCALE,
   DEFAULT_SPLASHES,
   STORM_PAIRS,
@@ -70,7 +71,8 @@ export function buildLaserStorm(root: T.Group, h: DungeonHazard) {
     }
     const r = live ? BEAM_RADIUS : 0.013 + 0.035 * charge;
     ray.scale.set(r, length, r);
-    glow.scale.set(4 * r, length, 4 * r);
+    const glowRadius = live ? LIVE_GLOW_RADIUS : 4 * r;
+    glow.scale.set(glowRadius, length, glowRadius);
     glow.material.opacity = live ? 0.48 : charge * 0.32;
     filament.scale.set(r * 0.58, length, r * 0.58);
     // A bright core nested inside a translucent blue strike.

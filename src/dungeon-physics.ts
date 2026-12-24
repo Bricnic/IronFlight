@@ -2,7 +2,7 @@ import { customHurtbox, touches, manifoldTouches, PASS_THROUGH_CAR } from "./con
 import type { CustomPrefab } from "./custom-level";
 import R from "@dimforge/rapier3d-compat";
 import { DT } from "./clock";
-import { BEAM_RADIUS, CONE_SCALE, canyonWorldPoint, slimeFrame, stormFrame, stormMote } from "./canyon-hazards";
+import { LIVE_GLOW_RADIUS, CONE_SCALE, canyonWorldPoint, slimeFrame, stormFrame, stormMote } from "./canyon-hazards";
 import { CHOCOLATE, chocolatePose, isChocolateTrap } from "./chocolate-traps";
 import { giftCrusherPose } from "./gift-crusher";
 import { Euler, Quaternion, Vector3 } from "three";
@@ -3342,7 +3342,9 @@ export class DungeonPhysics {
     const p = s.body.translation();
     const halfLength = a.distanceTo(b) / 2;
     if (centre.distanceToSquared(p) > (halfLength + 10) ** 2) return;
-    const beam = new R.Capsule(halfLength, BEAM_RADIUS);
+    // The core can pass under a parked truck while the visible glow touches
+    // its chassis. Only the live envelope burns, never the charge animation.
+    const beam = new R.Capsule(halfLength, LIVE_GLOW_RADIUS);
     const rotation = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), b.sub(a).normalize());
     for (let i = 0; i < s.body.numColliders(); i++) {
       if (!s.body.collider(i).intersectsShape(beam, centre, rotation)) continue;

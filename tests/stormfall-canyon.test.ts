@@ -96,6 +96,8 @@ it("can drive the rim to a gold finish on one life with the storms running", () 
     [-64, 87, 16],
   ];
   drive((sim) => {
+    // Time the launch to cross the opening gate during its dark phase.
+    sim.run(1.5, { brake: 1 });
     let index = 0;
     const run = sim.trackRun!;
     for (let i = 0; i < level.medals.gold / DT && run.status === "running"; i++) {
@@ -143,11 +145,11 @@ it("burns only on contact with the live blue segment in a rotated cell", () => {
     s.dungeon.after();
     expect(s.damageEvents.at(-1)?.source).toBe("laser-storm");
     expect(s.status).toBe("driving");
-    expect(s.fireDamageTaken).toBeCloseTo(DT / 2, 5);
+    expect(s.fireDamageTaken).toBeCloseTo(DT / 1.5, 5);
   });
 });
 
-it("holds a fixed beam across the opening straight and burns for exactly two seconds", () => {
+it("keeps the opening beam live for two seconds and burns through a car in 1.5", () => {
   const h = dungeonHazards(track).find((p) => p.beamWidth)!;
   expect(h.beamWidth).toBe(26);
   const start = h.delay!;
@@ -160,22 +162,51 @@ it("holds a fixed beam across the opening straight and burns for exactly two sec
     const pos = { x: h.x, y: h.y! + 1.4, z: h.z };
     s.body.setTranslation(pos, true);
     s.world.propagateModifiedBodyPositionsToColliders();
-    for (let i = 0; i < 2 / DT; i++) {
+    for (let i = 0; i < 1.5 / DT; i++) {
       s.ticks = i;
       s.time = start + i * DT;
       s.dungeon.after();
       s.dungeon.after(); // Overlapping beams still count as one tick.
       const losses = s.damageEvents.filter((e) => e.source === "laser-storm-part");
-      expect(losses.length).toBe(Math.floor(((i + 1) * DT) / 0.25));
-      expect(s.fireDamageTaken).toBeCloseTo(((i + 1) * DT) / 2, 4);
-      if (i < 2 / DT - 1) expect(s.status).toBe("driving");
+      expect(losses.length).toBe(Math.floor(((i + 1) * DT) / 0.375));
+      expect(s.fireDamageTaken).toBeCloseTo(((i + 1) * DT) / 1.5, 4);
+      if (i < 1.5 / DT - 1) expect(s.status).toBe("driving");
     }
     expect(s.status).toBe("wrecked");
     expect(
       new Set(s.damageEvents.filter((e) => e.source === "laser-storm-part").map((e) => e.part)).size,
-    ).toBe(8);
+    ).toBe(4);
   });
 });
+
+it("burns a parked high-clearance truck on its suspension at the first crossing", () =>
+  drive((s) => {
+    const beam = dungeonHazards(track).find((h) => h.beamWidth)!;
+    // Let the suspension settle naturally. Placing the body at beam height
+    // masks a miss between the bottom of the chassis and the beam core.
+    s.body.setTranslation({ x: beam.x, y: beam.y! + 2, z: beam.z }, true);
+    const halfYaw = (beam.yaw ?? 0) / 2;
+    s.body.setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) }, true);
+    let ticks = 0;
+    for (let i = 0; i < 2 / DT && s.status === "driving"; i++) {
+      const active = stormFrame(beam, s.time).live;
+      s.step({ brake: 1 });
+      if (!active) {
+        expect(s.integrity).toBe(1);
+        continue;
+      }
+      const exposure = ++ticks * DT;
+      const burn = exposure / 1.5;
+      expect(s.inFlames).toBe(true);
+      expect(s.integrity).toBeCloseTo(1 - burn, 5);
+      expect(s.fireDamageTaken).toBeCloseTo(burn, 5);
+      const losses = s.damageEvents.filter((e) => e.source === "laser-storm-part");
+      expect(losses).toHaveLength(Math.floor(burn * 4));
+      if (exposure < 1.5) expect(s.status).toBe("driving");
+    }
+    expect(ticks * DT).toBeCloseTo(1.5);
+    expect(s.status).toBe("wrecked");
+  }));
 
 it("counts partial exposures and smolders after leaving a hot beam", () =>
   drive((s) => {
@@ -267,7 +298,7 @@ it("matches resized storms to the beam and resolves resized shots on the origina
     s.world.propagateModifiedBodyPositionsToColliders();
     scaledSim.dungeon.after();
     expect(s.status).toBe("driving");
-    expect(s.fireDamageTaken).toBeCloseTo(DT / 2, 5);
+    expect(s.fireDamageTaken).toBeCloseTo(DT / 1.5, 5);
   } finally {
     s.dispose();
   }
