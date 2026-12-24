@@ -127,6 +127,7 @@ export class TrackRun {
     current: Position,
     integrity: number,
     flags: {
+      holdFinish?: boolean;
       landed?: boolean;
       sinking?: boolean;
       liquidBelow?: boolean;
@@ -277,6 +278,7 @@ export class TrackRun {
         this.splits.push(this.elapsed);
       }
       if (
+        !flags.holdFinish &&
         this.checkpoint === this.track.checkpoints.length &&
         (!this.track.ring || this.ringDone) &&
         customRings.every((r, i) => !r.goal || this.ringsDone.has(i))

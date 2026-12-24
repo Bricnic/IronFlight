@@ -3,8 +3,14 @@ import type { Simulation } from "../src/simulation";
 const { cos, sin, min, max, hypot, atan2 } = Math;
 /** Follow the authored ribbon using steering and throttle alone. */
 export function driver(l: CustomLevel, portals = false, detours = true) {
-  // Rail sidings need the full departure taper to line up with the next bridge.
-  const giftReach = l.backgroundTemplate === "midnight-switchyard" ? 132 : 110;
+  if (
+    l.prefabs.some(
+      (p) => p.name === "Canyon points" || p.name === "Cliff wings",
+    )
+  )
+    return pursuitDriver(l, portals, detours);
+  // Narrow sidings need a full approach to line up between the presses.
+  const giftReach = l.backgroundTemplate === "thunderfoot-valley" ? 110 : 132;
   const path: { x: number; z: number; id: string }[] = [];
   const targets = l.prefabs.filter((p) =>
     [
@@ -36,7 +42,12 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
         const dx = (p.x - x) * cos(yaw) - (p.z - z) * sin(yaw);
         const dz = (p.x - x) * sin(yaw) + (p.z - z) * cos(yaw);
         if (
-          Math.abs(dz) > (p.kind === "gold-gift" ? giftReach : 110) ||
+          Math.abs(dz) >
+            (p.kind === "gold-gift" ||
+            (p.kind === "gold-star" &&
+              l.backgroundTemplate === "paperbound-seas")
+              ? giftReach
+              : 110) ||
           Math.abs(dx) > 26 ||
           Math.abs((p.yaw ?? 0) - yaw) > 0.005
         )
@@ -55,13 +66,17 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
           to = -Math.sign(dx) * 12;
           flat = 8;
           ramp = 46;
-        } else if (p.kind === "semaphore" && Math.abs(dx) < 13)
+        } else if (
+          p.kind === "semaphore" &&
+          Math.abs(dx) < 13 * (p.resizeScale ?? 1)
+        )
           to = -Math.sign(dx) * 9;
         else if (p.kind === "falling-basalt" && Math.abs(dx) < 2)
           to = p.motion?.mirror ? 8 : -8;
         else if (p.kind === "club-tail") to = -Math.sign(dx) * 5;
         else if (p.kind === "book-press" && Math.abs(dx) < 2) to = 9;
-        else if (p.kind === "type-block") to = -Math.sign(dx) * 6;
+        else if (p.kind === "type-block" && Math.abs(dx) < 11)
+          to = -Math.sign(dx) * 6;
         else if (p.kind === "compass-cutter" && Math.abs(dx) < 15)
           to = -Math.sign(dx) * 6;
         else continue;
@@ -132,6 +147,48 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
       error: dist(j),
       steer: max(-1, min(1, atan2(sin(a), cos(a)) * 0.94)),
       throttle: 1,
+    };
+  };
+}
+
+/** Look ahead to each raised crossing or collectible. Keep steering live
+ * during the glide, with a flap if the car sinks below the crater lip. */
+function pursuitDriver(l: CustomLevel, portals: boolean, detours: boolean) {
+  const lanes = l.solids
+    .filter((s) => s.id.startsWith("catwalk-"))
+    .map((s) => ({ x: s.x, z: s.z, flat: 106, ramp: 88 }));
+  for (const p of l.prefabs) {
+    if (detours && (p.kind === "gold-gift" || p.kind === "gold-star"))
+      lanes.push({ x: p.x, z: p.z, flat: 61, ramp: 67 });
+    if (portals && p.kind === "magic-portal")
+      lanes.push({ x: p.x, z: p.z, flat: 15, ramp: 60 });
+  }
+  return (sim: Simulation) => {
+    const p = sim.body.translation(),
+      v = sim.body.linvel();
+    const z = p.z + Math.max(10, v.z * 0.62);
+    let x = 0;
+    for (const a of lanes) {
+      const shift =
+        a.x *
+        Math.max(
+          0,
+          Math.min(1, (a.flat + a.ramp - Math.abs(z - a.z)) / a.ramp),
+        );
+      if (Math.abs(shift) > Math.abs(x)) x = shift;
+    }
+    const q = sim.body.rotation();
+    const yaw = atan2(
+      2 * (q.x * q.z + q.y * q.w),
+      1 - 2 * (q.x * q.x + q.y * q.y),
+    );
+    const steer = atan2(x - p.x, z - p.z) - yaw;
+    return {
+      id: "pursuit",
+      error: Math.abs(x - p.x),
+      steer: max(-1, min(1, steer)),
+      throttle: 1,
+      handbrake: sim.flying && p.y < 12 && v.y < 0.3 ? 1 : 0,
     };
   };
 }

@@ -3,6 +3,10 @@ import type { Sculpt } from "./models";
 
 export function herdSetup(r: Rig) {
   switch (r.p.kind) {
+    case "eruption-crater":
+      r.add("crater", "wall", 112, 71, 112);
+      r.near = 720;
+      break;
     case "herd-crossing":
     case "valley-calf":
       r.add("giant", "wall", 20, 14, 32);
@@ -142,8 +146,7 @@ export function herdPose(r: Rig, t: number) {
         (step((f - 3) / 0.7) - step((f - 11.7) / 0.3));
       // Pin the low edge of the top face just above the road, even when folded.
       const center = 0.055 + 13.5 * Math.abs(sin(a)) - 0.34 * cos(a);
-      if (!r.occupied || center >= b[0].pos.y)
-        b[0].move(0, center, 0, a);
+      if (!r.occupied || center >= b[0].pos.y) b[0].move(0, center, 0, a);
       break;
     }
     case "falling-basalt": {
@@ -172,6 +175,37 @@ const jade = 0x237e78,
   ivory = 0xffdeb1;
 export function herdModel(b: Sculpt, v: Piece) {
   switch (v.style) {
+    case "crater":
+      b.drum(0x582c32, 56, 68, 0, 34, 0, 0, 0, 12, 32);
+      b.drum(0xff531d, 12, 1, 0, 68.3, 0);
+      b.drum(0xffc42b, 9, 0.7, 0, 68.62, 0);
+      for (let j = 0; j < 32; j++) {
+        const a = (j * PI) / 16;
+        const rim = 2 + 1.6 * sin(j * 7);
+        b.oval(
+          j % 3 ? 0x411d2b : 0x7d4135,
+          2.3,
+          rim,
+          2.3,
+          12 * sin(a),
+          68,
+          12 * cos(a),
+          0,
+          9,
+        );
+        b.box(
+          j % 4 ? 0x733734 : 0xfa4b1b,
+          j % 4 ? 4.4 : 1.4,
+          79,
+          1.8,
+          33 * sin(a),
+          34,
+          33 * cos(a),
+          -0.57,
+          a,
+        );
+      }
+      break;
     case "giant":
       b.oval(jade, 11, 9, 18, 0, 0, 0, 0, 30);
       b.oval(0x90ab79, 9.65, 7, 16, 0, -2.5);

@@ -1092,6 +1092,11 @@ export function createLevelEditor(
         coach.onchange=()=>change({index:Number(coach.value)});
         control("Coach",coach);
       }
+      if(p.kind==="express-train" || p.kind==="rail-path"){
+        const crossing=el("input",{type:"checkbox","data-prop":"crossing"});
+        crossing.checked=!!motion.crossing;crossing.onchange=()=>change({crossing:crossing.checked});
+        control(p.kind==="express-train"?"Crossing freight":"Drive across rails",crossing);
+      }
       if(p.kind==="footprint-ramp"){
         const index=el("select",{"data-prop":"foot"});
         ["Front left","Front right","Rear left","Rear right"].forEach((name,i)=>index.append(el("option",{value:String(i)},name)));

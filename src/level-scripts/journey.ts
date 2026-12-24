@@ -1,3 +1,4 @@
+import { Chase } from "../journeys/chase";
 import { model } from "../journeys/models";
 import R from "@dimforge/rapier3d-compat";
 import { Vector3, type Camera } from "three";
@@ -17,8 +18,7 @@ export class Journey {
   private gate = 0;
   private trains = new Set<number>();
   deck = new Vector3();
-  private savedClock = 0;
-  private rescue = false;
+  chase?: Chase;
   private parcels: { coach: Piece; offset: Vector3; index: number }[] = [];
   private uncoupled = false;
   private diverted = false;
@@ -70,7 +70,7 @@ export class Journey {
   private saved?: { time: number; states: number[][] };
   constructor(s: Simulation) {
     const meshes = new Map<string, R.ColliderDesc>();
-    this.rescue = s.courseTrack?.id === "custom:midnight-switchyard-nightmare";
+    this.chase = Chase.from(s.courseTrack?.custom);
     this.rigs = buildRigs(s.courseTrack?.custom?.prefabs ?? []);
     for (const train of this.rigs)
       if (train.p.kind === "express-train") train.pose(0);
@@ -142,6 +142,7 @@ export class Journey {
             "rail-water-tower",
             "turntable",
             "tree-fern",
+            "eruption-crater",
             "herd-crossing",
             "valley-calf",
             "fossil-arch",
@@ -257,10 +258,10 @@ export class Journey {
       );
   }
   restore(s: Simulation) {
-    if (this.rescue && s.trackRun) s.trackRun.elapsed = this.savedClock;
     for (const item of this.cargo) s.world.removeRigidBody(item.body);
     this.cargo.length = 0;
     this.time = this.saved?.time ?? 0;
+    this.chase?.reset(s);
     this.refuge = this.time + 3;
     this.rigs.forEach((r, i) => {
       [r.started, r.side, r.broken] = this.saved?.states[i] ?? [
@@ -279,21 +280,10 @@ export class Journey {
     const checkpoint = s.trackRun?.checkpoint ?? 0;
     if (checkpoint !== this.gate) {
       this.gate = checkpoint;
-      this.savedClock = s.trackRun?.elapsed ?? 0;
       this.saved = {
         time: this.time,
         states: this.rigs.map((r) => [r.started, r.side, r.broken]),
       };
-    }
-    if (
-      this.rescue &&
-      s.trackRun &&
-      s.trackRun.elapsed + DT >= 200 &&
-      !s.trackRun.awaitingRespawn &&
-      s.status === "driving"
-    ) {
-      s.applyHazardDamage("safety-buffers", 1);
-      return;
     }
     this.time += DT;
     while (this.cargo.length && s.time - this.cargo[0].born > 8)

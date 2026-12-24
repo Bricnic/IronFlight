@@ -9,6 +9,10 @@ export function modeLabel(track: Track) {
   return track.legacy ? "STUNT RACE" : "CHECKPOINT RACE";
 }
 export function objectiveCopy(track: Track) {
+  if (track.id === "custom:midnight-switchyard-nightmare")
+    return "Outrun the express. Take the brass ramps over crossing trains or wait for a gap. Hit the switch at the cliff.";
+  if (track.id === "custom:thunderfoot-valley-nightmare")
+    return "Stay ahead of the raptors. Catch the wings on the last ramp and fly through the portal above the volcano.";
   if(track.id==="custom:magical-mines-nightmare")return "Strafe left and right. Collect the star on the left to destroy the centipede.";
   if (track.mode === "arena")
     return track.collectibles.length &&

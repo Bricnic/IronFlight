@@ -1,3 +1,4 @@
+import { DROP_TIME, ERUPTION } from "../journeys/chase";
 import type { TrackRun } from "../track-run";
 import type { Simulation } from "../simulation";
 
@@ -41,6 +42,26 @@ export class TourSound {
       gain.disconnect();
     };
   }
+  private blast() {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== "running") return;
+    const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.8), ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let rumble = 0;
+    for (let i = 0; i < data.length; i++) {
+      const t = i / buffer.sampleRate;
+      const noise = 2 * Math.random() - 1;
+      rumble += (noise - rumble) * 0.075;
+      data[i] = 0.25 * (rumble + Math.exp(-12 * t) * noise) * Math.exp(-2.7 * t);
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.onended = () => source.disconnect();
+    source.start();
+    this.play(63, 1.25, 0.09);
+    this.play(42, 1.6, 0.08, 0.08);
+  }
   update(sim: Simulation) {
     const run = sim.trackRun;
     if(sim.journey.cue!==this.lastCue){
@@ -55,6 +76,20 @@ export class TourSound {
       this.phraseIndex = 0;
       this.cues.clear();
       this.beat = -1;
+    }
+    const chase = sim.journey.chase;
+    if (chase && run?.status === "running" && !document.hidden) {
+      if (chase.rail && !this.cues.has("whistle")) {
+        this.cues.add("whistle");
+        for (const freq of [196, 247, 293]) {
+          this.play(freq, 0.65, 0.022);
+          this.play(freq, 1.4, 0.027, 0.41);
+        }
+      }
+      if (chase.movie >= (chase.rail ? DROP_TIME : ERUPTION) && !this.cues.has("impact")) {
+        this.cues.add("impact");
+        this.blast();
+      }
     }
     if (
       !run?.tour ||

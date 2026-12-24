@@ -1119,6 +1119,13 @@ export class GameView {
         g.scale.multiplyScalar(size);
         g.position.lerp(portalCenter, 1 - size);
       }
+      const escape = s.journey.chase;
+      if (!state.body && escape?.escaping && !escape.rail) {
+        const size = Math.max(0, 1 - escape.movie / 0.44);
+        g.visible &&= size > 0;
+        g.scale.multiplyScalar(size);
+        g.position.lerp(escape.goal, 1 - size);
+      }
       const old = this.dentCounts.get(def.id) ?? 0;
       const fresh = Math.min(state.dents.length - old, dentBudget);
       for (let i = old; i < old + fresh; i++) {
@@ -1158,7 +1165,7 @@ export class GameView {
     const follow = presenting ? this.xrChase : this.chase;
     const focus = debris ? new T.Vector3().copy(debris.translation()) : root;
     const hauling = !presenting && !debris && tour?.scene === "delivery";
-    if (transit) {
+    if (transit || (s.journey.chase?.escaping && !s.journey.chase.rail)) {
       this.nitro.visible = this.spray.visible = this.contactShadow.visible = false;
       if (this.truckWings) this.truckWings.visible = false;
     }
@@ -1259,10 +1266,11 @@ export class GameView {
     if (!frozen) {
       if (!presenting) {
         if (transit) portalCamera(this.camera, transit, root);
+        else if(s.journey.chase && !debris && s.status==="driving")s.journey.chase.camera(this.camera,root);
         else if(s.journey.scene)s.journey.camera(this.camera,root);
         else s.scripts.camera(this.camera, root);
       }
-      if(!presenting && !this.overview && !transit && !debris && !s.journey.scene && !s.scripts.shaft && !s.scripts.train && !s.scripts.nightmare && !s.guidedPipe.snapshot() && !s.ridingLoop) {
+      if(!presenting && !this.overview && !transit && !debris && !s.journey.chase && !s.journey.scene && !s.scripts.shaft && !s.scripts.train && !s.scripts.nightmare && !s.guidedPipe.snapshot() && !s.ridingLoop) {
         if (s.courseTrack?.id==="custom:pyramid-panic" && root.z < -52 && s.trackRun?.checkpoint===0) {
           const reveal=1-T.MathUtils.smoothstep(root.z,-142,-52);
           const destination=this.camera.quaternion.clone();

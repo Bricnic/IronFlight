@@ -1,4 +1,5 @@
 import * as T from "three";
+import { ChaseView } from "./chase-view";
 import { Rig, type Piece } from "./rig";
 import { model } from "./models";
 import type { CustomPrefab } from "../custom-level";
@@ -39,6 +40,7 @@ export function editorRig(p: CustomPrefab, preview: boolean) {
   return root;
 }
 export class JourneyView extends T.Group {
+  private chase?: ChaseView;
   private source?: Rig[];
   private meshes = new Map<string, T.BufferGeometry>();
   private roots = new Map<Rig, T.Group>();
@@ -68,7 +70,10 @@ export class JourneyView extends T.Group {
   );
   private prints: { at: T.Vector3; yaw: number; born: number }[] = [];
   private init(s: Simulation) {
+    this.chase?.dispose();
     this.clear();
+    this.chase = s.journey.chase ? new ChaseView(s.journey.chase) : undefined;
+    if (this.chase) this.add(this.chase);
     this.roots.clear();
     if (this.edging) {
       this.edging.dispose();
@@ -170,6 +175,10 @@ export class JourneyView extends T.Group {
   }
   update(s: Simulation, car: T.Vector3) {
     if (this.source !== s.journey.rigs) this.init(s);
+    if (this.chase) {
+      this.chase.visible = !s.portals.trip;
+      if (this.chase.visible) this.chase.update();
+    }
     const time = s.journey.time + s.journey.sceneTime;
     let count = 0,
       pads = 0;

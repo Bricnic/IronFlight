@@ -929,6 +929,11 @@ export class CourseView extends T.Group {
         g.lookAt(truck.x, g.position.y, truck.z);
       });
     this.gateModels.forEach((g, i) => {
+      if (sim.journey.chase && i === run.track.checkpoints.length - 1) {
+        // The points plate or the vortex is the actual final gate.
+        g.visible = false;
+        return;
+      }
       const trip = sim.portals.trip;
       if (trip?.arrived && Math.hypot(g.position.x-trip.exit.x, g.position.z-trip.exit.z) < 8) {
         g.visible = false;

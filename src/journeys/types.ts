@@ -14,6 +14,7 @@ export const journeyKinds = [
   "paper-cape",
   "paper-sloop",
   "closing-atlas",
+  "eruption-crater",
   "herd-crossing",
   "footprint-ramp",
   "club-tail",
@@ -48,6 +49,7 @@ export function isJourney(kind: string): kind is JourneyKind {
 export interface Motion {
   target?: string;
   rescue?: boolean;
+  crossing?: boolean;
   points?: [number, number, number][];
   index?: number;
   duration?: number;
@@ -69,6 +71,7 @@ export function validMotion(m: Motion) {
         m.points.every(
           (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite),
         ))) &&
+    (m.crossing === undefined || typeof m.crossing === "boolean") &&
     (m.rescue === undefined || typeof m.rescue === "boolean") &&
     (m.index === undefined ||
       (Number.isInteger(m.index) && m.index >= 0 && m.index < 8)) &&

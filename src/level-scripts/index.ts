@@ -46,6 +46,7 @@ export class LevelScripts extends Triggers {
       s.journey.startScene(this.event);
       this.event = undefined;
     }
+    if (s.journey.chase?.before(s)) return null;
     if (s.journey.advanceScene()) return null;
     if (this.train?.advance(s)) return null;
     if (this.shaft) return {};

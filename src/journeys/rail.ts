@@ -32,7 +32,13 @@ export function railSetup(r: Rig) {
           b = c.getPointAt((i + 1) / count),
           m = a.clone().lerp(b, 0.5),
           d = b.clone().sub(a);
-        r.add("tracks", "wall", 13, 1, d.length()).move(
+        r.add(
+          "tracks",
+          r.p.motion?.crossing ? "deck" : "wall",
+          13,
+          1,
+          d.length(),
+        ).move(
           m.x,
           m.y - 7.65,
           m.z,
@@ -44,10 +50,10 @@ export function railSetup(r: Rig) {
       break;
     }
     case "express-train":
-      for (let i = 0; i < 8; i++)
+      for (let i = 0; i < (r.p.motion?.crossing ? 3 : 8); i++)
         r.add(
           i === 0 ? "engine" : r.p.motion?.mirror ? "sleeper" : "coach",
-          "deck",
+          r.p.motion?.crossing ? "crush" : "deck",
           14,
           6.5,
           27.96,
@@ -113,13 +119,18 @@ export function railPose(r: Rig, t: number) {
       const length = c.getLength();
       // A shuttle reverses smoothly at its buffers. Sample distances along the
       // spline, so a wheelbase keeps its length even on unequally spaced nodes.
-      const travel = min(34, max(0, length / 2 - 112)),
+      const halfTrain = b.length * 14;
+      const travel = min(
+          m?.crossing ? 135 : 34,
+          max(0, length / 2 - halfTrain),
+        ),
         a = (time * 2 * PI) / (m?.duration ?? 24);
       const center = length / 2 + travel * sin(a);
       b.forEach((v, i) => {
         const uncoupled =
           m?.rescue && i === 0 ? smooth((t - r.released) / 3) : 0;
-        const d = center + 98 - i * 28 + uncoupled * 22;
+        v.live = !!m?.crossing;
+        const d = center + halfTrain - 14 - i * 28 + uncoupled * 22;
         const u = min(1, max(0, d / length));
         const p = c.getPointAt(u),
           dir = c.getTangentAt(u);
@@ -204,7 +215,7 @@ export function railPose(r: Rig, t: number) {
       break;
     }
     case "brake-lever":
-      b[0].move(0, r.progress ? 0.01 : 0.11, 0);
+      b[0].move(0, 0.14 - r.progress * 0.1, 0);
       break;
   }
 }
