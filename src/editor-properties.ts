@@ -18,6 +18,7 @@ function properties(object: SelectedObject): EditorProperty[] {
   if (object.kind === "solid") result.push(...["w", "h", "d"].map(key => ({ key, label: key.toUpperCase() })));
   if (object.kind === "solid" || (object.kind === "prefab" && (PROP_PREFAB_KINDS as readonly string[]).includes(object.item.kind))) result.push({ key: "angle", label: "Pitch" }, { key: "roll", label: "Roll" });
   if (object.kind === "solid") result.push({ key: "color", label: "Color", type: "color" }, { key: "texture", label: "Texture", type: "choice", options: TEXTURE_IDS });
+  if (object.kind === "solid" && object.item.kind !== "trigger") result.push({ key: "liquid", label: "Liquid", type: "boolean" });
   if (object.kind === "prefab") result.push({ key: "resizeScale", label: "Size" });
   if (object.kind === "prefab" && (sceneModel(object.item.kind)?.mode || (PROP_PREFAB_KINDS as readonly string[]).includes(object.item.kind)))
     result.push({ key: "collisionMode", label: "Collision", type: "choice", options: COLLISION_MODES });
@@ -43,6 +44,7 @@ export function propertyValue(object: SelectedObject, key: string, level: Custom
   if (key === "collisionMode" && object.kind === "prefab") return object.item.enableHitbox === false ? "intangible" : sceneModel(object.item.kind)?.mode ?? "destructible";
   if (key === "resizeScale") return 1;
   if (key === "spinSpeed") return 1;
+  if (key === "liquid" && object.kind === "solid") return object.item.kind === "slime";
   if (key === "goal") return false;
   if (key === "kind" && object.kind === "target") return "ring";
   if (key === "y") return object.kind === "prefab" ? prefabY(object.item) : object.kind === "checkpoint" ? 2 : object.kind === "target" ? level.mode === "demolition" ? 1.5 : 1.7 : 0;

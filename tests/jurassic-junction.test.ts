@@ -26,6 +26,10 @@ it("slime wrecks a vehicle that drops into the gap", () => {
     sim.startTrack(id);
     sim.body.setTranslation({ x: 67, y: 10, z: -90 }, true);
     sim.run(1.3);
+    expect(sim.sinking).toBeGreaterThan(0);
+    expect(sim.status).toBe("driving");
+    expect(sim.fireDamageTaken).toBe(0);
+    sim.run(2.2);
     expect(sim.trackRun!.status).toBe("failed");
     expect(sim.damageEvents.some((event) => event.source === "slime")).toBe(true);
   } finally {

@@ -1242,7 +1242,10 @@ export function createLevelEditor(
       toggle("invisible","Invisible",trigger);
       if (current.kind !== "prefab" || (!sceneModel(current.item.kind)?.mode && !(PROP_PREFAB_KINDS as readonly string[]).includes(current.item.kind)))
         toggle("enableHitbox","Enable hitbox",!trigger);
-      if (current.kind === "solid") toggle("cameraCollision","Camera collision",false);
+      if (current.kind === "solid") {
+        toggle("cameraCollision","Camera collision",false);
+        if (!trigger) toggle("liquid", "Liquid", item.kind === "slime");
+      }
       if (current.kind === "prefab") {
         toggle("enableHurtbox","Enable hurtbox",true);
         toggle("showHurtbox","Show hurtbox",false);
@@ -1264,7 +1267,7 @@ export function createLevelEditor(
         select.onchange = ()=>store.updateSelected({script:select.value || undefined});
         row.append(select);
         advanced.append(row);
-      } else if (item.kind === "lava" || item.kind === "slime") toggle("enableHurtbox","Enable hurtbox",true);
+      } else if (item.kind === "lava" || (item.liquid ?? item.kind === "slime")) toggle("enableHurtbox","Enable hurtbox",true);
       props.append(advanced);
     }
     if (store.selection && store.isLocked(store.selection)) {

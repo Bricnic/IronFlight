@@ -41,11 +41,15 @@ it("keeps medal targets and the limit inside four minutes", () => {
   expect(level.medals.bronze).toBeLessThanOrEqual(240);
 });
 
-it("melts a truck that falls into the slime floor", () => {
+it("drowns a truck that falls into the slime floor", () => {
   const sim = race();
   try {
     sim.body.setTranslation({ x: 60, y: 10, z: -60 }, true);
-    sim.run(3);
+    sim.run(1.3);
+    expect(sim.sinking).toBeGreaterThan(0);
+    expect(sim.status).toBe("driving");
+    expect(sim.fireDamageTaken).toBe(0);
+    sim.run(2.2);
     expect(sim.trackRun!.status).toBe("failed");
     expect(sim.damageEvents.some((event) => event.source === "slime")).toBe(true);
   } finally {

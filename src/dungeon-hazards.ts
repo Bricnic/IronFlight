@@ -1,3 +1,4 @@
+import { isLiquid } from "./road-surface";
 import { splashTargets } from "./canyon-hazards";
 import type { Track } from "./tracks.ts";
 import { DUNGEON_PREFAB_KINDS, type BayHazardKind, type CandyLethalKind, type ChristmasLethalKind, type ClockworkHazardKind, type DigitalHazardKind, type DinosaurKind, type EgyptHazardKind, type FarmHazardKind, type InsectHazardKind, type KitchenHazardKind, type SakuraHazardKind, type UnderwaterHazardKind } from "./custom-level.ts";
@@ -437,8 +438,6 @@ export const ANCHOR = {
 } as const;
 /** Prefab liquids an anchor can dunk a hooked truck into. */
 export const ANCHOR_LIQUID_PREFABS = ["water", "shark-pool", "ocean"] as const;
-/** Solid liquids an anchor can dunk a hooked truck into. */
-export const ANCHOR_LIQUID_SOLIDS = ["lava", "slime"] as const;
 
 /**
  * Nearest liquid to (x, z) across liquid prefabs and solids, ranked by
@@ -447,7 +446,7 @@ export const ANCHOR_LIQUID_SOLIDS = ["lava", "slime"] as const;
  */
 export function nearestLiquid(
   prefabs: readonly { kind: string; x: number; z: number; y?: number }[],
-  solids: readonly { kind: string; x: number; y: number; z: number; h: number }[],
+  solids: readonly { kind: string; liquid?: boolean; x: number; y: number; z: number; h: number }[],
   x: number,
   z: number,
 ): { x: number; z: number; surfaceY: number } | null {
@@ -464,7 +463,7 @@ export function nearestLiquid(
     }
   }
   for (const s of solids) {
-    if (!(ANCHOR_LIQUID_SOLIDS as readonly string[]).includes(s.kind)) continue;
+    if (s.kind !== "lava" && !isLiquid(s)) continue;
     const d = Math.hypot(s.x - x, s.z - z);
     if (d < bd) {
       bd = d;

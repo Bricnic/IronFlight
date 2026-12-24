@@ -32,6 +32,7 @@ import { loopRingSolids, loopSupportSolids } from "./loop.ts";
 import { clipFootprint } from "./solid-clip.ts";
 export type CourseSolid = {
   cameraCollision?: boolean;
+  liquid?: boolean;
   invisible?: boolean;
   enableHitbox?: boolean;
   enableHurtbox?: boolean;

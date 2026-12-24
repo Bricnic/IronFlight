@@ -8,7 +8,7 @@ import { slimeMaterial } from "../src/materials";
 import { initPhysics, Simulation } from "../src/simulation";
 
 const level = validateCustomLevel({
-  name: "Slime Melt Probe",
+  name: "Slime Immersion Probe",
   mode: "race",
   spawn: { x: 0, y: 2.1, z: -20, yaw: 0 },
   checkpoints: [{ x: 0, z: 60 }],
@@ -43,22 +43,30 @@ it("drifts slime diagonally with run time like lava", () => {
   );
 });
 
-it("melts each slime-touched part instead of instantly breaking the chassis", () => {
+it("drowns the whole vehicle in legacy slime without scorching or melting any part", () => {
   const sim = new Simulation();
   try {
     sim.startTrack(id);
     sim.body.setTranslation({ x: 0, y: 0.6, z: 12 }, true);
     sim.run(0.8);
-    const parts = new Set(
-      sim.damageEvents.filter((e) => e.source === "slime").map((e) => e.part),
-    );
-    expect(parts.size).toBeGreaterThan(1);
+    expect(level.solids[1].liquid).toBe(true);
+    expect(sim.sinking).toBeGreaterThan(0);
+    expect(sim.damageEvents.filter(e => e.source === "slime")).toHaveLength(1);
+    expect(sim.integrity).toBeCloseTo(1 - 0.45 * sim.sinking);
+    expect(sim.body.linvel().y).toBeCloseTo(-1.8);
+    expect(sim.status).toBe("driving");
+    expect([...sim.parts.values()].every(p => !p.lava && !p.body)).toBe(true);
+    sim.run(2);
+    expect(sim.status).toBe("wrecked");
+    expect(sim.scorch).toBe(0);
+    expect(sim.smoking).toBe(false);
+    expect([...sim.parts.values()].some(p => p.lava)).toBe(false);
   } finally {
     sim.dispose();
   }
 });
 
-it("melts the nose first when driving into slime, wrecking only once it sinks", () => {
+it("starts drowning at first contact when driving into slime and wrecks after sinking", () => {
   const sim = new Simulation();
   try {
     sim.startTrack(id);

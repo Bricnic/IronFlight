@@ -1167,7 +1167,7 @@ export class GameView {
         elapsed,
         this.snapCamera || snap,
         // Hold above the surface while the vehicle and its debris sink.
-        !!s.parts.get("chassis-front")?.lava || !!tour?.sinking,
+        !!s.parts.get("chassis-front")?.lava || !!s.sinking || !!tour?.sinking,
         roll,
         // Chassis debris means the truck is wrecked: freeze the follow angles
         // so tumbling chunks can't whip the camera under the stage.

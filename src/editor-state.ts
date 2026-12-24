@@ -484,6 +484,7 @@ export class EditorStore {
     const solid: CustomSolid = {
       id: this.nextId(kind, taken),
       ...(kind === "trigger" && { invisible: true, enableHitbox: false }),
+      ...(kind === "slime" && { liquid: true }),
       kind,
       x: typeof placement === "number" ? placement + nudge : placement.x,
       y: typeof placement === "number" ? kind === "ground" ? -defaults.h / 2 : defaults.h / 2 : placement.y,

@@ -2,6 +2,7 @@ import { prizeTraps, type Trap } from "./prize-traps";
 import { RaceGifts, GIFT_RADIUS, GOLD_GIFT_RADIUS } from "./race-gifts";
 import { Tour } from "./tours/tour";
 import type { Track, Point, Checkpoint } from "./tracks";
+export const DEFAULT_FALL_Y = -15;
 export type Position = Point & { y: number };
 export type Medal = "bronze" | "silver" | "gold";
 export function medalFor(time: number, medals: Track["medals"]): Medal | null {
@@ -127,6 +128,8 @@ export class TrackRun {
     integrity: number,
     flags: {
       landed?: boolean;
+      sinking?: boolean;
+      liquidBelow?: boolean;
       loopCompleted?: boolean;
       bounced?: boolean;
       destroyed?: string[];
@@ -151,7 +154,8 @@ export class TrackRun {
       }
       return;
     }
-    if (integrity <= 0 || current.y < (this.track.custom?.fallY ?? -15)) {
+    const belowCourse = current.y < (this.track.custom?.fallY ?? DEFAULT_FALL_Y);
+    if (integrity <= 0 || (belowCourse && !flags.sinking && !flags.liquidBelow)) {
       this.tour?.tomb?.onDeath(respawnPose(this.track, this.checkpoint));
       if (this.lives > 1) {
         this.lives--;
@@ -169,6 +173,7 @@ export class TrackRun {
       this.reason = "timeout";
       return;
     }
+    if (flags.sinking) return;
     // The extra life belongs to this run. Respawning keeps the gift spent.
     for (const bonus of this.gifts.bonuses) {
       if (!bonus.taken && segmentDistance(previous, current, bonus) <= GOLD_GIFT_RADIUS * (bonus.size ?? 1)) {

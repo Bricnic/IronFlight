@@ -10,10 +10,16 @@ export type Slab = Position & {
   angle?: number;
   roll?: number;
   kind: string;
+  liquid?: boolean;
   enableHitbox?: boolean;
   enableHurtbox?: boolean;
   id?: string;
 };
+
+/** Old levels store only the slime material. An explicit editor value wins. */
+export function isLiquid(s: { kind: string; liquid?: boolean }) {
+  return s.liquid ?? s.kind === "slime";
+}
 
 // Intersect a vertical line with the oriented top face, including pitched ramps
 // and banked roads. Work in the slab's local basis, like the physics collider.

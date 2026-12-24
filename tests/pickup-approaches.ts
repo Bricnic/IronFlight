@@ -1,4 +1,4 @@
-import { slab, type Slab } from "../src/road-surface";
+import { isLiquid, slab, type Slab } from "../src/road-surface";
 import { type Trap, touching } from "../src/prize-traps";
 import { courseSolids } from "../src/course";
 import { arenaSolids } from "../src/arena";
@@ -79,7 +79,7 @@ export function approaches(
   for (const [index, s] of surfaces.entries()) {
     if (!near(s, Math.hypot(s.w, s.d, s.h) / 2)) continue;
     const top = slab(s);
-    if (s.kind === "lava" || s.kind === "slime") {
+    if (s.kind === "lava" || isLiquid(s)) {
       if (s.enableHurtbox !== false)
         traps.push(
           (q) => top(q.x, q.z) >= q.y - ride - 0.05 && s.y - s.h / 2 < q.y + 1,

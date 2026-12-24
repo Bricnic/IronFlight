@@ -62,7 +62,11 @@ it("kills a truck that lands in the slime pit", () => {
   try {
     sim.startTrack(id);
     sim.body.setTranslation({ x: 50.5, y: 27, z: 75.8 }, true);
-    sim.run(2);
+    sim.run(1.3);
+    expect(sim.sinking).toBeGreaterThan(0);
+    expect(sim.status).toBe("driving");
+    expect(sim.fireDamageTaken).toBe(0);
+    sim.run(2.2);
     expect(sim.trackRun!.status).toBe("failed");
     expect(sim.damageEvents.some((event) => event.source === "slime")).toBe(
       true,

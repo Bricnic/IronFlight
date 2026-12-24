@@ -1,7 +1,7 @@
 import { arenaSolids } from "./arena";
 import { courseSolids } from "./course";
 import { routeSolids } from "./routes";
-import { slab, type Slab } from "./road-surface";
+import { isLiquid, slab, type Slab } from "./road-surface";
 import type { Track } from "./tracks";
 import type { Position } from "./track-run";
 import type { CustomPrefab } from "./custom-level";
@@ -131,9 +131,9 @@ export function prizeTraps(track: Track, gift?: Position): Trap[] {
         (t) =>
           t.enableHitbox !== false &&
           Math.min(t.w, t.d) > 1 &&
+          !isLiquid(t) &&
           ![
             "lava",
-            "slime",
             "trigger",
             "barrier",
             "container",

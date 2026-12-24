@@ -3,6 +3,7 @@ import { LevelScripts } from "./level-scripts";
 import { MagicPortals } from "./magic-portals";
 import { touching } from "./prize-traps";
 import { MineHazards } from "./mine-hazards";
+import { isLiquid } from "./road-surface";
 import { ComicPhysics, sinkVehicle } from "./comic-physics";
 import { solidContainsXZ, twiceArea } from "./solid-clip";
 import { PrefabSpace, basePrefabSimulation, basePrefabTrack } from "./prefab-space";
@@ -27,7 +28,7 @@ import {
   type CourseSolid,
 } from "./course";
 import { getTrack, type CustomTrackId, type TrackId } from "./tracks";
-import { TrackRun, clampLives, respawnPose } from "./track-run";
+import { TrackRun, clampLives, respawnPose, DEFAULT_FALL_Y } from "./track-run";
 import { loadSettings } from "./settings";
 import { Destructibles } from "./destructibles";
 import { layout } from "./tours/layout";
@@ -147,6 +148,7 @@ function chunkableRoad<
     kind: string;
     footprint?: CourseSolid["footprint"];
     pianoKey?: number;
+    liquid?: boolean;
   },
 >(
   s: T,
@@ -157,6 +159,7 @@ function chunkableRoad<
   return (
     s.id !== undefined &&
     s.kind === "road" &&
+    !isLiquid(s) &&
     !!s.footprint &&
     s.pianoKey === undefined
   );
@@ -255,6 +258,9 @@ export class Simulation {
   private scenery?: SceneryPhysics;
   readonly cardLandings = new BirthdayLandings(this, () => this.scenery);
   private surfaceKinds = new Map<number, string>();
+  /** Elapsed immersion in a solid liquid, latched until the next life. */
+  sinking = 0;
+  private liquidPools = new Map<RAPIER.Collider, string>();
   private lavaPools: (CourseSolid | ArenaSolid)[] = [];
   private solidColliders = new Map<string, RAPIER.Collider>();
   private colliderSolids = new Map<number, string>();
@@ -509,6 +515,8 @@ export class Simulation {
     yaw?: number;
     roll?: number;
     kind: string;
+    liquid?: boolean;
+    enableHurtbox?: boolean;
     footprint?: CourseSolid["footprint"];
   }) {
     const shape = s.footprint
@@ -520,8 +528,10 @@ export class Simulation {
         .setTranslation(s.x, s.y, s.z)
         .setRotation(solidQuaternion(s))
         .setFriction(1)
-        .setSensor(s.kind === "lava" || s.kind === "slime"),
+        .setSensor(s.kind === "lava" || isLiquid(s)),
     );
+    if (isLiquid(s) && s.enableHurtbox !== false)
+      this.liquidPools.set(collider, s.kind === "slime" ? "slime" : "liquid");
     this.surfaceKinds.set(collider.handle, s.kind);
     if (s.id !== undefined) this.solidColliders.set(s.id, collider);
     if (s.id !== undefined) this.colliderSolids.set(collider.handle, s.id);
@@ -566,6 +576,8 @@ export class Simulation {
   }
   /** Live placement: add one solid collider without resetting the run. */
   addCustomSolid(s: CourseSolid) {
+    if (s.kind === "lava" && !isLiquid(s) && s.enableHurtbox !== false)
+      this.lavaPools.push(s);
     if (!(s.enableHitbox ?? (s.kind !== "trigger"))) return;
     if (chunkableRoad(s)) {
       this.stageRoadChunk(s);
@@ -576,6 +588,12 @@ export class Simulation {
   }
   /** Live editing: move/rotate one solid collider by id. */
   updateSolidCollider(s: CourseSolid) {
+    const existing = this.solidColliders.get(s.id);
+    if (s.kind === "lava" || isLiquid(s) || existing?.isSensor()) {
+      this.removeSolidCollider(s.id);
+      this.addCustomSolid(s);
+      return;
+    }
     const key = this.roadChunkById.get(s.id);
     if (key !== undefined) {
       const members = this.roadChunkMembers.get(key);
@@ -602,6 +620,8 @@ export class Simulation {
   }
   /** Live editing: drop one solid collider by id. */
   removeSolidCollider(id: string) {
+    const hot = this.lavaPools.findIndex(s => s.id === id);
+    if (hot >= 0) this.lavaPools.splice(hot, 1);
     const key = this.roadChunkById.get(id);
     if (key !== undefined) {
       const members = this.roadChunkMembers.get(key);
@@ -614,6 +634,7 @@ export class Simulation {
     }
     const collider = this.solidColliders.get(id);
     if (!collider) return;
+    this.liquidPools.delete(collider);
     this.surfaceKinds.delete(collider.handle);
     this.solidColliders.delete(id);
     this.colliderSolids.delete(collider.handle);
@@ -632,7 +653,11 @@ export class Simulation {
       : stage === "lab"
         ? []
         : arenaSolids();
-    this.lavaPools = lavaSolids.filter((s) => (!("enableHurtbox" in s) || s.enableHurtbox !== false) && (s.kind === "lava" || s.kind === "slime"));
+    this.liquidPools.clear();
+    this.sinking = 0;
+    this.lavaPools = lavaSolids.filter((s) =>
+      s.kind === "lava" && !isLiquid(s) && (!("enableHurtbox" in s) || s.enableHurtbox !== false)
+    );
     if (isPermanentNight(this.courseTrack?.backgroundTemplate, this.courseTrack?.custom?.forceNight))
       this.weather.night = true;
     this.activeHazards = this.courseTrack
@@ -997,7 +1022,7 @@ export class Simulation {
       this.dungeon.balloonHolding
     )
       input = {};
-    else if (this.trackRun?.awaitingRespawn) input = {};
+    else if (this.trackRun?.awaitingRespawn || this.sinking) input = {};
     this.previousPosition.copy(this.body.translation());
     this.previousRotation.copy(this.body.rotation());
     this.inFlames = false;
@@ -1008,7 +1033,7 @@ export class Simulation {
       steer = this.time < this.stormSteeringUntil
         ? Math.sin(13*(this.stormSteeringUntil-this.time)) > -0.18 ? 1 : -1
         : Math.max(-1, Math.min(1, input.steer ?? 0)) * (this.confused ? -1 : 1);
-    const flow = this.slide.flowAt(this.body.translation());
+    const flow = !this.sinking && this.slide.flowAt(this.body.translation());
     const strafeMode = this.courseTrack?.controls === "strafe" && !!flow;
     const speed = this.body.linvel();
     const forward = new Vector3(0, 0, 1).applyQuaternion(
@@ -1410,7 +1435,7 @@ export class Simulation {
     }
     // Suspension only uses fixed surfaces. A rotating hammer must not become
     // driveable ground and inject suspension impulses into a passing tire.
-    if (!guided && this.parts.get("chassis-front")!.health > 0)
+    if (!this.sinking && !guided && this.parts.get("chassis-front")!.health > 0)
       this.vehicle.updateVehicle(
         DT,
         RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC |
@@ -1625,9 +1650,11 @@ export class Simulation {
     }
     this.mines.step(this);
     const race = this.trackRun;
-    if (race?.status === "running" && !race.awaitingRespawn) {
+    const racing = race?.status === "running" && !race.awaitingRespawn;
+    if ((!race || racing) && this.status === "driving") this.updateLiquids();
+    if (racing) {
       const car = this.body.translation();
-      if (race.tour?.theme.landscape === "ocean" && this.status === "driving") {
+      if (!this.sinking && race.tour?.theme.landscape === "ocean" && this.status === "driving") {
         // The continuous sea also runs beneath the docks. Only a submerged
         // chassis is in the water, so wheels on the deck stay dry.
         if (car.y < 0) {
@@ -1649,7 +1676,7 @@ export class Simulation {
         this.applyHazardDamage("floor-" + trap.style, trap.damage);
       }
     }
-    if (this.magicPortals && this.portals.step(this)) {
+    if (!this.sinking && this.magicPortals && this.portals.step(this)) {
       this.activeSkids.clear();
       return;
     }
@@ -1661,6 +1688,8 @@ export class Simulation {
       {
         landed: this.landed,
         loopCompleted: this.loopCompleted,
+        sinking: this.sinking > 0,
+        liquidBelow: this.liquidBelowFallPlane(),
         destroyed,
         bounced: this.bounced,
       },
@@ -1732,6 +1761,47 @@ export class Simulation {
   }
   run(seconds: number, input: Input = {}) {
     for (let i = 0; i < Math.round(seconds / DT); i++) this.step(input);
+  }
+  /** The default void cutoff must not swallow a fall toward a lower pool.
+   * Cast only below that plane, so a miss beside the pool still costs a life. */
+  private liquidBelowFallPlane() {
+    if (!this.liquidPools.size || this.sinking || this.courseTrack?.custom?.fallY !== undefined) return false;
+    const p = this.body.translation();
+    if (p.y >= DEFAULT_FALL_Y) return false;
+    const ray = new RAPIER.Ray(p, { x: 0, y: -1, z: 0 });
+    for (const pool of this.liquidPools.keys())
+      if (pool.isEnabled() && pool.castRay(ray, 1e5, true) >= 0) return true;
+    return false;
+  }
+  private updateLiquids() {
+    if (!this.sinking) {
+      if (!this.liquidPools.size) return;
+      const car = this.body, center = car.translation();
+      for (const [pool, source] of this.liquidPools) {
+        // Use the actual rotated/clipped sensor, including upside-down entries.
+        // Suspension wheels are raycasts, so check their contact patches too.
+        if (!pool.isEnabled()) continue;
+        let wet = pool.containsPoint(center);
+        if (!wet) this.world.intersectionPairsWith(pool, (other) => {
+          if (other.parent()?.handle === car.handle) wet = true;
+        });
+        for (let i = 0; !wet && i < this.wheelPositions().length; i++) {
+          if (!this.vehicle.wheelIsInContact(i)) continue;
+          const p = this.vehicle.wheelContactPoint(i);
+          if (p && pool.containsPoint(p)) wet = true;
+        }
+        if (!wet) continue;
+
+        // Thin pools may be painted directly onto a road. Once immersed,
+        // let the chassis descend through its backing and past the sensor.
+        for (let i = 0; i < car.numColliders(); i++) car.collider(i).setSolverGroups(0);
+        this.damageEvents.push({ source, part: "chassis-front", time: this.time });
+        this.sinking = DT;
+        break;
+      }
+      if (!this.sinking) return;
+    } else this.sinking += DT;
+    sinkVehicle(this, this.sinking);
   }
   private updateLava() {
     if (!this.lavaPools.length) return;
@@ -2275,6 +2345,7 @@ export class Simulation {
     this.previousRotation.copy(this.body.rotation());
     this.status = "driving";
     if (run.tour) run.tour.sinking = 0;
+    this.sinking = 0;
     this.mailboxCorrupted =
       this.mailboxCorruptionEnabled && this.mailboxDeathPending;
     this.mailboxDeathPending = false;

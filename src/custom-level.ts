@@ -853,6 +853,8 @@ interface ContactSettings {
   enableHurtbox?: boolean;
 }
 export interface CustomSolid extends ContactSettings {
+  /** Sink on contact instead of supporting the vehicle. Defaults on for slime. */
+  liquid?: boolean;
   cameraCollision?: boolean;
   script?: string;
   lightLumens?: number;
@@ -1175,6 +1177,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     "solid",
   );
   for (const [i, s] of solids.entries()) {
+    check(errors, s?.liquid === undefined || typeof s.liquid === "boolean", `solid ${s?.id ?? i} needs a boolean liquid`);
     check(errors, s?.cameraCollision === undefined || typeof s.cameraCollision === "boolean", `solid ${s?.id ?? i} needs a boolean cameraCollision`);
     check(errors, validLightOffset(s?.lightOffset), `solid ${s?.id ?? i} needs a finite light offset`);
     check(errors, s?.lightLumens === undefined || finite(s.lightLumens) && s.lightLumens >= 0, `solid ${s?.id ?? i} needs nonnegative finite light lumens`);
@@ -1424,6 +1427,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     ...(rings.length ? { rings: rings.map((r) => ({ ...r })) } : {}),
     solids: solids.map((s) => ({
       ...s,
+      ...(s.kind === "slime" && s.liquid === undefined && { liquid: true }),
       ...(s.footprint && { footprint: s.footprint.map((p) => ({ ...p })) }),
     })),
     prefabs: prefabs.map((p) => ({ ...p })),
@@ -1666,6 +1670,7 @@ export function placeInLevel(
     const solid: CustomSolid = {
       id: nextPlacementId(placement.kind, taken),
       kind: placement.kind,
+      ...(placement.kind === "slime" && { liquid: true }),
       ...(placement.kind === "trigger" && { invisible: true, enableHitbox: false }),
       x: placement.x,
       y: placement.y ?? h / 2,
