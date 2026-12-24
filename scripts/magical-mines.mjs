@@ -853,7 +853,13 @@ for (const [
     while (nextTorch < p.station + d) {
       const dist = nextTorch - p.station;
       if (tunnel)
-        for (const side of [-1, 1])
+        for (const side of [-1, 1]) {
+          // On the outside of a fork the bridge end can be several metres
+          // above the regular lane. Mount the sconce above that lip.
+          const up = dy > 0 ? 55 : 32;
+          const onEnd = p.fork?.lane === side &&
+            [up - 0.46, up + 30.46].some(end => Math.abs(dist - end) <= 0.5);
+          const base = onEnd ? (dy > 0 ? dy + 2.5 : 3.25) : (dist * dy) / d;
           prop(
             "mine-torch",
             side * 14.5,
@@ -861,11 +867,12 @@ for (const [
             p.breach?.sides.includes(side) &&
               Math.abs(dist - p.breach.center) < 9
               ? 10.4 + (p.breach.center * dy) / d
-              : 4 + (dist * dy) / d,
+              : 4 + base,
             {
               yaw: yaw - (side * PI) / 2,
             },
           );
+        }
       nextTorch += 20;
     }
     while (nextVein < p.station + d) {
