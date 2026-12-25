@@ -26,6 +26,8 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
       "baton-sweep",
       "snap-bloom",
       "spore-puff",
+      "slate-trap",
+      "camera-dolly",
       "mail-crane",
       "semaphore",
       "falling-basalt",
@@ -77,6 +79,7 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
         } else if (p.kind === "magic-portal" && portals) to = dx;
         else if ((p.kind === "clash-cymbals" || p.kind === "baton-sweep") && Math.abs(dx) < 1) to = p.motion?.mirror ? -10 : 10;
         else if ((p.kind === "snap-bloom" || p.kind === "spore-puff") && Math.abs(dx) < 1) to = p.motion?.mirror ? -10 : 10;
+        else if ((p.kind === "slate-trap" || p.kind === "camera-dolly") && Math.abs(dx) < 1) to = p.motion?.mirror ? -10 : 10;
         else if (p.kind === "mail-crane" && Math.abs(dx) < 13) {
           // Clear the cage at full swing and return in time for narrow bridges.
           to = -Math.sign(dx) * 12;

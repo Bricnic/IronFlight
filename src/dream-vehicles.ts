@@ -2277,6 +2277,25 @@ const dewdrop=vehicle("dewdrop","Dewdrop","A spotted beetle with luminous feeler
  }
 });
 
+const matinee=vehicle("matinee","Matinee","A chrome-trimmed picture car carrying two film reels and a golden studio badge.",[0xc42631,0xffb939,0x12172b,.86,9],k=>{
+ coachwork(k,1.35,-.96);
+ const chrome=finish(0xeae8d1,.19,.84),ebony=finish(0x181f30,.57,.23),gold=finish(0xe3ad47,.33,.82);
+ for(const side of sides){
+  const x=side*.55;
+  k.bar("bed",[x,.78,-1.75],[x,.78,-2.1],.515,chrome);
+  k.bar("bed",[x,.78,-1.72],[x,.78,-2.13],.13,gold);
+  for(let j=0;j<6;j++){
+    const a=j*Math.PI/3;
+    k.bar("bed",[x+.32*Math.cos(a),.78+.32*Math.sin(a),-1.69],[x+.32*Math.cos(a),.78+.32*Math.sin(a),-2.12],.105,ebony)
+  }
+  k.bar("hood",[side*.66,.5,1.23],[side*.91,.5,2.38],.103,chrome);
+  k.oval("hood",[.23,.24,.29],[side*.87,.47,2.4],gold);
+  k.bar("bumper-front",[side*.6,-.04,2.81],[side*1.46,.25,2.51],.09,chrome);
+ }
+ for(let i=-4;i<=4;i++)k.panel("hood",[.098,.72,.13],[i*.146,.31,2.69],chrome);
+ k.oval("hood",[.21,.28,.12],[0,.79,2.42],gold);
+});
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2305,6 +2324,7 @@ export const DREAM_VEHICLES = [
   bookworm,
   ridgeback,
   nightPorter,
+  matinee,
   dewdrop,
   downbeat,
 ];

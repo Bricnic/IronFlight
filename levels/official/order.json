@@ -978,5 +978,45 @@
     "file": "/official/glowcap-hollow/Glowcap Hollow Nightmare.json",
     "thumbnail": "/tracks/glowcap-hollow-nightmare.png",
     "description": "Race through the last flowering of the marsh. Escape a closing avenue of enormous mouths."
+  },
+  {
+    "file": "/official/silver-screen-studios/First Take.json",
+    "thumbnail": "/tracks/first-take.png",
+    "description": "Leave the prop shed past dolly cameras and jump onto the first set."
+  },
+  {
+    "file": "/official/silver-screen-studios/False Fronts.json",
+    "thumbnail": "/tracks/false-fronts.png",
+    "description": "Follow the curve of a painted street, then turn behind the facades as they fall."
+  },
+  {
+    "file": "/official/silver-screen-studios/Dolly Zoom.json",
+    "thumbnail": "/tracks/dolly-zoom.png",
+    "description": "Swing around the camera lane, then leap twice over tracks cut into the stage."
+  },
+  {
+    "file": "/official/silver-screen-studios/Cut to Black.json",
+    "thumbnail": "/tracks/cut-to-black.png",
+    "description": "Enter a night shoot and use the spotlights to find the inside of the turns."
+  },
+  {
+    "file": "/official/silver-screen-studios/Stunt Double.json",
+    "thumbnail": "/tracks/stunt-double.png",
+    "description": "Pair an outward run of falling walls with a fast return between clappers."
+  },
+  {
+    "file": "/official/silver-screen-studios/Backlot Chase.json",
+    "thumbnail": "/tracks/backlot-chase.png",
+    "description": "Drive the service lanes behind the buildings, dodging moving cameras and piles of props."
+  },
+  {
+    "file": "/official/silver-screen-studios/One Long Take.json",
+    "thumbnail": "/tracks/one-long-take.png",
+    "description": "Link alternating wide curves, a falling street and two leaps between soundstages."
+  },
+  {
+    "file": "/official/silver-screen-studios/Silver Screen Studios Dream.json",
+    "thumbnail": "/tracks/silver-screen-studios-dream.png",
+    "description": "Take the starring role on a moonlit boulevard with a wall of collapsible scenery."
   }
 ]

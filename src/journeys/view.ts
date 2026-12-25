@@ -122,6 +122,7 @@ export class JourneyView extends T.Group {
         const mesh = new T.Mesh(
           this.meshes.get(key),
           [
+            "odeon", "klieg", "clapper",
             "parasol", "dewdrop", "snap-leaf", "spotted", "bulb",
             "arcade",
             "engine",

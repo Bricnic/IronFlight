@@ -169,6 +169,7 @@ export class Journey {
         if (
           [
             "lantern-cap", "dew-lantern", "snap-bloom", "spore-puff", "spring-cap",
+            "marquee-set", "klieg-light", "camera-dolly",
             "stage-arch", "organ-pipes", "concert-horn", "clash-cymbals", "baton-sweep",
             "station-clock",
             "rail-water-tower",
@@ -209,6 +210,12 @@ export class Journey {
       for (const rig of this.rigs)
         if (rig.p.motion?.rescue) rig.started = this.time;
     }
+    if (trigger.id === "cinema-curtain") {
+      const slate = this.rigs.find(
+        (r) => r.p.kind === "slate-trap" && r.p.name === "Final take",
+      );
+      if (slate) slate.started = this.time;
+    }
     if (trigger.id === "glowcap-curtain") {
       this.cue++;
       for (const r of this.rigs)
@@ -229,6 +236,11 @@ export class Journey {
   }
   advanceScene() {
     if (!this.scene) return false;
+    if (
+      this.scene.id === "cinema-curtain" &&
+      this.sceneTime < 1.58 &&
+      this.sceneTime + DT >= 1.58
+    ) this.cue++;
     this.sceneTime += DT;
     for (const r of this.rigs) if (r.active) r.pose(this.time + this.sceneTime);
     if (this.sceneTime + 1e-8 >= this.duration) {
@@ -251,6 +263,18 @@ export class Journey {
     camera.position
       .copy(car)
       .add(offset.applyAxisAngle(new Vector3(0, 1, 0), a));
+    if (this.scene.id === "cinema-curtain") {
+      const axis = new Vector3(0, 1, 0);
+      // Keep the slate in the foreground even if the truck arrives in a side lane.
+      const center = new Vector3(this.scene.x, this.scene.y, this.scene.z);
+      camera.position.copy(center).add(
+        new Vector3(11 - 7 * u, 14 - 4 * u, 51 - 6 * u).applyAxisAngle(axis, a),
+      );
+      camera.lookAt(car.clone().lerp(center, 0.4).add(
+        new Vector3(0, 1.6, 9).applyAxisAngle(axis, a),
+      ));
+      return;
+    }
     if (this.scene.id === "glowcap-curtain") {
       const axis = new Vector3(0, 1, 0);
       camera.position.copy(car).add(new Vector3(-7+12*u,8+12*u,9+7*u).applyAxisAngle(axis,a));

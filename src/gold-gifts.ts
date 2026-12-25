@@ -252,4 +252,12 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:the-drowned-garden": [-269.696744,1.9,422.402743],
   "custom:under-the-gills": [141.493474,1.9,514.605613],
   "custom:glowcap-hollow-nightmare": [553.284812,1.9,1100.534023],
+  "custom:first-take": [276.729262,1.9,447.224902],
+  "custom:false-fronts": [-338.670423,1.9,745.148012],
+  "custom:dolly-zoom": [597.999057,1.9,480.966669],
+  "custom:cut-to-black": [-189.011512,1.9,910.582589],
+  "custom:stunt-double": [-547.202482,1.9,623.826984],
+  "custom:backlot-chase": [176.573187,1.9,841.226768],
+  "custom:one-long-take": [-685.733588,1.9,455.351011],
+  "custom:silver-screen-studios-dream": [181.544156,1.9,473.33621],
 };

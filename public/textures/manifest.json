@@ -1450,6 +1450,56 @@
           "bytes": 292889
         }
       }
+    },
+    {
+      "id": "studio_asphalt",
+      "source": "Gemini original - silver-screen-studios",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/studio_asphalt_diffuse.jpg",
+          "url": "Gemini original - silver-screen-studios",
+          "sha256": "5f697f3f6bfdfcf1aec3c89fec6d97257cfeb670462e79f8debf1611e6342eb4",
+          "bytes": 386946
+        },
+        "normal": {
+          "file": "/textures/studio_asphalt_normal.jpg",
+          "url": "Gemini original - silver-screen-studios",
+          "sha256": "d68777deaed1314639156cd29ebcd892c53ac407628a6ee4867773da814cf30d",
+          "bytes": 416051
+        },
+        "roughness": {
+          "file": "/textures/studio_asphalt_roughness.jpg",
+          "url": "Gemini original - silver-screen-studios",
+          "sha256": "91541cbc9c4ae7466704a358e80ec5c570deb26eb67426da273e7259367ae14b",
+          "bytes": 247875
+        }
+      }
+    },
+    {
+      "id": "stage_boards",
+      "source": "Gemini original - silver-screen-studios",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/stage_boards_diffuse.jpg",
+          "url": "Gemini original - silver-screen-studios",
+          "sha256": "7bd138d5fd4ff64206c87dc54069830fd2ea0e1674f2499cde6f6b1c8b1078f6",
+          "bytes": 282231
+        },
+        "normal": {
+          "file": "/textures/stage_boards_normal.jpg",
+          "url": "Gemini original - silver-screen-studios",
+          "sha256": "5e07503463ee460d85770e498b2c6ab59cb2097a6cfdfce2a6c7d74b1757c229",
+          "bytes": 270756
+        },
+        "roughness": {
+          "file": "/textures/stage_boards_roughness.jpg",
+          "url": "Gemini original - silver-screen-studios",
+          "sha256": "0fc56e50bf6c5c868ab586f3934fb0363c67fe2c7637e0bd1489f01ecd0d8bfa",
+          "bytes": 166351
+        }
+      }
     }
   ]
 }

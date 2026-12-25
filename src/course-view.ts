@@ -929,8 +929,12 @@ export class CourseView extends T.Group {
         g.lookAt(truck.x, g.position.y, truck.z);
       });
     this.gateModels.forEach((g, i) => {
-      if (sim.journey.chase && i === run.track.checkpoints.length - 1) {
-        // The points plate or the vortex is the actual final gate.
+      if (
+        i === run.track.checkpoints.length - 1 &&
+        (sim.journey.chase || sim.journey.scene?.id === "cinema-curtain")
+      ) {
+        // The chase props replace the finish. Hide the frame in the reverse
+        // shot of the slate too, so it doesn't cross the truck or read backwards.
         g.visible = false;
         return;
       }

@@ -13,6 +13,15 @@ import { slab } from "../src/road-surface";
 
 beforeAll(initPhysics);
 const stages = {
+  "silver-screen-studios": [
+    "stunt-flat",
+    "slate-trap",
+    "camera-dolly",
+    "marquee-set",
+    "klieg-light",
+    "prop-crate",
+    "film-can",
+  ],
   "glowcap-hollow": [
     "spring-cap",
     "snap-bloom",
@@ -182,5 +191,45 @@ it("closes the flower in a short lethal bite, with solid harmless leaves on the 
     expect(r.pieces.every((v) => v.solid)).toBe(true);
     expect(r.pieces[0].live).toBe(t > 0.81 && t < 1.33);
     expect(r.pieces[0].world.x).toBeCloseTo(-r.pieces[1].world.x);
+  }
+});
+
+it("keeps the base of a falling stunt flat pinned to its hinge", () => {
+  const r = new Rig({
+    kind: "stunt-flat", id: "street", x: 17, y: 4, z: 22, yaw: 0.78, resizeScale: 1.5,
+  });
+  for (const t of [0, 1.5, 2.5, 4]) {
+    r.pose(t);
+    const panel = r.pieces[0];
+    const foot = panel.world.clone().set(0, -6 * r.scale, 0)
+      .applyQuaternion(panel.rotation).add(panel.world);
+    expect(foot.x).toBeCloseTo(17);
+    expect(foot.y).toBeCloseTo(4 + 0.37 * r.scale);
+    expect(foot.z).toBeCloseTo(22);
+    expect(panel.live).toBe(t === 1.5);
+  }
+});
+
+it("swings the clapper smoothly down and back on both sides of the slate", () => {
+  for (const mirror of [false, true]) {
+    const r = new Rig({
+      kind: "slate-trap", id: "take", x: 0, y: 0, z: 0, motion: { mirror },
+    });
+    r.started = 12;
+    const bar = r.pieces[0];
+    const height = (phase: number) => {
+      r.pose(r.started + 3.65 * phase);
+      return bar.world.y;
+    };
+    const open = height(0);
+    expect(open).toBeGreaterThan(5);
+    const down = height(0.3775);
+    expect(bar.live).toBe(true);
+    expect(down).toBeLessThan(open);
+    expect(down).toBeGreaterThan(height(0.5));
+    expect(bar.live).toBe(false);
+    expect(height(0.8)).toBeCloseTo(down);
+    expect(bar.live).toBe(false);
+    expect(height(0.99)).toBeCloseTo(open);
   }
 });

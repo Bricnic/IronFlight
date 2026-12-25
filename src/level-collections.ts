@@ -30,7 +30,8 @@ export type CollectionId =
   | "thunderfoot-valley"
   | "midnight-switchyard"
   | "brass-crescendo"
-  | "glowcap-hollow";
+  | "glowcap-hollow"
+  | "silver-screen-studios";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -530,6 +531,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:glowcap-hollow-nightmare"
     ],
     "dream": "custom:glowcap-hollow-nightmare"
+  },
+  {
+    "id": "silver-screen-studios",
+    "name": "Silver Screen Studios",
+    "theme": "Drive a stunt car through collapsing sets, giant clapperboards and cameras on the move.",
+    "art": "/collections/silver-screen-studios.jpg",
+    "trackIds": [
+      "custom:first-take",
+      "custom:false-fronts",
+      "custom:dolly-zoom",
+      "custom:cut-to-black",
+      "custom:stunt-double",
+      "custom:backlot-chase",
+      "custom:one-long-take",
+      "custom:silver-screen-studios-dream"
+    ],
+    "dream": "custom:silver-screen-studios-dream"
   },
 ];
 
