@@ -1,0 +1,186 @@
+import { Vector3, type Camera } from "three";
+import type { Simulation } from "../simulation";
+import type { CustomLevel } from "../custom-level";
+import { MS_TO_GAME_MPH } from "../vehicles";
+import { DT } from "../clock";
+import { ease } from "./chase";
+import { PaperRoute } from "./paper-route";
+import type { Rig } from "./rig";
+
+export const HORNET_SPEED = 70 / MS_TO_GAME_MPH;
+export const STING = 1.25;
+export const FEED = 0.86;
+export const SNAP = FEED + 1;
+
+export class Hornets {
+  static from(level: CustomLevel | undefined, rigs: Rig[]) {
+    const trap = rigs.find(
+      (r) => r.p.kind === "snap-bloom" && r.p.name === "Queen of the Marsh",
+    );
+    if (level && trap) {
+      const route = new PaperRoute(level);
+      if (route.segments.length) return new Hornets(route, trap, level.spawn);
+    }
+  }
+  lead = 0;
+  gap = 0;
+  side = 0;
+  time = 0;
+  sting = -1;
+  release = Infinity;
+  jump = -1;
+  feast = -1;
+  private launched = false;
+  private readonly yaw: number;
+
+  constructor(
+    readonly route: PaperRoute,
+    readonly trap: Rig,
+    start: CustomLevel["spawn"],
+  ) {
+    this.yaw = trap.p.yaw ?? 0;
+    this.reset(start);
+  }
+  reset(p: { x: number; y?: number; z: number }) {
+    this.launched = false;
+    this.jump = this.feast = this.sting = -1;
+    this.release = Infinity;
+    this.side = this.time = 0;
+    this.gap = 2 * HORNET_SPEED;
+    this.relocate(p);
+  }
+  relocate(p: { x: number; y?: number; z: number }) {
+    this.lead = this.route.project(p) - this.gap;
+  }
+  get head() {
+    const { point } = this.route.frame(this.lead, this.side);
+    point.y += 4.2;
+    return point;
+  }
+  private freeze(s: Simulation) {
+    s.previousPosition.copy(s.body.translation());
+    s.previousRotation.copy(s.body.rotation());
+    return null;
+  }
+
+  // A null result advances only the cinematic clock, like a portal trip.
+  before(s: Simulation) {
+    const run = s.trackRun!,
+      p = s.body.translation(),
+      v = s.body.linvel();
+    const at = this.route.project(p);
+    this.time += DT;
+    if (this.sting >= 0) {
+      this.sting += DT;
+      if (this.sting >= STING) {
+        this.release = s.time;
+        s.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        s.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+        s.applyHazardDamage("hornets", 1);
+        // Fold the running gear outwards as the body drops onto the deck.
+        for (const [id, part] of s.parts)
+          if (part.body) {
+            const wheel = id.startsWith("wheel");
+            const offset = new Vector3().copy(part.body.translation()).sub(p);
+            part.body.setLinvel(
+              {
+                x: offset.x * (wheel ? 2 : 0.32),
+                y: wheel ? 0 : -3,
+                z: offset.z * 0.45,
+              },
+              true,
+            );
+          }
+        return {};
+      }
+      return this.freeze(s);
+    }
+    if (this.feast >= 0) {
+      this.feast += DT;
+      this.trap.pose(s.journey.time + this.feast);
+      if (this.feast >= SNAP + 1.48) run.status = "completed";
+      return this.freeze(s);
+    }
+    if (s.sinking) return;
+    if (run.checkpoint >= run.track.checkpoints.length - 1) {
+      const q = new Vector3()
+        .copy(p)
+        .sub(this.trap.origin)
+        .applyQuaternion(this.trap.basis.clone().invert());
+      if (q.z > -16 && q.z < -9 && Math.abs(q.x) < 17 && q.y > 8 && v.y > 0)
+        this.launched = true;
+      if (q.z > -10 && q.z < 13 && q.y < 5 && Math.abs(q.x) < 17) {
+        s.applyHazardDamage("venus-flytrap", 1);
+        return {};
+      }
+      if (this.launched && q.z >= 0 && q.y > 7 && this.jump < 0) this.jump = 0;
+      if (this.jump >= 0) {
+        this.jump += DT;
+        const landed =
+          [0, 1, 2, 3].filter((i) => s.vehicle.wheelIsInContact(i)).length >= 2;
+        if (
+          landed &&
+          q.z > 14 &&
+          run.checkpoint === run.track.checkpoints.length
+        ) {
+          this.feast = 0;
+          this.trap.started = s.journey.time + SNAP;
+          return this.freeze(s);
+        }
+        // Coast through the real ballistic arc. A fall is still a fall.
+        if (q.z > 14 && q.y < 1) return;
+        return { throttle: 1, steer: 0 };
+      }
+    }
+    // Project along the curved deck, not the world Z axis. The front edge
+    // advances even while the driver reverses or waits at the start.
+    this.lead += HORNET_SPEED * DT;
+    this.gap = at - this.lead;
+    if (this.gap > 13 && Math.hypot(v.x, v.z) >= HORNET_SPEED) {
+      this.lead += Math.min(this.gap - 13, Math.max(0, this.gap - 13) * 2 * DT);
+      this.gap = at - this.lead;
+    }
+    const frame = this.route.frame(at);
+    const x =
+      (p.x - frame.point.x) * Math.cos(frame.yaw) -
+      (p.z - frame.point.z) * Math.sin(frame.yaw);
+    this.side += (x - this.side) * Math.min(1, DT * 6);
+    if (this.gap <= 0.01 && p.y > frame.point.y - 1) {
+      this.sting = 0;
+      return this.freeze(s);
+    }
+  }
+  camera(cam: Camera, car: Vector3) {
+    const axis = new Vector3(0, 1, 0);
+    const t = this.sting;
+    if (t >= 0) {
+      const arc = 0.38 + 0.83 * ease(t / STING);
+      cam.position
+        .set(Math.sin(arc) * 14, 7 + 2 * ease(t), -Math.cos(arc) * 14)
+        .applyAxisAngle(axis, this.route.frame(this.lead).yaw)
+        .add(car);
+      cam.lookAt(car.x, car.y + 0.9, car.z);
+      return;
+    }
+    if (this.jump >= 0) {
+      const fly = ease(this.jump / 1.05);
+      const turn = ease((this.feast + 0.05) / 1.18);
+      const target = this.trap.origin.clone();
+      target.y += 4 + 4 * ease((this.feast - SNAP) / 0.45);
+      const eye = new Vector3(
+        32 - 10 * turn,
+        19 + 12 * turn,
+        12 + 22 * fly - 12 * turn,
+      )
+        .applyAxisAngle(axis, this.yaw)
+        .add(this.trap.origin);
+      cam.position.copy(eye);
+      cam.lookAt(target.lerp(car, (1 - turn) * 0.62));
+      return;
+    }
+    // Keep the edge of the swarm visible behind the vehicle.
+    const a = this.route.frame(this.route.project(car)).yaw;
+    cam.position.set(0, 14, -34).applyAxisAngle(axis, a).add(car);
+    cam.lookAt(car.clone().add(new Vector3(0, 1, 6).applyAxisAngle(axis, a)));
+  }
+}

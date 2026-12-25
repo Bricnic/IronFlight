@@ -1,4 +1,5 @@
 import * as T from "three";
+import { HornetView } from "./hornet-view";
 import { MarshLights } from "./marsh-lights";
 import { ChaseView } from "./chase-view";
 import { Rig, type Piece } from "./rig";
@@ -42,6 +43,7 @@ export function editorRig(p: CustomPrefab, preview: boolean) {
 }
 export class JourneyView extends T.Group {
   private chase?: ChaseView;
+  private hornets?: HornetView;
   private lights?: MarshLights;
   private source?: Rig[];
   private meshes = new Map<string, T.BufferGeometry>();
@@ -75,6 +77,11 @@ export class JourneyView extends T.Group {
   private init(s: Simulation) {
     this.chase?.dispose();
     this.clear();
+    if (s.journey.hornets) this.add(this.hornets ??= new HornetView());
+    else {
+      this.hornets?.dispose();
+      this.hornets = undefined;
+    }
     if(s.journey.rigs.some(r=>r.p.kind==="lantern-cap"||r.p.kind==="dew-lantern"||r.p.kind==="spore-puff")){
       this.lights??=new MarshLights();
       this.add(this.lights);
@@ -227,6 +234,7 @@ export class JourneyView extends T.Group {
   update(s: Simulation, car: T.Vector3) {
     if (this.source !== s.journey.rigs) this.init(s);
     this.chase?.update(s.portals.trip);
+    if (s.journey.hornets) this.hornets?.update(s.journey.hornets, car, s.portals.trip, s.time);
     const time = s.journey.time + s.journey.sceneTime;
     this.lights?.update(s.journey.rigs,car,time);
     let count = 0,

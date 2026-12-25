@@ -931,7 +931,7 @@ export class CourseView extends T.Group {
     this.gateModels.forEach((g, i) => {
       if (
         i === run.track.checkpoints.length - 1 &&
-        (sim.journey.chase || sim.journey.scene?.id === "cinema-curtain")
+        (sim.journey.chase || sim.journey.hornets || sim.journey.scene?.id === "cinema-curtain")
       ) {
         // The chase props replace the finish. Hide the frame in the reverse
         // shot of the slate too, so it doesn't cross the truck or read backwards.

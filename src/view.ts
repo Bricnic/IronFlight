@@ -1296,13 +1296,15 @@ export class GameView {
     }
     if (!frozen) {
       if (!presenting) {
-        if (transit) portalCamera(this.camera, transit, root, !!s.journey.chase);
+        if (transit) portalCamera(this.camera, transit, root, !!(s.journey.chase || s.journey.hornets));
+        else if (s.journey.hornets && !s.sinking && s.time < s.journey.hornets.release + 1 &&
+          (s.status === "driving" || s.journey.hornets.sting >= 0)) s.journey.hornets.camera(this.camera, root);
         else if(s.journey.chase?.capture && s.time < s.journey.chase.capture.release + .85) s.journey.chase.capture.camera(this.camera);
         else if(s.journey.chase && !debris && s.status==="driving")s.journey.chase.camera(this.camera,root);
         else if(s.journey.scene)s.journey.camera(this.camera,root);
         else s.scripts.camera(this.camera, root);
       }
-      if(!presenting && !this.overview && !transit && !debris && !s.journey.chase && !s.journey.scene && !s.scripts.shaft && !s.scripts.train && !s.scripts.nightmare && !s.guidedPipe.snapshot() && !s.ridingLoop) {
+      if(!presenting && !this.overview && !transit && !debris && !s.journey.chase && !s.journey.hornets && !s.journey.scene && !s.scripts.shaft && !s.scripts.train && !s.scripts.nightmare && !s.guidedPipe.snapshot() && !s.ridingLoop) {
         if (s.courseTrack?.id==="custom:pyramid-panic" && root.z < -52 && s.trackRun?.checkpoint===0) {
           const reveal=1-T.MathUtils.smoothstep(root.z,-142,-52);
           const destination=this.camera.quaternion.clone();

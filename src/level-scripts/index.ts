@@ -46,6 +46,8 @@ export class LevelScripts extends Triggers {
       s.journey.startScene(this.event);
       this.event = undefined;
     }
+    const hornets = s.journey.hornets?.before(s);
+    if (hornets !== undefined) return hornets;
     if (s.journey.chase?.before(s)) return null;
     if (s.journey.advanceScene()) return null;
     if (this.train?.advance(s)) return null;

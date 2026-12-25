@@ -46,7 +46,10 @@ export function glowcapPose(r: Rig, t: number) {
       const f = Number.isFinite(r.started)
         ? t - r.started
         : (t + (m?.phase ?? 0)) % (m?.duration ?? 5);
-      const u = Math.max(0, Math.min(1, (f - 0.81) / 0.49, (3.26 - f) / 1.12));
+      const queen = r.p.name === "Queen of the Marsh";
+      const u = queen
+        ? Number.isFinite(r.started) ? Math.max(0, Math.min(1,f/0.22)) : 0
+        : Math.max(0, Math.min(1, (f - 0.81) / 0.49, (3.26 - f) / 1.12));
       const a = 0.09 + 1.22 * (0.5 - 0.5 * cos(PI * u));
       for (let j = 0; j < 2; j++) {
         const k = j ? 1 : -1;
@@ -58,7 +61,7 @@ export function glowcapPose(r: Rig, t: number) {
           j ? 0 : PI,
           a,
         );
-        b[j].live = f >= 0.81 && f < 1.33;
+        b[j].live = queen || (f >= 0.81 && f < 1.33);
       }
       break;
     }
