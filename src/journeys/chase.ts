@@ -118,6 +118,25 @@ export class Chase {
     );
     return strip ? ease(Math.min(z - strip.from, strip.to - z) / 44) : 0;
   }
+  private canReachTruck(s: Simulation) {
+    if (s.sinking) return false;
+    // Straddling a seam between the road and grass still counts as supported.
+    let contacts = 0;
+    for (let i = 0; i < 4; i++) {
+      if (
+        s.vehicle.wheelIsInContact(i) &&
+        (s.vehicle.wheelContactNormal(i)?.y ?? 0) > 0.5
+      )
+        contacts++;
+    }
+    if (contacts >= 2) return true;
+    // Keep overturned trucks in reach. Only check for nearby dry terrain
+    // when the pack draws level, so a fall or drowning can finish normally.
+    const center = new Vector3().copy(s.body.translation());
+    const below = center.clone();
+    below.y -= 4;
+    return s.groundSeparates(center, below);
+  }
   before(s: Simulation) {
     if (this.capture) return this.capture.step(s);
     const run = s.trackRun!;
@@ -177,6 +196,7 @@ export class Chase {
     }
     // Allow a centimetre for suspension settling on a parked car.
     if (this.gap <= 0.01) {
+      if (!this.rail && this.flight < 0 && !this.canReachTruck(s)) return false;
       this.capture = new Capture(s, this.rail, this.flight >= 0);
       return true;
     }

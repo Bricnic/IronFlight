@@ -150,6 +150,42 @@ it("funnels an outside finish onto the switch and holds the win through impact w
     expect(run.status).toBe("completed");
   }));
 
+for (const water of [false, true]) {
+  it(
+    "lets the truck " +
+      (water ? "drown beside the gift bridge" : "fall into the ravine") +
+      " without a raptor attack",
+    () =>
+      race(false, (s) => {
+        const run = s.trackRun!;
+        const chase = s.journey.chase!;
+        // Just clear of the edge, with the pack about to draw level.
+        place(s, 31, 2, water ? 612 : 455);
+        s.body.setLinvel({ x: 0, y: -2, z: 0 }, true);
+        chase.gap = 0.5;
+        s.run(0.1);
+        expect(chase.gap).toBeLessThan(0);
+        expect(chase.capture).toBeUndefined();
+        expect(s.body.translation().y).toBeLessThan(2);
+        for (let tick = 0; tick < 6 / DT && !run.awaitingRespawn; tick++)
+          s.step();
+        expect(chase.capture).toBeUndefined();
+        expect(run.awaitingRespawn).toBe(true);
+        expect(run.lives).toBe(1);
+        if (water) expect(s.sinking).toBeGreaterThan(1);
+        else
+          expect(s.body.translation().y).toBeLessThan(run.track.custom!.fallY!);
+        expect(
+          s.damageEvents.some((e) => e.source.startsWith("velociraptors")),
+        ).toBe(false);
+        s.run(run.respawnIn()! + 2 * DT);
+        expect(s.status).toBe("driving");
+        expect(s.sinking).toBe(0);
+        expect(chase.gap).toBeGreaterThan(0);
+      }),
+  );
+}
+
 it("requires wings at the cliff, then re-arms the pickup after a wreck", () =>
   race(false, (s) => {
     const c = s.journey.chase!,
