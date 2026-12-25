@@ -1,3 +1,4 @@
+import { isLiquid, slab } from "./road-surface";
 import { isBrush, isJourney } from "./journeys/types";
 import {
   blankLevel,
@@ -561,6 +562,20 @@ export class EditorStore {
       ...(snappedY === undefined ? {} : { y: snappedY }),
       ...(kind === "birthday-candle" ? { resizeScale: 3 } : {}),
     };
+    if (kind === "silver-star") {
+      // Match the top plane, including negative elevations and banked ramps.
+      let highest = -Infinity;
+      for (const solid of this.level.solids) {
+        if (solid.kind === "trigger" || solid.enableHitbox === false || isLiquid(solid)) continue;
+        const height = slab(solid)(prefab.x, prefab.z);
+        if (height <= highest) continue;
+        highest = height;
+        prefab.y = height;
+        prefab.angle = solid.angle;
+        prefab.roll = solid.roll;
+        prefab.yaw = solid.yaw;
+      }
+    }
     this.level.prefabs.push(prefab);
     this.selection = { kind: "prefab", id: prefab.id };
     this.emit();

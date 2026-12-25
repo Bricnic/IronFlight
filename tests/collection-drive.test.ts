@@ -21,7 +21,10 @@ for (const folder of ["glowcap-hollow", "silver-screen-studios", "brass-crescend
           const follow = driver(t.custom!, shortcuts);
           const run = sim.trackRun!;
           let trail: string[] = [];
-          const ideal = n === 7 ? 90 : 60 + 15 * n;
+          // The reward route leaves the silver line at the narrow plank and
+          // the star jump. Allow for the unboosted approaches to those detours.
+          const base = n === 7 ? 90 : 60 + 15 * n;
+          const ideal = folder === "silver-screen-studios" ? base / 1.2 + 3 : base;
           for (
             let i = 0;
             i < (ideal + 25) * 120 &&

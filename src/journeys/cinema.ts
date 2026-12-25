@@ -1,4 +1,5 @@
 import type { Rig, Piece } from "./rig";
+import { silverStar, STAR_RADIUS } from "./silver-star";
 import type { Sculpt } from "./models";
 
 const { sin, cos, PI } = Math;
@@ -11,6 +12,15 @@ const ink = 0x172037,
   wood = 0xb46939;
 export function cinemaSetup(r: Rig) {
   switch (r.p.kind) {
+    case "silver-star":
+      r.add(
+        "studio-star",
+        "boost",
+        2 * STAR_RADIUS,
+        0.02,
+        2 * STAR_RADIUS,
+      ).move(0, 0.01 / r.scale, 0);
+      break;
     case "stunt-flat":
       r.add("false-front", "crush", 8, 12, 0.62);
       r.add("hinge", "wall", 8.3, 0.6, 0.59).move(0, 0.33, 0);
@@ -98,6 +108,9 @@ function reel(b: Sculpt, x: number, y: number, z: number) {
 }
 export function cinemaModel(b: Sculpt, v: Piece) {
   switch (v.style) {
+    case "studio-star":
+      silverStar(b);
+      break;
     case "false-front":
       b.box(teal, 8, 12, 0.31);
       for (let j = -3; j <= 3; j++)

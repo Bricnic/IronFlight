@@ -10,6 +10,7 @@ import { isJourney } from "./types";
 
 export type Contact =
   | "wall"
+  | "boost"
   | "deck"
   | "crush"
   | "break"

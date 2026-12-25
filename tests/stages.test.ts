@@ -14,6 +14,7 @@ import { slab } from "../src/road-surface";
 beforeAll(initPhysics);
 const stages = {
   "silver-screen-studios": [
+    "silver-star",
     "stunt-flat",
     "slate-trap",
     "camera-dolly",

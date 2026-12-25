@@ -929,9 +929,12 @@ export class Simulation {
     },
     filterIntersectionPair: () => true,
   };
+  get starBoost() {
+    return this.journey.boost.power(this.ticks);
+  }
   get effectiveTopSpeed() {
     return (
-      this.tuning.topSpeed *
+      this.tuning.topSpeed * (1 + .2 * this.starBoost) *
       (this.courseTrack?.id === "canyon-plunge"
         ? this.tuning.canyonTopSpeed
         : 1)
@@ -1015,6 +1018,8 @@ export class Simulation {
     const controls=this.scripts.before(this,input);
     if(!controls)return;
     input=controls;
+    this.journey.boost.update(this);
+    const driveBoost = 1 + this.starBoost;
     let guided = this.guideLoop() || this.guidedPipe.beforeStep();
     input = this.fairground.controls(input);
     for (const prefab of this.resizedPrefabs) input = prefab.controls(input);
@@ -1217,7 +1222,7 @@ export class Simulation {
             .clone()
             .multiplyScalar(
               throttle *
-                (this.tuning.acceleration - 1) *
+                (this.tuning.acceleration - 1) * driveBoost *
                 12 *
                 taper *
                 this.body.mass() *
@@ -1274,7 +1279,7 @@ export class Simulation {
           .multiplyScalar(
             throttle *
               driveShare *
-              (this.tuning.acceleration - 1) *
+              (this.tuning.acceleration - 1) * driveBoost *
               12 *
               taper *
               this.body.mass() *
@@ -1416,7 +1421,7 @@ export class Simulation {
         i,
         attached && powered && handbrake === 0
           ? throttle *
-              (throttle < 0 ? 6500 : 11000) *
+              (throttle < 0 ? 6500 : 11000) * driveBoost *
               Math.max(
                 0,
                 1 -

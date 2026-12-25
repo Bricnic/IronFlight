@@ -1,3 +1,4 @@
+import {studioLine} from "./studio-line";
 import type { CustomLevel } from "../src/custom-level";
 import type { Simulation } from "../src/simulation";
 import { stormCells } from "../src/journeys/storms";
@@ -19,7 +20,8 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
     return pursuitDriver(l, portals, detours);
   // Narrow sidings need a full approach to line up between the presses.
   const giftReach = l.backgroundTemplate === "thunderfoot-valley" ? 110 : 132;
-  const path: { x: number; z: number; id: string }[] = [];
+  const silver = !detours && !portals && l.backgroundTemplate === "silver-screen-studios";
+  const path: { x: number; z: number; id: string }[] = silver ? studioLine(l) : [];
   const targets = l.prefabs.filter((p) =>
     [
       "clash-cymbals",
@@ -43,7 +45,7 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
       "compass-cutter",
     ].includes(p.kind),
   );
-  for (const s of l.solids.filter((s) => /^(line|bend|lip)-/.test(s.id))) {
+  for (const s of silver ? [] : l.solids.filter((s) => /^(line|bend|lip)-/.test(s.id))) {
     const yaw = s.yaw ?? 0,
       len = s.d * cos(s.angle ?? 0);
     for (

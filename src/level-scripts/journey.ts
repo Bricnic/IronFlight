@@ -1,3 +1,4 @@
+import { StarBoost } from "../journeys/silver-star";
 import { Hornets } from "../journeys/hornets";
 import { Ink } from "../journeys/ink";
 import { Chase } from "../journeys/chase";
@@ -49,6 +50,7 @@ export class Journey {
   deck = new Vector3();
   chase?: Chase;
   readonly hornets?: Hornets;
+  readonly boost: StarBoost;
   readonly ink?: Ink;
   private parcels: { coach: Piece; offset: Vector3; index: number }[] = [];
   private uncoupled = false;
@@ -104,6 +106,7 @@ export class Journey {
     this.chase = Chase.from(s.courseTrack?.custom);
     this.ink = Ink.from(s.courseTrack?.custom);
     this.rigs = buildRigs(s.courseTrack?.custom?.prefabs ?? []);
+    this.boost = new StarBoost(this.rigs);
     this.hornets = Hornets.from(s.courseTrack?.custom, this.rigs);
     for (const train of this.rigs)
       if (train.p.kind === "express-train") train.pose(0);
@@ -141,7 +144,7 @@ export class Journey {
       }
       r.pose(0);
       for (const v of r.pieces) {
-        if (v.contact === "decal") continue;
+        if (v.contact === "decal" || v.contact === "boost") continue;
         const half = r.scale / 2;
         v.shape = new R.Cuboid(v.w * half, v.h * half + 0.035, v.d * half);
         if (v.contact === "break" || r.p.enableHitbox === false) continue;
@@ -337,6 +340,7 @@ export class Journey {
     this.time = this.saved?.time ?? 0;
     this.chase?.reset(s);
     this.hornets?.reset(s.body.translation());
+    this.boost.reset();
     this.ink?.reset();
     this.refuge = this.time + 3;
     this.rigs.forEach((r, i) => {

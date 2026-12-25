@@ -128,7 +128,7 @@ export class JourneyView extends T.Group {
         }
         const mesh = new T.Mesh(
           this.meshes.get(key),
-          [
+          v.style === "studio-star" ? silver : [
             "odeon", "klieg", "clapper",
             "parasol", "dewdrop", "snap-leaf", "spotted", "bulb",
             "arcade",
@@ -142,7 +142,7 @@ export class JourneyView extends T.Group {
             : this.mat,
         );
         mesh.receiveShadow = true;
-        mesh.castShadow = true;
+        mesh.castShadow = v.style !== "studio-star";
         group.add(mesh);
       }
       if (r.p.kind === "pull-tab" && r.target) {
@@ -285,6 +285,8 @@ export class JourneyView extends T.Group {
         continue;
       }
       r.pieces.forEach((v, i) => transform(g.children[i], v));
+      if (r.p.kind === "silver-star")
+        (g.children[0] as T.Mesh).material = time - r.lastHit < .45 ? flash : silver;
       if (
         r.warning &&
         [
@@ -391,6 +393,8 @@ export class JourneyView extends T.Group {
     this.pieces.instanceMatrix.needsUpdate = true;
   }
 }
+const silver = new T.MeshBasicMaterial({vertexColors:true});
+const flash = new T.MeshBasicMaterial({color:0x53edff});
 const lit = new T.MeshStandardMaterial({
   vertexColors: true,
   roughness: 0.4,

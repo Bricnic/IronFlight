@@ -1217,14 +1217,14 @@ export function createLevelEditor(
       );
       numberField(props, "Y", "y", item.y as number | undefined, commit("y"));
       const placedProp = (PROP_PREFAB_KINDS as readonly string[]).includes(current.item.kind);
-      const isProp = isMine(current.item.kind) || placedProp;
+      const isProp = isMine(current.item.kind) || placedProp || current.item.kind === "silver-star";
       const sceneMode = sceneModel(current.item.kind)?.mode;
       if (placedProp || sceneMode) {
         const field = collisionField(props);
         field.value = current.item.collisionMode ?? (current.item.enableHitbox === false ? "intangible" : sceneMode ?? "destructible");
         field.addEventListener("change", () => store.updateSelected({collisionMode:field.value}));
       }
-      // Every prefab kind carries an editable yaw; pitch/roll stay prop-only.
+      // Stars need pitch and roll to sit on inclined and banked roads.
       numberField(
         props,
         "Yaw",
