@@ -29,7 +29,8 @@ export type CollectionId =
   | "paperbound-seas"
   | "thunderfoot-valley"
   | "midnight-switchyard"
-  | "brass-crescendo";
+  | "brass-crescendo"
+  | "glowcap-hollow";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -512,6 +513,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:brass-crescendo-dream"
     ],
     "dream": "custom:brass-crescendo-dream"
+  },
+  {
+    "id": "glowcap-hollow",
+    "name": "Glowcap Hollow",
+    "theme": "Skim the luminous marsh, dodge hungry plants and ride the spring caps above black water.",
+    "art": "/collections/glowcap-hollow.jpg",
+    "trackIds": [
+      "custom:little-lanterns",
+      "custom:dew-point",
+      "custom:feeding-time",
+      "custom:spore-drift",
+      "custom:canopy-run",
+      "custom:the-drowned-garden",
+      "custom:under-the-gills",
+      "custom:glowcap-hollow-nightmare"
+    ],
+    "dream": "custom:glowcap-hollow-nightmare"
   },
 ];
 

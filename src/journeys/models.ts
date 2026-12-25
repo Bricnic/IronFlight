@@ -1,5 +1,6 @@
 import { railModel } from "./rail";
 import { orchestraModel } from "./orchestra";
+import { glowcapModel } from "./glowcap";
 import { herdModel } from "./herd";
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -120,7 +121,7 @@ function cottage(b: Sculpt, x: number, y: number, z: number, roof: number) {
   b.box(cream, 0.68, 1.9, 0.7, x + 1.6, y + 2.44, z + 0.88);
 }
 export function model(v: Piece, collision = false) {
-  const b = new Sculpt(collision && (v.style === "palm" || v.style === "giant" || v.style === "rib")),
+  const b = new Sculpt(collision && (v.style === "palm" || v.style === "giant" || v.style === "rib" || v.style === "parasol" || v.style === "dewdrop")),
     { w, h, d } = v;
   switch (v.style) {
     case "tab":
@@ -384,7 +385,7 @@ export function model(v: Piece, collision = false) {
           b.drum(sea, 3.8, 11, k * 5, 0, 0, 0, k * 1.3, 0.06, 4);
       break;
     default:
-      if (!orchestraModel(b, v) && !railModel(b, v) && !herdModel(b, v)) b.box(blue, w, h, d);
+      if (!orchestraModel(b, v) && !glowcapModel(b, v) && !railModel(b, v) && !herdModel(b, v)) b.box(blue, w, h, d);
   }
   return b.bake();
 }

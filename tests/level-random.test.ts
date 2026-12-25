@@ -370,6 +370,7 @@ it("uses each theme's own background and prefab pools", () => {
     paper: {"bg":"paperbound-seas","lethal":["book-press","compass-cutter"],"decor":["brass-spool","paper-house","blotter"]},
     thunderfoot: {"bg":"thunderfoot-valley","lethal":["falling-basalt","club-tail"],"decor":["tree-fern","fossil-arch","cycad","split-log","seed-pod"]},
     orchestra: {"bg":"brass-crescendo","lethal":["clash-cymbals","baton-sweep"],"decor":["organ-pipes","concert-horn","snare-drum","score-stand"]},
+    glowcap: {"bg":"glowcap-hollow","lethal":["snap-bloom","spore-puff"],"decor":["lantern-cap","dew-lantern","puffball","curl-fern"]},
     switchyard: {"bg":"midnight-switchyard","lethal":["mail-crane","semaphore"],"decor":["rail-water-tower","luggage-cart","vent-cover"]},
     mines: {
       bg:"magical-mines",
@@ -436,6 +437,7 @@ it("uses each theme's own background and prefab pools", () => {
     "paperbound-seas",
     "thunderfoot-valley",
     "brass-crescendo",
+    "glowcap-hollow",
     "midnight-switchyard",
     "magical-mines",
   ]).toContain(random.backgroundTemplate);
@@ -472,7 +474,7 @@ it("runs space levels at half gravity like the collection", () => {
 });
 
 it("keeps every flanked prefab at its clearance from the path", () => {
-  for (const theme of ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "orchestra", "switchyard"] as const) {
+  for (const theme of ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "orchestra", "glowcap", "switchyard"] as const) {
     const level = generateRandomLevel(
       { ...defaults(), theme, lethals: 12, decor: 12, name: `Clear ${theme}` },
       3,
@@ -561,7 +563,7 @@ it("needs at least 30 seconds on the ideal line like the import gate", () => {
 });
 
 it("beats generated levels back to back across every theme", () => {
-  const themes = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "switchyard", "random", "orchestra"] as const;
+  const themes = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "switchyard", "random", "orchestra", "glowcap"] as const;
   themes.forEach((theme, i) => {
     const level = generateRandomLevel(
       { ...defaults(), theme, name: `Streak ${theme}` },

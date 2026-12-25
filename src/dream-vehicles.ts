@@ -2263,6 +2263,20 @@ const downbeat=vehicle("downbeat","Downbeat","A lacquered bandleader’s roadste
  }
 });
 
+const dewdrop=vehicle("dewdrop","Dewdrop","A spotted beetle with luminous feelers, a pearl shell and a curling vine bumper.",[0x44318b,0x29dcbe,0xe34972,.81,9],k=>{
+ coachwork(k,1.34,-.93);
+ const glow=new T.MeshStandardMaterial({color:0x87ffde,emissive:0x35deb3,emissiveIntensity:1.4});
+ for(const side of sides){
+  k.oval("bed",[.61,.64,1.02],[side*.52,.66,-1.64],k.paint);
+  for(let i=0;i<3;i++)k.oval("bed",[.136,.095,.16],[side*.67,1.28-Math.abs(1-i)*.14,-1.66+(i-1)*.54],glow);
+  k.bar("hood",[side*.57,.57,1.94],[side*.98,1.52,2.4],.052,k.paint);
+  k.oval("hood",[.21,.25,.21],[side*.98,1.52,2.4],glow);
+  k.oval("hood",[.47,.31,.77],[side*.49,.58,1.77],k.paint);
+  k.oval("hood",[.28,.21,.17],[side*.64,.52,2.56],glow);
+  k.bar("bumper-front",[side*.15,-.13,2.83],[side*1.16,.27,2.73],.102,k.paint);
+ }
+});
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2291,6 +2305,7 @@ export const DREAM_VEHICLES = [
   bookworm,
   ridgeback,
   nightPorter,
+  dewdrop,
   downbeat,
 ];
 

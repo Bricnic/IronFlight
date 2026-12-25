@@ -4,6 +4,13 @@ export function isBrush(kind: string): kind is (typeof brushKinds)[number] {
 }
 
 export const journeyKinds = [
+  "spring-cap",
+  "snap-bloom",
+  "spore-puff",
+  "lantern-cap",
+  "dew-lantern",
+  "puffball",
+  "curl-fern",
   "stage-arch",
   "concert-key",
   "clash-cymbals",

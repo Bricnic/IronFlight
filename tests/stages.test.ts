@@ -13,6 +13,15 @@ import { slab } from "../src/road-surface";
 
 beforeAll(initPhysics);
 const stages = {
+  "glowcap-hollow": [
+    "spring-cap",
+    "snap-bloom",
+    "spore-puff",
+    "lantern-cap",
+    "dew-lantern",
+    "puffball",
+    "curl-fern",
+  ],
   "brass-crescendo": [
     "concert-key",
     "clash-cymbals",
@@ -126,5 +135,52 @@ it("keeps the cymbals solid but only strikes on the closing beat", () => {
     r.pose(time);
     expect(r.pieces.every((v) => v.solid)).toBe(true);
     expect(r.pieces.some((v) => v.live)).toBe(time === 1.1);
+  }
+});
+
+it("spring caps kick once per landing and the marsh drowns a missed crossing", () => {
+  const track = officialFileTracks.find((t) => t.name === "Little Lanterns")!;
+  registerCustomTrack(track);
+  const s = new Simulation();
+  try {
+    s.startTrack(track.id, "easy", 2);
+    const cap = s.journey.rigs.find((r) => r.p.kind === "spring-cap")!;
+    for (const offset of [0, 2.82]) {
+      s.body.setTranslation(
+        { x: cap.origin.x + offset, y: 2.15, z: cap.origin.z },
+        true,
+      );
+      s.body.setLinvel({ x: 0, y: -1, z: 0 }, true);
+      s.journey.before(s);
+      expect(s.body.linvel().y).toBeGreaterThan(5);
+      s.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      s.journey.before(s);
+      expect(s.body.linvel().y).toBe(0);
+      s.body.setTranslation(
+        { x: cap.origin.x + 6, y: 2, z: cap.origin.z },
+        true,
+      );
+      s.journey.before(s);
+    }
+    const pool = track.custom!.solids.find((v) => v.id.startsWith("water-"))!;
+    const p = { x: pool.x, y: pool.y + pool.h / 2 + 4, z: pool.z };
+    s.body.setTranslation(p, true);
+    s.previousPosition.copy(p);
+    s.world.propagateModifiedBodyPositionsToColliders();
+    for (let j = 0; j < 720 && !s.trackRun!.awaitingRespawn; j++) s.step();
+    expect(s.trackRun!.awaitingRespawn).toBe(true);
+    expect(s.sinking).toBeGreaterThan(1);
+  } finally {
+    s.dispose();
+  }
+});
+
+it("closes the flower in a short lethal bite, with solid harmless leaves on the return", () => {
+  const r = new Rig({ kind: "snap-bloom", id: "bud", x: 0, z: 0 });
+  for (const t of [0, 0.88, 1.12, 1.8, 2.73]) {
+    r.pose(t);
+    expect(r.pieces.every((v) => v.solid)).toBe(true);
+    expect(r.pieces[0].live).toBe(t > 0.81 && t < 1.33);
+    expect(r.pieces[0].world.x).toBeCloseTo(-r.pieces[1].world.x);
   }
 });

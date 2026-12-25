@@ -1400,6 +1400,56 @@
           "bytes": 163376
         }
       }
+    },
+    {
+      "id": "cap_mosaic",
+      "source": "Gemini original - glowcap-hollow",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/cap_mosaic_diffuse.jpg",
+          "url": "Gemini original - glowcap-hollow",
+          "sha256": "a04f0c582140c8eb169a0c2acdc5c66858d9edfa5b805e0b31f9f5fb2904e74d",
+          "bytes": 512953
+        },
+        "normal": {
+          "file": "/textures/cap_mosaic_normal.jpg",
+          "url": "Gemini original - glowcap-hollow",
+          "sha256": "2b8c77dfd177145f7401782b22eb0231eb931cb5e40d496c0335c667f990f3ca",
+          "bytes": 524520
+        },
+        "roughness": {
+          "file": "/textures/cap_mosaic_roughness.jpg",
+          "url": "Gemini original - glowcap-hollow",
+          "sha256": "0b7a7099c47de32ec962b087a6402844b26855bfb53277bd3601b0e3be576b96",
+          "bytes": 302621
+        }
+      }
+    },
+    {
+      "id": "moss_tuft",
+      "source": "Gemini original - glowcap-hollow",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/moss_tuft_diffuse.jpg",
+          "url": "Gemini original - glowcap-hollow",
+          "sha256": "10b7f73b93d90383abc92da819a5562cc7634b14fbd86040d4964fe4333e88b5",
+          "bytes": 470179
+        },
+        "normal": {
+          "file": "/textures/moss_tuft_normal.jpg",
+          "url": "Gemini original - glowcap-hollow",
+          "sha256": "178be0a528d2fa2f61a62033d4ac2647dab11c07f02e606a133d07aace27f694",
+          "bytes": 490038
+        },
+        "roughness": {
+          "file": "/textures/moss_tuft_roughness.jpg",
+          "url": "Gemini original - glowcap-hollow",
+          "sha256": "482d9b42d512e24014e347f99e237b4d5a9e3f916b8dba87d9d5f157060c032e",
+          "bytes": 292889
+        }
+      }
     }
   ]
 }

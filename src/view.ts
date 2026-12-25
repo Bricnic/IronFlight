@@ -882,10 +882,15 @@ export class GameView {
       s.courseTrack?.backgroundTemplate ?? s.courseTrack?.custom?.backgroundTemplate,
 );
     const mood = resolveMood(template, s.weather);
-    if (template.name === "brass-crescendo" && s.weather.night) {
+    if ((template.name === "glowcap-hollow" || template.name === "brass-crescendo") && s.weather.night) {
       mood.hemi = {sky:0xbacdef,ground:0xc26071,intensity:1.35};
       mood.sun = {color:0xffdaaa,intensity:1.65};
       mood.env=.44;
+    }
+    if (template.name === "glowcap-hollow") {
+      mood.fog = {color:0x284571,near:25,far:205};
+      mood.sun = {color:0xc8faff,intensity:1.74};
+      mood.hemi = {sky:0xcddfee,ground:0x785197,intensity:1.73};
     }
     const tour = s.trackRun?.tour?.local ? undefined : s.trackRun?.tour;
     if (tour) {

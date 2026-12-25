@@ -218,6 +218,14 @@ it("steps to the next and previous level with wraparound", () => {
     "The Conductor",
     "Standing Ovation",
     "Brass Crescendo Dream",
+    "Little Lanterns",
+    "Dew Point",
+    "Feeding Time",
+    "Spore Drift",
+    "Canopy Run",
+    "The Drowned Garden",
+    "Under the Gills",
+    "Glowcap Hollow Nightmare",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -565,14 +573,15 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:paperbound-seas-dream", 1)).toBe("custom:puddle-jumper");
   expect(stepTrackId("custom:thunderfoot-valley-nightmare", 1)).toBe("custom:last-departure");
   expect(stepTrackId("custom:midnight-switchyard-nightmare", 1)).toBe("custom:sound-check");
-  expect(stepTrackId("custom:brass-crescendo-dream", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:brass-crescendo-dream");
+  expect(stepTrackId("custom:brass-crescendo-dream", 1)).toBe("custom:little-lanterns");
+  expect(stepTrackId("custom:glowcap-hollow-nightmare", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:glowcap-hollow-nightmare");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:brass-crescendo-dream",
+    "custom:glowcap-hollow-nightmare",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:brass-crescendo-dream");
+  expect(stepTrackId(undefined, -1)).toBe("custom:glowcap-hollow-nightmare");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

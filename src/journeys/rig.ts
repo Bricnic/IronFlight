@@ -3,6 +3,7 @@ import type R from "@dimforge/rapier3d-compat";
 import { prefabY, type CustomPrefab } from "../custom-level";
 import { railSetup, railPose } from "./rail";
 import { orchestraSetup, orchestraPose } from "./orchestra";
+import { glowcapSetup, glowcapPose } from "./glowcap";
 import { herdSetup, herdPose } from "./herd";
 import { isJourney } from "./types";
 
@@ -86,6 +87,7 @@ export class Rig {
   }
   setup() {
     herdSetup(this);
+    glowcapSetup(this);
     orchestraSetup(this);
     railSetup(this);
     switch (this.p.kind) {
@@ -172,6 +174,7 @@ export class Rig {
       (t - this.started) / (m?.duration ?? 1.2),
     ));
     herdPose(this, t);
+    glowcapPose(this, t);
     orchestraPose(this, t);
     railPose(this, t);
     switch (p.kind) {

@@ -938,5 +938,45 @@
     "file": "/official/brass-crescendo/Brass Crescendo Dream.json",
     "thumbnail": "/tracks/brass-crescendo-dream.png",
     "description": "Drive an encore lit by brass footlights. The instrument families trade phrases in quick succession."
+  },
+  {
+    "file": "/official/glowcap-hollow/Little Lanterns.json",
+    "thumbnail": "/tracks/little-lanterns.png",
+    "description": "Follow grounded lanterns around the shallows. Try a spring cap before jumping the first pool."
+  },
+  {
+    "file": "/official/glowcap-hollow/Dew Point.json",
+    "thumbnail": "/tracks/dew-point.png",
+    "description": "Sweep between violet mushroom stems, then cut back across a narrow strip of moss."
+  },
+  {
+    "file": "/official/glowcap-hollow/Feeding Time.json",
+    "thumbnail": "/tracks/feeding-time.png",
+    "description": "Drive a crooked channel between alternating jaws. Leap twice to escape the feeding beds."
+  },
+  {
+    "file": "/official/glowcap-hollow/Spore Drift.json",
+    "thumbnail": "/tracks/spore-drift.png",
+    "description": "Choose the dry lane as successive puffs obscure the banks. Bend back into a glowing orchard."
+  },
+  {
+    "file": "/official/glowcap-hollow/Canopy Run.json",
+    "thumbnail": "/tracks/canopy-run.png",
+    "description": "Climb toward the umbrella caps, then wind beneath a second stand of much taller mushrooms."
+  },
+  {
+    "file": "/official/glowcap-hollow/The Drowned Garden.json",
+    "thumbnail": "/tracks/the-drowned-garden.png",
+    "description": "Cross long wet inlets and jump between isolated green causeways."
+  },
+  {
+    "file": "/official/glowcap-hollow/Under the Gills.json",
+    "thumbnail": "/tracks/under-the-gills.png",
+    "description": "Use the mushroom stems as a slalom, then take two big leaps out of the forest."
+  },
+  {
+    "file": "/official/glowcap-hollow/Glowcap Hollow Nightmare.json",
+    "thumbnail": "/tracks/glowcap-hollow-nightmare.png",
+    "description": "Race through the last flowering of the marsh. Escape a closing avenue of enormous mouths."
   }
 ]

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { MarshLights } from "./marsh-lights";
 import { ChaseView } from "./chase-view";
 import { Rig, type Piece } from "./rig";
 import { model } from "./models";
@@ -41,6 +42,7 @@ export function editorRig(p: CustomPrefab, preview: boolean) {
 }
 export class JourneyView extends T.Group {
   private chase?: ChaseView;
+  private lights?: MarshLights;
   private source?: Rig[];
   private meshes = new Map<string, T.BufferGeometry>();
   private roots = new Map<Rig, T.Group>();
@@ -73,6 +75,13 @@ export class JourneyView extends T.Group {
   private init(s: Simulation) {
     this.chase?.dispose();
     this.clear();
+    if(s.journey.rigs.some(r=>r.p.kind==="lantern-cap"||r.p.kind==="dew-lantern"||r.p.kind==="spore-puff")){
+      this.lights??=new MarshLights();
+      this.add(this.lights);
+    }else{
+      this.lights?.dispose();
+      this.lights=undefined;
+    }
     this.chase = s.journey.chase ? new ChaseView(s.journey.chase) : undefined;
     if (this.chase) this.add(this.chase);
     this.roots.clear();
@@ -113,6 +122,7 @@ export class JourneyView extends T.Group {
         const mesh = new T.Mesh(
           this.meshes.get(key),
           [
+            "parasol", "dewdrop", "snap-leaf", "spotted", "bulb",
             "arcade",
             "engine",
             "sleeper",
@@ -217,6 +227,7 @@ export class JourneyView extends T.Group {
     if (this.source !== s.journey.rigs) this.init(s);
     this.chase?.update(s.portals.trip);
     const time = s.journey.time + s.journey.sceneTime;
+    this.lights?.update(s.journey.rigs,car,time);
     let count = 0,
       pads = 0;
     const mark = (
@@ -279,6 +290,17 @@ export class JourneyView extends T.Group {
         ].includes(r.p.kind)
       )
         spray(r.origin, r.warning, 16);
+      if (r.p.kind==="spore-puff" && r.warning) {
+        for(let i=0;i<62&&count<160;i++){
+          const v=(time*.82+i/62)%1;
+          this.stamp.position.set(7*v*Math.cos(i*11),5.9-v*v*4.8,7*v*Math.sin(i*11)).multiplyScalar(r.scale).add(r.origin);
+          this.stamp.rotation.set(4*v,i,7*v);
+          this.stamp.scale.setScalar((.65+1.24*Math.sin(v*Math.PI))*r.scale);
+          this.stamp.updateMatrix();
+          this.pieces.setMatrixAt(count++,this.stamp.matrix);
+        }
+        this.stamp.scale.setScalar(1);
+      }
       if (r.p.kind === "transfer-ramp") {
         for (const k of [-1, 1])
           g.children[k < 0 ? 1 : 2].position

@@ -244,4 +244,12 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:the-conductor": [314.417204,-4.1,2014.811053],
   "custom:standing-ovation": [1087.28042,2.9,1277.59801],
   "custom:brass-crescendo-dream": [-91.173057,1.9,897.608794],
+  "custom:little-lanterns": [-176.14554,1.9,484.542594],
+  "custom:dew-point": [273.00633,1.9,468.99265],
+  "custom:feeding-time": [-180.628049,1.9,520.857065],
+  "custom:spore-drift": [284.183344,1.9,384.788622],
+  "custom:canopy-run": [211.580596,1.9,502.434817],
+  "custom:the-drowned-garden": [-269.696744,1.9,422.402743],
+  "custom:under-the-gills": [141.493474,1.9,514.605613],
+  "custom:glowcap-hollow-nightmare": [553.284812,1.9,1100.534023],
 };

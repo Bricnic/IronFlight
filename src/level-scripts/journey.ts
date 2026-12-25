@@ -168,6 +168,7 @@ export class Journey {
         let desc: R.ColliderDesc;
         if (
           [
+            "lantern-cap", "dew-lantern", "snap-bloom", "spore-puff", "spring-cap",
             "stage-arch", "organ-pipes", "concert-horn", "clash-cymbals", "baton-sweep",
             "station-clock",
             "rail-water-tower",
@@ -208,6 +209,12 @@ export class Journey {
       for (const rig of this.rigs)
         if (rig.p.motion?.rescue) rig.started = this.time;
     }
+    if (trigger.id === "glowcap-curtain") {
+      this.cue++;
+      for (const r of this.rigs)
+        if (r.p.kind === "snap-bloom" && r.active)
+          r.started=this.time + .014*(trigger.d + r.origin.distanceTo(new Vector3(trigger.x,trigger.y,trigger.z))) - .71;
+    }
     if (trigger.id === "orchestra-curtain") {
       this.fanfare = true;
       this.cue++;
@@ -244,6 +251,12 @@ export class Journey {
     camera.position
       .copy(car)
       .add(offset.applyAxisAngle(new Vector3(0, 1, 0), a));
+    if (this.scene.id === "glowcap-curtain") {
+      const axis = new Vector3(0, 1, 0);
+      camera.position.copy(car).add(new Vector3(-7+12*u,8+12*u,9+7*u).applyAxisAngle(axis,a));
+      camera.lookAt(car.clone().add(new Vector3(0,2,-15-19*u).applyAxisAngle(axis,a)));
+      return;
+    }
     if (this.scene.id === "orchestra-curtain") {
       const axis = new Vector3(0, 1, 0);
       camera.position.copy(car).add(new Vector3(13*Math.sin(u*Math.PI), 7+11*u, 16).applyAxisAngle(axis,a));
@@ -346,6 +359,16 @@ export class Journey {
             )
               tree.broken = this.time;
       }
+      if (r.p.kind === "spring-cap" && r.p.enableHitbox!==false) {
+        const p=r.local(car);
+        const distance=Math.hypot(p.x,p.z);
+        if(distance>4.6)r.occupied=false;
+        if (!r.occupied && distance<3.2 && p.y>0 && p.y<2.45 && s.body.linvel().y<1) {
+          r.occupied=true;
+          s.launchVehicle(1.55);
+          this.cue++;
+        }
+      }
       if (r.p.kind === "concert-key") {
         const p=r.local(car);
         const down=Math.abs(p.x)<3.9 && Math.abs(p.z)<2.4 && p.y>0 && p.y<3;
@@ -417,6 +440,15 @@ export class Journey {
     for (const r of this.rigs) {
       if (!r.active || r.broken <= this.time || this.time - r.lastHit < 1.4)
         continue;
+      if(r.p.kind==="spore-puff" && r.warning && allowsDamage(r.p,car) && this.time>=this.refuge) {
+        const p=r.local(car);
+        if(Math.hypot(p.x,p.z)<7 && p.y>0 && p.y<7){
+          s.applyHazardDamage("spore-puff",.24,{random:1});
+          const vel=s.body.linvel();
+          s.body.setLinvel({x:vel.x*.55,y:vel.y,z:vel.z*.55},true);
+          r.lastHit=this.time;
+        }
+      }
       for (const v of r.pieces) {
         if (
           !v.shape ||
