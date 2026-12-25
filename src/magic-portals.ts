@@ -20,6 +20,7 @@ export class PortalTrip {
     readonly entry: CustomPrefab,
     readonly exit: CustomPrefab,
     readonly pursuer?: Vector3,
+    readonly swarm = false,
   ) {}
   get transferTime() {
     return this.pursuer ? 1.85 : 0.88;
@@ -53,6 +54,15 @@ export class PortalTrip {
     return this.arrived
       ? smooth(this.exitTime, 0.88, 1.2)
       : 1 - smooth(this.age, 1.04, 1.64);
+  }
+  // Stagger a pack across the aperture so the player can see it follow.
+  packMember(index: number) {
+    const delay = (index % 7) * 0.056;
+    const size = this.arrived
+      ? smooth(this.exitTime - delay, 0.76, 1.39)
+      : 1 - smooth(this.age - delay, 0.62, 1.4);
+    const pull = this.arrived ? 1 - size : smooth(this.age - delay, 0.21, 1.39);
+    return { size, pull };
   }
   creaturePosition(head: Vector3) {
     if (!this.pursuer || this.arrived) return head;
@@ -107,6 +117,7 @@ export class MagicPortals {
         p,
         exit,
         chase && !chase.done ? chase.head.clone() : s.journey.chase?.portalHead ?? s.journey.hornets?.head,
+        !!s.journey.hornets,
       );
       s.previousPosition.copy(s.body.translation());
       s.previousRotation.copy(s.body.rotation());

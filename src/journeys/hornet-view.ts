@@ -96,7 +96,9 @@ export class HornetView extends T.Group {
       feed = ease(h.feast / FEED),
       bite = ease((h.feast - SNAP) / 0.22);
     const center = h.head;
-    if (trip) center.copy(trip.creaturePosition(center));
+    const portal = trip?.center;
+    // Physics pauses in transit. Complete whole wing beats before it resumes.
+    const transit = trip ? (2 * PI * trip.age) / trip.duration : 0;
     const bug = this.bug,
       wing = this.wing;
     const axis = new T.Vector3(0, 1, 0),
@@ -106,20 +108,20 @@ export class HornetView extends T.Group {
     for (let i = 0; i < this.bugs.count; i++) {
       const a = 2.4 * i,
         phase = t * 4 + i * 5.3;
+      const member = trip?.packMember(i);
       const x = sin(a) * (0.25 + (i % 7) / 9);
       const scale =
         (0.8 + (i % 4) * 0.1) *
-        (trip?.creatureScale ?? 1) *
+        (member?.size ?? 1) *
         (1 - bite) *
         (1 - ease(retreat / 1.3));
       bug.position
         .set(
-          10 * x + sin(phase),
-          1.3 * cos(phase * 0.72) + (i % 3),
-          -1 - (i % 5) * 1.48 + cos(phase),
+          10 * x + sin(phase + 2 * transit),
+          1.3 * cos(phase * 0.72 + transit) + (i % 3),
+          -1 - (i % 5) * 1.48 + cos(phase + 2 * transit),
         )
         .applyAxisAngle(axis, frame.yaw)
-        .multiplyScalar(trip?.creatureScale ?? 1)
         .add(center);
       bug.rotation.set(
         0.23 * sin(phase),
@@ -127,7 +129,16 @@ export class HornetView extends T.Group {
         0.24 * sin(phase * 0.71),
         "YXZ",
       );
-      if (h.sting >= 0) {
+      if (portal && member) {
+        const swoop = sin(PI * member.pull);
+        const toward = target
+          .copy(portal)
+          .sub(bug.position)
+          .applyAxisAngle(axis, -frame.yaw);
+        bug.rotation.y += Math.atan2(toward.x, Math.max(1, toward.z)) * swoop;
+        bug.position.lerp(portal, member.pull);
+        bug.position.y += swoop * (1 + (i % 4) * 0.68);
+      } else if (h.sting >= 0) {
         // Fan out, reverse in flight, then drive every stinger in on one beat.
         const radius = 8 - 4.45 * sting + 7 * retreat;
         target
@@ -157,7 +168,7 @@ export class HornetView extends T.Group {
       this.bugs.setMatrixAt(i, bug.matrix);
       for (let j = 0; j < 2; j++) {
         const k = 2 * j - 1,
-          flap = 0.41 + 0.82 * sin(63 * t + 3 * i);
+          flap = 0.41 + 0.82 * sin(63 * t + 3 * i + 37 * transit);
         wing.position.set(
           k * (0.26 + 0.58 * cos(flap)),
           0.25 + 0.58 * sin(flap),

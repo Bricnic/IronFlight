@@ -1,5 +1,13 @@
 import { beforeAll, expect, it } from "vitest";
-import { PerspectiveCamera, Quaternion, Vector3 } from "three";
+import {
+  InstancedMesh,
+  Matrix4,
+  PerspectiveCamera,
+  Quaternion,
+  Vector3,
+} from "three";
+import { HornetView } from "../src/journeys/hornet-view";
+import { driver } from "./journey-driver";
 import { DT } from "../src/clock";
 import { registerCustomTrack } from "../src/custom-level";
 import { officialFileTracks } from "../src/official-levels";
@@ -111,3 +119,56 @@ it("eases behind the truck, interpolates frames and resets at teleports", () =>
     expect(bearing(0)).toBeCloseTo(gate.yaw!, 2);
     expect(bearing()).toBeCloseTo(gate.yaw!, 2);
   }));
+
+it(
+  "draws the swarm through both portals after the truck and preserves the pursuit gap",
+  () =>
+    race((s) => {
+      s.magicPortals = true;
+      const drive = driver(s.courseTrack!.custom!, true);
+      for (let i = 0; i < 30 / DT && !s.portals.trip; i++) s.step(drive(s));
+      const h = s.journey.hornets!,
+        trip = s.portals.trip!,
+        gap = h.gap;
+      expect(trip.swarm).toBe(true);
+      const view = new HornetView();
+      const bodies = view.children[0] as InstancedMesh;
+      const frame = (age: number) => {
+        while (trip.age < age && s.portals.trip) s.step();
+        view.update(h, new Vector3().copy(s.body.translation()), trip, s.time);
+        const transform = new Matrix4();
+        bodies.getMatrixAt(0, transform);
+        return {
+          distance: new Vector3()
+            .setFromMatrixPosition(transform)
+            .distanceTo(trip.center),
+          scale: transform.getMaxScaleOnAxis(),
+        };
+      };
+      try {
+        const following = frame(0.67);
+        expect(trip.carScale).toBe(0);
+        expect(following.distance).toBeGreaterThan(8);
+        expect(frame(1.22).distance).toBeLessThan(following.distance / 2);
+        expect(frame(1.78).scale).toBe(0);
+        const alone = frame(trip.transferTime + 0.58);
+        expect(trip.carScale).toBe(1);
+        expect(alone.scale).toBe(0);
+        expect(alone.distance).toBeLessThan(0.001);
+        const emerging = frame(trip.transferTime + 0.99);
+        expect(emerging.scale).toBeGreaterThan(0);
+        expect(emerging.distance).toBeLessThan(gap / 2);
+        const back = frame(trip.duration - 0.04);
+        expect(back.scale).toBeGreaterThan(emerging.scale);
+        expect(back.distance).toBeGreaterThan(gap * 0.85);
+        expect(h.gap).toBeCloseTo(gap);
+        s.run(0.1, { throttle: 1 });
+        expect(s.portals.trip).toBeUndefined();
+        expect(s.trackRun!.checkpoint).toBe(2);
+        expect(s.status).toBe("driving");
+      } finally {
+        view.dispose();
+      }
+    }),
+  30000,
+);

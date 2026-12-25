@@ -539,13 +539,7 @@ export class ChaseView extends T.Group {
         );
         g.scale.setScalar(1);
         if (trip) {
-          const delay = (i % 7) * 0.056;
-          const size = trip.arrived
-            ? ease((trip.exitTime - 0.76 - delay) / 0.63)
-            : 1 - ease((trip.age - 0.62 - delay) / 0.78);
-          const pull = trip.arrived
-            ? 1 - size
-            : ease((trip.age - 0.21 - delay) / 1.18);
+          const { size, pull } = trip.packMember(i);
           g.position.lerp(trip.center, pull);
           g.rotation.y =
             Math.atan2(

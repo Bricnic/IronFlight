@@ -69,8 +69,13 @@ export class PortalEffects extends Sparkles {
     const v = new T.Vector3(),
       origin = new T.Vector3();
     const body = car.clone().lerp(center, 1 - trip.carScale);
-    const creature =
-      head && trip.pursuer ? trip.creaturePosition(head) : undefined;
+    let creature: T.Vector3 | undefined;
+    if (head && trip.pursuer && trip.swarm) {
+      // Track the middle of the flying formation on both sides of the cut.
+      const { pull } = trip.packMember(3);
+      creature = head.clone().lerp(center, pull);
+      creature.y += 2 * Math.sin(Math.PI * pull);
+    } else if (head && trip.pursuer) creature = trip.creaturePosition(head);
     const time = out ? trip.exitTime : trip.age;
     for (let i = 0; i < count; i++) {
       const beast = creature && i >= count / 2;
@@ -86,7 +91,7 @@ export class PortalEffects extends Sparkles {
         ? (1 - (1 - life) ** 3) * (2 + seeds[i + 33] * 4)
         : phase * (1.8 + seeds[i + 30] * 2);
       origin.copy(beast ? creature! : body);
-      if (beast) {
+      if (beast && !trip.swarm) {
         origin.y += 4.8 * trip.creatureScale;
         if (out) origin.lerp(center, Math.max(0, 1 - life * 3));
       }
@@ -143,7 +148,13 @@ export function portalCamera(
     // Look back along the road to see the whole pack (or the engine's
     // headlight) approaching. Keep the lens inside the roadside scenery.
     cam.position
-      .set(-12 - 15 * follow, 6 + 11 * follow, 10 + 5 * follow)
+      // The marsh entrance is on the left shoulder. Film from the road
+      // to stay clear of the mushroom canopy behind it.
+      .set(
+        trip.swarm ? 12 + 9 * follow : -12 - 15 * follow,
+        6 + 11 * follow,
+        10 + 5 * follow,
+      )
       .applyQuaternion(q)
       .add(aim);
     cam.lookAt(aim.add(new T.Vector3(0, 1, -10 * follow).applyQuaternion(q)));

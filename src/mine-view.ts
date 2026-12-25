@@ -333,7 +333,11 @@ export class MineView extends T.Group {
     const trip = s.portals.trip;
     const t = s.time;
     this.portalFx.visible = !!trip;
-    if (trip) this.portalFx.update(trip, new T.Vector3().copy(pos), nm?.head ?? s.journey.chase?.portalHead);
+    if (trip) this.portalFx.update(
+      trip,
+      new T.Vector3().copy(pos),
+      nm?.head ?? s.journey.chase?.portalHead ?? s.journey.hornets?.head,
+    );
     this.updateTorches(pos, t, simple, Math.min(225, fogFar + 30));
     if (this.lighting) this.lighting.flashes.length = 0;
     this.fill.position.set(pos.x, pos.y + 5, pos.z);
