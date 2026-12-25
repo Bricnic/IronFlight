@@ -2660,6 +2660,71 @@
       "yaw": 0,
       "color": 13945812,
       "cameraCollision": true
+    },
+    {
+      "id": "footing-falling-basalt-41",
+      "kind": "ground",
+      "x": 0,
+      "y": 1,
+      "z": 255,
+      "w": 5.4,
+      "h": 2,
+      "d": 6.4,
+      "yaw": 0,
+      "texture": "herd_basalt",
+      "color": 16777215
+    },
+    {
+      "id": "footing-falling-basalt-45",
+      "kind": "ground",
+      "x": 0,
+      "y": 1,
+      "z": 750,
+      "w": 5.4,
+      "h": 2,
+      "d": 6.4,
+      "yaw": 0,
+      "texture": "herd_basalt",
+      "color": 16777215
+    },
+    {
+      "id": "footing-falling-basalt-51",
+      "kind": "ground",
+      "x": 0,
+      "y": 1,
+      "z": 1193,
+      "w": 5.4,
+      "h": 2,
+      "d": 6.4,
+      "yaw": 0,
+      "texture": "herd_basalt",
+      "color": 16777215
+    },
+    {
+      "id": "footing-falling-basalt-53",
+      "kind": "ground",
+      "x": 0,
+      "y": 1,
+      "z": 1513,
+      "w": 5.4,
+      "h": 2,
+      "d": 6.4,
+      "yaw": 0,
+      "texture": "herd_basalt",
+      "color": 16777215
+    },
+    {
+      "id": "footing-basalt-weave",
+      "kind": "ground",
+      "x": 0,
+      "y": 1,
+      "z": 1778,
+      "w": 5.4,
+      "h": 2,
+      "d": 6.4,
+      "yaw": 0,
+      "texture": "herd_basalt",
+      "color": 16777215
     }
   ],
   "prefabs": [
@@ -2716,7 +2781,7 @@
     {
       "id": "race-gift-7",
       "kind": "race-gift",
-      "x": 0,
+      "x": 8,
       "y": 1.92,
       "z": 1775,
       "yaw": 0
@@ -2740,7 +2805,7 @@
     {
       "id": "wings-21",
       "kind": "wings",
-      "x": 0,
+      "x": 8,
       "y": 7.8,
       "z": 1908,
       "yaw": 0,
@@ -2781,7 +2846,7 @@
     {
       "id": "herd-crossing-26",
       "kind": "herd-crossing",
-      "x": 0,
+      "x": -8,
       "y": 0,
       "z": 151,
       "yaw": 0,
@@ -2813,7 +2878,7 @@
     {
       "id": "herd-crossing-29",
       "kind": "herd-crossing",
-      "x": 0,
+      "x": 8,
       "y": 0,
       "z": 410,
       "yaw": 0,
@@ -2845,7 +2910,7 @@
     {
       "id": "herd-crossing-32",
       "kind": "herd-crossing",
-      "x": 0,
+      "x": -8,
       "y": 0,
       "z": 1080,
       "yaw": 0,
@@ -2877,7 +2942,7 @@
     {
       "id": "herd-crossing-35",
       "kind": "herd-crossing",
-      "x": 0,
+      "x": 8,
       "y": 0,
       "z": 1602,
       "yaw": 0,
@@ -2909,7 +2974,7 @@
     {
       "id": "herd-crossing-38",
       "kind": "herd-crossing",
-      "x": 0,
+      "x": -8,
       "y": 0,
       "z": 1710,
       "yaw": 0,
@@ -2941,11 +3006,11 @@
     {
       "id": "falling-basalt-41",
       "kind": "falling-basalt",
-      "x": -13,
-      "y": 0,
+      "x": 0,
+      "y": 2,
       "z": 255,
       "yaw": 0,
-      "resizeScale": 0.68,
+      "resizeScale": 0.74,
       "motion": {
         "mirror": false,
         "phase": -1.47
@@ -2983,11 +3048,11 @@
     {
       "id": "falling-basalt-45",
       "kind": "falling-basalt",
-      "x": -13,
-      "y": 0,
+      "x": 0,
+      "y": 2,
       "z": 750,
       "yaw": 0,
-      "resizeScale": 0.68,
+      "resizeScale": 0.78,
       "motion": {
         "mirror": false,
         "phase": -1.47
@@ -3046,11 +3111,11 @@
     {
       "id": "falling-basalt-51",
       "kind": "falling-basalt",
-      "x": 13,
-      "y": 0,
+      "x": 0,
+      "y": 2,
       "z": 1193,
       "yaw": 0,
-      "resizeScale": 0.68,
+      "resizeScale": 0.76,
       "motion": {
         "mirror": true,
         "phase": 1.47
@@ -3067,11 +3132,11 @@
     {
       "id": "falling-basalt-53",
       "kind": "falling-basalt",
-      "x": -13,
-      "y": 0,
+      "x": 0,
+      "y": 2,
       "z": 1513,
       "yaw": 0,
-      "resizeScale": 0.68,
+      "resizeScale": 0.78,
       "motion": {
         "mirror": false,
         "phase": -1.47
@@ -3436,7 +3501,7 @@
     {
       "id": "tree-fern-95",
       "kind": "tree-fern",
-      "x": -31.082151451,
+      "x": -41,
       "y": -0.13,
       "z": 137,
       "yaw": 0,
@@ -6058,9 +6123,9 @@
     {
       "kind": "cycad",
       "id": "detail-2",
-      "x": 12.600132963,
+      "x": 12,
       "y": 0,
-      "z": 1775,
+      "z": 1737,
       "yaw": 0,
       "resizeScale": 0.9
     },
@@ -7062,6 +7127,18 @@
       "z": 2231.65,
       "yaw": 0.468680871,
       "resizeScale": 1.14
+    },
+    {
+      "id": "basalt-weave",
+      "kind": "falling-basalt",
+      "x": 0,
+      "y": 2,
+      "z": 1778,
+      "yaw": 0,
+      "motion": {
+        "mirror": true,
+        "phase": 0.62
+      }
     }
   ],
   "medals": {

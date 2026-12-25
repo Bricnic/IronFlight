@@ -4987,9 +4987,9 @@
     {
       "id": "herd-crossing-349",
       "kind": "herd-crossing",
-      "x": 349.608094867,
+      "x": 343.479739256,
       "y": 0,
-      "z": 2008.780280013,
+      "z": 2003.637979214,
       "yaw": -0.698131688,
       "resizeScale": 1,
       "name": "Walker 9",
@@ -5534,14 +5534,14 @@
     {
       "kind": "falling-basalt",
       "id": "detail-17",
-      "x": -12.499472888,
+      "x": 0,
       "y": 0,
-      "z": 273,
+      "z": 121,
       "yaw": 0,
-      "resizeScale": 0.54,
+      "resizeScale": 0.86,
       "motion": {
         "phase": 0.991248558,
-        "mirror": false
+        "mirror": true
       }
     },
     {

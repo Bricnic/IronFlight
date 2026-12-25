@@ -3,6 +3,43 @@ import { buildRigs, Rig } from "../src/journeys/rig";
 import { officialFileTracks } from "../src/official-levels";
 import { slab } from "../src/road-surface";
 
+it("puts a live stomp and a tipping column on the center line of every valley course", () => {
+  for (const track of officialFileTracks) {
+    const level = track.custom!;
+    if (level.backgroundTemplate !== "thunderfoot-valley") continue;
+    const roads = level.solids
+      .filter((s) => s.id.startsWith("line-"))
+      .map((s) => ({ s, top: slab(s) }));
+    function centered(x: number, z: number, footHeight?: number) {
+      return roads.some(({ s, top }) => {
+        const yaw = s.yaw ?? 0;
+        const side = (x - s.x) * Math.cos(yaw) - (z - s.z) * Math.sin(yaw);
+        const height = top(x, z);
+        return Math.abs(side) < 0.1 && Number.isFinite(height) &&
+          (footHeight === undefined || Math.abs(height - footHeight) < 0.1);
+      });
+    }
+    let stomp = false;
+    let column = false;
+    for (const p of level.prefabs) {
+      if (p.kind === "falling-basalt" && centered(p.x, p.z))
+        column = true;
+      if (p.kind !== "herd-crossing") continue;
+      const rig = new Rig(p);
+      for (let t = 0; t < (p.motion?.duration ?? 12); t += 0.05) {
+        rig.pose(t);
+        for (const part of rig.pieces) {
+          if (part.style !== "ankle" || !part.live) continue;
+          const { x, y, z } = part.world;
+          if (centered(x, z, y - part.h * rig.scale / 2)) stomp = true;
+        }
+      }
+    }
+    expect(stomp, track.name + " stomp").toBe(true);
+    expect(column, track.name + " column").toBe(true);
+  }
+});
+
 it("roots upright tree ferns and cycads on the actual surface, including slopes", () => {
   for (const track of officialFileTracks) {
     const level = track.custom!;

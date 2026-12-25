@@ -3,10 +3,12 @@ import { initPhysics, Simulation } from "../src/simulation";
 import { registerCustomTrack } from "../src/custom-level";
 import { officialFileTracks } from "../src/official-levels";
 import { driver } from "./journey-driver";
+import { requireSteering } from "./journey-forward";
 beforeAll(initPhysics);
 for (const [n, t] of officialFileTracks
   .filter((t) => t.sourceFile.includes("/thunderfoot-valley/"))
   .entries()) {
+  requireSteering(t);
   for (const shortcuts of [false, true])
     it(
       (shortcuts ? "shortcut " : "drive ") + t.name,

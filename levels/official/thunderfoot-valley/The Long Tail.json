@@ -14,7 +14,7 @@
     {
       "x": 0,
       "y": 2,
-      "z": 14,
+      "z": 109,
       "yaw": 0
     },
     {
@@ -3798,6 +3798,19 @@
       "id": "terrace-124",
       "kind": "ground",
       "cameraCollision": true
+    },
+    {
+      "id": "footing-basalt-weave",
+      "kind": "ground",
+      "x": 0,
+      "y": 1,
+      "z": 48,
+      "w": 5.4,
+      "h": 2,
+      "d": 6.4,
+      "yaw": 0,
+      "texture": "herd_basalt",
+      "color": 16777215
     }
   ],
   "prefabs": [
@@ -3808,15 +3821,6 @@
       "y": 1.9,
       "z": 218,
       "yaw": 0
-    },
-    {
-      "id": "herd-crossing-3",
-      "kind": "herd-crossing",
-      "x": -37,
-      "y": -0.25,
-      "z": 75,
-      "yaw": 0.6,
-      "resizeScale": 1.25
     },
     {
       "id": "fossil-arch-4",
@@ -5078,11 +5082,11 @@
     {
       "kind": "falling-basalt",
       "id": "detail-25",
-      "x": 12.549356793,
+      "x": 0,
       "y": 0,
       "z": 273,
       "yaw": 0,
-      "resizeScale": 0.54,
+      "resizeScale": 0.86,
       "motion": {
         "phase": 4.995395335,
         "mirror": true
@@ -5250,9 +5254,9 @@
     {
       "kind": "cycad",
       "id": "detail-41",
-      "x": -12.261177612,
+      "x": -12,
       "y": 0,
-      "z": 273,
+      "z": 250,
       "yaw": 0,
       "resizeScale": 0.9
     },
@@ -7883,6 +7887,29 @@
       "z": 541.920604382,
       "yaw": 0.822098566,
       "resizeScale": 0.91
+    },
+    {
+      "id": "herd-crossing-3",
+      "kind": "herd-crossing",
+      "x": -8,
+      "y": 0,
+      "z": 81,
+      "yaw": 0,
+      "motion": {
+        "phase": 6
+      }
+    },
+    {
+      "id": "basalt-weave",
+      "kind": "falling-basalt",
+      "x": 0,
+      "y": 2,
+      "z": 48,
+      "yaw": 0,
+      "motion": {
+        "mirror": true,
+        "phase": 0.75
+      }
     }
   ],
   "medals": {

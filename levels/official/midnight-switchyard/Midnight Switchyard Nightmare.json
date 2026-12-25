@@ -6451,6 +6451,97 @@
       "id": "terrace-260",
       "kind": "ground",
       "cameraCollision": true
+    },
+    {
+      "id": "buffer-semaphore-76",
+      "kind": "ground",
+      "x": 0,
+      "z": 99,
+      "y": 0.825,
+      "w": 6,
+      "h": 1.65,
+      "d": 4.5,
+      "yaw": 0,
+      "texture": "rail_red",
+      "color": 16777215
+    },
+    {
+      "id": "buffer-semaphore-81",
+      "kind": "ground",
+      "x": 0,
+      "z": 715,
+      "y": 0.825,
+      "w": 6,
+      "h": 1.65,
+      "d": 4.5,
+      "yaw": 0,
+      "texture": "rail_red",
+      "color": 16777215
+    },
+    {
+      "id": "buffer-semaphore-86",
+      "kind": "ground",
+      "x": 0,
+      "z": 898,
+      "y": 0.825,
+      "w": 6,
+      "h": 1.65,
+      "d": 4.5,
+      "yaw": 0,
+      "texture": "rail_red",
+      "color": 16777215
+    },
+    {
+      "id": "buffer-semaphore-91",
+      "kind": "ground",
+      "x": 0,
+      "z": 1538,
+      "y": 0.825,
+      "w": 6,
+      "h": 1.65,
+      "d": 4.5,
+      "yaw": 0,
+      "texture": "rail_red",
+      "color": 16777215
+    },
+    {
+      "id": "buffer-semaphore-96",
+      "kind": "ground",
+      "x": 0,
+      "z": 2018,
+      "y": 0.825,
+      "w": 6,
+      "h": 1.65,
+      "d": 4.5,
+      "yaw": 0,
+      "texture": "rail_red",
+      "color": 16777215
+    },
+    {
+      "id": "buffer-semaphore-101",
+      "kind": "ground",
+      "x": 0,
+      "z": 2160,
+      "y": 0.825,
+      "w": 6,
+      "h": 1.65,
+      "d": 4.5,
+      "yaw": 0,
+      "texture": "rail_red",
+      "color": 16777215
+    },
+    {
+      "id": "buffer-semaphore-106",
+      "kind": "ground",
+      "x": 0,
+      "z": 2620,
+      "y": 0.825,
+      "w": 6,
+      "h": 1.65,
+      "d": 4.5,
+      "yaw": 0,
+      "texture": "rail_red",
+      "color": 16777215
     }
   ],
   "prefabs": [
@@ -6475,7 +6566,7 @@
     {
       "id": "race-gift-3",
       "kind": "race-gift",
-      "x": 0,
+      "x": -4,
       "y": 1.92,
       "z": 214,
       "yaw": 0
@@ -6755,7 +6846,7 @@
     {
       "id": "steam-valve-74",
       "kind": "steam-valve",
-      "x": 8,
+      "x": -8,
       "y": 0,
       "z": 147,
       "yaw": 0
@@ -6771,20 +6862,20 @@
     {
       "id": "semaphore-76",
       "kind": "semaphore",
-      "x": -14,
-      "y": 0,
-      "z": 137,
+      "x": 0,
+      "y": 1.65,
+      "z": 99,
       "yaw": 0,
       "motion": {
-        "mirror": false,
-        "phase": 0
+        "mirror": true,
+        "phase": 3
       },
       "resizeScale": 0.86
     },
     {
       "id": "steam-valve-79",
       "kind": "steam-valve",
-      "x": 8,
+      "x": -8,
       "y": 0,
       "z": 732,
       "yaw": 0
@@ -6800,20 +6891,20 @@
     {
       "id": "semaphore-81",
       "kind": "semaphore",
-      "x": -14,
-      "y": 0,
-      "z": 722,
+      "x": 0,
+      "y": 1.65,
+      "z": 715,
       "yaw": 0,
       "motion": {
-        "mirror": false,
-        "phase": 0
+        "mirror": true,
+        "phase": 3
       },
       "resizeScale": 0.86
     },
     {
       "id": "steam-valve-84",
       "kind": "steam-valve",
-      "x": 8,
+      "x": -8,
       "y": 0,
       "z": 897,
       "yaw": 0
@@ -6829,12 +6920,12 @@
     {
       "id": "semaphore-86",
       "kind": "semaphore",
-      "x": -14,
-      "y": 0,
-      "z": 887,
+      "x": 0,
+      "y": 1.65,
+      "z": 898,
       "yaw": 0,
       "motion": {
-        "mirror": false,
+        "mirror": true,
         "phase": 0
       },
       "resizeScale": 0.86
@@ -6842,7 +6933,7 @@
     {
       "id": "steam-valve-89",
       "kind": "steam-valve",
-      "x": -8,
+      "x": 8,
       "y": 0,
       "z": 1572,
       "yaw": 0
@@ -6858,12 +6949,12 @@
     {
       "id": "semaphore-91",
       "kind": "semaphore",
-      "x": 14,
-      "y": 0,
-      "z": 1562,
+      "x": 0,
+      "y": 1.65,
+      "z": 1538,
       "yaw": 0,
       "motion": {
-        "mirror": true,
+        "mirror": false,
         "phase": 0
       },
       "resizeScale": 0.86
@@ -6871,7 +6962,7 @@
     {
       "id": "steam-valve-94",
       "kind": "steam-valve",
-      "x": -8,
+      "x": 8,
       "y": 0,
       "z": 2042,
       "yaw": 0
@@ -6887,12 +6978,12 @@
     {
       "id": "semaphore-96",
       "kind": "semaphore",
-      "x": 14,
-      "y": 0,
-      "z": 2032,
+      "x": 0,
+      "y": 1.65,
+      "z": 2018,
       "yaw": 0,
       "motion": {
-        "mirror": true,
+        "mirror": false,
         "phase": 0
       },
       "resizeScale": 0.86
@@ -6900,7 +6991,7 @@
     {
       "id": "steam-valve-99",
       "kind": "steam-valve",
-      "x": 8,
+      "x": -8,
       "y": 0,
       "z": 2142,
       "yaw": 0
@@ -6916,12 +7007,12 @@
     {
       "id": "semaphore-101",
       "kind": "semaphore",
-      "x": -14,
-      "y": 0,
-      "z": 2132,
+      "x": 0,
+      "y": 1.65,
+      "z": 2160,
       "yaw": 0,
       "motion": {
-        "mirror": false,
+        "mirror": true,
         "phase": 0
       },
       "resizeScale": 0.86
@@ -6945,12 +7036,12 @@
     {
       "id": "semaphore-106",
       "kind": "semaphore",
-      "x": 14,
-      "y": 0,
-      "z": 2497,
+      "x": 0,
+      "y": 1.65,
+      "z": 2620,
       "yaw": 0,
       "motion": {
-        "mirror": true,
+        "mirror": false,
         "phase": 0
       },
       "resizeScale": 0.86

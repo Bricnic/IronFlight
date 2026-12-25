@@ -19,6 +19,8 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
       "mail-crane",
       "semaphore",
       "falling-basalt",
+      "herd-crossing",
+      "brass-spool",
       "club-tail",
       "book-press",
       "magic-portal",
@@ -68,6 +70,15 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
           to = -Math.sign(dx) * 12;
           flat = 8;
           ramp = 46;
+        } else if (p.kind === "herd-crossing" && Math.abs(dx) < 12) {
+          to = -Math.sign(dx) * 9;
+          flat = 22;
+          ramp = 44;
+        } else if (p.kind === "brass-spool" && Math.abs(dx) < 2) to = 9;
+        else if (p.kind === "semaphore" && Math.abs(dx) < 1) {
+          to = p.motion?.mirror ? 8 : -8;
+          flat = 9;
+          ramp = 52;
         } else if (
           p.kind === "semaphore" &&
           Math.abs(dx) < 13 * (p.resizeScale ?? 1)
@@ -161,6 +172,7 @@ function pursuitDriver(l: CustomLevel, portals: boolean, detours: boolean) {
     .map((s) => ({ x: s.x, z: s.z, flat: 106, ramp: 88 }));
   for (const p of l.prefabs) {
     if (p.name === "Cliff wings") {
+      lanes.push({ x: p.x, z: p.z, flat: 15, ramp: 53 });
       const goal = l.checkpoints.at(-1)!;
       for (const cell of stormCells(
         p.z + 42,
@@ -168,6 +180,13 @@ function pursuitDriver(l: CustomLevel, portals: boolean, detours: boolean) {
       ))
         lanes.push({ x: -cell.x, z: cell.z, flat: 22, ramp: 66 });
     }
+    if (p.kind === "herd-crossing" && Math.abs(p.x) < 12)
+      lanes.push({ x: -Math.sign(p.x) * 9, z: p.z, flat: 23, ramp: 43 });
+    if (
+      (p.kind === "falling-basalt" || p.kind === "semaphore") &&
+      Math.abs(p.x) < 1
+    )
+      lanes.push({ x: p.motion?.mirror ? 8 : -8, z: p.z, flat: 11, ramp: 49 });
     if (detours && (p.kind === "gold-gift" || p.kind === "gold-star"))
       lanes.push({ x: p.x, z: p.z, flat: 61, ramp: 67 });
     if (portals && p.kind === "magic-portal")

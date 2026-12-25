@@ -12,7 +12,7 @@
     {
       "x": 0,
       "y": 2,
-      "z": 14,
+      "z": 131,
       "yaw": 0
     },
     {
@@ -2806,6 +2806,19 @@
       "id": "terrace-77",
       "kind": "ground",
       "cameraCollision": true
+    },
+    {
+      "id": "footing-basalt-weave",
+      "kind": "ground",
+      "x": 0,
+      "y": 1,
+      "z": 90,
+      "w": 5.4,
+      "h": 2,
+      "d": 6.4,
+      "yaw": 0,
+      "texture": "herd_basalt",
+      "color": 16777215
     }
   ],
   "prefabs": [
@@ -2829,9 +2842,9 @@
     {
       "id": "mud-print-4",
       "kind": "mud-print",
-      "x": 9,
+      "x": -9,
       "y": 0,
-      "z": 27.999999999,
+      "z": 22,
       "yaw": 0,
       "resizeScale": 1
     },
@@ -2840,7 +2853,7 @@
       "kind": "mud-print",
       "x": -8,
       "y": 0,
-      "z": 79.999999999,
+      "z": 131,
       "yaw": 0,
       "resizeScale": 1
     },
@@ -2910,7 +2923,7 @@
     {
       "id": "tree-fern-22",
       "kind": "tree-fern",
-      "x": -21,
+      "x": -32,
       "y": -0.25,
       "z": 19.999999999,
       "yaw": 0,
@@ -3588,14 +3601,14 @@
     {
       "kind": "falling-basalt",
       "id": "detail-10",
-      "x": -310.42401912,
+      "x": -298.540845807,
       "y": 0,
-      "z": 850.119502551,
+      "z": 847.809647818,
       "yaw": 0.191986204,
-      "resizeScale": 0.54,
+      "resizeScale": 0.86,
       "motion": {
         "phase": 0.091991448,
-        "mirror": false
+        "mirror": true
       }
     },
     {
@@ -5548,9 +5561,9 @@
     {
       "kind": "tree-fern",
       "id": "detail-274",
-      "x": -18.9,
+      "x": -29,
       "y": -0.25,
-      "z": 46,
+      "z": 37,
       "yaw": 0.309592088,
       "resizeScale": 0.72
     },
@@ -5580,6 +5593,29 @@
       "z": 172,
       "yaw": -0.300057458,
       "resizeScale": 0.72
+    },
+    {
+      "id": "crossing-weave",
+      "kind": "herd-crossing",
+      "x": -8,
+      "y": 0,
+      "z": 57,
+      "yaw": 0,
+      "motion": {
+        "phase": 6.8
+      }
+    },
+    {
+      "id": "basalt-weave",
+      "kind": "falling-basalt",
+      "x": 0,
+      "y": 2,
+      "z": 90,
+      "yaw": 0,
+      "motion": {
+        "mirror": true,
+        "phase": 0.45
+      }
     }
   ],
   "medals": {

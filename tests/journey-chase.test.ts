@@ -5,6 +5,7 @@ import { registerCustomTrack } from "../src/custom-level";
 import { DROP_TIME, ERUPTION } from "../src/journeys/chase";
 import { officialFileTracks } from "../src/official-levels";
 import { initPhysics, Simulation } from "../src/simulation";
+import { driver } from "./journey-driver";
 
 beforeAll(initPhysics);
 
@@ -139,7 +140,8 @@ it("requires wings at the cliff, then re-arms the pickup after a wreck", () =>
     );
     for (let i = 0; i < 9 / DT && run.awaitingRespawn; i++) s.step();
     expect(run.wings).toBe(false);
-    s.run(6, { throttle: 1 });
+    const follow = driver(run.track.custom!, false);
+    for (let i = 0; i < 6 / DT; i++) s.step(follow(s));
     expect(run.wings).toBe(true);
     expect(c.flight).toBeGreaterThan(0);
     expect(s.flying).toBe(true);

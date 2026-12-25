@@ -6,7 +6,11 @@ All 24 full routes target half their original driving time. The seven races in e
 
 The automated driver started on Easy with one life. It used driving inputs to collect the gold gift and star, then finished each course with shortcuts disabled and again with shortcuts enabled. Each full run also collected the first regular gift. Links open the updated in-game previews.
 
-Counts show original → current placements, using the same prefab families in both versions. Each course at least doubled all three categories independently. Across the three collections, scenery grew from 2,118 to 4,273 pieces, breakables from 1,116 to 2,261 and hazards from 304 to 623. The [placement checks](../tests/journey-layout.test.ts) list the families and exclude pickups and moving bridge components. They count trains in scenery and leave the pursuing animals out of the totals.
+Counts show original → current placements, using the same prefab families in both versions. Each course at least doubled all three categories independently. Across the three collections, scenery grew from 2,118 to 4,274 pieces, breakables from 1,116 to 2,261 and hazards from 304 to 629. The [placement checks](../tests/journey-layout.test.ts) list the families and exclude pickups and moving bridge components. They count trains in scenery and leave the pursuing animals out of the totals.
+
+The [forward-only test](../tests/journey-forward.ts) covered all 169 legs, including the start and finish. The default truck held full throttle from rest at each spawn and from the road center at 31 m/s. On the 16 straight legs it also started at 24 m/s with a 3.75-second shift in hazard timing. None of the 354 attempts reached the next gate. The test allows 16 seconds of sustained blockage before declaring a stop. A timeout or inconclusive run fails the check.
+
+All eight valley courses have a [stomping foot and a tipping column](../tests/herd.test.ts) on the driving line. Stone bases prevent a straight run between raised feet and a fallen column. The first checkpoints in Puddle Jumper, The Long Tail and Last Departure now come after the opening maneuver.
 
 ### Finale checks
 
@@ -19,7 +23,7 @@ Counts show original → current placements, using the same prefab families in b
 
 | Course | Target | Full | Shortcut | Scenery | Breakables | Hazards |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [First Edition](../public/tracks/first-edition.png) | 60 | 59.91 | 52.25 | 39 → 79 | 35 → 70 | 8 → 16 |
+| [First Edition](../public/tracks/first-edition.png) | 60 | 59.91 | 52.24 | 39 → 80 | 35 → 70 | 8 → 16 |
 | [Sounding Line](../public/tracks/sounding-line.png) | 75 | 75.01 | 66.96 | 47 → 94 | 38 → 76 | 12 → 24 |
 | [The Red Thread](../public/tracks/the-red-thread.png) | 90 | 89.99 | 81.66 | 52 → 104 | 47 → 94 | 13 → 26 |
 | [Whale in the Margin](../public/tracks/whale-in-the-margin.png) | 105 | 104.83 | 96.26 | 66 → 132 | 56 → 112 | 13 → 26 |
@@ -32,27 +36,27 @@ Counts show original → current placements, using the same prefab families in b
 
 | Course | Target | Full | Shortcut | Scenery | Breakables | Hazards |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Puddle Jumper](../public/tracks/puddle-jumper.png) | 60 | 59.96 | 52.35 | 92 → 184 | 46 → 92 | 9 → 18 |
-| [Right of Way](../public/tracks/right-of-way.png) | 75 | 75.23 | 67.13 | 109 → 218 | 53 → 106 | 13 → 26 |
-| [The Long Tail](../public/tracks/the-long-tail.png) | 90 | 90.06 | 81.73 | 131 → 262 | 65 → 130 | 19 → 38 |
-| [Floodplain Shuffle](../public/tracks/floodplain-shuffle.png) | 105 | 104.83 | 96.32 | 150 → 300 | 77 → 154 | 18 → 36 |
-| [Walking Thunder](../public/tracks/walking-thunder.png) | 120 | 119.93 | 111.26 | 173 → 346 | 85 → 170 | 18 → 36 |
-| [The Falling Forest](../public/tracks/the-falling-forest.png) | 135 | 134.93 | 126.17 | 191 → 382 | 97 → 194 | 26 → 52 |
-| [Crown of the Mesa](../public/tracks/crown-of-the-mesa.png) | 150 | 149.57 | 131.84 | 217 → 434 | 101 → 202 | 21 → 42 |
-| [Thunderfoot Valley Nightmare](../public/tracks/thunderfoot-valley-nightmare.png) | 90 | 90.64 | 81.36 | 132 → 300 | 63 → 126 | 18 → 44 |
+| [Puddle Jumper](../public/tracks/puddle-jumper.png) | 60 | 60.40 | 52.75 | 92 → 184 | 46 → 92 | 9 → 20 |
+| [Right of Way](../public/tracks/right-of-way.png) | 75 | 75.52 | 67.42 | 109 → 218 | 53 → 106 | 13 → 26 |
+| [The Long Tail](../public/tracks/the-long-tail.png) | 90 | 90.12 | 81.74 | 131 → 262 | 65 → 130 | 19 → 39 |
+| [Floodplain Shuffle](../public/tracks/floodplain-shuffle.png) | 105 | 105.10 | 96.90 | 150 → 300 | 77 → 154 | 18 → 36 |
+| [Walking Thunder](../public/tracks/walking-thunder.png) | 120 | 119.97 | 111.31 | 173 → 346 | 85 → 170 | 18 → 36 |
+| [The Falling Forest](../public/tracks/the-falling-forest.png) | 135 | 134.93 | 126.17 | 191 → 382 | 97 → 194 | 26 → 53 |
+| [Crown of the Mesa](../public/tracks/crown-of-the-mesa.png) | 150 | 149.70 | 131.98 | 217 → 434 | 101 → 202 | 21 → 42 |
+| [Thunderfoot Valley Nightmare](../public/tracks/thunderfoot-valley-nightmare.png) | 90 | 91.70 | 82.24 | 132 → 300 | 63 → 126 | 18 → 45 |
 
 ### Midnight Switchyard
 
 | Course | Target | Full | Shortcut | Scenery | Breakables | Hazards |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Last Departure](../public/tracks/last-departure.png) | 60 | 60.00 | 51.02 | 29 → 58 | 9 → 18 | 5 → 10 |
+| [Last Departure](../public/tracks/last-departure.png) | 60 | 60.17 | 51.12 | 29 → 58 | 9 → 18 | 5 → 11 |
 | [Across the Aisle](../public/tracks/across-the-aisle.png) | 75 | 75.34 | 67.72 | 36 → 72 | 8 → 16 | 4 → 8 |
 | [Smoke on the Pass](../public/tracks/smoke-on-the-pass.png) | 90 | 89.99 | 82.26 | 39 → 78 | 9 → 18 | 7 → 14 |
 | [Double Booking](../public/tracks/double-booking.png) | 105 | 104.97 | 96.43 | 61 → 122 | 11 → 22 | 6 → 12 |
 | [Turntable Waltz](../public/tracks/turntable-waltz.png) | 120 | 119.93 | 113.90 | 53 → 106 | 15 → 30 | 7 → 14 |
 | [Night Mail](../public/tracks/night-mail.png) | 135 | 134.98 | 127.26 | 62 → 124 | 14 → 28 | 9 → 18 |
 | [Three Trains to Twelve](../public/tracks/three-trains-to-twelve.png) | 150 | 148.63 | 140.62 | 80 → 160 | 9 → 18 | 6 → 12 |
-| [Midnight Switchyard Nightmare](../public/tracks/midnight-switchyard-nightmare.png) | 90 | 90.00 | 79.60 | 61 → 122 | 7 → 43 | 4 → 15 |
+| [Midnight Switchyard Nightmare](../public/tracks/midnight-switchyard-nightmare.png) | 90 | 90.75 | 80.33 | 61 → 122 | 7 → 43 | 4 → 15 |
 
 ## Archive of the original courses
 

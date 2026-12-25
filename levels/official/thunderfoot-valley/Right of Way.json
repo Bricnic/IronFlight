@@ -3317,7 +3317,7 @@
     {
       "id": "herd-crossing-3",
       "kind": "herd-crossing",
-      "x": 0,
+      "x": 8,
       "y": 0,
       "z": 132,
       "yaw": 0,
@@ -4339,14 +4339,14 @@
     {
       "kind": "falling-basalt",
       "id": "detail-20",
-      "x": 189.232798175,
+      "x": 200.09140343,
       "y": 10,
-      "z": 1704.59767171,
+      "z": 1710.866889919,
       "yaw": -0.523598744,
-      "resizeScale": 0.54,
+      "resizeScale": 0.86,
       "motion": {
         "phase": 4.75508596,
-        "mirror": false
+        "mirror": true
       }
     },
     {
