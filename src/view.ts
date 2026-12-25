@@ -1298,7 +1298,7 @@ export class GameView {
       if (!presenting) {
         if (transit) portalCamera(this.camera, transit, root, !!(s.journey.chase || s.journey.hornets));
         else if (s.journey.hornets && !s.sinking && s.time < s.journey.hornets.release + 1 &&
-          (s.status === "driving" || s.journey.hornets.sting >= 0)) s.journey.hornets.camera(this.camera, root);
+          (s.status === "driving" || s.journey.hornets.sting >= 0)) s.journey.hornets.camera(this.camera, root, alpha);
         else if(s.journey.chase?.capture && s.time < s.journey.chase.capture.release + .85) s.journey.chase.capture.camera(this.camera);
         else if(s.journey.chase && !debris && s.status==="driving")s.journey.chase.camera(this.camera,root);
         else if(s.journey.scene)s.journey.camera(this.camera,root);

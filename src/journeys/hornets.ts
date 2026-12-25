@@ -32,6 +32,8 @@ export class Hornets {
   feast = -1;
   private launched = false;
   private readonly yaw: number;
+  private cameraYaw = 0;
+  private previousYaw = 0;
 
   constructor(
     readonly route: PaperRoute,
@@ -50,7 +52,23 @@ export class Hornets {
     this.relocate(p);
   }
   relocate(p: { x: number; y?: number; z: number }) {
-    this.lead = this.route.project(p) - this.gap;
+    const at = this.route.project(p);
+    this.lead = at - this.gap;
+    this.cameraYaw = this.previousYaw = this.route.frame(at).yaw;
+  }
+
+  // Update on the physics clock. Ignore pitch and roll, and turn the short
+  // way through +/- pi. Limit the orbit during spins and hard impacts.
+  private follow(s: Simulation) {
+    this.previousYaw = this.cameraYaw;
+    const q = s.body.rotation();
+    const x = 2 * (q.x * q.z + q.w * q.y);
+    const z = 1 - 2 * (q.x * q.x + q.y * q.y);
+    if (x * x + z * z < 0.09) return;
+    const delta = Math.atan2(x, z) - this.cameraYaw;
+    const step =
+      Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-5 * DT));
+    this.cameraYaw += Math.max(-2 * DT, Math.min(2 * DT, step));
   }
   get head() {
     const { point } = this.route.frame(this.lead, this.side);
@@ -102,6 +120,7 @@ export class Hornets {
       return this.freeze(s);
     }
     if (s.sinking) return;
+    this.follow(s);
     if (run.checkpoint >= run.track.checkpoints.length - 1) {
       const q = new Vector3()
         .copy(p)
@@ -150,7 +169,7 @@ export class Hornets {
       return this.freeze(s);
     }
   }
-  camera(cam: Camera, car: Vector3) {
+  camera(cam: Camera, car: Vector3, alpha = 1) {
     const axis = new Vector3(0, 1, 0);
     const t = this.sting;
     if (t >= 0) {
@@ -179,7 +198,7 @@ export class Hornets {
       return;
     }
     // Keep the edge of the swarm visible behind the vehicle.
-    const a = this.route.frame(this.route.project(car)).yaw;
+    const a = this.previousYaw + (this.cameraYaw - this.previousYaw) * alpha;
     cam.position.set(0, 14, -34).applyAxisAngle(axis, a).add(car);
     cam.lookAt(car.clone().add(new Vector3(0, 1, 6).applyAxisAngle(axis, a)));
   }

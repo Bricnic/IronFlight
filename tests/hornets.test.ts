@@ -1,5 +1,5 @@
 import { beforeAll, expect, it } from "vitest";
-import { Vector3 } from "three";
+import { PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { DT } from "../src/clock";
 import { registerCustomTrack } from "../src/custom-level";
 import { officialFileTracks } from "../src/official-levels";
@@ -79,4 +79,35 @@ it("holds the win until the truck lands and the trap swallows the hornets", () =
     expect(run.status).toBe("running");
     s.run(1.3);
     expect(run.status).toBe("completed");
+  }));
+
+it("eases behind the truck, interpolates frames and resets at teleports", () =>
+  race((s) => {
+    const h = s.journey.hornets!,
+      camera = new PerspectiveCamera();
+    const car = new Vector3().copy(s.body.translation());
+    const bearing = (alpha = 1) => {
+      h.camera(camera, car, alpha);
+      const behind = car.clone().sub(camera.position);
+      return Math.atan2(behind.x, behind.z);
+    };
+    const start = bearing();
+    s.body.setRotation(
+      new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), 1.1),
+      true,
+    );
+    h.before(s);
+    expect(bearing(0)).toBeCloseTo(start);
+    expect(bearing(0.5)).toBeCloseTo((start + bearing()) / 2, 6);
+    expect(bearing()).toBeGreaterThan(start);
+    for (let i = 0; i < 120; i++) {
+      const last = bearing();
+      h.before(s);
+      expect(bearing() - last).toBeLessThanOrEqual(2 * DT + 1e-6);
+    }
+    expect(bearing()).toBeCloseTo(1.1, 1);
+    const gate = s.courseTrack!.custom!.checkpoints[2];
+    h.relocate(gate);
+    expect(bearing(0)).toBeCloseTo(gate.yaw!, 2);
+    expect(bearing()).toBeCloseTo(gate.yaw!, 2);
   }));
