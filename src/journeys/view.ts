@@ -82,8 +82,10 @@ export class JourneyView extends T.Group {
       this.edging.dispose();
       this.edging = undefined;
     }
-    for (const geo of this.meshes.values()) geo.dispose();
-    this.meshes.clear();
+    // Reuse uploaded model geometry on restart. Rebuild per-run state and
+    // retire anything that isn't used by the incoming course.
+    const previous = this.meshes;
+    this.meshes = new Map();
     this.source = s.journey.rigs;
     this.pieces.frustumCulled = false;
     this.prints = [];
@@ -104,7 +106,10 @@ export class JourneyView extends T.Group {
       }
       for (const v of r.pieces) {
         const key = [v.style, v.w, v.h, v.d].join("/");
-        if (!this.meshes.has(key)) this.meshes.set(key, model(v));
+        if (!this.meshes.has(key)) {
+          this.meshes.set(key, previous.get(key) ?? model(v));
+          previous.delete(key);
+        }
         const mesh = new T.Mesh(
           this.meshes.get(key),
           [
@@ -152,6 +157,7 @@ export class JourneyView extends T.Group {
       this.add(group);
       this.roots.set(r, group);
     }
+    for (const geo of previous.values()) geo.dispose();
     const level = s.courseTrack?.custom;
     this.mat.emissive.setHex(level?.forceNight ? 0x203657 : 0);
     if (level?.backgroundTemplate === "paperbound-seas") {

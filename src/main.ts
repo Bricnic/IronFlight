@@ -88,6 +88,7 @@ async function boot() {
     lab = new DestructionLab(sim),
     view = new GameView(document.querySelector("#viewport")!, sim),
     clock = new FixedClock();
+  let lastFrame: number | undefined;
   view.applyQuality(loadSettings().video);
   {
     const stored = loadSettings();
@@ -301,6 +302,9 @@ async function boot() {
       );
     view.render(true);
     hud();
+    // Loading and the first draw can otherwise cost the player up to 30
+    // catch-up ticks before they get control, including on a retry.
+    lastFrame = undefined;
   }
   /** Menus show stored Settings weather: forced track atmospheres (mystic night) end at the menu. */
   function restoreMenuWeather() {
@@ -1327,10 +1331,10 @@ async function boot() {
         };
       },
     };
-  let last = performance.now();
   function frame(now: number) {
-    const dt = Math.max(0, (now - last) / 1000);
-    last = now;
+    const dt = Math.max(0, (now - (lastFrame ?? now)) / 1000);
+    // An already queued animation frame can carry a pre-load timestamp.
+    lastFrame = lastFrame === undefined ? performance.now() : now;
     if (
       !paused &&
       (surface === "play" ||

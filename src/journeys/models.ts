@@ -6,6 +6,7 @@ import type { Piece } from "./rig";
 
 // Bake each articulated part into a single draw, shared by every instance.
 export class Sculpt {
+  constructor(private readonly collision = false) {}
   parts: T.BufferGeometry[] = [];
   add(
     g: T.BufferGeometry,
@@ -18,6 +19,18 @@ export class Sculpt {
     rz = 0,
   ) {
     const geo = g.index ? g.toNonIndexed() : g;
+    if (this.collision) {
+      // Rapier needs only positions. Transform them once, without normals,
+      // UVs or a colour buffer for each leaf, toe and scale.
+      geo.deleteAttribute("normal");
+      geo.deleteAttribute("uv");
+      const rotation = new T.Euler(rx, ry, rz, "YZX");
+      geo.applyMatrix4(
+        new T.Matrix4().makeRotationFromEuler(rotation).setPosition(x, y, z),
+      );
+      this.parts.push(geo);
+      return;
+    }
     const color = new T.Color(c),
       rgb = new Float32Array(geo.attributes.position.count * 3);
     for (let i = 0; i < rgb.length; i += 3) color.toArray(rgb, i);
@@ -65,6 +78,10 @@ export class Sculpt {
     rz = 0,
     count = 20,
   ) {
+    // Preserve the silhouette of large bodies. Tiny round details such as
+    // fruit make up most of a fern's render triangles.
+    if (this.collision)
+      count = Math.min(count, Math.max(w, h, d) < 1 ? 6 : 12);
     this.add(
       new T.SphereGeometry(1, count, Math.ceil(count * 0.66)).scale(w, h, d),
       c,
@@ -101,8 +118,8 @@ function cottage(b: Sculpt, x: number, y: number, z: number, roof: number) {
   b.drum(brass, 0.13, 0.2, x + 0.34, y - 1.6, z - 2.47, 1.57);
   b.box(cream, 0.68, 1.9, 0.7, x + 1.6, y + 2.44, z + 0.88);
 }
-export function model(v: Piece) {
-  const b = new Sculpt(),
+export function model(v: Piece, collision = false) {
+  const b = new Sculpt(collision && (v.style === "palm" || v.style === "giant" || v.style === "rib")),
     { w, h, d } = v;
   switch (v.style) {
     case "tab":

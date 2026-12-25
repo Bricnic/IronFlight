@@ -1,5 +1,6 @@
 import { beforeAll, expect, it } from "vitest";
-import { PerspectiveCamera, Vector3 } from "three";
+import { Mesh, PerspectiveCamera, Vector3 } from "three";
+import R from "@dimforge/rapier3d-compat";
 import { DT } from "../src/clock";
 import { registerCustomTrack } from "../src/custom-level";
 import { DROP_TIME, ERUPTION } from "../src/journeys/chase";
@@ -33,6 +34,48 @@ function place(s: Simulation, x: number, y: number, z: number, speed = 0) {
   s.previousPosition.set(x, y, z);
   s.world.propagateModifiedBodyPositionsToColliders();
 }
+
+it("reuses the forest on retry while keeping scaled trunks and fronds solid", () =>
+  race(false, (s) => {
+    const view = new JourneyView();
+    function forest() {
+      const trees = s.journey.rigs
+        .filter((r) => r.p.kind === "tree-fern")
+        .sort((a, b) => a.scale - b.scale);
+      expect(trees[0].scale).toBeLessThan(trees.at(-1)!.scale);
+      view.update(s, new Vector3());
+      const first = view.children.find((g) => g.position.equals(trees[0].origin))!;
+      const geometry = (first.children[0] as Mesh).geometry;
+      for (const tree of [trees[0], trees.at(-1)!]) {
+        const part = tree.pieces[0];
+        const col = part.body!.collider(0);
+        // Bound the physics work by mesh size instead of wall time on CI.
+        expect(col.indices()!.length).toBeLessThan(geometry.attributes.position.count / 2);
+        const cast = (offset: Vector3, dir: Vector3) => {
+          const origin = part.world.clone().add(
+            offset.multiplyScalar(tree.scale).applyQuaternion(part.rotation),
+          );
+          return col.castRay(
+            new R.Ray(origin, dir.applyQuaternion(part.rotation)),
+            30 * tree.scale,
+            false,
+          ) / tree.scale;
+        };
+        const trunk = cast(new Vector3(5, -5, 0), new Vector3(-1, 0, 0));
+        expect(trunk).toBeGreaterThan(3.4);
+        expect(trunk).toBeLessThan(3.9);
+        const leaf = cast(new Vector3(0, 13, 5), new Vector3(0, -1, 0));
+        expect(leaf).toBeGreaterThan(2);
+        expect(leaf).toBeLessThan(6);
+      }
+      return geometry;
+    }
+    const previous = forest();
+    s.run(0.25);
+    s.startTrack(s.trackRun!.track.id);
+    expect(s.journey.chase!.elapsed).toBe(0);
+    expect(forest()).toBe(previous);
+  }));
 
 it("keeps the train signal visible as the pursuit camera passes a clock", () =>
   race(true, (s) => {

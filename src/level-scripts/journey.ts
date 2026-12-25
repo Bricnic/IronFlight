@@ -9,6 +9,31 @@ import type { Simulation } from "../simulation";
 import type { CustomSolid } from "../custom-level";
 import { buildRigs, type Rig, type Piece } from "../journeys/rig";
 
+// The same articulated part can appear at dozens of distinct editor scales.
+// Keep only unit-scale data across restarts, never bodies or world handles.
+const templates = new Map<
+  string,
+  { vertices: Float32Array; faces: Uint32Array }
+>();
+function collisionMesh(v: Piece, scale: number) {
+  const key = [v.style, v.w, v.h, v.d].join("/");
+  let template = templates.get(key);
+  if (!template) {
+    const geo = model(v, true);
+    const vertices = geo.attributes.position.array as Float32Array;
+    const faces = new Uint32Array(vertices.length / 3);
+    for (let i = 0; i < faces.length; i++) faces[i] = i;
+    template = { vertices, faces };
+    templates.set(key, template);
+    geo.dispose();
+  }
+  const { vertices, faces } = template;
+  if (scale === 1) return R.ColliderDesc.trimesh(vertices, faces);
+  const scaled = new Float32Array(vertices.length);
+  for (let i = 0; i < scaled.length; i++) scaled[i] = vertices[i] * scale;
+  return R.ColliderDesc.trimesh(scaled, faces);
+}
+
 export class Journey {
   rigs: Rig[];
   hasPlatforms = false;
@@ -137,7 +162,7 @@ export class Journey {
             .setRotation(v.rotation),
         ));
         // Concave silhouettes need a separate collision mesh per moving piece.
-        // Reuse the baked vertices, so flukes, fins and tapered edges match exactly.
+        // Keep the openings between branches, legs and arches.
         let desc: R.ColliderDesc;
         if (
           [
@@ -163,16 +188,7 @@ export class Journey {
           ].includes(r.p.kind)
         ) {
           const key = [v.style, v.w, v.h, v.d, r.scale].join("/");
-          if (!meshes.has(key)) {
-            const geo = model(v).scale(r.scale, r.scale, r.scale);
-            const vertices = geo.attributes.position.array as Float32Array;
-            const faces = Uint32Array.from(
-              { length: vertices.length / 3 },
-              (_, i) => i,
-            );
-            meshes.set(key, R.ColliderDesc.trimesh(vertices, faces));
-            geo.dispose();
-          }
+          if (!meshes.has(key)) meshes.set(key, collisionMesh(v, r.scale));
           desc = meshes.get(key)!;
         } else desc = R.ColliderDesc.cuboid(v.w * half, v.h * half, v.d * half);
         const collider = s.world.createCollider(desc.setFriction(0.85), b);
