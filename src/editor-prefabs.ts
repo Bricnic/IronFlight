@@ -1,7 +1,8 @@
 import {placedDeck} from "./tours/routes";
 import { mineModel } from "./mine-models";
 import {editorRig} from "./journeys/view";
-import {isJourney} from "./journeys/types";
+import { brushModel } from "./journeys/ink-models";
+import {isBrush,isJourney} from "./journeys/types";
 import { isMine } from "./custom-level";
 import * as T from "three";
 import { COMIC_PREFAB_KINDS, DUNGEON_PREFAB_KINDS, PROP_PREFAB_KINDS, blankLevel, prefabY, toTrack, type CustomPrefab } from "./custom-level";
@@ -84,6 +85,10 @@ export function buildEditorPrefab(p: CustomPrefab, preview: boolean, trackId = "
       base.position.copy(solid);
       root.add(base);
     }
+  } else if (isBrush(p.kind)) {
+    const brush = brushModel(p.kind==="paintbrush-end");
+    brush.scale.setScalar(0.48);
+    root.add(brush);
   } else if (isJourney(p.kind)) {
     root.add(editorRig(local,preview));
   } else if (isMine(p.kind)) {

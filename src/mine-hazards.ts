@@ -8,6 +8,13 @@ import { type CustomPrefab, type CustomLevel } from "./custom-level";
 import { customHurtbox, touches } from "./contacts";
 import { solidContainsXZ } from "./solid-clip";
 
+// Shared by placed explosives and painted bombs. Launch before detaching
+// parts so even a lethal blast carries the wreck.
+export function detonate(s: Simulation, source: string, nitro=false, launch=true, damage=true) {
+  if (launch) s.launchVehicle(nitro ? 6 : 3, damage && (nitro || s.integrity <= 0.5));
+  if (damage) s.applyHazardDamage(source, nitro ? 1 : 0.5, nitro ? 0 : 2);
+}
+
 export type Burst = {
   x: number;
   y: number;
@@ -178,14 +185,7 @@ export class MineHazards {
           const nitro = p.kind === "nitro-barrel";
           const nearby = remote && dist < (nitro ? 11 : 7);
           const damage = hurt || (nearby && p.enableHurtbox !== false);
-          // Launch before detaching parts so even a lethal blast carries the wreck.
-          if (hit || nearby)
-            s.launchVehicle(
-              nitro ? 6 : 3,
-              damage && (nitro || s.integrity <= 0.5),
-            );
-          if (damage)
-            s.applyHazardDamage(p.kind, nitro ? 1 : 0.5, nitro ? 0 : 2);
+          detonate(s, p.kind, nitro, hit || nearby, damage);
         }
         if (p.kind === "mine-rubble") {
           if (hurt) s.applyHazardDamage(p.kind, 0.05);

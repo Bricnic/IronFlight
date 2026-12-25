@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import { Quaternion, Vector3 } from "three";
 import { Simulation } from "../src/simulation";
+import { seedBrushes } from "./journey-driver";
 import { DT } from "../src/clock";
 import { registerCustomTrack } from "../src/custom-level";
 import { respawnPose } from "../src/track-run";
@@ -45,6 +46,7 @@ function driveStraight(
   try {
     s.startTrack(track.id, "easy", 1);
     s.magicPortals = true;
+    seedBrushes(s,leg * 100 + speed);
     const run = s.trackRun!;
     const start = respawnPose(track, leg);
     run.checkpoint = leg;

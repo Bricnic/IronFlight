@@ -2,7 +2,7 @@ import { it, beforeAll, expect } from "vitest";
 import { initPhysics, Simulation } from "../src/simulation";
 import { registerCustomTrack } from "../src/custom-level";
 import { officialFileTracks } from "../src/official-levels";
-import { driver } from "./journey-driver";
+import { driver, seedBrushes } from "./journey-driver";
 import { requireSteering } from "./journey-forward";
 beforeAll(initPhysics);
 for (const [n, t] of officialFileTracks
@@ -17,6 +17,7 @@ for (const [n, t] of officialFileTracks
         const sim = new Simulation();
         sim.magicPortals = shortcuts;
         sim.startTrack(t.id, "easy", 1);
+        seedBrushes(sim, 100*n+Number(shortcuts));
         const follow = driver(t.custom!, shortcuts);
         const run = sim.trackRun!;
         let trail: string[] = [];

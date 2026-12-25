@@ -1,3 +1,8 @@
+export const brushKinds = ["paintbrush-start", "paintbrush-end"] as const;
+export function isBrush(kind: string): kind is (typeof brushKinds)[number] {
+  return kind === "paintbrush-start" || kind === "paintbrush-end";
+}
+
 export const journeyKinds = [
   "pull-tab",
   "accordion-bridge",

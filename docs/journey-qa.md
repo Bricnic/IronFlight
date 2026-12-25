@@ -21,16 +21,20 @@ All eight valley courses have a [stomping foot and a tipping column](../tests/he
 
 ### Paperbound Seas
 
+To add a brush in the editor, place `paintbrush-start` and `paintbrush-end` from the Dangerous palette along the road in driving order. Give both markers names. Choose the partner in either marker’s **Start marker** or **End marker** dropdown to link both ends. The markers are hidden during play.
+
+The eight courses use 23 pairs. The seven regular races have two to four separate brush sections covering two thirds of each route. Dream runs two brushes together from 10% to 90%. The [paintbrush checks](../tests/paintbrush.test.ts) cover placement, links and all six paintings. The timed drives below use repeatable sequences and steer around live slicks and bombs. During play the brushes choose paintings and timing at random. The hazard counts cover static placements and exclude the brush markers and their paintings.
+
 | Course | Target | Full | Shortcut | Scenery | Breakables | Hazards |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [First Edition](../public/tracks/first-edition.png) | 60 | 59.91 | 52.24 | 39 → 80 | 35 → 70 | 8 → 16 |
-| [Sounding Line](../public/tracks/sounding-line.png) | 75 | 75.01 | 66.96 | 47 → 94 | 38 → 76 | 12 → 24 |
-| [The Red Thread](../public/tracks/the-red-thread.png) | 90 | 89.99 | 81.66 | 52 → 104 | 47 → 94 | 13 → 26 |
-| [Whale in the Margin](../public/tracks/whale-in-the-margin.png) | 105 | 104.83 | 96.26 | 66 → 132 | 56 → 112 | 13 → 26 |
-| [Cut Along the Coast](../public/tracks/cut-along-the-coast.png) | 120 | 119.80 | 102.54 | 68 → 136 | 64 → 128 | 20 → 40 |
-| [Binding Straits](../public/tracks/binding-straits.png) | 135 | 134.61 | 125.82 | 78 → 156 | 74 → 148 | 22 → 44 |
-| [Lantern Room](../public/tracks/lantern-room.png) | 150 | 149.76 | 132.08 | 91 → 182 | 83 → 166 | 16 → 32 |
-| [Paperbound Seas Dream](../public/tracks/paperbound-seas-dream.png) | 90 | 90.18 | 81.83 | 61 → 122 | 50 → 100 | 10 → 20 |
+| [First Edition](../public/tracks/first-edition.png) | 60 | 60.09 | 52.24 | 39 → 80 | 35 → 70 | 8 → 16 |
+| [Sounding Line](../public/tracks/sounding-line.png) | 75 | 75.01 | 66.94 | 47 → 94 | 38 → 76 | 12 → 24 |
+| [The Red Thread](../public/tracks/the-red-thread.png) | 90 | 89.96 | 81.96 | 52 → 104 | 47 → 94 | 13 → 26 |
+| [Whale in the Margin](../public/tracks/whale-in-the-margin.png) | 105 | 104.80 | 96.24 | 66 → 132 | 56 → 112 | 13 → 26 |
+| [Cut Along the Coast](../public/tracks/cut-along-the-coast.png) | 120 | 120.09 | 102.54 | 68 → 136 | 64 → 128 | 20 → 40 |
+| [Binding Straits](../public/tracks/binding-straits.png) | 135 | 134.58 | 125.95 | 78 → 156 | 74 → 148 | 22 → 44 |
+| [Lantern Room](../public/tracks/lantern-room.png) | 150 | 150.02 | 132.07 | 91 → 182 | 83 → 166 | 16 → 32 |
+| [Paperbound Seas Dream](../public/tracks/paperbound-seas-dream.png) | 90 | 90.86 | 82.56 | 61 → 122 | 50 → 100 | 10 → 20 |
 
 ### Thunderfoot Valley
 

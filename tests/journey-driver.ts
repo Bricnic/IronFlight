@@ -2,6 +2,12 @@ import type { CustomLevel } from "../src/custom-level";
 import type { Simulation } from "../src/simulation";
 import { stormCells } from "../src/journeys/storms";
 import { Vector3 } from "three";
+import { mulberry32 } from "../src/backgrounds";
+
+// Reproduce the sequence of paintings while still driving through live hazards.
+export function seedBrushes(sim: Simulation, seed: number) {
+  if (sim.journey.ink) sim.journey.ink.random = mulberry32(seed);
+}
 const { cos, sin, min, max, hypot, atan2 } = Math;
 /** Follow the authored ribbon using steering and throttle alone. */
 export function driver(l: CustomLevel, portals = false, detours = true) {
@@ -154,7 +160,53 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
       2 * (q.x * q.z + q.y * q.w),
       1 - 2 * (q.x * q.x + q.y * q.y),
     );
-    const a = atan2(next.x - p.x, next.z - p.z) - yaw;
+    let tx = next.x,
+      tz = next.z;
+    const ink = sim.journey.ink;
+    if (ink) {
+      const avoid = (at: number, lane: number, slick: boolean) => {
+        const dz = at - ink.progress;
+        if (dz < -6 || dz > 48) return;
+        const { point, yaw } = ink.route.frame(ink.progress + 21);
+        const x = (tx - point.x) * cos(yaw) - (tz - point.z) * sin(yaw);
+        const clearance = slick ? 8 : 5;
+        if (Math.abs(x - lane) > clearance) return;
+        // Leave room for type blocks near both shoulders. Prefer the side
+        // opposite a nearby live bomb when a slick spans the center.
+        const bomb = ink.drawings.find(
+          (a) => a.kind === "bomb" && Math.abs(a.at - at) < 30,
+        );
+        let goal = lane - Math.sign(lane) * clearance;
+        if (slick) {
+          const blocked = (side: number) => {
+            const pass = ink.route.frame(at, side * 9);
+            return targets.some((p) => {
+              if (p.kind !== "type-block" && p.kind !== "book-press")
+                return false;
+              const dx = p.x - pass.point.x,
+                dz = p.z - pass.point.z;
+              const along = dx * sin(pass.yaw) + dz * cos(pass.yaw);
+              return (
+                Math.abs(dx * cos(pass.yaw) - dz * sin(pass.yaw)) < 6 &&
+                along > -20 &&
+                along < 45
+              );
+            });
+          };
+          let side = -Math.sign(bomb?.lane ?? lane);
+          if (!bomb && blocked(side) && !blocked(-side)) side = -side;
+          const narrow = blocked(side);
+          goal = side * (narrow ? 7 : 9);
+        }
+        const shift = (goal - x) * min(1, (48 - dz) / 14);
+        tx += cos(yaw) * shift;
+        tz -= sin(yaw) * shift;
+      };
+      for (const a of ink.drawings)
+        if (a.kind === "bomb") avoid(a.at, a.lane, false);
+      for (const puddle of ink.slicks) avoid(puddle.at, puddle.lane, true);
+    }
+    const a = atan2(tx - p.x, tz - p.z) - yaw;
     return {
       id: path[j].id,
       error: dist(j),

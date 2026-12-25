@@ -2,7 +2,7 @@ import { it, expect, beforeAll } from "vitest";
 import { initPhysics, Simulation } from "../src/simulation";
 import { officialFileTracks } from "../src/official-levels";
 import { registerCustomTrack } from "../src/custom-level";
-import { driver } from "./journey-driver";
+import { driver, seedBrushes } from "./journey-driver";
 beforeAll(initPhysics);
 for (const [name, prize] of [
   ["First Edition", "bookworm"],
@@ -19,6 +19,7 @@ for (const [name, prize] of [
         sim.setVehicle(vehicle);
         sim.startTrack(track.id, "easy", 1);
         sim.magicPortals = false;
+        seedBrushes(sim, vehicle.length);
         const drive = driver(track.custom!, false, false),
           run = sim.trackRun!;
         for (

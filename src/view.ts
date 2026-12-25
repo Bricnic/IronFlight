@@ -1,3 +1,4 @@
+import { InkView } from "./journeys/ink-view";
 import {GiftView} from "./gift-view";
 import { PrizeTrapView } from "./prize-trap-view";
 import { GiftTwinkles } from "./gift-twinkles";
@@ -86,6 +87,7 @@ export class GameView {
   private shoulderUntil=-1;
   private shoulderYaw=0;
   private journeyView = new JourneyView();
+  private inkView = new InkView();
   private tourView = new TourView();
   private mineView = new MineView();
   private dungeon = new DungeonView();
@@ -165,6 +167,7 @@ export class GameView {
       this.embers,
       this.mineView,
       this.journeyView,
+      this.inkView,
       this.tourView,
       this.giftView,
       this.giftTwinkles,
@@ -1038,6 +1041,7 @@ export class GameView {
     this.skids.update(s.skidStrokes,s.time);
     this.embers.update(s,root,q);
     this.journeyView.update(s,root);
+    this.inkView.update(s.journey.ink,this.camera);
     this.fire.update(
       s,
       s.parts.get("chassis-front")?.body
@@ -1100,6 +1104,14 @@ export class GameView {
       if (state.body) {
         g.position.copy(state.body.translation());
         g.quaternion.copy(state.body.rotation());
+        const ink = s.journey.ink, bite=ink?.stolen.get(state.body);
+        if(ink && bite){
+          const swallowed = T.MathUtils.smoothstep(ink.time-bite.at,0,.32);
+          g.visible &&= swallowed < 1;
+          g.position.lerp(bite.thief.point,swallowed);
+          g.position.y+=swallowed*2.55;
+          g.scale.multiplyScalar(1-swallowed);
+        }
       } else {
         const local = new T.Vector3(...def.pos);
         const wi = this.simulation.partDefs

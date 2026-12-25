@@ -1030,11 +1030,13 @@ export class Simulation {
     this.previousPosition.copy(this.body.translation());
     this.previousRotation.copy(this.body.rotation());
     this.inFlames = false;
+    const inked = !!this.journey.ink?.stained;
     const throttle = Math.max(-1, Math.min(1, input.throttle ?? 0)),
       brake = Math.max(0, Math.min(1, input.brake ?? 0)),
       flapButton = Math.max(0, Math.min(1, input.handbrake ?? 0)),
       handbrake = this.trackRun?.wings && this.trackRun.status === "running" ? 0 : flapButton,
-      steer = this.time < this.stormSteeringUntil
+      steer = inked ? Math.max(-1, Math.min(1, (input.steer ?? 0)*0.5 + Math.sin(this.time*12)*0.84 + Math.cos(this.time*21)*0.35))
+        : this.time < this.stormSteeringUntil
         ? Math.sin(13*(this.stormSteeringUntil-this.time)) > -0.18 ? 1 : -1
         : Math.max(-1, Math.min(1, input.steer ?? 0)) * (this.confused ? -1 : 1);
     const flow = !this.sinking && this.slide.flowAt(this.body.translation());
@@ -1430,13 +1432,13 @@ export class Simulation {
       this.vehicle.setWheelFrictionSlip(
         i,
         attached
-          ? Math.abs(throttle) > 0.2 && Math.abs(steer) > 0.4
+          ? inked ? 0.48 : Math.abs(throttle) > 0.2 && Math.abs(steer) > 0.4
             ? 1.35
             : 2.5
           : 0,
       );
       this.vehicle.setWheelSteering(i, i < 2 ? this.steeringAngle : 0);
-      this.vehicle.setWheelSideFrictionStiffness(i, strafeMode ? 0 : 1.1);
+      this.vehicle.setWheelSideFrictionStiffness(i, strafeMode ? 0 : inked ? 0.25 : 1.1);
     }
     // Suspension only uses fixed surfaces. A rotating hammer must not become
     // driveable ground and inject suspension impulses into a passing tire.

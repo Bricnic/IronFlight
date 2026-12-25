@@ -1,4 +1,4 @@
-import { isJourney } from "./journeys/types";
+import { isBrush, isJourney } from "./journeys/types";
 import {
   blankLevel,
   groundHeightAt,
@@ -699,6 +699,21 @@ export class EditorStore {
         if (entry.kind === "magic-portal" && entry.destination === (exit.name || exit.id))
           entry.destination = typeof patch.name === "string" && patch.name || exit.id;
     }
+    if (current.kind === "prefab" && isBrush(current.item.kind) && "motion" in patch) {
+      const markers = this.level.prefabs.filter(p => isBrush(p.kind));
+      const lookup = (name?:string) => markers.find(p => (p.name || p.id) === name);
+      const unlink = (p:CustomPrefab) => {
+        const other = lookup(p.motion?.target);
+        if (other?.motion?.target === (p.name || p.id)) delete other.motion.target;
+      };
+      const marker = current.item;
+      const pair = lookup((patch.motion as CustomPrefab["motion"])?.target);
+      unlink(marker);
+      if (pair && pair.kind !== marker.kind) {
+        unlink(pair);
+        pair.motion = {...pair.motion, target:marker.name || marker.id};
+      }
+    }
     if(current.kind==="solid")resizeSolidLight(current.item,patch);
     Object.assign(current.item, patch);
     if (
@@ -783,6 +798,9 @@ export class EditorStore {
     this.level.prefabs = this.level.prefabs.filter(s => !keys.has(`prefab:${s.id}`));
     this.level.checkpoints = this.level.checkpoints.filter((_, i) => !keys.has(`checkpoint:${i}`));
     if (this.level.rings) this.level.rings = this.level.rings.filter((_, i) => !keys.has(`ring:${i}`));
+    for(const p of this.level.prefabs) if(isBrush(p.kind) && p.motion?.target &&
+      !this.level.prefabs.some(q=>isBrush(q.kind) && (q.name||q.id)===p.motion?.target))
+      delete p.motion.target;
     const targets = this.targetList().filter((_, i) => !keys.has(`target:${i}`));
     if (this.level.mode === "demolition") this.level.demolish = targets;
     else this.level.collectibles = targets;
@@ -814,7 +832,7 @@ export class EditorStore {
       member.x+=at.x;member.y=(member.y??0)+at.y;member.z+=at.z;
       if(def.solids.length+def.prefabs.length>1)member.group=group; else delete member.group;
       delete member.locked;
-      if(member.kind==="magic-portal-exit"||isJourney(member.kind)||member.kind==="trigger"){
+      if(member.kind==="magic-portal-exit"||isBrush(member.kind)||isJourney(member.kind)||member.kind==="trigger"){
         let name=key,i=2;
         while(exits.has(name))name=key.slice(0,70)+" "+i++;
         if(name!==member.id)member.name=name;
@@ -823,7 +841,10 @@ export class EditorStore {
       }
       selections.push({kind:"w" in member?"solid":"prefab",id:member.id});
     }
-    for(const p of def.prefabs)if(p.motion?.target && renamed.has(p.motion.target))p.motion.target=renamed.get(p.motion.target);
+    for(const p of def.prefabs)if(p.motion?.target){
+      if(renamed.has(p.motion.target))p.motion.target=renamed.get(p.motion.target);
+      else if(isBrush(p.kind))delete p.motion.target;
+    }
     for(const p of def.prefabs)if(p.destination&&renamed.has(p.destination))p.destination=renamed.get(p.destination);
     this.pushHistory();
     this.level.solids.push(...def.solids);
@@ -883,7 +904,7 @@ export class EditorStore {
         const object = copy as CustomSolid | CustomPrefab;
         const key=object.name||object.id;
         object.id = this.nextId(object.kind, new Set(list.map(s => s.id)));
-        if(isJourney(object.kind)||object.kind==="race-gift"||object.kind==="trigger"){
+        if(isBrush(object.kind)||isJourney(object.kind)||object.kind==="race-gift"||object.kind==="trigger"){
           if(object.name){
             let i=2;
             while(names.has(object.name))object.name=key.slice(0,70)+" "+i++;
@@ -904,6 +925,8 @@ export class EditorStore {
     }
     for(const p of copied)if(p.motion?.target&&links.has(p.motion.target))
       p.motion.target=links.get(p.motion.target);
+    for (const p of copied) if (isBrush(p.kind) && p.motion?.target &&
+      !copied.some(q => (q.name || q.id) === p.motion?.target)) delete p.motion.target;
     this.selectionKindFilter = undefined;
     this.selections = selections;
     this.selection = selections[0] ?? null;

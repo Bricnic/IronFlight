@@ -9670,6 +9670,102 @@
       "z": 1129.322776868,
       "yaw": -0.520852125,
       "resizeScale": 1.14
+    },
+    {
+      "id": "paintbrush-start-1",
+      "kind": "paintbrush-start",
+      "name": "Brush 1 entrance",
+      "x": 0,
+      "y": 0,
+      "z": 172.144415452,
+      "yaw": 0,
+      "motion": {
+        "target": "Brush 1 exit"
+      }
+    },
+    {
+      "id": "paintbrush-end-1",
+      "kind": "paintbrush-end",
+      "name": "Brush 1 exit",
+      "x": -297.559738945,
+      "y": 0,
+      "z": 733.494836074,
+      "yaw": 0.298160427,
+      "motion": {
+        "target": "Brush 1 entrance"
+      }
+    },
+    {
+      "id": "paintbrush-start-2",
+      "kind": "paintbrush-start",
+      "name": "Brush 2 entrance",
+      "x": -192.092538932,
+      "y": 0,
+      "z": 1058.770328623,
+      "yaw": -0.0959931,
+      "motion": {
+        "target": "Brush 2 exit"
+      }
+    },
+    {
+      "id": "paintbrush-end-2",
+      "kind": "paintbrush-end",
+      "name": "Brush 2 exit",
+      "x": -535.391971186,
+      "y": 0,
+      "z": 1612.017134463,
+      "yaw": -0.069813176,
+      "motion": {
+        "target": "Brush 2 entrance"
+      }
+    },
+    {
+      "id": "paintbrush-start-3",
+      "kind": "paintbrush-start",
+      "name": "Brush 3 entrance",
+      "x": -407.519715554,
+      "y": 0,
+      "z": 1887.24840109,
+      "yaw": 1.117010704,
+      "motion": {
+        "target": "Brush 3 exit"
+      }
+    },
+    {
+      "id": "paintbrush-end-3",
+      "kind": "paintbrush-end",
+      "name": "Brush 3 exit",
+      "x": -22.929832084,
+      "y": 0,
+      "z": 2393.618192892,
+      "yaw": 0.279252672,
+      "motion": {
+        "target": "Brush 3 entrance"
+      }
+    },
+    {
+      "id": "paintbrush-start-4",
+      "kind": "paintbrush-start",
+      "name": "Brush 4 entrance",
+      "x": 231.86345283,
+      "y": 0,
+      "z": 2612.771526968,
+      "yaw": 0.977384372,
+      "motion": {
+        "target": "Brush 4 exit"
+      }
+    },
+    {
+      "id": "paintbrush-end-4",
+      "kind": "paintbrush-end",
+      "name": "Brush 4 exit",
+      "x": 565.620123788,
+      "y": 0,
+      "z": 3179.282049346,
+      "yaw": 0.959931076,
+      "motion": {
+        "target": "Brush 4 entrance"
+      }
     }
   ],
   "medals": {

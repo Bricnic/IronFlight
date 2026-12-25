@@ -56,9 +56,9 @@ export function diversityUnrelatedProb(diversity: number): number {
  * run off the road network. Trains stay out too: the 34-long consist spawns
  * 70 off its crossing, which a blind placement can park across the road.
  */
-import { isJourney } from "./journeys/types";
+import { isBrush, isJourney } from "./journeys/types";
 export const DIVERSITY_POOL = [...PREFAB_KINDS].filter(
-  (k) => !isJourney(k) && k !== "checkpoint" && k !== "train" && !sceneModel(k) && !(pickupKinds as readonly string[]).includes(k),
+  (k) => !isBrush(k) && !isJourney(k) && k !== "checkpoint" && k !== "train" && !sceneModel(k) && !(pickupKinds as readonly string[]).includes(k),
 );
 
 function mulberry32(seed: number) {

@@ -1,5 +1,5 @@
 import { sceneKinds, sceneModel, pickupKinds, validVariant, type Variant } from "./tours/prefabs";
-import { journeyKinds, isJourney, validMotion, type Motion } from "./journeys/types";
+import { brushKinds, isBrush, journeyKinds, isJourney, validMotion, type Motion } from "./journeys/types";
 export const mineKinds = [
   "tnt-pile",
   "nitro-barrel",
@@ -747,6 +747,7 @@ export const PREFAB_KINDS = [
   ...pickupKinds,
   ...mineKinds,
   ...journeyKinds,
+  ...brushKinds,
   ...PROP_PREFAB_KINDS,
   ...COMIC_PREFAB_KINDS,
   ...COURSE_PREFAB_KINDS,
@@ -814,6 +815,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([
   "semaphore","steam-valve",
+  ...brushKinds,
   "club-tail","seed-pod",
   "type-block",
   "slime-volcano",
@@ -1269,6 +1271,17 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     prefabs.map((p) => p?.id),
     "prefab",
   );
+  const brushes = new Map<string, CustomPrefab>();
+  for (const p of prefabs) if (p && isBrush(p.kind)) {
+    const key = p.name || p.id;
+    check(errors, !brushes.has(key), "Paintbrush markers need unique names");
+    brushes.set(key, p);
+  }
+  for (const [name,p] of brushes) if (p.motion?.target) {
+    const pair = brushes.get(p.motion.target);
+    check(errors, pair && pair.kind !== p.kind && pair.motion?.target === name,
+      `Invalid paintbrush pair for ${name}`);
+  }
   const exits = new Set<string>();
   for (const p of prefabs) if (p?.kind === "magic-portal-exit") {
     const key = p.name || p.id;
@@ -1277,7 +1290,7 @@ export function validateCustomLevel(input: unknown): CustomLevel {
   }
   for (const [i, p] of prefabs.entries()) {
     if (p?.motion !== undefined)
-      check(errors, (isJourney(p.kind)||p.kind==="race-gift") && validMotion(p.motion), `Invalid motion on ${p.id}`);
+      check(errors, (isJourney(p.kind)||isBrush(p.kind)||p.kind==="race-gift") && validMotion(p.motion), `Invalid motion on ${p.id}`);
     if (p?.destination !== undefined)
       check(errors, p.kind === "magic-portal" && (p.destination === "random" || exits.has(p.destination)),
         `Unknown portal destination on ${p.id}`);

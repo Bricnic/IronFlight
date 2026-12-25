@@ -1,7 +1,7 @@
 import {sceneModel} from "./tours/prefabs";
 import type { SavedPrefab } from "./prefab-library";
 import {groundHeightAt,isMine} from "./custom-level";
-import {isJourney,validMotion,type Motion} from "./journeys/types";
+import {isBrush,isJourney,validMotion,type Motion} from "./journeys/types";
 import { hurtSize, scriptFiles } from "./contacts";
 import * as T from "three";
 import { partitionListKinds } from "./editor-list";
@@ -1049,6 +1049,19 @@ export function createLevelEditor(
     objectName.placeholder = "Automatic name";
     objectName.addEventListener("change", () => store.renameSelected(objectName.value));
     objectNameRow.append(objectName); props.append(objectNameRow);
+    if (current.kind === "prefab" && isBrush(current.item.kind)) {
+      const p = current.item;
+      const row = el("label", {class:"prop-row"}, p.kind==="paintbrush-start" ? "End marker " : "Start marker ");
+      const target = el("select", {"data-prop":"target"});
+      target.append(el("option",{value:""},"Unlinked"));
+      for(const pair of level.prefabs) if(isBrush(pair.kind) && pair.kind!==p.kind) {
+        const name = pair.name||pair.id;
+        target.append(el("option",{value:name},name));
+      }
+      target.value = p.motion?.target ?? "";
+      target.onchange = () => store.updateSelected({motion:{...p.motion,target:target.value||undefined}});
+      row.append(target); props.append(row);
+    }
     if (current.kind === "prefab" && (isJourney(current.item.kind)||current.item.kind==="race-gift")) {
       const p=current.item,motion=p.motion??{};
       const change=(patch:Motion)=>store.updateSelected({motion:{...motion,...patch}});

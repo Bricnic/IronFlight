@@ -1,3 +1,4 @@
+import { Ink } from "../journeys/ink";
 import { Chase } from "../journeys/chase";
 import { model } from "../journeys/models";
 import R from "@dimforge/rapier3d-compat";
@@ -19,6 +20,7 @@ export class Journey {
   private trains = new Set<number>();
   deck = new Vector3();
   chase?: Chase;
+  readonly ink?: Ink;
   private parcels: { coach: Piece; offset: Vector3; index: number }[] = [];
   private uncoupled = false;
   private diverted = false;
@@ -71,6 +73,7 @@ export class Journey {
   constructor(s: Simulation) {
     const meshes = new Map<string, R.ColliderDesc>();
     this.chase = Chase.from(s.courseTrack?.custom);
+    this.ink = Ink.from(s.courseTrack?.custom);
     this.rigs = buildRigs(s.courseTrack?.custom?.prefabs ?? []);
     for (const train of this.rigs)
       if (train.p.kind === "express-train") train.pose(0);
@@ -262,6 +265,7 @@ export class Journey {
     this.cargo.length = 0;
     this.time = this.saved?.time ?? 0;
     this.chase?.reset(s);
+    this.ink?.reset();
     this.refuge = this.time + 3;
     this.rigs.forEach((r, i) => {
       [r.started, r.side, r.broken] = this.saved?.states[i] ?? [
@@ -359,6 +363,7 @@ export class Journey {
     return false;
   }
   after(s: Simulation) {
+    this.ink?.step(s);
     this.updateParcels(s);
     if (
       !this.rigs.length ||

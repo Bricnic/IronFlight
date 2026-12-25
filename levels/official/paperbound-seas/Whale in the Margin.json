@@ -7279,6 +7279,78 @@
       "z": 2138.445279792,
       "yaw": -0.182256042,
       "resizeScale": 1.14
+    },
+    {
+      "id": "paintbrush-start-1",
+      "kind": "paintbrush-start",
+      "name": "Brush 1 entrance",
+      "x": 0,
+      "y": -9,
+      "z": 177.969400971,
+      "yaw": 0,
+      "motion": {
+        "target": "Brush 1 exit"
+      }
+    },
+    {
+      "id": "paintbrush-end-1",
+      "kind": "paintbrush-end",
+      "name": "Brush 1 exit",
+      "x": -256.156083438,
+      "y": -9,
+      "z": 805.802391632,
+      "yaw": 0.104719756,
+      "motion": {
+        "target": "Brush 1 entrance"
+      }
+    },
+    {
+      "id": "paintbrush-start-2",
+      "kind": "paintbrush-start",
+      "name": "Brush 2 entrance",
+      "x": -202.290880327,
+      "y": -9,
+      "z": 1155.921137677,
+      "yaw": 0.680678414,
+      "motion": {
+        "target": "Brush 2 exit"
+      }
+    },
+    {
+      "id": "paintbrush-end-2",
+      "kind": "paintbrush-end",
+      "name": "Brush 2 exit",
+      "x": 56.30990098,
+      "y": -9,
+      "z": 1747.320964601,
+      "yaw": -0.104719756,
+      "motion": {
+        "target": "Brush 2 entrance"
+      }
+    },
+    {
+      "id": "paintbrush-start-3",
+      "kind": "paintbrush-start",
+      "name": "Brush 3 entrance",
+      "x": -213.329468491,
+      "y": -9,
+      "z": 1936.26208956,
+      "yaw": -1.239183768,
+      "motion": {
+        "target": "Brush 3 exit"
+      }
+    },
+    {
+      "id": "paintbrush-end-3",
+      "kind": "paintbrush-end",
+      "name": "Brush 3 exit",
+      "x": -633.999115869,
+      "y": -9,
+      "z": 2448.977843262,
+      "yaw": 0.052359864,
+      "motion": {
+        "target": "Brush 3 entrance"
+      }
     }
   ],
   "medals": {
