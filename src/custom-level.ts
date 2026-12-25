@@ -76,6 +76,8 @@ export const TEXTURE_IDS = [
   "rail_tread",
   "rail_stone",
   "rail_glass",
+  "concert_parquet",
+  "concert_velvet",
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 export const PROP_PREFAB_KINDS = [
@@ -777,6 +779,7 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
 export type PrefabSection = "colliders" | "destructibles" | "dangerous" | "lethal";
 
 const LETHAL_PREFAB_KINDS = new Set<string>([
+  "clash-cymbals", "baton-sweep",
   "mail-crane",
   "herd-crossing","falling-basalt",
   "book-press", "compass-cutter",
@@ -844,6 +847,7 @@ const DANGEROUS_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DESTRUCTIBLE_PREFAB_KINDS = new Set<string>([
+  "snare-drum", "score-stand",
   "luggage-cart","vent-cover",
   "cycad","split-log",
   "paper-house", "blotter",

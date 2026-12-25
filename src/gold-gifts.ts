@@ -236,4 +236,12 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:night-mail": [805.113651,-8.1,3463.681865],
   "custom:three-trains-to-twelve": [1661.431473,21.9,312.113958],
   "custom:midnight-switchyard-nightmare": [-120.828344,1.9,1499.253089],
+  "custom:sound-check": [184.155452,1.9,489.691474],
+  "custom:velvet-rope": [-615.138561,1.9,465.616138],
+  "custom:split-measure": [19.946034,1.9,1275.098601],
+  "custom:horn-section": [-55.731287,8.9,1154.274839],
+  "custom:counterpoint": [-83.106783,8.9,1938.761875],
+  "custom:the-conductor": [314.417204,-4.1,2014.811053],
+  "custom:standing-ovation": [1087.28042,2.9,1277.59801],
+  "custom:brass-crescendo-dream": [-91.173057,1.9,897.608794],
 };

@@ -39,6 +39,8 @@ export class Journey {
   hasPlatforms = false;
   time = 0;
   cue = 0;
+  pitch = 0;
+  fanfare = false;
   scene?: CustomSolid;
   sceneTime = 0;
   private gate = 0;
@@ -166,6 +168,7 @@ export class Journey {
         let desc: R.ColliderDesc;
         if (
           [
+            "stage-arch", "organ-pipes", "concert-horn", "clash-cymbals", "baton-sweep",
             "station-clock",
             "rail-water-tower",
             "turntable",
@@ -205,6 +208,12 @@ export class Journey {
       for (const rig of this.rigs)
         if (rig.p.motion?.rescue) rig.started = this.time;
     }
+    if (trigger.id === "orchestra-curtain") {
+      this.fanfare = true;
+      this.cue++;
+      for (const r of this.rigs) if (r.p.kind==="clash-cymbals" && r.active)
+        r.started = this.time;
+    }
     this.scene = trigger;
     this.sceneTime = 0;
     for (const r of this.rigs)
@@ -235,6 +244,12 @@ export class Journey {
     camera.position
       .copy(car)
       .add(offset.applyAxisAngle(new Vector3(0, 1, 0), a));
+    if (this.scene.id === "orchestra-curtain") {
+      const axis = new Vector3(0, 1, 0);
+      camera.position.copy(car).add(new Vector3(13*Math.sin(u*Math.PI), 7+11*u, 16).applyAxisAngle(axis,a));
+      camera.lookAt(car.clone().add(new Vector3(0,1,-14*u).applyAxisAngle(axis,a)));
+      return;
+    }
     if (this.scene.id === "divert") {
       const engine = this.rigs.find((r) => r.p.motion?.rescue)?.pieces[0];
       if (engine) {
@@ -292,6 +307,7 @@ export class Journey {
       if (r.p.motion?.rescue && this.uncoupled) r.released = this.time - 3;
       r.active = false;
       r.lastHit = -Infinity;
+      r.occupied = false;
       r.pose(this.time);
     });
   }
@@ -329,6 +345,16 @@ export class Journey {
               p.world.distanceToSquared(tree.origin) < 12
             )
               tree.broken = this.time;
+      }
+      if (r.p.kind === "concert-key") {
+        const p=r.local(car);
+        const down=Math.abs(p.x)<3.9 && Math.abs(p.z)<2.4 && p.y>0 && p.y<3;
+        if(down && !r.occupied){
+          this.pitch=[262,294,330,349,392,440,494,523][r.p.motion?.index??0];
+          this.fanfare=false;
+          this.cue++;
+        }
+        r.occupied=down;
       }
       if (r.p.kind === "footprint-ramp" || r.p.kind === "transfer-ramp") {
         const p = r.local(car);

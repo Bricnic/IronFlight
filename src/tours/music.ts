@@ -68,7 +68,13 @@ export class TourSound {
     const run = sim.trackRun;
     if(sim.journey.cue!==this.lastCue){
       this.lastCue=sim.journey.cue;
-      if(this.lastCue){ this.play(392,.11); this.play(880,.16,.025,.06); }
+      const { pitch, fanfare } = sim.journey;
+      if(this.lastCue && fanfare) {
+        [392,523,659,784,1047].forEach((f,i)=>this.play(f,.8,.054,i*.16));
+      } else if(this.lastCue && pitch) {
+        this.play(pitch,.55,.074);
+        this.play(2*pitch,.27,.026);
+      } else if(this.lastCue){ this.play(392,.11); this.play(880,.16,.025,.06); }
     }
     if (run !== this.run) {
       this.run = run;

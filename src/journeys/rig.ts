@@ -2,6 +2,7 @@ import { Euler, Quaternion, Vector3 } from "three";
 import type R from "@dimforge/rapier3d-compat";
 import { prefabY, type CustomPrefab } from "../custom-level";
 import { railSetup, railPose } from "./rail";
+import { orchestraSetup, orchestraPose } from "./orchestra";
 import { herdSetup, herdPose } from "./herd";
 import { isJourney } from "./types";
 
@@ -85,6 +86,7 @@ export class Rig {
   }
   setup() {
     herdSetup(this);
+    orchestraSetup(this);
     railSetup(this);
     switch (this.p.kind) {
       case "pull-tab":
@@ -170,6 +172,7 @@ export class Rig {
       (t - this.started) / (m?.duration ?? 1.2),
     ));
     herdPose(this, t);
+    orchestraPose(this, t);
     railPose(this, t);
     switch (p.kind) {
       case "pull-tab":

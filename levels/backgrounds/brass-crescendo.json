@@ -1,0 +1,64 @@
+{
+  "name": "brass-crescendo",
+  "sky": {
+    "top": 3746913,
+    "horizon": 16758634
+  },
+  "fog": {
+    "color": 6894665,
+    "near": 52,
+    "far": 260
+  },
+  "sun": {
+    "color": 16769194,
+    "intensity": 1.58
+  },
+  "hemi": {
+    "sky": 16380634,
+    "ground": 10042946,
+    "intensity": 2.1
+  },
+  "env": 0.58,
+  "shapes": [
+    {
+      "kind": "rock-wall",
+      "texture": "concert_velvet",
+      "count": 21,
+      "radius": 430,
+      "y": -76,
+      "size": [
+        102,
+        147
+      ],
+      "seed": 517,
+      "color": 9640247
+    },
+    {
+      "kind": "hill",
+      "texture": "concert_velvet",
+      "count": 16,
+      "radius": 350,
+      "y": -48,
+      "size": [
+        60,
+        165
+      ],
+      "seed": 199
+    }
+  ],
+  "clouds": {
+    "count": 4,
+    "y": [
+      48,
+      175
+    ],
+    "radius": [
+      220,
+      460
+    ],
+    "color": 16774897,
+    "opacity": 0.76,
+    "drift": 1.6,
+    "seed": 48
+  }
+}

@@ -898,5 +898,45 @@
     "file": "/official/midnight-switchyard/Midnight Switchyard Nightmare.json",
     "thumbnail": "/tracks/midnight-switchyard-nightmare.png",
     "description": "An express is on your tail. Climb the brass catwalks or wait for crossing freights to pass, then throw the switch at the canyon."
+  },
+  {
+    "file": "/official/brass-crescendo/Sound Check.json",
+    "thumbnail": "/tracks/sound-check.png",
+    "description": "Two broad changes of direction lead to the first pit jump. Play the three keys at the opening."
+  },
+  {
+    "file": "/official/brass-crescendo/Velvet Rope.json",
+    "thumbnail": "/tracks/velvet-rope.png",
+    "description": "Cross a long sweep of crimson balconies, fold back around the pipe bank and clear the torn carpet."
+  },
+  {
+    "file": "/official/brass-crescendo/Split Measure.json",
+    "thumbnail": "/tracks/split-measure.png",
+    "description": "Drive a question and answer in opposite turns, then make two leaps across the orchestra pit."
+  },
+  {
+    "file": "/official/brass-crescendo/Horn Section.json",
+    "thumbnail": "/tracks/horn-section.png",
+    "description": "Climb between opposing bells and swing back through a long brass arcade."
+  },
+  {
+    "file": "/official/brass-crescendo/Counterpoint.json",
+    "thumbnail": "/tracks/counterpoint.png",
+    "description": "Reverse the direction of each successive turn and change sides between alternating beats."
+  },
+  {
+    "file": "/official/brass-crescendo/The Conductor.json",
+    "thumbnail": "/tracks/the-conductor.png",
+    "description": "Take the long way around a row of metronomes. Pass the baton on alternating sides."
+  },
+  {
+    "file": "/official/brass-crescendo/Standing Ovation.json",
+    "thumbnail": "/tracks/standing-ovation.png",
+    "description": "Race from the stalls into the upper gallery, with two long stage jumps and a sweeping return."
+  },
+  {
+    "file": "/official/brass-crescendo/Brass Crescendo Dream.json",
+    "thumbnail": "/tracks/brass-crescendo-dream.png",
+    "description": "Drive an encore lit by brass footlights. The instrument families trade phrases in quick succession."
   }
 ]

@@ -882,6 +882,11 @@ export class GameView {
       s.courseTrack?.backgroundTemplate ?? s.courseTrack?.custom?.backgroundTemplate,
 );
     const mood = resolveMood(template, s.weather);
+    if (template.name === "brass-crescendo" && s.weather.night) {
+      mood.hemi = {sky:0xbacdef,ground:0xc26071,intensity:1.35};
+      mood.sun = {color:0xffdaaa,intensity:1.65};
+      mood.env=.44;
+    }
     const tour = s.trackRun?.tour?.local ? undefined : s.trackRun?.tour;
     if (tour) {
       // Moonlit roads still need enough indirect light to see the next bend.

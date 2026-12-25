@@ -28,7 +28,8 @@ export type CollectionId =
   | "magical-mines"
   | "paperbound-seas"
   | "thunderfoot-valley"
-  | "midnight-switchyard";
+  | "midnight-switchyard"
+  | "brass-crescendo";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -494,6 +495,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:midnight-switchyard-nightmare"
     ],
     "dream": "custom:midnight-switchyard-nightmare"
+  },
+  {
+    "id": "brass-crescendo",
+    "name": "Brass Crescendo",
+    "theme": "Play a huge orchestra with your wheels. Read the conductor’s swing and slip between crashing cymbals.",
+    "art": "/collections/brass-crescendo.jpg",
+    "trackIds": [
+      "custom:sound-check",
+      "custom:velvet-rope",
+      "custom:split-measure",
+      "custom:horn-section",
+      "custom:counterpoint",
+      "custom:the-conductor",
+      "custom:standing-ovation",
+      "custom:brass-crescendo-dream"
+    ],
+    "dream": "custom:brass-crescendo-dream"
   },
 ];
 

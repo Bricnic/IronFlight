@@ -383,6 +383,7 @@ export function createLevelEditor(
     ["digital", "Digital Dimension"],
     ["egypt", "Egyptian Empire"],
     ["mines", "Magical Mines"],
+    ["orchestra", "Brass Crescendo"],
     ["switchyard", "Midnight Switchyard"],
     ["thunderfoot", "Thunderfoot Valley"],
     ["paper", "Paperbound Seas"],
@@ -1078,6 +1079,13 @@ export function createLevelEditor(
       target.value=motion.target??"";
       target.onchange=()=>change({target:target.value||undefined});
       control("Target",target);
+      if(p.kind==="concert-key"){
+        const note=el("select",{"data-prop":"note"});
+        ["C4","D4","E4","F4","G4","A4","B4","C5"].forEach((n,i)=>note.append(el("option",{value:String(i)},n)));
+        note.value=String(motion.index??0);
+        note.onchange=()=>change({index:Number(note.value)});
+        control("Note",note);
+      }
       if(p.kind==="mail-crane"){
         const depth=el("input",{type:"number",min:"0",max:"500",step:"any","data-prop":"postDepth"});
         depth.value=String(motion.postDepth??0);
@@ -1677,7 +1685,7 @@ export function createLevelEditor(
     (async () => {
       try {
         const theme = randomTheme.value as RandomLevelParams["theme"];
-        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "switchyard", "random"].includes(theme))
+        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "orchestra", "switchyard", "random"].includes(theme))
           throw new Error("Unknown theme");
         const params = {
           checkpoints: readInt(randomCheckpoints, "Checkpoints", 1, 20),

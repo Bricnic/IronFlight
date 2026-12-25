@@ -2250,6 +2250,19 @@ const nightPorter=vehicle("night-porter","Night Porter","A black enamel streamli
    rod.userData.restY=rod.position.y;(k.root.userData.sideRods??=[]).push(rod);
  }
 });
+const downbeat=vehicle("downbeat","Downbeat","A lacquered bandleader’s roadster with polished trumpet pipes and a bass drum grille.",[0x0d6263,0xe8aa47,0xac2437,.84,9],k=>{
+ coachwork(k,1.36,-.96);
+ const brass=finish(0xf1b640,.28,.79),ivory=finish(0xffecbd,.34,.36);
+ k.bar("hood",[0,.39,2.44],[0,.39,2.66],.54,brass);
+ k.bar("hood",[0,.39,2.48],[0,.39,2.71],.46,ivory);
+ for(const side of sides){
+  k.bar("bed",[side*.91,.41,-1.16],[side*.91,1.04,-2.26],.14,brass);
+  k.mesh("bed",new T.CylinderGeometry(.35,.13,.54,28),[side*.91,1.13,-2.44],brass).rotation.x=-1.09;
+  k.oval("bed",[.296,.15,.105],[side*.91,1.26,-2.68],finish(0x5a2f19,.54,.17));
+  for(let j=0;j<4;j++)k.panel("hood",[.19,.13,.94],[side*(.36+j*.196),.62,1.87],j%2?brass:ivory);
+ }
+});
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2278,6 +2291,7 @@ export const DREAM_VEHICLES = [
   bookworm,
   ridgeback,
   nightPorter,
+  downbeat,
 ];
 
 export function dreamAnimate(root: T.Group, time: number): void {

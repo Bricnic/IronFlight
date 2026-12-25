@@ -210,6 +210,14 @@ it("steps to the next and previous level with wraparound", () => {
     "Night Mail",
     "Three Trains to Twelve",
     "Midnight Switchyard Nightmare",
+    "Sound Check",
+    "Velvet Rope",
+    "Split Measure",
+    "Horn Section",
+    "Counterpoint",
+    "The Conductor",
+    "Standing Ovation",
+    "Brass Crescendo Dream",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -556,14 +564,15 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:magical-mines-nightmare", 1)).toBe("custom:first-edition");
   expect(stepTrackId("custom:paperbound-seas-dream", 1)).toBe("custom:puddle-jumper");
   expect(stepTrackId("custom:thunderfoot-valley-nightmare", 1)).toBe("custom:last-departure");
-  expect(stepTrackId("custom:midnight-switchyard-nightmare", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:midnight-switchyard-nightmare");
+  expect(stepTrackId("custom:midnight-switchyard-nightmare", 1)).toBe("custom:sound-check");
+  expect(stepTrackId("custom:brass-crescendo-dream", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:brass-crescendo-dream");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:midnight-switchyard-nightmare",
+    "custom:brass-crescendo-dream",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:midnight-switchyard-nightmare");
+  expect(stepTrackId(undefined, -1)).toBe("custom:brass-crescendo-dream");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

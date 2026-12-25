@@ -1350,6 +1350,56 @@
           "bytes": 240762
         }
       }
+    },
+    {
+      "id": "concert_parquet",
+      "source": "Gemini original - brass-crescendo",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/concert_parquet_diffuse.jpg",
+          "url": "Gemini original - brass-crescendo",
+          "sha256": "48b52f8a949e7e586789fbeddb93f1a922a0fd79129a6b55fb33c967ebdd436f",
+          "bytes": 366224
+        },
+        "normal": {
+          "file": "/textures/concert_parquet_normal.jpg",
+          "url": "Gemini original - brass-crescendo",
+          "sha256": "ae6579a607be35494c25734b44c6a85a3c0d385435093e5435dade2bab3640db",
+          "bytes": 375523
+        },
+        "roughness": {
+          "file": "/textures/concert_parquet_roughness.jpg",
+          "url": "Gemini original - brass-crescendo",
+          "sha256": "9052337fcf866753d426e3d7b6eef3254a5001ca884020dcf11f2a4479144b8c",
+          "bytes": 228833
+        }
+      }
+    },
+    {
+      "id": "concert_velvet",
+      "source": "Gemini original - brass-crescendo",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/concert_velvet_diffuse.jpg",
+          "url": "Gemini original - brass-crescendo",
+          "sha256": "0b3c4bb87954793c959f9855604ee7280c805adb7b9be4736758b3c1e732fb9a",
+          "bytes": 291061
+        },
+        "normal": {
+          "file": "/textures/concert_velvet_normal.jpg",
+          "url": "Gemini original - brass-crescendo",
+          "sha256": "b417184ce974c3405d0ce2bd97552f1f18646e77f3dd0fcd2fb8e77fa8502920",
+          "bytes": 274495
+        },
+        "roughness": {
+          "file": "/textures/concert_velvet_roughness.jpg",
+          "url": "Gemini original - brass-crescendo",
+          "sha256": "2a06fc68c30b4e6f1e32ed9e27cd6add8fafa20dde619e71e6d8c1f33a0208bd",
+          "bytes": 163376
+        }
+      }
     }
   ]
 }
