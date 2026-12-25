@@ -3,6 +3,7 @@ import { PerspectiveCamera, Vector3 } from "three";
 import { DT } from "../src/clock";
 import { registerCustomTrack } from "../src/custom-level";
 import { DROP_TIME, ERUPTION } from "../src/journeys/chase";
+import { JourneyView } from "../src/journeys/view";
 import { officialFileTracks } from "../src/official-levels";
 import { initPhysics, Simulation } from "../src/simulation";
 import { driver } from "./journey-driver";
@@ -32,6 +33,28 @@ function place(s: Simulation, x: number, y: number, z: number, speed = 0) {
   s.previousPosition.set(x, y, z);
   s.world.propagateModifiedBodyPositionsToColliders();
 }
+
+it("keeps the train signal visible as the pursuit camera passes a clock", () =>
+  race(true, (s) => {
+    const view = new JourneyView();
+    const camera = new PerspectiveCamera();
+    const gate = s.journey.rigs.find((r) => r.p.kind === "station-clock")!;
+    const signal = s.journey.rigs.find((r) => r.p.kind === "semaphore")!;
+    const car = gate.origin.clone().add(new Vector3(0, 2, 42));
+    place(s, car.x, car.y, car.z, 0);
+    s.step();
+    s.journey.chase!.camera(camera, car);
+    view.update(s, car);
+    const groupAt = (origin: Vector3) =>
+      view.children.find((node) => node.position.equals(origin))!;
+    expect(groupAt(gate.origin).visible).toBe(true);
+    view.fadeClocks(camera.position, car, true);
+    expect(groupAt(gate.origin).visible).toBe(false);
+    expect(groupAt(signal.origin).visible).toBe(true);
+    view.update(s, car);
+    view.fadeClocks(camera.position, car, false);
+    expect(groupAt(gate.origin).visible).toBe(true);
+  }));
 
 for (const rail of [true, false]) {
   it(

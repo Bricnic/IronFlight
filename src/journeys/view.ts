@@ -44,6 +44,7 @@ export class JourneyView extends T.Group {
   private source?: Rig[];
   private meshes = new Map<string, T.BufferGeometry>();
   private roots = new Map<Rig, T.Group>();
+  private railClocks = new Map<T.Group, T.MeshStandardMaterial>();
   private mat = surface();
   private edging?: T.InstancedMesh;
   private scrap = new T.PlaneGeometry(0.35, 0.58);
@@ -75,6 +76,8 @@ export class JourneyView extends T.Group {
     this.chase = s.journey.chase ? new ChaseView(s.journey.chase) : undefined;
     if (this.chase) this.add(this.chase);
     this.roots.clear();
+    for (const material of this.railClocks.values()) material.dispose();
+    this.railClocks.clear();
     if (this.edging) {
       this.edging.dispose();
       this.edging = undefined;
@@ -93,6 +96,12 @@ export class JourneyView extends T.Group {
       group.position.copy(r.origin);
       group.quaternion.copy(r.basis);
       group.scale.setScalar(r.scale);
+      if (s.journey.chase?.rail && r.p.kind === "station-clock") {
+        const fade = lit.clone();
+        fade.transparent = true;
+        fade.depthWrite = false;
+        this.railClocks.set(group, fade);
+      }
       for (const v of r.pieces) {
         const key = [v.style, v.w, v.h, v.d].join("/");
         if (!this.meshes.has(key)) this.meshes.set(key, model(v));
@@ -171,6 +180,31 @@ export class JourneyView extends T.Group {
       }
       hem.count = index;
       this.add(hem);
+    }
+  }
+  // The elevated pursuit camera passes through each clock header after the
+  // truck clears the arch. Fade only the intervening arch, leaving the next
+  // signal, the other clocks and the physical posts intact.
+  fadeClocks(eye: T.Vector3, car: T.Vector3, following: boolean) {
+    for (const [group, fade] of this.railClocks) {
+      if (!group.visible) continue;
+      const behind = car.z - group.position.z;
+      const sight = car.z - eye.z;
+      const height = car.y + (eye.y - car.y) * behind / Math.max(1, sight);
+      fade.opacity =
+        following && sight > 0 && behind > 0 && behind < sight + 5
+          ? 1 - T.MathUtils.smoothstep(height - group.position.y, 7, 12)
+          : 1;
+      if (fade.opacity === 0) {
+        group.visible = false;
+        continue;
+      }
+      for (const child of group.children) {
+        if (child instanceof T.Mesh)
+          child.material = fade.opacity < 1
+            ? fade
+            : child === group.children[0] ? lit : this.mat;
+      }
     }
   }
   update(s: Simulation, car: T.Vector3) {

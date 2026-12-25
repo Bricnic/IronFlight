@@ -1311,6 +1311,8 @@ export class GameView {
     this.snapCamera = false;
     this.tourView.update(s.trackRun,focus,this.camera.position,this.simpleMaterials,q);
     this.officialCourse.fadeGhosts(this.camera);
+    if (s.journey.chase?.rail)
+      this.journeyView.fadeClocks(this.camera.position, root, !presenting && !this.overview && !transit && !s.journey.chase.capture && !s.journey.chase.escaping);
     for (const models of [this.officialCourse, this.comic, this.dungeon, this.fairground, this.resizedPrefabs, this.props, this.looseBlocks, this.fragileIce]) configureShadowSurfaces(models);
     const prefabs = s.courseTrack?.custom?.prefabs ?? (s.courseTrack?.goldStars ?? []).map(p => ({ ...p, kind: "gold-star" }));
     for (const p of s.courseTrack?.custom?.prefabs ?? []) if(p.invisible) {
