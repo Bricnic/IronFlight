@@ -1,5 +1,7 @@
 import type { CustomLevel } from "../src/custom-level";
 import type { Simulation } from "../src/simulation";
+import { stormCells } from "../src/journeys/storms";
+import { Vector3 } from "three";
 const { cos, sin, min, max, hypot, atan2 } = Math;
 /** Follow the authored ribbon using steering and throttle alone. */
 export function driver(l: CustomLevel, portals = false, detours = true) {
@@ -158,6 +160,14 @@ function pursuitDriver(l: CustomLevel, portals: boolean, detours: boolean) {
     .filter((s) => s.id.startsWith("catwalk-"))
     .map((s) => ({ x: s.x, z: s.z, flat: 106, ramp: 88 }));
   for (const p of l.prefabs) {
+    if (p.name === "Cliff wings") {
+      const goal = l.checkpoints.at(-1)!;
+      for (const cell of stormCells(
+        p.z + 42,
+        new Vector3(goal.x, goal.y, goal.z),
+      ))
+        lanes.push({ x: -cell.x, z: cell.z, flat: 22, ramp: 66 });
+    }
     if (detours && (p.kind === "gold-gift" || p.kind === "gold-star"))
       lanes.push({ x: p.x, z: p.z, flat: 61, ramp: 67 });
     if (portals && p.kind === "magic-portal")

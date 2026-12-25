@@ -15,16 +15,18 @@ export function medalFor(time: number, medals: Track["medals"]): Medal | null {
         ? "bronze"
         : null;
 }
-export function crossesGate(a: Position, b: Position, g: Checkpoint) {
+export function crossesGate(a: Position, b: Position, g: Checkpoint, radius?: number) {
   const before = (a.x - g.x) * g.nx + (a.z - g.z) * g.nz,
     after = (b.x - g.x) * g.nx + (b.z - g.z) * g.nz;
   if (before >= 0 || after < 0) return false;
   const t = -before / (after - before),
     x = a.x + (b.x - a.x) * t - g.x,
-    z = a.z + (b.z - a.z) * t - g.z;
+    z = a.z + (b.z - a.z) * t - g.z,
+    y = a.y + (b.y - a.y) * t - g.y;
+  if (radius !== undefined) return Math.hypot(x, z, y) <= radius;
   return (
     Math.abs(-x * g.nz + z * g.nx) <= g.width / 2 &&
-    Math.abs(a.y + (b.y - a.y) * t - g.y) <= g.height / 2
+    Math.abs(y) <= g.height / 2
   );
 }
 export function segmentDistance(a: Position, b: Position, p: Position) {
@@ -128,6 +130,7 @@ export class TrackRun {
     integrity: number,
     flags: {
       holdFinish?: boolean;
+      finishRadius?: number;
       landed?: boolean;
       sinking?: boolean;
       liquidBelow?: boolean;
@@ -269,6 +272,7 @@ export class TrackRun {
             previous,
             current,
             this.track.checkpoints[this.checkpoint],
+            this.checkpoint === this.track.checkpoints.length - 1 ? flags.finishRadius : undefined,
           )
         )
           break;

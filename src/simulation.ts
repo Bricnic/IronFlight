@@ -1701,6 +1701,7 @@ export class Simulation {
       this.status === "wrecked" ? 0 : this.remainingHealth() / this.fullHealth,
       {
         holdFinish: !!this.journey.chase,
+        finishRadius: this.journey.chase?.finishRadius,
         landed: this.landed,
         loopCompleted: this.loopCompleted,
         sinking: this.sinking > 0,

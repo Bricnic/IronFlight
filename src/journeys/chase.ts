@@ -2,6 +2,9 @@ import { Vector3, type Camera } from "three";
 import { DT } from "../clock";
 import type { Simulation } from "../simulation";
 import type { CustomLevel } from "../custom-level";
+import { MS_TO_GAME_MPH } from "../vehicles";
+import { Capture } from "./capture";
+import { Storms } from "./storms";
 
 const clamp = (v: number, limit: number) =>
   Math.max(-limit, Math.min(limit, v));
@@ -12,6 +15,10 @@ export function ease(u: number) {
 
 export const DROP_TIME = 4.52;
 export const ERUPTION = 0.94;
+export const PURSUIT_SPEED = 75 / MS_TO_GAME_MPH;
+export const HEAD_START = PURSUIT_SPEED * 1.5;
+export const PORTAL_SCALE = 3;
+export const ESCAPE_RADIUS = 10.32 * PORTAL_SCALE;
 
 // The named objects are also the editable anchors for both straight pursuit courses.
 export class Chase {
@@ -23,16 +30,18 @@ export class Chase {
       (p) => p.kind === "wings" && p.name === "Cliff wings",
     );
     const end = level?.checkpoints.at(-1);
-    if (!end || (!points && !wings)) return;
+    if (!level || !end || (!points && !wings)) return;
     return new Chase(
       !!points,
       new Vector3(end.x, end.y ?? 2, end.z),
       (wings?.z ?? 0) + 42,
+      level.solids.filter((s) => s.id.startsWith("forest-")),
     );
   }
   gap: number;
   private lastZ?: number;
-  private grace = 1.25;
+  capture?: Capture;
+  readonly storms?: Storms;
   elapsed = 0;
   flight = -1;
   movie = -1;
@@ -43,19 +52,35 @@ export class Chase {
     readonly rail: boolean,
     readonly goal: Vector3,
     readonly cliff: number,
+    banks: CustomLevel["solids"] = [],
   ) {
-    this.gap = this.maxGap;
+    this.gap = HEAD_START;
     this.lead = -this.gap;
+    if (!rail) this.storms = new Storms(this);
+    for (const side of [-1, 1]) {
+      const strips = banks
+        .filter((s) => s.x * side > 0)
+        .sort((a, b) => a.z - b.z);
+      for (const s of strips) {
+        const from = s.z - s.d / 2,
+          to = s.z + s.d / 2;
+        const prev = this.verges.at(-1);
+        if (prev && prev.side === side && from - prev.to < 0.5)
+          prev.to = Math.max(prev.to, to);
+        else this.verges.push({ side, from, to });
+      }
+    }
   }
   get maxGap() {
     return this.rail ? 19 : 13;
   }
   reset(s: Simulation) {
     this.lastZ = undefined;
-    this.gap = this.maxGap;
+    this.gap = HEAD_START;
     this.lead = s.body.translation().z - this.gap;
     this.x = s.body.translation().x;
-    this.grace = 2;
+    this.capture = undefined;
+    this.storms?.reset();
     this.flight = this.movie = -1;
     this.elapsed = s.journey.time;
     if (!this.rail && s.trackRun) {
@@ -66,10 +91,35 @@ export class Chase {
   get escaping() {
     return this.movie >= 0;
   }
+  get finishRadius() {
+    return this.rail ? undefined : ESCAPE_RADIUS;
+  }
   get eruptionZ() {
     return this.goal.z - 39;
   }
+  relocate(car: Vector3) {
+    this.lastZ = car.z;
+    this.lead = car.z - this.gap;
+    this.x = car.x;
+    this.height = car.y;
+  }
+  get portalHead() {
+    return new Vector3(
+      0,
+      this.rail ? 3.85 : 2.77,
+      this.lead - (this.rail ? 14 : 4),
+    );
+  }
+  // Span contiguous grass, including the tiny gaps between adjacent slabs.
+  private verges: { side: number; from: number; to: number }[] = [];
+  verge(side: number, z: number) {
+    const strip = this.verges.find(
+      (b) => b.side === side && z >= b.from && z <= b.to,
+    );
+    return strip ? ease(Math.min(z - strip.from, strip.to - z) / 44) : 0;
+  }
   before(s: Simulation) {
+    if (this.capture) return this.capture.step(s);
     const run = s.trackRun!;
     const p = s.body.translation(),
       v = s.body.linvel();
@@ -95,16 +145,21 @@ export class Chase {
       return true;
     }
     this.elapsed += DT;
-    this.grace -= DT;
     const advance = this.lastZ === undefined ? 0 : p.z - this.lastZ;
     this.lastZ = p.z;
-    // Use forward travel, never wheel speed. A portal relocates the pack at its current gap.
-    if (this.grace <= 0 && Math.abs(advance) < 5) {
-      const speed = advance / DT;
-      const gain =
-        speed < 40 / 3.6 ? Math.min(0, speed) - 10 / 3.6 : speed * 0.08;
-      this.gap = Math.min(this.maxGap, this.gap + gain * DT);
-    }
+    // The nose advances at 75 displayed mph from the first tick. Only close
+    // the starting cushion once the player reaches that speed. Above it,
+    // allow the player to regain a little distance, as in the mine chase.
+    const speed = advance / DT;
+    const gain =
+      speed < PURSUIT_SPEED
+        ? speed - PURSUIT_SPEED
+        : Math.min(
+            speed - PURSUIT_SPEED,
+            speed * 0.08,
+            Math.max(-8, (this.maxGap - this.gap) / DT),
+          );
+    this.gap += gain * DT;
     this.lead = p.z - this.gap;
     this.x += clamp(p.x - this.x, 12) * DT * 3;
     this.height = p.y;
@@ -115,17 +170,15 @@ export class Chase {
       }
       this.flight = 0;
     }
-    if (this.flight >= 0) this.flight += DT;
-    if (this.gap < 4 && this.grace <= 0) {
-      s.applyHazardDamage(
-        this.rail
-          ? "runaway-express"
-          : this.flight < 0
-            ? "velociraptors"
-            : "pterodactyls",
-        1,
-      );
-      return false;
+    if (this.flight >= 0) {
+      this.flight += DT;
+      this.storms?.step(s, p);
+      if (s.status !== "driving") return false;
+    }
+    // Allow a centimetre for suspension settling on a parked car.
+    if (this.gap <= 0.01) {
+      this.capture = new Capture(s, this.rail, this.flight >= 0);
+      return true;
     }
     // Full control through the obstacles. The apron guides even an outside
     // approach onto the points plate, or into the escape vortex in flight.
@@ -174,6 +227,7 @@ export class Chase {
     };
   }
   camera(cam: Camera, car: Vector3) {
+    if (this.capture) return this.capture.camera(cam);
     const t = this.movie;
     if (t < 0) {
       const air = ease(this.flight / 2);

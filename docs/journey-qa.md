@@ -10,8 +10,9 @@ Counts show original → current placements, using the same prefab families in b
 
 ### Finale checks
 
+- Both pursuits start 1.5 seconds behind the spawn point and advance at a minimum of 75 MPH on the speedometer. The shortcut suspends the race clock while the car disappears, the pursuers follow, and both emerge in order. A catch triggers the ramming or disassembly sequence before the normal wreck and respawn.
 - **Midnight Switchyard Nightmare** has four crossing freights. The driver takes the catwalks. A separate test waits for a gap at road level, and another hits a moving freight. The finishing plate steers an off-center car onto the switch without requiring the star. The camera follows the diverted locomotive from below the spur to impact on the rocks.
-- **Thunderfoot Valley Nightmare** requires wings before leaving the cliff. The pack tumbles over the edge and the flock takes over in flight. The final escape portal works with shortcut portals disabled. Victory waits for the eruption and the fall of the scorched flock.
+- **Thunderfoot Valley Nightmare** requires wings before leaving the cliff. The pack spans both grass verges, tumbles over the edge and gives way to the flock. The driver steers around five thunderclouds. Separate checks cover 30% damage and one part lost per bolt at intervals of 0.3 to 1 second, plus a struck bird falling and its replacement joining the flock. The escape portal has triple its original radius and works with shortcut portals disabled. Victory waits for the eruption and the fall of the scorched flock.
 - The [chase tests](../tests/journey-chase.test.ts) also cover stalled cars, checkpoint recovery, a missed wings pickup, the approach from outside the center lane and victory timing. Driving captures were reviewed for all courses, with additional frames at the cliff, portal, eruption, switch and canyon. These are scripted playtests. They do not measure difficulty for a first-time player or frame times on low-end hardware.
 
 ### Paperbound Seas
@@ -38,7 +39,7 @@ Counts show original → current placements, using the same prefab families in b
 | [Walking Thunder](../public/tracks/walking-thunder.png) | 120 | 119.93 | 111.26 | 173 → 346 | 85 → 170 | 18 → 36 |
 | [The Falling Forest](../public/tracks/the-falling-forest.png) | 135 | 134.93 | 126.17 | 191 → 382 | 97 → 194 | 26 → 52 |
 | [Crown of the Mesa](../public/tracks/crown-of-the-mesa.png) | 150 | 149.57 | 131.84 | 217 → 434 | 101 → 202 | 21 → 42 |
-| [Thunderfoot Valley Nightmare](../public/tracks/thunderfoot-valley-nightmare.png) | 90 | 89.96 | 80.68 | 132 → 300 | 63 → 126 | 18 → 44 |
+| [Thunderfoot Valley Nightmare](../public/tracks/thunderfoot-valley-nightmare.png) | 90 | 90.64 | 81.36 | 132 → 300 | 63 → 126 | 18 → 44 |
 
 ### Midnight Switchyard
 

@@ -913,6 +913,15 @@ export class GameView {
     fog.color.setHex(mood.fog.color);
     fog.near = mood.fog.near * this.fogScale;
     fog.far = mood.fog.far * this.fogScale;
+    const storm = s.journey.chase?.storms;
+    if (storm?.inside && !s.journey.chase?.capture && s.status==="driving") {
+      const zap=storm.playerStrike;
+      const flash=zap ? Math.max(0,1-(storm.chase.elapsed-zap.at)/.25) : 0;
+      fog.color.setHex(0x252e47).lerp(new T.Color(0xbcdfff),flash);
+      fog.near=27;
+      fog.far=62;
+      (this.scene.background as T.Color).copy(fog.color);
+    }
     this.hemi.color.setHex(mood.hemi.sky);
     this.hemi.groundColor.setHex(mood.hemi.ground);
     this.hemi.intensity = mood.hemi.intensity;
@@ -1265,7 +1274,8 @@ export class GameView {
     }
     if (!frozen) {
       if (!presenting) {
-        if (transit) portalCamera(this.camera, transit, root);
+        if (transit) portalCamera(this.camera, transit, root, !!s.journey.chase);
+        else if(s.journey.chase?.capture && s.time < s.journey.chase.capture.release + .85) s.journey.chase.capture.camera(this.camera);
         else if(s.journey.chase && !debris && s.status==="driving")s.journey.chase.camera(this.camera,root);
         else if(s.journey.scene)s.journey.camera(this.camera,root);
         else s.scripts.camera(this.camera, root);

@@ -175,10 +175,7 @@ export class JourneyView extends T.Group {
   }
   update(s: Simulation, car: T.Vector3) {
     if (this.source !== s.journey.rigs) this.init(s);
-    if (this.chase) {
-      this.chase.visible = !s.portals.trip;
-      if (this.chase.visible) this.chase.update();
-    }
+    this.chase?.update(s.portals.trip);
     const time = s.journey.time + s.journey.sceneTime;
     let count = 0,
       pads = 0;

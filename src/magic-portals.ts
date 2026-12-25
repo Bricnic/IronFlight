@@ -106,7 +106,7 @@ export class MagicPortals {
       this.trip = new PortalTrip(
         p,
         exit,
-        chase && !chase.done ? chase.head.clone() : undefined,
+        chase && !chase.done ? chase.head.clone() : s.journey.chase?.portalHead,
       );
       s.previousPosition.copy(s.body.translation());
       s.previousRotation.copy(s.body.rotation());
@@ -139,6 +139,7 @@ export class MagicPortals {
     s.body.setLinvel(forward.multiplyScalar(speed), true);
     s.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
     s.scripts.nightmare?.relocate(landing, trip.exit.yaw ?? 0);
+    s.journey.chase?.relocate(landing);
     this.lastUse = s.time;
     s.trackRun?.step(DT, s.previousPosition, landing, s.integrity);
     s.previousPosition.copy(landing);

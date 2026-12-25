@@ -1,7 +1,11 @@
 import * as T from "three";
 import { Sculpt } from "./models";
-import { Chase, DROP_TIME, ERUPTION, ease } from "./chase";
+import { Chase, DROP_TIME, ERUPTION, PORTAL_SCALE, ease } from "./chase";
+import { FLOCK_SIZE } from "./storms";
+import { StormView } from "./storm-view";
+import type { PortalTrip } from "../magic-portals";
 const { PI, sin, cos, max, min } = Math;
+const lanes = [2.25, 6.5, 10.75, 14, 18, 22, 26, 38, 42, 47, 52, 4, 9, 13, 24];
 const black = 0x121827,
   iron = 0x24344c,
   red = 0xb92824,
@@ -226,6 +230,7 @@ export class ChaseView extends T.Group {
   );
   private pack: T.Mesh[] = [];
   private flyers: T.Mesh[] = [];
+  private weather?: StormView;
   private engine?: T.Mesh;
   private points?: T.Group;
   private vortex?: T.Group;
@@ -288,14 +293,16 @@ export class ChaseView extends T.Group {
       this.points = lever;
       this.add(mesh(switchyard), lever);
     } else {
+      this.weather = new StormView(chase.storms!);
+      this.add(this.weather);
       const bird = glider(),
         dino = raptor();
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < lanes.length * 2; i++) {
         const g = dino.clone();
         this.pack.push(g);
         this.add(g);
       }
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < FLOCK_SIZE; i++) {
         const g = bird.clone();
         this.flyers.push(g);
         this.add(g);
@@ -351,6 +358,7 @@ export class ChaseView extends T.Group {
     }
   }
   dispose() {
+    this.weather?.dispose();
     const geo = new Set<T.BufferGeometry>();
     this.traverse((o) => {
       if (o instanceof T.Mesh) geo.add(o.geometry);
@@ -412,21 +420,38 @@ export class ChaseView extends T.Group {
       );
     }
   }
-  update() {
+  update(trip?: PortalTrip) {
     const c = this.chase,
       t = c.movie,
-      time = c.elapsed + max(0, t);
+      attack = c.capture,
+      time = c.elapsed + max(0, t) + (attack?.age ?? trip?.age ?? 0);
     this.n = this.m = 0;
     if (this.engine) {
       const pose = c.engine(max(0, min(DROP_TIME, t)));
       const engine = this.engine;
       if (t < 0) engine.position.set(0, 3.85, c.lead - 14);
       else engine.position.copy(pose.position);
+      if (attack) engine.position.copy(attack.engine);
+      engine.scale.setScalar(trip?.creatureScale ?? 1);
+      if (trip) {
+        engine.position.lerp(
+          trip.center,
+          trip.arrived
+            ? 1 - trip.creatureScale
+            : ease((trip.age - 0.44) / 1.17),
+        );
+        // Keep the cowcatcher flush with the aperture while the boiler
+        // dissolves. The engine is longer than the shortcut is wide.
+        engine.position.z = min(
+          engine.position.z,
+          trip.center.z - 14 * engine.scale.x,
+        );
+      }
       engine.rotation.set(pose.pitch, t >= 0 ? pose.yaw : 0, pose.roll, "YXZ");
-      engine.visible = t < DROP_TIME;
+      engine.visible = t < DROP_TIME && engine.scale.x > 0;
       this.ties!.position.z = min(c.goal.z - 177, 3 * Math.floor(c.lead / 3));
       this.points!.rotation.x = -0.94 + 1.88 * ease((t + 0.08) / 0.51);
-      if (engine.visible) {
+      if (engine.visible && !trip) {
         const stack = new T.Vector3(0, 10, 8)
           .applyQuaternion(engine.quaternion)
           .add(engine.position);
@@ -459,17 +484,18 @@ export class ChaseView extends T.Group {
       }
       this.blast(pose.position, t - DROP_TIME, false);
     } else {
+      this.weather!.update(time, c.lead + c.gap);
       const end = c.goal;
       const vanish = 1 - ease((t - 0.39) / 0.66);
-      this.vortex!.scale.setScalar(vanish);
+      this.vortex!.scale.setScalar(vanish * PORTAL_SCALE);
       this.vortex!.rotation.z = time * 0.8;
       for (let i = 0; i < 76 && vanish > 0; i++) {
         const u = (i / 76 + time * 0.47) % 1,
           a = time * 3.4 + 2.4 * i;
         const r = 10 * vanish * Math.sqrt(1 - u);
         this.spark(
-          r * cos(a),
-          end.y + r * sin(a),
+          PORTAL_SCALE * r * cos(a),
+          end.y + PORTAL_SCALE * r * sin(a),
           end.z - (1 - u) * 4,
           0.25 * vanish,
           i % 2 ? 0x7affff : 0xe6a8ff,
@@ -479,13 +505,19 @@ export class ChaseView extends T.Group {
         const k = i % 2 ? 1 : -1,
           s = Math.floor(i / 2),
           phase = time * 13 + i * 2.4;
-        const behind = s * 2.9 + sin(i * 6.4) * 1.3;
-        const drop = max(0, c.flight - (c.gap + behind) / 30);
-        const z =
+        const behind =
+          4 + (s % 3) * 2 + (s > 10 ? 9 : 0) + 0.55 * (1 - cos(i * 9));
+        const front =
           c.flight < 0
             ? c.lead - behind
             : c.cliff + 30 * c.flight - c.gap - behind;
-        const x = k * (2.25 + (s % 3) * 4.25) + 0.72 * sin(time * 2 + i);
+        const bank = c.verge(k, front);
+        const lane = lanes[s];
+        const z = front - (1 - bank) * Math.floor(s / 4) * 10;
+        const drop = max(0, (z - c.cliff) / 30);
+        const x =
+          k * (min(14, 2.25 + (s % 4) * 3.75) * (1 - bank) + lane * bank) +
+          0.58 * sin(time * 2 + i);
         const rise = min(11, max(0, ((z - c.cliff + 81) * 11) / 81));
         g.visible = drop < 2.75;
         g.position.set(
@@ -505,30 +537,68 @@ export class ChaseView extends T.Group {
         g.children.forEach(
           (leg, j) => (leg.rotation.x = (j === 0 ? 1 : -1) * 0.66 * sin(phase)),
         );
+        g.scale.setScalar(1);
+        if (trip) {
+          const delay = (i % 7) * 0.056;
+          const size = trip.arrived
+            ? ease((trip.exitTime - 0.76 - delay) / 0.63)
+            : 1 - ease((trip.age - 0.62 - delay) / 0.78);
+          const pull = trip.arrived
+            ? 1 - size
+            : ease((trip.age - 0.21 - delay) / 1.18);
+          g.position.lerp(trip.center, pull);
+          g.rotation.y =
+            Math.atan2(
+              trip.center.x - g.position.x,
+              Math.max(1, trip.center.z - g.position.z),
+            ) *
+            (trip.arrived ? -1 : 1) *
+            sin(PI * pull);
+          g.scale.setScalar(size);
+          g.visible &&= size > 0;
+        }
+        if (attack && !attack.air && i < 4) {
+          const a = attack.attacker(i);
+          g.position.copy(a.pos);
+          g.rotation.set(a.pitch, a.yaw, 0, "YXZ");
+        }
       });
       this.flyers.forEach((g, i) => {
         const side = i % 2 ? 1 : -1;
         g.visible = c.flight >= 0;
         if (!g.visible) return;
         const fall = max(0, t - ERUPTION - 0.35 - 0.062 * i);
-        const incoming = 1 - ease(c.flight / 2.2);
-        const x =
-          c.x * 0.9 +
-          side * (8 + 4 * (i % 3) + incoming * 12) +
-          sin(time * 1.5 + i) * 3;
-        const z = c.lead - i * 4 - incoming * 14 - ease(t / 0.85) * 10;
-        const y = c.height - 1 + 2 * cos(i + time * 2) + incoming * 9;
+        const { x, y, z } = c.storms!.formation(i, g.position, time);
         g.position.set(
           x + fall * side * 6,
           y + 8 * fall - 14 * fall * fall,
-          z + fall * 9,
+          z - ease(t / 0.85) * 10 + fall * 9,
         );
         g.rotation.set(fall * 2.2, 0.17 * sin(i + time), side * fall * 2.6);
+        const struck = c.storms!.fallen.get(i);
+        const down = struck ? time - struck.at : Infinity;
+        if (struck && down < 1.65) {
+          g.position.copy(struck.start);
+          g.position.z += 10 * down;
+          g.position.y -= 23 * down * down;
+          g.rotation.set(down * 3.14, 0, side * down * 5);
+        } else if (down < 3.75) {
+          const join = 1 - ease((down - 1.65) / 2.1);
+          g.position.x += side * 24 * join;
+          g.position.y += 16 * join;
+          g.position.z -= 48 * join;
+        }
+        if (attack?.air && i < 4) {
+          const a = attack.attacker(i);
+          g.position.copy(a.pos);
+          g.rotation.set(a.pitch, a.yaw, 0, "YXZ");
+        }
         g.children.forEach((wing, j) => {
           wing.rotation.z =
             (j === 0 ? 1 : -1) * (0.54 * sin(time * 7 + i) - fall * 0.87);
           wing.scale.x = max(0.27, 1 - fall * 0.57);
-          (wing as T.Mesh).material = fall > 0 ? scorched : surface;
+          (wing as T.Mesh).material =
+            fall > 0 || down < 1.65 ? scorched : surface;
           if (fall > 0 && fall < 1.55)
             for (let n = 0; n < 5; n++) {
               const f = (time * 2 + n * 0.2) % 1;

@@ -125,7 +125,12 @@ export class PortalEffects extends Sparkles {
   }
 }
 
-export function portalCamera(cam: T.Camera, trip: PortalTrip, car: T.Vector3) {
+export function portalCamera(
+  cam: T.Camera,
+  trip: PortalTrip,
+  car: T.Vector3,
+  wide = false,
+) {
   const out = trip.arrived;
   const follow = trip.pursuer
     ? out
@@ -134,6 +139,16 @@ export function portalCamera(cam: T.Camera, trip: PortalTrip, car: T.Vector3) {
     : 0;
   const q = trip.rotation;
   const aim = trip.center.lerp(car, 0.5);
+  if (wide && !out) {
+    // Look back along the road to see the whole pack (or the engine's
+    // headlight) approaching. Keep the lens inside the roadside scenery.
+    cam.position
+      .set(-12 - 15 * follow, 6 + 11 * follow, 10 + 5 * follow)
+      .applyQuaternion(q)
+      .add(aim);
+    cam.lookAt(aim.add(new T.Vector3(0, 1, -10 * follow).applyQuaternion(q)));
+    return;
+  }
   const side = out ? -1 : 1;
   cam.position
     .set(

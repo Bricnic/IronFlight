@@ -7,6 +7,8 @@ export class TourSound {
   private ctx?: AudioContext;
   private run?: TrackRun;
   private lastCue=0;
+  private strike = -1;
+  private capture?:object;
   private beat = -1;
   private lastKey = -1;
   private lastNoteAt = -Infinity;
@@ -76,9 +78,29 @@ export class TourSound {
       this.phraseIndex = 0;
       this.cues.clear();
       this.beat = -1;
+      this.strike = -1;
+      this.capture = undefined;
     }
     const chase = sim.journey.chase;
     if (chase && run?.status === "running" && !document.hidden) {
+      const strike=chase.storms?.playerStrike;
+      if(strike && strike.at!==this.strike){
+        this.strike=strike.at;
+        this.play(1050,.075,.05);
+        this.blast();
+      }
+      if(chase.capture && chase.capture!==this.capture){
+        this.capture=chase.capture;
+        if(chase.rail){
+          this.play(117,.5,.06);
+          this.play(51,.85,.12,.52);
+        } else {
+          for(let i=1;i<=4;i++){
+            this.play(150,.13,.08,i*.55);
+            this.play(68,.19,.06,i*.55+.06);
+          }
+        }
+      }
       if (chase.rail && !this.cues.has("whistle")) {
         this.cues.add("whistle");
         for (const freq of [196, 247, 293]) {
