@@ -50,8 +50,8 @@ function goldRun(trackId: string) {
   };
 }
 
-it("covers all 236 official levels in 33 collections with no duplicates", () => {
-  expect(LEVEL_COLLECTIONS).toHaveLength(33);
+it("covers all 244 official levels in 34 collections with no duplicates", () => {
+  expect(LEVEL_COLLECTIONS).toHaveLength(34);
   expect(LEVEL_COLLECTIONS.map((c) => c.name)).toEqual([
     "Sweet Celebrations",
     "Winter Wonderland",
@@ -86,10 +86,11 @@ it("covers all 236 official levels in 33 collections with no duplicates", () => 
     "Clockwork Observatory",
     "Pearlwater Reef",
     "Saffron Bazaar",
+    "Windward Festival",
   ]);
   const ids = collectionOrderIds();
-  expect(ids).toHaveLength(236);
-  expect(new Set(ids).size).toBe(236);
+  expect(ids).toHaveLength(244);
+  expect(new Set(ids).size).toBe(244);
   expect(new Set(ids)).toEqual(new Set(officialTracks.map((t) => t.id)));
   for (const track of officialTracks)
     expect(collectionForTrack(track.id)?.trackIds).toContain(track.id);
@@ -353,7 +354,8 @@ it("steps through unlocked levels only, with wraparound", () => {
   expect(stepUnlockedTrackId("custom:false-fronts", 1, unlocked)).toBe("custom:first-light");
   expect(stepUnlockedTrackId("custom:epicycle", 1, unlocked)).toBe("custom:coral-nursery");
   expect(stepUnlockedTrackId("custom:clam-alley", 1, unlocked)).toBe("custom:cardamom-lane");
-  expect(stepUnlockedTrackId("custom:tassel-turn", 1, unlocked)).toBe(
+  expect(stepUnlockedTrackId("custom:tassel-turn", 1, unlocked)).toBe("custom:opening-parade");
+  expect(stepUnlockedTrackId("custom:string-theory", 1, unlocked)).toBe(
     "custom:birthday-cake-circuit",
   );
   let at: string | undefined;

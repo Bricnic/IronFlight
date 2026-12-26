@@ -1138,5 +1138,45 @@
     "file": "/official/saffron-bazaar/Saffron Bazaar Nightmare.json",
     "thumbnail": "/tracks/saffron-bazaar-nightmare.png",
     "description": "Outrun a huge crimson cobra with a gold flared hood and ivory fangs."
+  },
+  {
+    "file": "/official/windward-festival/Opening Parade.json",
+    "thumbnail": "/tracks/opening-parade.png",
+    "description": "Watch the windsock."
+  },
+  {
+    "file": "/official/windward-festival/String Theory.json",
+    "thumbnail": "/tracks/string-theory.png",
+    "description": "A razor pinwheel and a plunging festival drum mallet guard the turn."
+  },
+  {
+    "file": "/official/windward-festival/Dancing Tails.json",
+    "thumbnail": "/tracks/dancing-tails.png",
+    "description": "Climb the festival pole ridge."
+  },
+  {
+    "file": "/official/windward-festival/The Red Spool.json",
+    "thumbnail": "/tracks/the-red-spool.png",
+    "description": "Clear two broken spans."
+  },
+  {
+    "file": "/official/windward-festival/Bamboo Bluff.json",
+    "thumbnail": "/tracks/bamboo-bluff.png",
+    "description": "Diamond kites on trestles and lantern poles frame the long bends."
+  },
+  {
+    "file": "/official/windward-festival/Wind Ladder.json",
+    "thumbnail": "/tracks/wind-ladder.png",
+    "description": "Thread the midnight crossing."
+  },
+  {
+    "file": "/official/windward-festival/Cloud Pavilion.json",
+    "thumbnail": "/tracks/cloud-pavilion.png",
+    "description": "Take the long way to the skyline."
+  },
+  {
+    "file": "/official/windward-festival/Windward Festival Nightmare.json",
+    "thumbnail": "/tracks/windward-festival-nightmare.png",
+    "description": "Outrun a gigantic red and green festival dragon kite with gold whiskers."
   }
 ]

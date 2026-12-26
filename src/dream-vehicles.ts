@@ -2337,6 +2337,19 @@ for(let j=0;j<3;j++)k.panel("bed",[.36,.17,1.16],[side*(.185+j*.36),1.37-j*.11,-
  for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
 });
 
+const tailwind=vehicle("tailwind","Tailwind","Windward Festival pursuit special. Twin diamond pennants and a gilded mast.",[0xb92829,0xffdc74,0x049979,.84,9],k=>{
+ coachwork(k,1.322,-1.03);
+ const trim=finish(0xffdc74,.25,.68),glass=finish(0x049979,.2,.35),shell=finish(0xfff5c4,.34,.55);
+ for(const side of sides){
+  k.bar("hood",[side*.73,.5,1.1],[side*.85,.41,2.43],.094,trim);
+  k.oval("hood",[.24,.24,.27],[side*.89,.37,2.44],glass);
+  k.bar("bumper-front",[side*.45,-.04,2.73],[side*1.39,.18,2.53],.084,trim);
+  k.bar("bed",[side*.83,.14,-1.85],[side*.83,1.85,-1.85],.054,trim);
+for(let j=-4;j<=4;j++)k.panel("bed",[.94-.19*Math.abs(j),.1,.1],[side*.83,1.27+j*.11,-1.88],j%2?glass:shell);
+ }
+ for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
+});
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2366,6 +2379,7 @@ export const DREAM_VEHICLES = [
   ridgeback,
   nightPorter,
   matinee,
+  tailwind,
   caravan,
   nautilus,
   perihelion,

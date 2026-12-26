@@ -1650,6 +1650,56 @@
           "bytes": 190617
         }
       }
+    },
+    {
+      "id": "kite_silk",
+      "source": "Gemini original - windward-festival",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/kite_silk_diffuse.jpg",
+          "url": "Gemini original - windward-festival",
+          "sha256": "9aad77d4f69f683aa4a84e581116118b8ea47e45ff7eb17921d462da236ba934",
+          "bytes": 417752
+        },
+        "normal": {
+          "file": "/textures/kite_silk_normal.jpg",
+          "url": "Gemini original - windward-festival",
+          "sha256": "471009f0d968eec286d5181d1cd345cc2339c898dd0411366bf4511217b0c21e",
+          "bytes": 435116
+        },
+        "roughness": {
+          "file": "/textures/kite_silk_roughness.jpg",
+          "url": "Gemini original - windward-festival",
+          "sha256": "f8b5b19b4409883591d66d5953b69139ddf625e8d827b526e7ea2e9e94b2c1a4",
+          "bytes": 262293
+        }
+      }
+    },
+    {
+      "id": "kite_bamboo",
+      "source": "Gemini original - windward-festival",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/kite_bamboo_diffuse.jpg",
+          "url": "Gemini original - windward-festival",
+          "sha256": "880b401fbc341df95506e8cff06feceb213e108ab1c87d2cab98df254618d72b",
+          "bytes": 336379
+        },
+        "normal": {
+          "file": "/textures/kite_bamboo_normal.jpg",
+          "url": "Gemini original - windward-festival",
+          "sha256": "755f3374ca24743d11d43c98afb4743702d5bd3f83b1958a59bb161549f326be",
+          "bytes": 332838
+        },
+        "roughness": {
+          "file": "/textures/kite_bamboo_roughness.jpg",
+          "url": "Gemini original - windward-festival",
+          "sha256": "ea34c5ade533c498318e1fa517f4f11bdc2b9bfdd4fcfc5d6d44bb94ac275905",
+          "bytes": 198687
+        }
+      }
     }
   ]
 }

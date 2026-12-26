@@ -5,7 +5,7 @@ import { officialFileTracks } from "../src/official-levels";
 import { driver } from "./journey-driver";
 import { requireSteering } from "./journey-forward";
 beforeAll(initPhysics);
-for (const folder of ["glowcap-hollow", "silver-screen-studios", "clockwork-observatory", "pearlwater-reef", "saffron-bazaar", "brass-crescendo"])
+for (const folder of ["glowcap-hollow", "silver-screen-studios", "clockwork-observatory", "pearlwater-reef", "saffron-bazaar", "windward-festival", "brass-crescendo"])
   for (const [n, t] of officialFileTracks
     .filter((t) => t.sourceFile.includes("/" + folder + "/"))
     .entries()) {

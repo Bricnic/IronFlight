@@ -4,6 +4,7 @@ import type { Sculpt } from "./models";
 import type { Group, Mesh } from "three";
 import { reef } from "./reef";
 import { souk } from "./souk";
+import { kite } from "./kite";
 import { orrery } from "./orrery";
 
 export type Stage = {
@@ -19,7 +20,7 @@ export type Stage = {
   pose(actor: Group, parts: Mesh[], t: number, attack: number): void;
   finish(actor: Group, scenery: Mesh[], t: number): void;
 };
-export const stages: Stage[] = [orrery, souk, reef];
+export const stages: Stage[] = [orrery, kite, souk, reef];
 const byKind = new Map(
   stages.flatMap((stage) =>
     stage.kinds.map((kind, index) => [kind, { stage, index }] as const),
@@ -56,6 +57,7 @@ export function exhibitPose(r: Rig, t: number) {
   const v = r.pieces[0],
     m = r.p.motion;
   const phase = ((t + (m?.phase ?? 0)) * Math.PI * 2) / (m?.duration ?? 3.8);
+  if (v.style === "wind-sock") v.move(0, .04, 0, 0, r.side < 0 ? Math.PI : 0);
   if (spec.index === 1) v.move(0, 3.22, 0, 0, 0, phase * r.side);
   if (spec.index === 2)
     v.move(0, 2.14 + 4.4 * (1 + Math.sin(phase)), 0, 0, 0, 0);

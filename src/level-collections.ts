@@ -34,7 +34,8 @@ export type CollectionId =
   | "silver-screen-studios"
   | "clockwork-observatory"
   | "pearlwater-reef"
-  | "saffron-bazaar";
+  | "saffron-bazaar"
+  | "windward-festival";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -602,6 +603,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:saffron-bazaar-nightmare"
     ],
     "dream": "custom:saffron-bazaar-nightmare"
+  },
+  {
+    "id": "windward-festival",
+    "name": "Windward Festival",
+    "theme": "A windy mountaintop kite festival",
+    "art": "/collections/windward-festival.jpg",
+    "trackIds": [
+      "custom:opening-parade",
+      "custom:string-theory",
+      "custom:dancing-tails",
+      "custom:the-red-spool",
+      "custom:bamboo-bluff",
+      "custom:wind-ladder",
+      "custom:cloud-pavilion",
+      "custom:windward-festival-nightmare"
+    ],
+    "dream": "custom:windward-festival-nightmare"
   },
 ];
 

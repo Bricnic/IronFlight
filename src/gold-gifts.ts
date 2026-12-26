@@ -284,4 +284,12 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:cinnamon-ridge": [446.271134,5.1,729.611994],
   "custom:the-amber-gate": [-442.926241,5.1,721.723399],
   "custom:saffron-bazaar-nightmare": [-177.702266,5.1,507.308627],
+  "custom:opening-parade": [-230.457559,5.1,457.669782],
+  "custom:string-theory": [304.800743,5.1,358.023316],
+  "custom:dancing-tails": [27.144125,8.1,1126.082259],
+  "custom:the-red-spool": [-471.890094,5.1,1283.908693],
+  "custom:bamboo-bluff": [606.961003,5.1,1156.046258],
+  "custom:wind-ladder": [956.945284,5.1,259.993207],
+  "custom:cloud-pavilion": [618.707579,5.1,1047.536976],
+  "custom:windward-festival-nightmare": [290.586899,5.1,890.14458],
 };

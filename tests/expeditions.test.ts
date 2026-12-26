@@ -99,13 +99,56 @@ for (const stage of stages)
             (p) =>
               p.texture &&
               p.texture === roads[0].texture &&
-              p.y! - roads.find(s=>Math.abs((p.x-s.x)*Math.sin(s.yaw??0)+(p.z-s.z)*Math.cos(s.yaw??0)) < s.d/2 && Math.hypot(s.x-p.x,s.z-p.z) < s.d/2+16)!.y > 2 &&
+              p.y! -
+                roads.find(
+                  (s) =>
+                    Math.abs(
+                      (p.x - s.x) * Math.sin(s.yaw ?? 0) +
+                        (p.z - s.z) * Math.cos(s.yaw ?? 0),
+                    ) <
+                      s.d / 2 &&
+                    Math.hypot(s.x - p.x, s.z - p.z) < s.d / 2 + 16,
+                )!.y >
+                2 &&
               gift.y! - p.y! > 1.6,
           ),
         ).toBe(true);
         expect(
           l.solids.filter((s) => s.id.startsWith("ascent-") && s.angle),
         ).toHaveLength(2);
+      }
+    });
+    it("fires the theme mechanic once on entry and rearms after exit", () => {
+      const track = tracks[0];
+      registerCustomTrack(track);
+      const s = new Simulation();
+      try {
+        s.startTrack(track.id);
+        const r = s.journey.rigs.find((r) => r.p.kind === stage.kinds[0])!;
+        const enter = () => {
+          s.body.setTranslation(
+            r.origin.clone().add(new Vector3(1, 1.8, 0)),
+            true,
+          );
+          s.journey.before(s);
+        };
+        const before = s.journey.cue;
+        enter();
+        const vel = s.body.linvel();
+        if (r.p.kind === "wind-sock")
+          expect(Math.hypot(vel.x, vel.z)).toBeCloseTo(8);
+        if (r.p.kind === "spice-brazier")
+          expect(s.journey.dustUntil).toBeGreaterThan(s.journey.time);
+        if (r.p.kind === "orbit-well") expect(vel.x).toBeLessThan(-1);
+        if (r.p.kind === "bubble-pump") expect(vel.y).toBeGreaterThan(1);
+        enter();
+        expect(s.journey.cue).toBe(before + 1);
+        s.body.setTranslation(r.origin.clone().add(new Vector3(8, 2, 0)), true);
+        s.journey.before(s);
+        enter();
+        expect(s.journey.cue).toBe(before + 2);
+      } finally {
+        s.dispose();
       }
     });
     it("animates the capture before a fatal impact and resets the pursuit", () => {
