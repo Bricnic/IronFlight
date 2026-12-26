@@ -173,16 +173,17 @@ for (const stage of stages)
         expect(s.status).toBe("driving");
         const car = new Vector3().copy(s.body.translation());
         view.update(h, car, undefined, s.time);
-        const initial = view.children[0].children.map((p) =>
-          p.rotation.toArray().join(),
-        );
+        const articulation = () => {
+          const joints: number[] = [];
+          view.children[0].traverse(p => joints.push(...p.quaternion.toArray()));
+          return joints;
+        };
+        const initial = articulation();
         for (let i = 0; i < 120; i++) s.step({});
         if (stage.lift)
           expect(s.body.translation().y).toBeGreaterThan(car.y + 3);
         view.update(h, car, undefined, s.time);
-        expect(
-          view.children[0].children.map((p) => p.rotation.toArray().join()),
-        ).not.toEqual(initial);
+        expect(articulation()).not.toEqual(initial);
         for (let i = 0; i < 45; i++) s.step({});
         expect(s.integrity).toBeLessThanOrEqual(0);
         h.reset(car);

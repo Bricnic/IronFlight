@@ -117,7 +117,7 @@ export class JourneyView extends T.Group {
     this.bags.frustumCulled = false;
     this.add(this.pieces, this.pad, this.bags);
     for (const r of this.source) {
-      if (r.p.invisible) continue;
+      if (r.p.invisible || (s.journey.hornets?.stage?.direct && s.journey.hornets.trap === r)) continue;
       const group = new T.Group();
       group.name = r.p.id;
       group.position.copy(r.origin);

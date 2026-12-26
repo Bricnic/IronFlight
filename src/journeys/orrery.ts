@@ -1,3 +1,4 @@
+import { owl } from "./bosses/owl";
 import { TorusGeometry } from "three";
 import type { Stage } from "./expeditions";
 const [a, b, c, d] = [0x122948, 0xefb847, 0x5bdfdb, 0xdb4842];
@@ -130,72 +131,6 @@ export const orrery: Stage = {
       true,
     );
   },
-  build(g, i) {
-    if (i === 0) {
-      g.oval(a, 2.8, 3, 2.4);
-      for (let j = 0; j < 4; j++)
-        g.drum(b, 1.8 + j * 0.22, 0.25, 0, -2 + j * 0.67);
-    }
-    if (i === 1) {
-      g.oval(b, 3.15, 2.18, 2.33);
-      for (const k of [-1, 1]) {
-        g.oval(a, 1.38, 1.4, 0.8, k * 1.36, 0.27, 1.81);
-        g.oval(c, 0.88, 0.91, 0.42, k * 1.36, 0.3, 2.48);
-        g.oval(a, 0.22, 0.7, 0.24, k * 1.36, 0.32, 2.79);
-        g.drum(b, 0.08, 2, k * 2.05, 1.85, 0, 0, -k * 0.51, 1);
-      }
-      g.drum(d, 0.09, 2, 0, -0.86, 2.55, -0.28, 0, 0.7);
-    }
-    if (i === 2 || i === 3)
-      for (let j = 0; j < 7; j++)
-        g.oval(
-          j % 2 ? b : a,
-          3.35 - j * 0.25,
-          0.38,
-          1.04,
-          (i === 2 ? -1 : 1) * (3.32 - j * 0.16),
-          0,
-          -j * 0.64,
-          0,
-          12,
-        );
-    if (i >= 4) {
-      g.drum(b, 5, 2, 0, 0, 0, PI / 2);
-      g.drum(a, 4.35, 2.1, 0, 0, 0, PI / 2);
-      g.drum(c, 1.3, 2.35, 0, 0, 0, PI / 2);
-      for (let j = 0; j < 16; j++) {
-        const f = (j * PI) / 8;
-        g.box(b, 1.16, 2, 1.77, 5.24 * sin(f), 5.24 * cos(f), 0, 0, 0, -f);
-        g.box(b, 0.43, 8, 2.25, 0, 0, 0, 0, 0, f);
-      }
-    }
-  },
-  pose(actor, p, t, u) {
-    const strike = Math.max(0, (u - 0.56) / 0.44);
-    actor.position.y += 1.65 + 0.55 * sin(t * 5) - strike * 4;
-    p[1].position.set(0, 2 - strike * 2, 1.85 + strike);
-    p[1].rotation.x = 0.94 * strike;
-    for (const [j, k] of [
-      [2, -1],
-      [3, 1],
-    ]) {
-      p[j].position.set(k * 2, 0.6, 1);
-      p[j].rotation.set(
-        0,
-        -k * u * 1.35,
-        k * (0.58 * sin(t * 6) * (1 - u) - u * 0.73),
-      );
-    }
-  },
-  finish(actor, p, t) {
-    const crush = Math.min(1, Math.max(0, (t - 0.6) / 1.48));
-    for (let j = 0; j < 2; j++) {
-      const k = j ? 1 : -1;
-      p[j].position.set(k * (10 - 4.6 * crush), 4, 0);
-      p[j].rotation.z = k * t * 2.5 + j * 0.196;
-    }
-    actor.scale.set(1 - crush, 1 + crush * 0.24, 1);
-    actor.rotation.x = crush * 1.6;
-    actor.position.y -= crush * 5;
-  },
+  range: 10,
+  direct: owl,
 };
