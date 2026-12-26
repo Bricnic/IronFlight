@@ -28,6 +28,12 @@ export class Hornets {
   get stage() {
     return exhibit(this.trap.p.kind)?.stage;
   }
+  get duration() {return this.stage?.acid ? 2.6 : STING}
+  // The stream strikes at 38% of the shot. The coating keeps eating through
+  // the truck for another second after the dragon closes its jaws.
+  get corrosion() {
+    return this.stage?.acid ? Math.min(1,Math.max(0,(this.sting/this.duration-.38)/.62)) : 0;
+  }
   rear = 2.8;
   private readonly finishAt: number;
   private readonly player = new Vector3();
@@ -101,7 +107,11 @@ export class Hornets {
     const at = this.route.project(p);
     this.time += DT;
     if (this.sting >= 0) {
+      const last=this.corrosion;
       this.sting += DT;
+      if (this.corrosion>last && this.sting < this.duration) {
+        s.applyHazardDamage("dragon-acid", (this.corrosion-last)*1.8*s.integrity);
+      }
       if (this.stage?.lift) {
         const height = this.stage.lift(Math.min(1, this.sting / STING));
         s.body.setTranslation(
@@ -109,7 +119,7 @@ export class Hornets {
           true,
         );
       }
-      if (this.sting >= STING) {
+      if (this.sting >= this.duration) {
         this.release = s.time;
         s.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
         s.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
@@ -263,7 +273,7 @@ export class Hornets {
     if (t >= 0) {
       if (this.stage?.direct) {
         const range = this.stage.range ?? 9;
-        const turn = ease(t / STING);
+        const turn = ease(t / this.duration);
         const yaw = this.route.frame(this.lead).yaw;
         cam.position
           .set(13 + range * 0.57, 6 + 3 * turn, 8 - 15 * turn)

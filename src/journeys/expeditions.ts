@@ -20,6 +20,7 @@ export type Stage = {
   touch(s: Simulation, r: Rig): void;
   direct?: import("./bosses/model").Director;
   range?: number;
+  acid?: boolean;
   build?(b: Sculpt, part: number): void;
   lift?: (progress: number) => number;
   pose?(actor: Group, parts: Mesh[], t: number, attack: number): void;

@@ -179,12 +179,13 @@ for (const stage of stages)
           return joints;
         };
         const initial = articulation();
-        for (let i = 0; i < 120; i++) s.step({});
+        for (let i = 0; i < Math.floor(h.duration*120*.8); i++) s.step({});
+        if(stage.acid){expect(s.integrity).toBeGreaterThan(0);expect(s.integrity).toBeLessThan(.7);expect(h.corrosion).toBeGreaterThan(.5)}
         if (stage.lift)
           expect(s.body.translation().y).toBeGreaterThan(car.y + 3);
         view.update(h, car, undefined, s.time);
         expect(articulation()).not.toEqual(initial);
-        for (let i = 0; i < 45; i++) s.step({});
+        for (let i = 0; i < Math.ceil(h.duration*120*.2)+15; i++) s.step({});
         expect(s.integrity).toBeLessThanOrEqual(0);
         h.reset(car);
         expect(h.sting).toBe(-1);

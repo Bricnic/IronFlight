@@ -62,7 +62,7 @@ export class PursuerView extends T.Group {
   ) {
     const { actor, parts, devices, sceneRig, shards } = this;
     const frame = h.route.frame(h.lead);
-    const u = h.sting < 0 ? 0 : ease(h.sting / STING);
+    const u = h.sting < 0 ? 0 : ease(h.sting / h.duration);
     const f = h.feast;
     const t = h.time + (trip?.age ?? 0);
     actor.visible = now < h.release + 0.55;
@@ -92,6 +92,7 @@ export class PursuerView extends T.Group {
       this.animate({
         time: t,
         attack: u,
+        progress: Math.max(0,Math.min(1,h.sting/h.duration)),
         finale: f,
         stride: h.lead,
         rear: h.rear,

@@ -1123,6 +1123,7 @@ export class GameView {
     let dentBudget = 2;
     const transit = s.portals.trip;
     const portalCenter = transit?.center;
+    const corrosion = s.journey.hornets?.corrosion ?? 0;
     for (const def of this.simulation.partDefs) {
       const state = s.parts.get(def.id)!,
         g = this.meshes.get(def.id)!;
@@ -1177,6 +1178,16 @@ export class GameView {
         g.visible &&= size > 0;
         g.scale.multiplyScalar(size);
         g.position.lerp(escape.goal, 1 - size);
+      }
+      if (corrosion>0) {
+        const collapse=1-.88*corrosion;
+        // Sink the roof and squash detached panels around the same ground
+        // plane so the shell stays melted when the final damage breaks it.
+        const floor=root.y-1.79;
+        g.position.y=floor+(g.position.y-floor)*collapse;
+        g.scale.y*=collapse;
+        g.scale.x*=1+.14*corrosion;
+        g.rotateZ(Math.sin(def.pos[0]*3.8+def.pos[2])*corrosion*.22);
       }
       const old = this.dentCounts.get(def.id) ?? 0;
       const fresh = Math.min(state.dents.length - old, dentBudget);

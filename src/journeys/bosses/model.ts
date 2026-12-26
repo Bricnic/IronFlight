@@ -17,6 +17,7 @@ const point = (p: Point) => new T.Vector3(...p);
 export type Frame = {
   time: number;
   attack: number;
+  progress: number;
   finale: number;
   stride: number;
   rear: number;

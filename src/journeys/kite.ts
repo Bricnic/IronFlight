@@ -1,3 +1,4 @@
+import { dragon } from "./bosses/dragon";
 import { TorusGeometry } from "three";
 import type { Stage } from "./expeditions";
 const [a, b, c, d] = [0xb92829, 0xffdc74, 0x049979, 0xfff5c4];
@@ -119,82 +120,7 @@ export const kite: Stage = {
       true,
     );
   },
-  build(g, i) {
-    if (i === 0) {
-      for (let j = 0; j < 10; j++) {
-        const y = 1.6 * sin(0.73 * j);
-        g.box(
-          j % 2 ? a : c,
-          3 - j * 0.13,
-          3 - j * 0.13,
-          1.61,
-          0,
-          y,
-          -1.51 * j,
-          0,
-          0,
-          PI / 4,
-        );
-        g.drum(b, 0.12, 2.25, 0, y + 1.8, -1.51 * j, 0, 0, 0);
-      }
-    } else if (i === 1) {
-      g.box(a, 5, 4.51, 4.34);
-      g.box(c, 5.4, 1.44, 2.56, 0, -0.65, 2.31);
-      for (let k of [-1, 1]) {
-        g.oval(d, 0.99, 0.92, 0.75, 1.5 * k, 0.82, 2.24);
-        g.oval(a, 0.44, 0.58, 0.4, 1.5 * k, 0.83, 2.75);
-        g.drum(b, 0.75, 3, 1.62 * k, 2.91, -0.6, 0, -k * 0.49, 0.05);
-        g.drum(b, 0.17, 5, k * 3.21, -0.33, 3.36, 0, -k * 1.18);
-        g.drum(d, 0.06, 1.38, k * 1.43, -1.66, 3.16, 0, 0, 0.42);
-      }
-    } else if (i < 4) {
-      for (let j = 0; j < 4; j++)
-        g.box(
-          j % 2 ? c : b,
-          4 - j * 0.5,
-          0.19,
-          3,
-          0,
-          0,
-          -1.4 * j,
-          0,
-          0.45 * (i === 2 ? -1 : 1),
-        );
-    } else if (i === 4) {
-      g.drum(a, 1.66, 8);
-      for (let k of [-1, 1]) g.drum(b, 4, 1, 0, 4.1 * k);
-    } else
-      for (let j = 0; j < 20; j++)
-        g.add(
-          new TorusGeometry(1.85 + j * 0.067, 0.19, 6, 32),
-          j % 2 ? c : a,
-          0,
-          -3 + j * 0.31,
-          0,
-          PI / 2,
-        );
-  },
-  pose(actor, p, t, u) {
-    actor.rotation.z = 0.32 * sin(3 * t) + sin(u * PI) * 1.78;
-    actor.rotation.y += sin(u * PI) * 2;
-    actor.position.y += sin(t * 4) - u * 1.5;
-    p[1].position.set(0, 2 - u * 2, 1.9 + u * 1.19);
-    p[1].rotation.x = u * 0.98;
-    for (let j = 2; j < 4; j++) {
-      const k = j === 2 ? 1 : -1;
-      p[j].position.set(k * 3.8, 0.6, -1.42);
-      p[j].rotation.z = k * 0.44 * sin(t * 6.8);
-    }
-  },
-  finish(actor, p, t) {
-    const wind = Math.min(1, t / 2.04);
-    p[0].position.y = 4.8;
-    p[1].position.y = 4.8;
-    p[0].rotation.y = t * t * 7;
-    p[1].scale.setScalar(t > 2.04 ? 0 : wind);
-    actor.rotation.y = t * t * 7;
-    actor.position.x += 4 * sin(t * t * 7) * (1 - wind);
-    actor.position.z += 4 * cos(t * t * 7) * (1 - wind);
-    actor.scale.setScalar(1 - wind);
-  },
+  range: 13,
+  direct: dragon,
+  acid:true,
 };
