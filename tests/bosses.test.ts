@@ -8,7 +8,7 @@ import { registerCustomTrack } from "../src/custom-level";
 import { Simulation, initPhysics } from "../src/simulation";
 
 beforeAll(initPhysics);
-for (const stage of stages.filter((s) => s.direct))
+for (const stage of stages)
   describe(stage.id, () => {
     const track = officialFileTracks.find(
       (t) =>
@@ -82,7 +82,7 @@ it("porcelain-court plants four feet and scoops the truck with the horn tips alo
   const stage = stages.find((s) => s.id === "porcelain-court")!;
   const ox = new Model(),
     trap = new Model();
-  const pose = stage.direct!(ox, trap);
+  const pose = stage.direct(ox, trap);
   function sample(stride: number, progress = 0, rear = 2.8) {
     pose({
       time: stride * 0.05,
@@ -104,7 +104,7 @@ it("porcelain-court plants four feet and scoops the truck with the horn tips alo
   for (const rear of [2, 2.8, 3.6])
     for (const u of [0.43, 0.69, 0.98]) {
       sample(5, u, rear);
-      const bumper = stage.range! - rear;
+      const bumper = stage.range - rear;
       const tips = anchors(ox, "horn-tip");
       expect(tips).toHaveLength(2);
       for (const p of tips) {
@@ -118,7 +118,7 @@ it("porcelain-court plants four feet and scoops the truck with the horn tips alo
 it("aurora-relay moves all eight feet and reaches the vehicle with only its sting", () => {
   const stage = stages.find((s) => s.id === "aurora-relay")!;
   const scorpion = new Model();
-  const pose = stage.direct!(scorpion, new Model());
+  const pose = stage.direct(scorpion, new Model());
   function sample(stride: number, progress = 0, rear = 2.8) {
     pose({
       time: stride * 0.05,
@@ -138,7 +138,7 @@ it("aurora-relay moves all eight feet and reaches the vehicle with only its stin
     expect(p.distanceTo(before[i])).toBeGreaterThan(0.25),
   );
   for (const rear of [2, 2.8, 3.6]) {
-    const bumper = stage.range! - rear;
+    const bumper = stage.range - rear;
     for (let i = 0; i <= 20; i++) {
       sample(5, i / 20, rear);
       const tip = anchors(scorpion, "sting")[0];
@@ -150,5 +150,33 @@ it("aurora-relay moves all eight feet and reaches the vehicle with only its stin
       for (const claw of anchors(scorpion, "pincer-tip"))
         expect(claw.z).toBeLessThan(bumper - 0.5);
     }
+  }
+});
+
+it("pearlwater-reef bites the back of the vehicle without covering the cab", () => {
+  const stage = stages.find((s) => s.id === "pearlwater-reef")!;
+  const fish = new Model();
+  const pose = stage.direct(fish, new Model());
+  for (const rear of [2, 2.8, 3.6]) {
+    const sample = (u: number) => {
+      pose({
+        time: u * 1.25,
+        progress: u,
+        attack: u,
+        finale: -1,
+        stride: 0,
+        rear,
+        lift: 0,
+      });
+      const top = anchors(fish, "upper-bite")[0],
+        bottom = anchors(fish, "lower-bite")[0];
+      expect(top.z).toBeLessThan(stage.range - 1.55);
+      expect(bottom.z).toBeLessThan(stage.range - 1.55);
+      return { gap: top.y - bottom.y, reach: top.z };
+    };
+    const opened = sample(0.55),
+      closed = sample(0.96);
+    expect(opened.gap - closed.gap).toBeGreaterThan(1);
+    expect(closed.reach).toBeGreaterThan(stage.range - rear);
   }
 });

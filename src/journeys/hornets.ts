@@ -162,7 +162,7 @@ export class Hornets {
     if (s.sinking) return;
     this.follow(s);
     const stage = this.stage;
-    if (stage?.direct && Math.abs(at - this.finishAt) < 92) {
+    if (stage && Math.abs(at - this.finishAt) < 92) {
       const q = this.player
         .copy(p)
         .sub(this.trap.origin)
@@ -239,7 +239,7 @@ export class Hornets {
       (p.x - frame.point.x) * Math.cos(frame.yaw) -
       (p.z - frame.point.z) * Math.sin(frame.yaw);
     this.side += (x - this.side) * Math.min(1, DT * 6);
-    if (stage?.direct && run.checkpoint === run.track.checkpoints.length - 1) {
+    if (stage && run.checkpoint === run.track.checkpoints.length - 1) {
       // The pursuer commits to the center instead of following the outside
       // dodge. Keep it upstream until the car actually clears the finish.
       const commit = ease((at - this.finishAt + 50) / 38);
@@ -278,8 +278,8 @@ export class Hornets {
     }
     const t = this.sting;
     if (t >= 0) {
-      if (this.stage?.direct) {
-        const range = this.stage.range ?? 9;
+      if (this.stage) {
+        const range = this.stage.range;
         const turn = ease(t / this.duration);
         const yaw = this.route.frame(this.lead).yaw;
         cam.position

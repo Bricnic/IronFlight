@@ -1,7 +1,6 @@
 import type { Simulation } from "../simulation";
 import type { Rig, Piece } from "./rig";
 import type { Sculpt } from "./models";
-import type { Group, Mesh } from "three";
 import { reef } from "./reef";
 import { souk } from "./souk";
 import { kite } from "./kite";
@@ -18,14 +17,12 @@ export type Stage = {
   // The first three entries are the driving mechanic and two hazards.
   draw(b: Sculpt, index: number): void;
   touch(s: Simulation, r: Rig): void;
-  direct?: import("./bosses/model").Director;
-  range?: number;
+  direct: import("./bosses/model").Director;
+  range: number;
+  burstHeight?: number;
   acid?: boolean;
   finaleAngle?: number;
-  build?(b: Sculpt, part: number): void;
   lift?: (progress: number) => number;
-  pose?(actor: Group, parts: Mesh[], t: number, attack: number): void;
-  finish?(actor: Group, scenery: Mesh[], t: number): void;
 };
 export const stages: Stage[] = [orrery, polar, kiln, kite, souk, reef];
 const byKind = new Map(

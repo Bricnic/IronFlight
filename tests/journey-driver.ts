@@ -24,7 +24,7 @@ export function driver(l: CustomLevel, portals = false, detours = true) {
   const silver = !detours && !portals && l.backgroundTemplate === "silver-screen-studios";
   const path: { x: number; z: number; id: string }[] = silver ? studioLine(l) : [];
   const targets = l.prefabs.filter((p) =>
-    (p.name==="Finale" && !!exhibit(p.kind)?.stage.direct) || [1,2].includes(exhibit(p.kind)?.index ?? -1) || [
+    (p.name==="Finale" && !!exhibit(p.kind)) || [1,2].includes(exhibit(p.kind)?.index ?? -1) || [
       "clash-cymbals",
       "baton-sweep",
       "snap-bloom",

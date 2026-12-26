@@ -1,3 +1,4 @@
+import { angler, biteRange } from "./bosses/angler";
 import { TorusGeometry } from "three";
 import type { Stage } from "./expeditions";
 const [a, b, c, d] = [0x046087, 0xff826d, 0x90f6dc, 0xffd75c];
@@ -116,78 +117,7 @@ export const reef: Stage = {
   touch(s, r) {
     s.launchVehicle(1.28);
   },
-  build(g, i) {
-    if (i === 0) {
-      g.oval(a, 3.9, 3.42, 4.62);
-      for (let k of [-1, 1]) {
-        g.oval(c, 0.96, 1.09, 0.8, k * 2.15, 1.7, 3.15);
-        g.oval(a, 0.43, 0.58, 0.41, k * 2.15, 1.81, 3.77);
-      }
-      g.drum(b, 0.14, 4, 0, 4.22, 0.98, 0.51);
-      g.drum(b, 0.16, 3.3, 0, 5.55, 3.22, 1.89);
-      g.oval(d, 0.86, 0.84, 0.87, 0, 5, 4.8);
-      for (let j = -5; j <= 5; j++)
-        g.drum(
-          c,
-          0.02,
-          1.54,
-          j * 0.55,
-          -0.52,
-          4.45 - j * j * 0.047,
-          0,
-          0,
-          0.28,
-        );
-    } else if (i === 1) {
-      g.oval(b, 3.54, 1, 2.89);
-      for (let j = -5; j <= 5; j++)
-        g.drum(c, 0.31, 1.8, j * 0.55, 1.46, 2.4 - j * j * 0.053, 0, 0, 0.025);
-    } else if (i < 4) {
-      for (let j = 0; j < 6; j++)
-        g.oval(j % 2 ? b : d, 2.22, 0.22, 0.45, 0, 0.23 * j, -j * 0.74);
-    } else if (i === 4)
-      for (let j = 0; j < 5; j++)
-        g.add(
-          new TorusGeometry(6.4, 0.125, 8, 48),
-          j % 2 ? c : d,
-          0,
-          0,
-          0,
-          j * 0.67,
-          j * 0.97,
-        );
-    else
-      for (let j = 0; j < 16; j++)
-        g.oval(
-          j % 2 ? c : b,
-          0.56,
-          0.46,
-          0.56,
-          4 * sin(j * 2.4),
-          j * 0.33,
-          4 * cos(j * 2.4),
-        );
-  },
-  pose(actor, p, t, u) {
-    const chomp = sin(PI * u);
-    actor.position.y += 0.65 * sin(4 * t) - 2 * u;
-    p[1].position.set(0, -1.91 - 2.4 * chomp, 2.39);
-    p[1].rotation.x = 0.86 * chomp + 0.15 * u;
-    for (let j = 2; j < 4; j++) {
-      const k = j === 2 ? 1 : -1;
-      p[j].position.set(k * 4, 0, -0.7);
-      p[j].rotation.z = k * sin(t * 6) * 0.62;
-    }
-  },
-  finish(actor, p, t) {
-    const rise = Math.min(1, t / 2) ** 2;
-    actor.position.y = 4 + rise * 7;
-    actor.rotation.z = t * 4 * rise;
-    p[0].position.copy(actor.position);
-    p[0].rotation.y = t * 2;
-    p[0].scale.setScalar(Math.min(1, t * 1.65) * (t > 2.04 ? 0 : 1));
-    p[1].position.y = t * 3;
-    p[1].rotation.y = 2 * t;
-    actor.scale.setScalar(Math.max(0, 1 - 13 * Math.max(0, t - 1.98)));
-  },
+  range: biteRange,
+  direct: angler,
+  burstHeight: 9.4,
 };
