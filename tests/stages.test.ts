@@ -13,6 +13,7 @@ import { slab } from "../src/road-surface";
 
 beforeAll(initPhysics);
 const stages = {
+  "pearlwater-reef": ["bubble-pump","clam-bite","urchin-wheel","coral-spire","conch-tower","pearl-pot","shell-basket"],
   "clockwork-observatory": ["orbit-well","eclipse-saw","comet-hammer","star-dome","sundial","lens-case","gear-stack"],
   "silver-screen-studios": [
     "silver-star",

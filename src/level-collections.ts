@@ -32,7 +32,8 @@ export type CollectionId =
   | "brass-crescendo"
   | "glowcap-hollow"
   | "silver-screen-studios"
-  | "clockwork-observatory";
+  | "clockwork-observatory"
+  | "pearlwater-reef";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -566,6 +567,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:clockwork-observatory-nightmare"
     ],
     "dream": "custom:clockwork-observatory-nightmare"
+  },
+  {
+    "id": "pearlwater-reef",
+    "name": "Pearlwater Reef",
+    "theme": "Drive through a sunken garden of pink fan corals, ribbed shells and towers of sea glass under turquoise light",
+    "art": "/collections/pearlwater-reef.jpg",
+    "trackIds": [
+      "custom:coral-nursery",
+      "custom:clam-alley",
+      "custom:pearl-diver",
+      "custom:brine-channel",
+      "custom:sunken-promenade",
+      "custom:the-glass-shoal",
+      "custom:twilight-trench",
+      "custom:pearlwater-reef-nightmare"
+    ],
+    "dream": "custom:pearlwater-reef-nightmare"
   },
 ];
 

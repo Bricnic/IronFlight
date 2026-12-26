@@ -17,7 +17,7 @@ export interface RandomLevelParams {
   blockingPercent: number;
   /** Prefab diversity 1-10: 1 draws theme pools only, 10 draws everything. */
   diversity: number;
-  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "egypt" | "mines" | "paper" | "thunderfoot" | "orchestra" | "glowcap" | "cinema" | "orrery" | "switchyard" | "random";
+  theme: "toys" | "christmas" | "ice" | "carnival" | "dungeon" | "caves" | "space" | "temple" | "west" | "bay" | "cloud" | "medieval" | "neon" | "sakura" | "farm" | "underwater" | "insect" | "clockwork" | "kitchen" | "digital" | "egypt" | "mines" | "paper" | "thunderfoot" | "orchestra" | "glowcap" | "cinema" | "orrery" | "reef" | "switchyard" | "random";
   width: number;
   length: number;
   name: string;
@@ -710,6 +710,38 @@ const THEMES: Record<string, ThemeDef> = {
       "gear-stack"
     ]
   },
+  reef: {
+    "background": "pearlwater-reef",
+    "texture": "reef_nacre",
+    "color": 16777215,
+    "lethal": [
+      {
+        "kind": "clam-bite",
+        "clearance": 19
+      },
+      {
+        "kind": "urchin-wheel",
+        "clearance": 19
+      }
+    ],
+    "blocking": [
+      "clam-bite"
+    ],
+    "decorSolid": [
+      {
+        "kind": "coral-spire",
+        "clearance": 15
+      },
+      {
+        "kind": "conch-tower",
+        "clearance": 15
+      }
+    ],
+    "decorProp": [
+      "pearl-pot",
+      "shell-basket"
+    ]
+  },
   switchyard: {
     "background": "midnight-switchyard",
     "texture": "rail_teal",
@@ -770,7 +802,7 @@ const THEMES: Record<string, ThemeDef> = {
   },
 };
 
-const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "switchyard", "orchestra", "glowcap", "cinema", "orrery"] as const;
+const THEME_KEYS = ["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "switchyard", "orchestra", "glowcap", "cinema", "orrery", "reef"] as const;
 /** Lethal kinds allowed to block the road, per theme. */
 export const BLOCKING_ELIGIBLE: Record<string, string[]> = Object.fromEntries(
   Object.entries(THEMES).map(([name, t]) => [name, [...t.blocking]]),

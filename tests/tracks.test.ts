@@ -242,6 +242,14 @@ it("steps to the next and previous level with wraparound", () => {
     "Parallax Pass",
     "Last Transit",
     "Clockwork Observatory Nightmare",
+    "Coral Nursery",
+    "Clam Alley",
+    "Pearl Diver",
+    "Brine Channel",
+    "Sunken Promenade",
+    "The Glass Shoal",
+    "Twilight Trench",
+    "Pearlwater Reef Nightmare",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -592,14 +600,15 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:brass-crescendo-dream", 1)).toBe("custom:little-lanterns");
   expect(stepTrackId("custom:glowcap-hollow-nightmare", 1)).toBe("custom:first-take");
   expect(stepTrackId("custom:silver-screen-studios-dream", 1)).toBe("custom:first-light");
-  expect(stepTrackId("custom:clockwork-observatory-nightmare", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:clockwork-observatory-nightmare");
+  expect(stepTrackId("custom:clockwork-observatory-nightmare", 1)).toBe("custom:coral-nursery");
+  expect(stepTrackId("custom:pearlwater-reef-nightmare", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:pearlwater-reef-nightmare");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:clockwork-observatory-nightmare",
+    "custom:pearlwater-reef-nightmare",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:clockwork-observatory-nightmare");
+  expect(stepTrackId(undefined, -1)).toBe("custom:pearlwater-reef-nightmare");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

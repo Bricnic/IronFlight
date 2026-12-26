@@ -1550,6 +1550,56 @@
           "bytes": 304843
         }
       }
+    },
+    {
+      "id": "reef_nacre",
+      "source": "Gemini original - pearlwater-reef",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/reef_nacre_diffuse.jpg",
+          "url": "Gemini original - pearlwater-reef",
+          "sha256": "21be091f9b2ac0a67c2ed7d6bd281627d824b5fad51c565984d622b1ae9cb216",
+          "bytes": 242786
+        },
+        "normal": {
+          "file": "/textures/reef_nacre_normal.jpg",
+          "url": "Gemini original - pearlwater-reef",
+          "sha256": "5251610d4b9d601a405db6c8ab182e779773ea7bb091b15cf987c894e106e408",
+          "bytes": 256986
+        },
+        "roughness": {
+          "file": "/textures/reef_nacre_roughness.jpg",
+          "url": "Gemini original - pearlwater-reef",
+          "sha256": "630b9c25183992a906ccf7e8eb9da6edcf89978b5888aa80b24db9c1c0be0139",
+          "bytes": 140297
+        }
+      }
+    },
+    {
+      "id": "coral_shale",
+      "source": "Gemini original - pearlwater-reef",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/coral_shale_diffuse.jpg",
+          "url": "Gemini original - pearlwater-reef",
+          "sha256": "356199c218b6917540d7d78a87bfdd0fc4b7abc09f2c3bdf2f76028a0e3b2ef9",
+          "bytes": 557704
+        },
+        "normal": {
+          "file": "/textures/coral_shale_normal.jpg",
+          "url": "Gemini original - pearlwater-reef",
+          "sha256": "0bb391991de991a60d0a6ab1dcabf8928dd77b007ad8d782e27bc7e472f1c56e",
+          "bytes": 613650
+        },
+        "roughness": {
+          "file": "/textures/coral_shale_roughness.jpg",
+          "url": "Gemini original - pearlwater-reef",
+          "sha256": "6316304af9a1df88db8495031ec370d1dfe9705660c8d9f9aa7db9c5d833d8cd",
+          "bytes": 356465
+        }
+      }
     }
   ]
 }

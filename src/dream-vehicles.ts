@@ -2310,6 +2310,19 @@ const perihelion=vehicle("perihelion","Perihelion","Clockwork Observatory pursui
  for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
 });
 
+const nautilus=vehicle("nautilus","Nautilus","Pearlwater Reef pursuit special. Pearl lamps and a pair of swept coral fins.",[0x046087,0xff826d,0x90f6dc,.84,9],k=>{
+ coachwork(k,1.1740000000000002,-0.97);
+ const trim=finish(0xff826d,.25,.68),glass=finish(0x90f6dc,.2,.35),shell=finish(0xffd75c,.34,.55);
+ for(const side of sides){
+  k.bar("hood",[side*.73,.5,1.1],[side*.85,.41,2.43],.094,trim);
+  k.oval("hood",[.24,.24,.27],[side*.89,.37,2.44],glass);
+  k.bar("bumper-front",[side*.45,-.04,2.73],[side*1.39,.18,2.53],.084,trim);
+  for(let j=0;j<5;j++)k.bar("bed",[side*.74,.16,-1.51],[side*(1.28-j*.085),.69+j*.12,-1.68-j*.15],.133,j%2?shell:trim);
+k.oval("bed",[.41,.47,.4],[side*.42,.63,-1.79],glass);
+ }
+ for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
+});
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2339,6 +2352,7 @@ export const DREAM_VEHICLES = [
   ridgeback,
   nightPorter,
   matinee,
+  nautilus,
   perihelion,
   dewdrop,
   downbeat,

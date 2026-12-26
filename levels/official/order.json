@@ -1058,5 +1058,45 @@
     "file": "/official/clockwork-observatory/Clockwork Observatory Nightmare.json",
     "thumbnail": "/tracks/clockwork-observatory-nightmare.png",
     "description": "Outrun a giant bronze clockwork owl with luminous turquoise eyes."
+  },
+  {
+    "file": "/official/pearlwater-reef/Coral Nursery.json",
+    "thumbnail": "/tracks/coral-nursery.png",
+    "description": "A pulsing air bladder sends the truck on a brief buoyant hop with a softer descent."
+  },
+  {
+    "file": "/official/pearlwater-reef/Clam Alley.json",
+    "thumbnail": "/tracks/clam-alley.png",
+    "description": "A snapping scallop and a spinning spiny urchin guard the turn."
+  },
+  {
+    "file": "/official/pearlwater-reef/Pearl Diver.json",
+    "thumbnail": "/tracks/pearl-diver.png",
+    "description": "Climb the conch tower ridge."
+  },
+  {
+    "file": "/official/pearlwater-reef/Brine Channel.json",
+    "thumbnail": "/tracks/brine-channel.png",
+    "description": "Clear two broken spans."
+  },
+  {
+    "file": "/official/pearlwater-reef/Sunken Promenade.json",
+    "thumbnail": "/tracks/sunken-promenade.png",
+    "description": "Branching coral and spiral conches frame the long bends."
+  },
+  {
+    "file": "/official/pearlwater-reef/The Glass Shoal.json",
+    "thumbnail": "/tracks/the-glass-shoal.png",
+    "description": "Thread the midnight crossing."
+  },
+  {
+    "file": "/official/pearlwater-reef/Twilight Trench.json",
+    "thumbnail": "/tracks/twilight-trench.png",
+    "description": "Take the long way to the skyline."
+  },
+  {
+    "file": "/official/pearlwater-reef/Pearlwater Reef Nightmare.json",
+    "thumbnail": "/tracks/pearlwater-reef-nightmare.png",
+    "description": "Outrun a turquoise anglerfish with a dangling luminous lure and saw teeth."
   }
 ]

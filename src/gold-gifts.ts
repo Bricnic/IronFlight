@@ -268,4 +268,12 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:parallax-pass": [2010.428314,-0.9,640.465496],
   "custom:last-transit": [-890.003652,8.1,1425.60757],
   "custom:clockwork-observatory-nightmare": [-291.443938,2.1,921.013577],
+  "custom:coral-nursery": [218.957277,5.1,459.344291],
+  "custom:clam-alley": [-252.567003,5.1,381.217662],
+  "custom:pearl-diver": [307.379303,5.1,351.902276],
+  "custom:brine-channel": [-211.497836,5.1,439.458693],
+  "custom:sunken-promenade": [298.609383,5.1,341.446721],
+  "custom:the-glass-shoal": [-238.547188,5.1,425.001049],
+  "custom:twilight-trench": [288.909306,5.1,360.153018],
+  "custom:pearlwater-reef-nightmare": [915.707519,2.1,804.881449],
 };
