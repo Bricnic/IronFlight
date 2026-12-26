@@ -28,7 +28,7 @@ import {
   type CourseSolid,
 } from "./course";
 import { getTrack, type CustomTrackId, type TrackId } from "./tracks";
-import { TrackRun, clampLives, respawnPose, DEFAULT_FALL_Y } from "./track-run";
+import { TrackRun, type Lives, clampLives, respawnPose, DEFAULT_FALL_Y } from "./track-run";
 import { loadSettings } from "./settings";
 import { Destructibles } from "./destructibles";
 import { layout } from "./tours/layout";
@@ -379,7 +379,7 @@ export class Simulation {
   startTrack(
     id: TrackId | CustomTrackId,
     lane: "easy" | "medium" | "hard" = "easy",
-    lives: number = loadSettings().lives,
+    lives: Lives = loadSettings().lives,
   ) {
     const track = getTrack(id);
     this.reset(track.legacy ? lane : (id as Stage));

@@ -1,7 +1,7 @@
 import { TourSound } from "./tours/music";
 import { confettiDelta } from "./confetti";
 import { resultOpacity } from "./result-reveal";
-import { RESPAWN_COUNTDOWN } from "./track-run";
+import { RESPAWN_COUNTDOWN, type Lives } from "./track-run";
 import { createLevelSelect } from "./level-select";
 import { createVehicleSelect } from "./vehicle-select";
 import { createPaintShop } from "./paint-shop";
@@ -666,7 +666,7 @@ async function boot() {
     run:
       | {
           status: string;
-          lives: number;
+          lives: Lives;
           diedAt: number | null;
           respawnAt: number | null;
           elapsed: number;
@@ -695,7 +695,7 @@ async function boot() {
     }
     const second = Math.max(1, Math.ceil(remain));
     const text =
-      run.lives === 1
+      run.lives === "unlimited" ? `Respawning in ${second}…` : run.lives === 1
         ? `Last life! Respawning in ${second}…`
         : `${run.lives} lives left. Respawning in ${second}…`;
     if (overlay.hidden) {
@@ -1011,8 +1011,8 @@ async function boot() {
       $("hud-medal-row").hidden = false;
       $("hud-lives-row").hidden = false;
       const hudLives = $("hud-lives");
-      if (hudLives.textContent !== String(run.lives))
-        hudLives.textContent = String(run.lives);
+      const livesText = run.lives === "unlimited" ? "∞" : String(run.lives);
+      if (hudLives.textContent !== livesText) hudLives.textContent = livesText;
       const hudTime = $("hud-best-time"), hudMedal = $("hud-best-medal");
       if (hudTime.textContent !== hudBest.time)
         hudTime.textContent = hudBest.time;

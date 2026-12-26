@@ -49,8 +49,10 @@ export function segmentDistance(a: Position, b: Position, p: Position) {
 export const GOLD_STAR_RADIUS = 4;
 /** Swept collect radius for wings pickups. */
 export const WINGS_RADIUS = 5;
-/** Lives setting range 1..5; garbage repairs to the classic single life. */
-export function clampLives(lives: unknown): number {
+export type Lives = number | "unlimited";
+/** Invalid settings fall back to one life. */
+export function clampLives(lives: unknown): Lives {
+  if (lives === "unlimited") return lives;
   if (typeof lives !== "number" || !Number.isInteger(lives)) return 1;
   return Math.max(1, Math.min(5, lives));
 }
@@ -94,8 +96,7 @@ export class TrackRun {
   bounced = false;
   ringDone = false;
   ringsDone = new Set<number>();
-  /** Lives remaining (settings 1..5); a spent life respawns instead of failing. */
-  lives: number;
+  lives: Lives;
   /** Lives spent so far this run. */
   respawns = 0;
   /** Set on a survived wreck/fall; the sim consumes it by respawning. */
@@ -116,7 +117,7 @@ export class TrackRun {
   constructor(
     readonly track: Track,
     readonly variant = "default",
-    lives = 1,
+    lives: Lives = 1,
   ) {
     this.lives = clampLives(lives);
     this.gifts = new RaceGifts(track, variant);
@@ -161,8 +162,8 @@ export class TrackRun {
     const belowCourse = current.y < (this.track.custom?.fallY ?? DEFAULT_FALL_Y);
     if (integrity <= 0 || (belowCourse && !flags.sinking && !flags.liquidBelow)) {
       this.tour?.tomb?.onDeath(respawnPose(this.track, this.checkpoint));
-      if (this.lives > 1) {
-        this.lives--;
+      if (this.lives === "unlimited" || this.lives > 1) {
+        if (this.lives !== "unlimited") this.lives--;
         this.respawns++;
         this.diedAt = this.elapsed;
         this.respawnAt = this.elapsed + DEATH_ANIMATION + RESPAWN_COUNTDOWN;
@@ -182,7 +183,7 @@ export class TrackRun {
     for (const bonus of this.gifts.bonuses) {
       if (!bonus.taken && segmentDistance(previous, current, bonus) <= GOLD_GIFT_RADIUS * (bonus.size ?? 1)) {
         bonus.taken = true;
-        this.lives++;
+        if (this.lives !== "unlimited") this.lives++;
       }
     }
     if (this.elapsed > 5) for(const box of this.gifts.boxes){

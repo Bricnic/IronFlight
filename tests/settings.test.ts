@@ -138,3 +138,12 @@ it("low sacrifices pixel ratio, shadows, far plane and fog", () => {
   expect(QUALITY.high.antialias).toBe(true);
   expect(QUALITY.medium.simpleMaterials).toBe(false);
 });
+
+it("persists unlimited lives across other settings and allows switching back", () => {
+  const storage = memoryStorage();
+  saveLives("unlimited",storage);
+  saveInput("controller",storage);
+  expect(loadSettings(storage).lives).toBe("unlimited");
+  saveLives(2,storage);
+  expect(loadSettings(storage).lives).toBe(2);
+});

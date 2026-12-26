@@ -264,3 +264,22 @@ it("keeps single-life behavior: first wreck ends the run in place", () => {
     sim.dispose();
   }
 });
+
+it("allows unlimited checkpoint retries while preserving real time limits", () => {
+  const run = new TrackRun(race, "default", "unlimited");
+  run.step(1,p(5),p(15),1);
+  for(let n=0;n<12;n++){
+    run.step(1,p(15),p(16),0);
+    expect(run.awaitingRespawn).toBe(true);
+    run.step(DEATH_ANIMATION + RESPAWN_COUNTDOWN + .01,p(15),p(15),0);
+    expect(run.respawnRequested).toBe(true);
+    run.respawnRequested=false;
+    expect(run.lives).toBe("unlimited");
+    expect(run.checkpoint).toBe(1);
+  }
+  run.step(1,p(15),p(21),1);
+  expect(run.status).toBe("completed");
+  const timed = new TrackRun({...race,limit:1},"default","unlimited");
+  timed.step(2,p(0),p(1),1);
+  expect(timed.reason).toBe("timeout");
+});

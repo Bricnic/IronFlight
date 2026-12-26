@@ -1,5 +1,5 @@
 import { DEFAULT_WEATHER, parseWeatherFlags, type WeatherFlags } from "./weather";
-import { clampLives } from "./track-run";
+import { clampLives, type Lives } from "./track-run";
 export type VideoQuality = "low" | "medium" | "high";
 export interface QualitySpec {
   /** Pixel-ratio cap (also capped by devicePixelRatio at apply time). */
@@ -46,8 +46,7 @@ export interface GameSettings {
   /** Re-roll night/rain at the start of every level and retry. */
   randomizeAtmosphere: boolean;
   input: InputDevice;
-  /** Crash retries per run, 1..5. 1 is classic: the first wreck ends the run. */
-  lives: number;
+  lives: Lives;
 }
 const SETTINGS_KEY = "iron-flight-settings-v1";
 export interface SettingsStorage {
@@ -96,7 +95,7 @@ export function saveSettings(
   storage: SettingsStorage = globalThis.localStorage,
   showObjectHelp = loadSettings(storage).showObjectHelp,
   input: InputDevice = loadSettings(storage).input,
-  lives: number = loadSettings(storage).lives,
+  lives: Lives = loadSettings(storage).lives,
 ): GameSettings {
   const settings = { video, ...weather, randomizeAtmosphere, showObjectHelp, input, lives: clampLives(lives) };
   storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -110,7 +109,7 @@ export function saveObjectHelp(show: boolean, storage: SettingsStorage = globalT
   const settings = loadSettings(storage);
   return saveSettings(settings.video, { night: settings.night, rain: settings.rain }, settings.randomizeAtmosphere, storage, show);
 }
-export function saveLives(lives: number, storage: SettingsStorage = globalThis.localStorage) {
+export function saveLives(lives: Lives, storage: SettingsStorage = globalThis.localStorage) {
   const settings = loadSettings(storage);
   return saveSettings(settings.video, { night: settings.night, rain: settings.rain }, settings.randomizeAtmosphere, storage, settings.showObjectHelp, settings.input, lives);
 }
