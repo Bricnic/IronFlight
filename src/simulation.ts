@@ -1447,7 +1447,7 @@ export class Simulation {
     }
     // Suspension only uses fixed surfaces. A rotating hammer must not become
     // driveable ground and inject suspension impulses into a passing tire.
-    this.journey.before(this);
+    this.journey.before(this, throttle);
     if(deck.lengthSq()>.01 && brake>0){
       const v=this.body.linvel();
       // Brake in the frame of the supporting coach. Once airborne the

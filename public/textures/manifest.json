@@ -1750,6 +1750,56 @@
           "bytes": 164984
         }
       }
+    },
+    {
+      "id": "polar_grid",
+      "source": "Gemini original - aurora-relay",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/polar_grid_diffuse.jpg",
+          "url": "Gemini original - aurora-relay",
+          "sha256": "40f988d22868c22060de5931f2534513127c525bfbbf3de8c845438f49c0545c",
+          "bytes": 362529
+        },
+        "normal": {
+          "file": "/textures/polar_grid_normal.jpg",
+          "url": "Gemini original - aurora-relay",
+          "sha256": "aaba807043e5cd332625ca495889ca87c0b2c100eb2547436e838da083e77ebf",
+          "bytes": 367210
+        },
+        "roughness": {
+          "file": "/textures/polar_grid_roughness.jpg",
+          "url": "Gemini original - aurora-relay",
+          "sha256": "e1679e567f53931473312f9c26d19bc329a8f8fbda1a01d2d867aba5df8c19db",
+          "bytes": 216624
+        }
+      }
+    },
+    {
+      "id": "polar_ice",
+      "source": "Gemini original - aurora-relay",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/polar_ice_diffuse.jpg",
+          "url": "Gemini original - aurora-relay",
+          "sha256": "9585e312d815bf8a9103c14e78df9b71f237bd211da00a6d6617ba12ccffd5bf",
+          "bytes": 361239
+        },
+        "normal": {
+          "file": "/textures/polar_ice_normal.jpg",
+          "url": "Gemini original - aurora-relay",
+          "sha256": "f0ed2f26da55ba75acd1a87befb2637b3025a92c042416753682d248cdc4323b",
+          "bytes": 364359
+        },
+        "roughness": {
+          "file": "/textures/polar_ice_roughness.jpg",
+          "url": "Gemini original - aurora-relay",
+          "sha256": "dec3ae5dc66a3f8de5a151ef0df23164166ca5595d8746bd405ae6a8d2e46e91",
+          "bytes": 214493
+        }
+      }
     }
   ]
 }

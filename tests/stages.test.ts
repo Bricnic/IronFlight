@@ -13,6 +13,7 @@ import { slab } from "../src/road-surface";
 
 beforeAll(initPhysics);
 const stages = {
+  "aurora-relay": ["flux-coil","plasma-rotor","ice-drill","relay-dish","aurora-beacon","battery-cell","relay-pack"],
   "porcelain-court": ["potter-wheel","shard-blade","kiln-pounder","tea-pagoda","willow-vase","tea-cup","plate-stack"],
   "windward-festival": ["wind-sock","pinwheel-cutter","drum-beater","kite-tower","festival-pole","paper-lantern","reel-box"],
   "saffron-bazaar": ["spice-brazier","saber-disc","pestle-press","silk-kiosk","minaret","spice-jar","date-box"],

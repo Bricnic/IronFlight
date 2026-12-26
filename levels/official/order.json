@@ -1218,5 +1218,45 @@
     "file": "/official/porcelain-court/Porcelain Court Nightmare.json",
     "thumbnail": "/tracks/porcelain-court-nightmare.png",
     "description": "Outrun a muscular white porcelain bull with cobalt scrollwork and two curled gold horns."
+  },
+  {
+    "file": "/official/aurora-relay/Carrier Wave.json",
+    "thumbnail": "/tracks/carrier-wave.png",
+    "description": "Charge the truck at a violet induction coil."
+  },
+  {
+    "file": "/official/aurora-relay/Blue Static.json",
+    "thumbnail": "/tracks/blue-static.png",
+    "description": "A plasma rotor and a vertical diamond ice drill guard the turn."
+  },
+  {
+    "file": "/official/aurora-relay/The Long Night.json",
+    "thumbnail": "/tracks/the-long-night.png",
+    "description": "Climb the aurora beacon ridge."
+  },
+  {
+    "file": "/official/aurora-relay/Signal Drift.json",
+    "thumbnail": "/tracks/signal-drift.png",
+    "description": "Clear two broken spans."
+  },
+  {
+    "file": "/official/aurora-relay/Frozen Array.json",
+    "thumbnail": "/tracks/frozen-array.png",
+    "description": "Satellite dishes and illuminated beacon masts frame the long bends."
+  },
+  {
+    "file": "/official/aurora-relay/Solar Flare.json",
+    "thumbnail": "/tracks/solar-flare.png",
+    "description": "Thread the midnight crossing."
+  },
+  {
+    "file": "/official/aurora-relay/Polar Reversal.json",
+    "thumbnail": "/tracks/polar-reversal.png",
+    "description": "Take the long way to the skyline."
+  },
+  {
+    "file": "/official/aurora-relay/Aurora Relay Nightmare.json",
+    "thumbnail": "/tracks/aurora-relay-nightmare.png",
+    "description": "Outrun a violet mechanical scorpion with luminous claws and a segmented stinger."
   }
 ]

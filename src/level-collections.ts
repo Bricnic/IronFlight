@@ -36,7 +36,8 @@ export type CollectionId =
   | "pearlwater-reef"
   | "saffron-bazaar"
   | "windward-festival"
-  | "porcelain-court";
+  | "porcelain-court"
+  | "aurora-relay";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -638,6 +639,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:porcelain-court-nightmare"
     ],
     "dream": "custom:porcelain-court-nightmare"
+  },
+  {
+    "id": "aurora-relay",
+    "name": "Aurora Relay",
+    "theme": "An arctic radio relay station at twilight",
+    "art": "/collections/aurora-relay.jpg",
+    "trackIds": [
+      "custom:carrier-wave",
+      "custom:blue-static",
+      "custom:the-long-night",
+      "custom:signal-drift",
+      "custom:frozen-array",
+      "custom:solar-flare",
+      "custom:polar-reversal",
+      "custom:aurora-relay-nightmare"
+    ],
+    "dream": "custom:aurora-relay-nightmare"
   },
 ];
 

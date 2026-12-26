@@ -274,6 +274,14 @@ it("steps to the next and previous level with wraparound", () => {
     "Cobalt Cascade",
     "Grand Exhibition",
     "Porcelain Court Nightmare",
+    "Carrier Wave",
+    "Blue Static",
+    "The Long Night",
+    "Signal Drift",
+    "Frozen Array",
+    "Solar Flare",
+    "Polar Reversal",
+    "Aurora Relay Nightmare",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -628,14 +636,15 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:pearlwater-reef-nightmare", 1)).toBe("custom:cardamom-lane");
   expect(stepTrackId("custom:saffron-bazaar-nightmare", 1)).toBe("custom:opening-parade");
   expect(stepTrackId("custom:windward-festival-nightmare", 1)).toBe("custom:biscuit-fire");
-  expect(stepTrackId("custom:porcelain-court-nightmare", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:porcelain-court-nightmare");
+  expect(stepTrackId("custom:porcelain-court-nightmare", 1)).toBe("custom:carrier-wave");
+  expect(stepTrackId("custom:aurora-relay-nightmare", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:aurora-relay-nightmare");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:porcelain-court-nightmare",
+    "custom:aurora-relay-nightmare",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:porcelain-court-nightmare");
+  expect(stepTrackId(undefined, -1)).toBe("custom:aurora-relay-nightmare");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

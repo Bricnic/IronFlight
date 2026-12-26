@@ -2363,6 +2363,19 @@ k.oval("hood",[.14,.27,.41],[side*.65,.68,1.76],shell);
  for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
 });
 
+const solstice=vehicle("solstice","Solstice","Aurora Relay pursuit special. A dual-coil generator with polar lights.",[0x44267c,0x38eddc,0xe1f7ff,.84,9],k=>{
+ coachwork(k,1.4700000000000002,-1.0899999999999999);
+ const trim=finish(0x38eddc,.25,.68),glass=finish(0xe1f7ff,.2,.35),shell=finish(0xef517f,.34,.55);
+ for(const side of sides){
+  k.bar("hood",[side*.73,.5,1.1],[side*.85,.41,2.43],.094,trim);
+  k.oval("hood",[.24,.24,.27],[side*.89,.37,2.44],glass);
+  k.bar("bumper-front",[side*.45,-.04,2.73],[side*1.39,.18,2.53],.084,trim);
+  k.bar("bed",[side*.55,.67,-1.18],[side*.55,.67,-2.4],.41,shell);
+for(let j=0;j<6;j++)k.bar("bed",[side*.55,.67,-1.18-j*.22],[side*.55,.67,-1.26-j*.22],.48,j%2?trim:glass);
+ }
+ for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
+});
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2392,6 +2405,7 @@ export const DREAM_VEHICLES = [
   ridgeback,
   nightPorter,
   matinee,
+  solstice,
   crazing,
   tailwind,
   caravan,

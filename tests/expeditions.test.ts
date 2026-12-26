@@ -149,6 +149,12 @@ for (const stage of stages)
         s.journey.before(s);
         enter();
         expect(s.journey.cue).toBe(before + 2);
+        if (r.p.kind === "flux-coil") {
+          expect(s.journey.fluxUntil).toBeGreaterThan(s.journey.time);
+          s.journey.before(s, 0);
+          expect(s.journey.fluxUntil).toBe(0);
+          expect(s.body.linvel().z).toBeCloseTo(9);
+        }
       } finally {
         s.dispose();
       }

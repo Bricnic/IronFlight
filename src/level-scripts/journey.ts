@@ -47,6 +47,7 @@ export class Journey {
   scene?: CustomSolid;
   sceneTime = 0;
   dustUntil = 0;
+  fluxUntil = 0;
   private gate = 0;
   private trains = new Set<number>();
   deck = new Vector3();
@@ -360,6 +361,7 @@ export class Journey {
     this.time = this.saved?.time ?? 0;
     this.chase?.reset(s);
     this.hornets?.reset(s.body.translation());
+    this.fluxUntil = 0;
     this.dustUntil = 0;
     this.boost.reset();
     this.ink?.reset();
@@ -377,8 +379,14 @@ export class Journey {
       r.pose(this.time);
     });
   }
-  before(s: Simulation) {
+  before(s: Simulation, throttle=1) {
     if (!this.rigs.length) return;
+    if (this.fluxUntil > this.time && throttle <= .05) {
+      this.fluxUntil=0;
+      const forward=new Vector3(0,0,1).applyQuaternion(s.body.rotation());
+      s.body.setLinvel(forward.multiplyScalar(9).add(s.body.linvel()),true);
+      this.cue++;
+    }
     const checkpoint = s.trackRun?.checkpoint ?? 0;
     if (checkpoint !== this.gate) {
       this.gate = checkpoint;

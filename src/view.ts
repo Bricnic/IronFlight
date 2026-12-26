@@ -89,6 +89,10 @@ export class GameView {
   private shoulderUntil=-1;
   private shoulderYaw=0;
   private journeyView = new JourneyView();
+  private readonly induction = new T.Mesh(
+    new T.TorusGeometry(2.6, .063, 6, 48),
+    new T.MeshBasicMaterial({color:0x51fff7, transparent:true,depthWrite:false})
+  );
   private dust = spiceDust();
   private inkView = new InkView();
   private tourView = new TourView();
@@ -205,6 +209,8 @@ export class GameView {
     this.scene.add(this.xrRig);
     this.xrRig.add(this.camera);
     this.camera.add(this.xrHud.group, this.dust);
+    this.induction.visible=false;
+    this.scene.add(this.induction);
     host.append(this.renderer.domElement);
     let dragging = false,
       lastX = 0,
@@ -886,7 +892,7 @@ export class GameView {
       s.courseTrack?.backgroundTemplate ?? s.courseTrack?.custom?.backgroundTemplate,
 );
     const mood = resolveMood(template, s.weather);
-    if (["clockwork-observatory", "pearlwater-reef", "saffron-bazaar", "windward-festival", "porcelain-court", "brass-crescendo", "glowcap-hollow", "silver-screen-studios"].includes(template.name) && s.weather.night) {
+    if (["clockwork-observatory", "pearlwater-reef", "saffron-bazaar", "windward-festival", "porcelain-court", "aurora-relay", "brass-crescendo", "glowcap-hollow", "silver-screen-studios"].includes(template.name) && s.weather.night) {
       mood.hemi = {sky:0xbacdef,ground:0xc26071,intensity:1.35};
       mood.sun = {color:0xffdaaa,intensity:1.65};
       mood.env=.44;
@@ -1056,6 +1062,13 @@ export class GameView {
     this.embers.update(s,root,q);
     this.journeyView.update(s,root);
     this.inkView.update(s.journey.ink,this.camera);
+    const charge = s.journey.fluxUntil-s.journey.time;
+    this.induction.visible=charge>0 && s.status==="driving" && !s.portals.trip;
+    if(this.induction.visible){
+      this.induction.position.copy(root);
+      this.induction.rotation.set(Math.PI*.5,.32*Math.sin(s.time*7),s.time*4);
+      this.induction.material.opacity=Math.min(.85,charge);
+    }
     const remaining = s.journey.dustUntil-s.journey.time;
     this.dust.visible = remaining>0;
     this.dust.material.opacity = Math.min(.88,Math.max(0,remaining*.71));

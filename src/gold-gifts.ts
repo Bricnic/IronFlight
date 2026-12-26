@@ -300,4 +300,12 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:cobalt-cascade": [45.43161,5.1,1467.764075],
   "custom:grand-exhibition": [-1252.828223,5.1,351.018803],
   "custom:porcelain-court-nightmare": [-908.803871,5.1,6.588547],
+  "custom:carrier-wave": [-284.882189,5.1,335.453261],
+  "custom:blue-static": [226.429398,5.1,478.061518],
+  "custom:the-long-night": [-471.174139,5.1,702.105024],
+  "custom:signal-drift": [157.870379,2.1,552.736129],
+  "custom:frozen-array": [1176.47655,5.1,914.722236],
+  "custom:solar-flare": [-1832.599495,5.1,96.551236],
+  "custom:polar-reversal": [148.846827,2.1,1918.195044],
+  "custom:aurora-relay-nightmare": [299.170619,5.1,398.069306],
 };
