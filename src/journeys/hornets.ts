@@ -4,6 +4,7 @@ import type { CustomLevel } from "../custom-level";
 import { MS_TO_GAME_MPH } from "../vehicles";
 import { DT } from "../clock";
 import { ease } from "./chase";
+import { exhibit } from "./expeditions";
 import { PaperRoute } from "./paper-route";
 import type { Rig } from "./rig";
 
@@ -15,13 +16,15 @@ export const SNAP = FEED + 1;
 export class Hornets {
   static from(level: CustomLevel | undefined, rigs: Rig[]) {
     const trap = rigs.find(
-      (r) => r.p.kind === "snap-bloom" && r.p.name === "Queen of the Marsh",
+      (r) => (r.p.kind === "snap-bloom" && r.p.name === "Queen of the Marsh") ||
+        (r.p.name === "Finale" && exhibit(r.p.kind)?.index === 0),
     );
     if (level && trap) {
       const route = new PaperRoute(level);
       if (route.segments.length) return new Hornets(route, trap, level.spawn);
     }
   }
+  get stage() { return exhibit(this.trap.p.kind)?.stage; }
   lead = 0;
   gap = 0;
   side = 0;
@@ -94,7 +97,7 @@ export class Hornets {
         this.release = s.time;
         s.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
         s.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-        s.applyHazardDamage("hornets", 1);
+        s.applyHazardDamage(this.stage?.id ?? "hornets", 1);
         // Fold the running gear outwards as the body drops onto the deck.
         for (const [id, part] of s.parts)
           if (part.body) {
@@ -115,13 +118,21 @@ export class Hornets {
     }
     if (this.feast >= 0) {
       this.feast += DT;
+      if(this.stage){
+        if(this.feast>=3.65) run.status="completed";
+        return this.freeze(s);
+      }
       this.trap.pose(s.journey.time + this.feast);
       if (this.feast >= SNAP + 1.48) run.status = "completed";
       return this.freeze(s);
     }
     if (s.sinking) return;
     this.follow(s);
-    if (run.checkpoint >= run.track.checkpoints.length - 1) {
+    if (this.stage && run.checkpoint===run.track.checkpoints.length) {
+      this.feast=0;
+      return this.freeze(s);
+    }
+    if (!this.stage && run.checkpoint >= run.track.checkpoints.length - 1) {
       const q = new Vector3()
         .copy(p)
         .sub(this.trap.origin)
@@ -171,6 +182,12 @@ export class Hornets {
   }
   camera(cam: Camera, car: Vector3, alpha = 1) {
     const axis = new Vector3(0, 1, 0);
+    if (this.stage && this.feast>=0){
+      const f=ease(this.feast/3.65);
+      cam.position.set(15-22*f,7+8*f,21+6*f).applyAxisAngle(axis,this.yaw).add(this.trap.origin);
+      cam.lookAt(this.trap.origin.clone().add(new Vector3(0,5+1.6*f,0)));
+      return;
+    }
     const t = this.sting;
     if (t >= 0) {
       const arc = 0.38 + 0.83 * ease(t / STING);
@@ -199,7 +216,7 @@ export class Hornets {
     }
     // Keep the edge of the swarm visible behind the vehicle.
     const a = this.previousYaw + (this.cameraYaw - this.previousYaw) * alpha;
-    cam.position.set(0, 14, -34).applyAxisAngle(axis, a).add(car);
+    cam.position.set(0, this.stage ? 21 : 14, this.stage ? -38 : -34).applyAxisAngle(axis, a).add(car);
     cam.lookAt(car.clone().add(new Vector3(0, 1, 6).applyAxisAngle(axis, a)));
   }
 }

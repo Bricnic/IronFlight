@@ -13,6 +13,7 @@ import { slab } from "../src/road-surface";
 
 beforeAll(initPhysics);
 const stages = {
+  "clockwork-observatory": ["orbit-well","eclipse-saw","comet-hammer","star-dome","sundial","lens-case","gear-stack"],
   "silver-screen-studios": [
     "silver-star",
     "stunt-flat",

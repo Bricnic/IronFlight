@@ -128,10 +128,17 @@ it("keeps independent scenery, moving mechanisms and pickups separated", () => {
             });
           }
         }
+        // Sweep the boxes along X. Even a rotated box is bounded by its
+        // half-diagonal, so disjoint intervals can skip the narrow phase.
+        const radius = (item:Volume)=>item.bounds.halfSize.length();
+        objects.sort((a,b)=>a.bounds.center.x-b.bounds.center.x);
+        const largest = objects.reduce((value,v)=>Math.max(value,radius(v)),0);
         for (let i = 0; i < objects.length; i++) {
           const a = objects[i];
-          for (let j = 0; j < i; j++) {
+          const reach=largest+radius(a);
+          for (let j = i-1; j >= 0; j--) {
             const b = objects[j];
+            if(a.bounds.center.x-b.bounds.center.x>reach)break;
             if (a.id === b.id) continue;
             const d = a.bounds.center.distanceToSquared(b.bounds.center);
             if (

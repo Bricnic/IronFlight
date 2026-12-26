@@ -5,6 +5,7 @@ import { railSetup, railPose } from "./rail";
 import { orchestraSetup, orchestraPose } from "./orchestra";
 import { glowcapSetup, glowcapPose } from "./glowcap";
 import { cinemaSetup, cinemaPose } from "./cinema";
+import { exhibitSetup, exhibitPose } from "./expeditions";
 import { herdSetup, herdPose } from "./herd";
 import { isJourney } from "./types";
 
@@ -88,6 +89,7 @@ export class Rig {
       .divideScalar(this.scale);
   }
   setup() {
+    exhibitSetup(this);
     herdSetup(this);
     cinemaSetup(this);
     glowcapSetup(this);
@@ -176,6 +178,7 @@ export class Rig {
     const u = (this.progress = smooth(
       (t - this.started) / (m?.duration ?? 1.2),
     ));
+    exhibitPose(this,t);
     herdPose(this, t);
     cinemaPose(this, t);
     glowcapPose(this, t);

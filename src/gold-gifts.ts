@@ -260,4 +260,12 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:backlot-chase": [176.573187,1.9,841.226768],
   "custom:one-long-take": [-685.733588,1.9,455.351011],
   "custom:silver-screen-studios-dream": [181.544156,1.9,473.33621],
+  "custom:first-light": [200.946008,5.1,478.939138],
+  "custom:epicycle": [-426.801175,5.1,742.168766],
+  "custom:moon-dial": [702.41913,5.1,940.829543],
+  "custom:inclined-orbit": [859.395443,2.1,1095.376071],
+  "custom:gilded-meridian": [-792.195585,5.1,947.31956],
+  "custom:parallax-pass": [2010.428314,-0.9,640.465496],
+  "custom:last-transit": [-890.003652,8.1,1425.60757],
+  "custom:clockwork-observatory-nightmare": [-291.443938,2.1,921.013577],
 };

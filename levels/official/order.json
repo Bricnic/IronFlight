@@ -1018,5 +1018,45 @@
     "file": "/official/silver-screen-studios/Silver Screen Studios Dream.json",
     "thumbnail": "/tracks/silver-screen-studios-dream.png",
     "description": "Take the starring role on a moonlit boulevard with a wall of collapsible scenery."
+  },
+  {
+    "file": "/official/clockwork-observatory/First Light.json",
+    "thumbnail": "/tracks/first-light.png",
+    "description": "A revolving gold moon over a cobalt pad applies a brief inward pull."
+  },
+  {
+    "file": "/official/clockwork-observatory/Epicycle.json",
+    "thumbnail": "/tracks/epicycle.png",
+    "description": "A serrated rotating sun and a comet on a dropping piston guard the turn."
+  },
+  {
+    "file": "/official/clockwork-observatory/Moon Dial.json",
+    "thumbnail": "/tracks/moon-dial.png",
+    "description": "Climb the sundial ridge."
+  },
+  {
+    "file": "/official/clockwork-observatory/Inclined Orbit.json",
+    "thumbnail": "/tracks/inclined-orbit.png",
+    "description": "Clear two broken spans."
+  },
+  {
+    "file": "/official/clockwork-observatory/Gilded Meridian.json",
+    "thumbnail": "/tracks/gilded-meridian.png",
+    "description": "A slit dome and a tilted meridian dial frame the long bends."
+  },
+  {
+    "file": "/official/clockwork-observatory/Parallax Pass.json",
+    "thumbnail": "/tracks/parallax-pass.png",
+    "description": "Thread the midnight crossing."
+  },
+  {
+    "file": "/official/clockwork-observatory/Last Transit.json",
+    "thumbnail": "/tracks/last-transit.png",
+    "description": "Take the long way to the skyline."
+  },
+  {
+    "file": "/official/clockwork-observatory/Clockwork Observatory Nightmare.json",
+    "thumbnail": "/tracks/clockwork-observatory-nightmare.png",
+    "description": "Outrun a giant bronze clockwork owl with luminous turquoise eyes."
   }
 ]

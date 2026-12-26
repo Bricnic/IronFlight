@@ -1,3 +1,4 @@
+import { exhibit, pad } from "../journeys/expeditions";
 import { StarBoost } from "../journeys/silver-star";
 import { Hornets } from "../journeys/hornets";
 import { Ink } from "../journeys/ink";
@@ -164,11 +165,24 @@ export class Journey {
           continue;
         }
         if (v.contact === "deck") this.hasPlatforms = true;
+        const fixed = v.contact === "wall" && !!exhibit(v.style);
         const b = (v.body = s.world.createRigidBody(
-          R.RigidBodyDesc.kinematicPositionBased()
+          (fixed ? R.RigidBodyDesc.fixed() : R.RigidBodyDesc.kinematicPositionBased())
             .setTranslation(v.world.x, v.world.y, v.world.z)
             .setRotation(v.rotation),
         ));
+        if (fixed) {
+          // Building a triangle mesh per dome during every restart cost more
+          // than the rest of level setup. Use the model's radial profile.
+          const {stage,index}=exhibit(v.style)!;
+          let y=-v.h/2;
+          for(const [height,radius] of stage.skyline[index-3]){
+            s.world.createCollider(R.ColliderDesc.cylinder(height*half,radius*r.scale)
+              .setTranslation(0,(y+height/2)*r.scale,0).setFriction(.85),b);
+            y+=height;
+          }
+          continue;
+        }
         // Concave silhouettes need a separate collision mesh per moving piece.
         // Keep the openings between branches, legs and arches.
         let desc: R.ColliderDesc;
@@ -379,6 +393,9 @@ export class Journey {
       }
       const snap = !r.active;
       r.active = true;
+      const item = exhibit(r.p.kind);
+      if (item && item.index >= 3) continue; // Static models already have their world transform.
+      if (item?.index === 0) pad(s,r);
       if (r.p.kind === "runner-flock") {
         const local = r.local(car);
         r.dodge = Math.max(0, 1 - Math.abs(local.z - 6) / 20) * 6;

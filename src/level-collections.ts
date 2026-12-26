@@ -31,7 +31,8 @@ export type CollectionId =
   | "midnight-switchyard"
   | "brass-crescendo"
   | "glowcap-hollow"
-  | "silver-screen-studios";
+  | "silver-screen-studios"
+  | "clockwork-observatory";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -548,6 +549,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:silver-screen-studios-dream"
     ],
     "dream": "custom:silver-screen-studios-dream"
+  },
+  {
+    "id": "clockwork-observatory",
+    "name": "Clockwork Observatory",
+    "theme": "A ridge of domed observatories above the violet clouds",
+    "art": "/collections/clockwork-observatory.jpg",
+    "trackIds": [
+      "custom:first-light",
+      "custom:epicycle",
+      "custom:moon-dial",
+      "custom:inclined-orbit",
+      "custom:gilded-meridian",
+      "custom:parallax-pass",
+      "custom:last-transit",
+      "custom:clockwork-observatory-nightmare"
+    ],
+    "dream": "custom:clockwork-observatory-nightmare"
   },
 ];
 

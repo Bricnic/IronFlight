@@ -2296,6 +2296,20 @@ const matinee=vehicle("matinee","Matinee","A chrome-trimmed picture car carrying
  k.oval("hood",[.21,.28,.12],[0,.79,2.42],gold);
 });
 
+const perihelion=vehicle("perihelion","Perihelion","Clockwork Observatory pursuit special. Twin orbital rings frame a luminous star core.",[0x122948,0xefb847,0x5bdfdb,.84,9],k=>{
+ coachwork(k,1.1,-0.94);
+ const trim=finish(0xefb847,.25,.68),glass=finish(0x5bdfdb,.2,.35),shell=finish(0xdb4842,.34,.55);
+ for(const side of sides){
+  k.bar("hood",[side*.73,.5,1.1],[side*.85,.41,2.43],.094,trim);
+  k.oval("hood",[.24,.24,.27],[side*.89,.37,2.44],glass);
+  k.bar("bumper-front",[side*.45,-.04,2.73],[side*1.39,.18,2.53],.084,trim);
+  k.oval("bed",[.48,.48,.48],[side*.59,.67,-1.8],glass);
+ for(let j=0;j<12;j++){const t=j*Math.PI/6,u=t+Math.PI/6;
+ k.bar("bed",[side*.59+.58*Math.cos(t),.67+.58*Math.sin(t),-1.8],[side*.59+.58*Math.cos(u),.67+.58*Math.sin(u),-1.8],.073,j%2?shell:trim);}
+ }
+ for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
+});
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2325,6 +2339,7 @@ export const DREAM_VEHICLES = [
   ridgeback,
   nightPorter,
   matinee,
+  perihelion,
   dewdrop,
   downbeat,
 ];

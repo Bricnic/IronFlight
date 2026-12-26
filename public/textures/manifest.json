@@ -1500,6 +1500,56 @@
           "bytes": 166351
         }
       }
+    },
+    {
+      "id": "sidereal_brass",
+      "source": "Gemini original - clockwork-observatory",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/sidereal_brass_diffuse.jpg",
+          "url": "Gemini original - clockwork-observatory",
+          "sha256": "20ffd0e7a154e2d17435719404fb4e2aa3035e3c69e4112db74d4cc431ae212c",
+          "bytes": 369967
+        },
+        "normal": {
+          "file": "/textures/sidereal_brass_normal.jpg",
+          "url": "Gemini original - clockwork-observatory",
+          "sha256": "7c505fd1c715f3871fca1d345da1eb9912153cabb581bbd1048e40db6eac98ba",
+          "bytes": 350723
+        },
+        "roughness": {
+          "file": "/textures/sidereal_brass_roughness.jpg",
+          "url": "Gemini original - clockwork-observatory",
+          "sha256": "18f6391dfe11eb7e620b783be621ab4b1984eaf586bed40e452234a119e2d973",
+          "bytes": 207845
+        }
+      }
+    },
+    {
+      "id": "celestial_tile",
+      "source": "Gemini original - clockwork-observatory",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/celestial_tile_diffuse.jpg",
+          "url": "Gemini original - clockwork-observatory",
+          "sha256": "36735628999dae33e6a8e4416aeea4bc1eb810660938b62dc5d977e3b67842ec",
+          "bytes": 501120
+        },
+        "normal": {
+          "file": "/textures/celestial_tile_normal.jpg",
+          "url": "Gemini original - clockwork-observatory",
+          "sha256": "a1dc22d13da2d34234ac085d57ce9439e5691f9d3e37225998640e3ddb6e36a6",
+          "bytes": 513996
+        },
+        "roughness": {
+          "file": "/textures/celestial_tile_roughness.jpg",
+          "url": "Gemini original - clockwork-observatory",
+          "sha256": "47a9407eaa4e62592b52267e3b3f0f8b8305547cfbbeb52f1445aeed518f566c",
+          "bytes": 304843
+        }
+      }
     }
   ]
 }

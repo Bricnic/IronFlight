@@ -884,7 +884,7 @@ export class GameView {
       s.courseTrack?.backgroundTemplate ?? s.courseTrack?.custom?.backgroundTemplate,
 );
     const mood = resolveMood(template, s.weather);
-    if (["brass-crescendo", "glowcap-hollow", "silver-screen-studios"].includes(template.name) && s.weather.night) {
+    if (["clockwork-observatory", "brass-crescendo", "glowcap-hollow", "silver-screen-studios"].includes(template.name) && s.weather.night) {
       mood.hemi = {sky:0xbacdef,ground:0xc26071,intensity:1.35};
       mood.sun = {color:0xffdaaa,intensity:1.65};
       mood.env=.44;

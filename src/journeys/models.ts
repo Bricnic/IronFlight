@@ -2,6 +2,7 @@ import { railModel } from "./rail";
 import { orchestraModel } from "./orchestra";
 import { glowcapModel } from "./glowcap";
 import { cinemaModel } from "./cinema";
+import { exhibitModel } from "./expeditions";
 import { herdModel } from "./herd";
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -386,7 +387,7 @@ export function model(v: Piece, collision = false) {
           b.drum(sea, 3.8, 11, k * 5, 0, 0, 0, k * 1.3, 0.06, 4);
       break;
     default:
-      if (!orchestraModel(b, v) && !glowcapModel(b, v) && !cinemaModel(b, v) && !railModel(b, v) && !herdModel(b, v)) b.box(blue, w, h, d);
+      if (!orchestraModel(b, v) && !glowcapModel(b, v) && !cinemaModel(b, v) && !exhibitModel(b,v) && !railModel(b, v) && !herdModel(b, v)) b.box(blue, w, h, d);
   }
   return b.bake();
 }
