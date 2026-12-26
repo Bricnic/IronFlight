@@ -1700,6 +1700,56 @@
           "bytes": 198687
         }
       }
+    },
+    {
+      "id": "kiln_glaze",
+      "source": "Gemini original - porcelain-court",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/kiln_glaze_diffuse.jpg",
+          "url": "Gemini original - porcelain-court",
+          "sha256": "55c58c7959affe255077fb654fcdfd8c596577007d9b4d3b4a867c3d2511cefe",
+          "bytes": 421093
+        },
+        "normal": {
+          "file": "/textures/kiln_glaze_normal.jpg",
+          "url": "Gemini original - porcelain-court",
+          "sha256": "487ad1689c623f3e86b42d77c4096ac37fc00ff126bf048205ad0a61a5570ab9",
+          "bytes": 433508
+        },
+        "roughness": {
+          "file": "/textures/kiln_glaze_roughness.jpg",
+          "url": "Gemini original - porcelain-court",
+          "sha256": "b9b7dfbfbd7a6b70e10f9db29277db09b2b06d606f2e90acb44f8a5791870272",
+          "bytes": 263961
+        }
+      }
+    },
+    {
+      "id": "kiln_brick",
+      "source": "Gemini original - porcelain-court",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/kiln_brick_diffuse.jpg",
+          "url": "Gemini original - porcelain-court",
+          "sha256": "58e4931da7b43731a4f304d27895a63fde3f9dde5b1679f95de120d343e4850a",
+          "bytes": 299162
+        },
+        "normal": {
+          "file": "/textures/kiln_brick_normal.jpg",
+          "url": "Gemini original - porcelain-court",
+          "sha256": "fe915f391a324e91514e0d7079e5a8235c1ce1149cdaff0dc91d45de5428497a",
+          "bytes": 286486
+        },
+        "roughness": {
+          "file": "/textures/kiln_brick_roughness.jpg",
+          "url": "Gemini original - porcelain-court",
+          "sha256": "dce5f37a0f91690e9d4c036924a3303711193c075a47f28d0ab733cc26c84e5c",
+          "bytes": 164984
+        }
+      }
     }
   ]
 }

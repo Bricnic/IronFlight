@@ -90,6 +90,8 @@ export const TEXTURE_IDS = [
   "souk_cobbles",
   "kite_silk",
   "kite_bamboo",
+  "kiln_glaze",
+  "kiln_brick",
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 export const PROP_PREFAB_KINDS = [
@@ -791,6 +793,7 @@ export type PrefabKind = (typeof PREFAB_KINDS)[number];
 export type PrefabSection = "colliders" | "destructibles" | "dangerous" | "lethal";
 
 const LETHAL_PREFAB_KINDS = new Set<string>([
+  "shard-blade", "kiln-pounder",
   "pinwheel-cutter", "drum-beater",
   "saber-disc", "pestle-press",
   "clam-bite", "urchin-wheel",
@@ -835,6 +838,7 @@ const LETHAL_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DANGEROUS_PREFAB_KINDS = new Set<string>([
+  "potter-wheel",
   "wind-sock",
   "spice-brazier",
   "bubble-pump",
@@ -871,6 +875,7 @@ const DANGEROUS_PREFAB_KINDS = new Set<string>([
 ]);
 
 const DESTRUCTIBLE_PREFAB_KINDS = new Set<string>([
+  "tea-cup", "plate-stack",
   "paper-lantern", "reel-box",
   "spice-jar", "date-box",
   "pearl-pot", "shell-basket",

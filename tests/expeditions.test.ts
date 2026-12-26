@@ -140,6 +140,8 @@ for (const stage of stages)
         if (r.p.kind === "spice-brazier")
           expect(s.journey.dustUntil).toBeGreaterThan(s.journey.time);
         if (r.p.kind === "orbit-well") expect(vel.x).toBeLessThan(-1);
+        if (r.p.kind === "potter-wheel")
+          expect(Math.abs(s.body.angvel().y)).toBeCloseTo(3.8);
         if (r.p.kind === "bubble-pump") expect(vel.y).toBeGreaterThan(1);
         enter();
         expect(s.journey.cue).toBe(before + 1);
@@ -169,6 +171,8 @@ for (const stage of stages)
           p.rotation.toArray().join(),
         );
         for (let i = 0; i < 120; i++) s.step({});
+        if (stage.lift)
+          expect(s.body.translation().y).toBeGreaterThan(car.y + 3);
         view.update(h, car, undefined, s.time);
         expect(
           view.children[0].children.map((p) => p.rotation.toArray().join()),

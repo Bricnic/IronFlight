@@ -292,4 +292,12 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:wind-ladder": [956.945284,5.1,259.993207],
   "custom:cloud-pavilion": [618.707579,5.1,1047.536976],
   "custom:windward-festival-nightmare": [290.586899,5.1,890.14458],
+  "custom:biscuit-fire": [264.538314,5.1,422.647193],
+  "custom:slipstream-court": [-265.157374,2.1,892.095375],
+  "custom:celadon-steps": [253.665478,5.1,390.464177],
+  "custom:teacup-terrace": [-951.180742,2.1,1221.425041],
+  "custom:willow-pattern": [-972.832566,5.1,1098.957188],
+  "custom:cobalt-cascade": [45.43161,5.1,1467.764075],
+  "custom:grand-exhibition": [-1252.828223,5.1,351.018803],
+  "custom:porcelain-court-nightmare": [-908.803871,5.1,6.588547],
 };

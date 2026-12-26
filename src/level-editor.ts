@@ -390,6 +390,7 @@ export function createLevelEditor(
     ["reef", "Pearlwater Reef"],
     ["souk", "Saffron Bazaar"],
     ["kite", "Windward Festival"],
+    ["kiln", "Porcelain Court"],
     ["switchyard", "Midnight Switchyard"],
     ["thunderfoot", "Thunderfoot Valley"],
     ["paper", "Paperbound Seas"],
@@ -1715,7 +1716,7 @@ export function createLevelEditor(
     (async () => {
       try {
         const theme = randomTheme.value as RandomLevelParams["theme"];
-        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "orchestra", "glowcap", "cinema", "orrery", "reef", "souk", "kite", "switchyard", "random"].includes(theme))
+        if (!["toys", "christmas", "ice", "carnival", "dungeon", "caves", "space", "temple", "west", "bay", "cloud", "medieval", "neon", "sakura", "farm", "underwater", "insect", "clockwork", "kitchen", "digital", "egypt", "mines", "paper", "thunderfoot", "orchestra", "glowcap", "cinema", "orrery", "reef", "souk", "kite", "kiln", "switchyard", "random"].includes(theme))
           throw new Error("Unknown theme");
         const params = {
           checkpoints: readInt(randomCheckpoints, "Checkpoints", 1, 20),

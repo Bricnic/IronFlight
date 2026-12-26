@@ -266,6 +266,14 @@ it("steps to the next and previous level with wraparound", () => {
     "Wind Ladder",
     "Cloud Pavilion",
     "Windward Festival Nightmare",
+    "Biscuit Fire",
+    "Slipstream Court",
+    "Celadon Steps",
+    "Teacup Terrace",
+    "Willow Pattern",
+    "Cobalt Cascade",
+    "Grand Exhibition",
+    "Porcelain Court Nightmare",
   ]);
   expect(stepTrackId("triple-loop", 1)).toBe("foundry-run");
   expect(stepTrackId("foundry-run", -1)).toBe("triple-loop");
@@ -619,14 +627,15 @@ it("steps to the next and previous level with wraparound", () => {
   expect(stepTrackId("custom:clockwork-observatory-nightmare", 1)).toBe("custom:coral-nursery");
   expect(stepTrackId("custom:pearlwater-reef-nightmare", 1)).toBe("custom:cardamom-lane");
   expect(stepTrackId("custom:saffron-bazaar-nightmare", 1)).toBe("custom:opening-parade");
-  expect(stepTrackId("custom:windward-festival-nightmare", 1)).toBe("triple-loop");
-  expect(stepTrackId("triple-loop", -1)).toBe("custom:windward-festival-nightmare");
+  expect(stepTrackId("custom:windward-festival-nightmare", 1)).toBe("custom:biscuit-fire");
+  expect(stepTrackId("custom:porcelain-court-nightmare", 1)).toBe("triple-loop");
+  expect(stepTrackId("triple-loop", -1)).toBe("custom:porcelain-court-nightmare");
   expect(stepTrackId("custom:my-level", 1)).toBe("triple-loop");
   expect(stepTrackId("custom:my-level", -1)).toBe(
-    "custom:windward-festival-nightmare",
+    "custom:porcelain-court-nightmare",
   );
   expect(stepTrackId(undefined, 1)).toBe("triple-loop");
-  expect(stepTrackId(undefined, -1)).toBe("custom:windward-festival-nightmare");
+  expect(stepTrackId(undefined, -1)).toBe("custom:porcelain-court-nightmare");
 });
 it("rejects duplicate IDs, invalid medal thresholds and impossible arena budgets", () => {
   expect(validateTracks([...TRACKS, TRACKS[0]])).not.toEqual([]);

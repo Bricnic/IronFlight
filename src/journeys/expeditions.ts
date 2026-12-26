@@ -5,6 +5,7 @@ import type { Group, Mesh } from "three";
 import { reef } from "./reef";
 import { souk } from "./souk";
 import { kite } from "./kite";
+import { kiln } from "./kiln";
 import { orrery } from "./orrery";
 
 export type Stage = {
@@ -17,10 +18,11 @@ export type Stage = {
   draw(b: Sculpt, index: number): void;
   touch(s: Simulation, r: Rig): void;
   build(b: Sculpt, part: number): void;
+  lift?: (progress: number) => number;
   pose(actor: Group, parts: Mesh[], t: number, attack: number): void;
   finish(actor: Group, scenery: Mesh[], t: number): void;
 };
-export const stages: Stage[] = [orrery, kite, souk, reef];
+export const stages: Stage[] = [orrery, kiln, kite, souk, reef];
 const byKind = new Map(
   stages.flatMap((stage) =>
     stage.kinds.map((kind, index) => [kind, { stage, index }] as const),

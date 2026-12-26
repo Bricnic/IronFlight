@@ -35,7 +35,8 @@ export type CollectionId =
   | "clockwork-observatory"
   | "pearlwater-reef"
   | "saffron-bazaar"
-  | "windward-festival";
+  | "windward-festival"
+  | "porcelain-court";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -620,6 +621,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:windward-festival-nightmare"
     ],
     "dream": "custom:windward-festival-nightmare"
+  },
+  {
+    "id": "porcelain-court",
+    "name": "Porcelain Court",
+    "theme": "Run past stacked blue china and pagoda kilns in the peach light of a giant ceramics workshop",
+    "art": "/collections/porcelain-court.jpg",
+    "trackIds": [
+      "custom:biscuit-fire",
+      "custom:slipstream-court",
+      "custom:celadon-steps",
+      "custom:teacup-terrace",
+      "custom:willow-pattern",
+      "custom:cobalt-cascade",
+      "custom:grand-exhibition",
+      "custom:porcelain-court-nightmare"
+    ],
+    "dream": "custom:porcelain-court-nightmare"
   },
 ];
 

@@ -1178,5 +1178,45 @@
     "file": "/official/windward-festival/Windward Festival Nightmare.json",
     "thumbnail": "/tracks/windward-festival-nightmare.png",
     "description": "Outrun a gigantic red and green festival dragon kite with gold whiskers."
+  },
+  {
+    "file": "/official/porcelain-court/Biscuit Fire.json",
+    "thumbnail": "/tracks/biscuit-fire.png",
+    "description": "A potter’s wheel spins the truck about its vertical axis."
+  },
+  {
+    "file": "/official/porcelain-court/Slipstream Court.json",
+    "thumbnail": "/tracks/slipstream-court.png",
+    "description": "A circular fan of sharp glaze shards and a descending kiln ram guard the turn."
+  },
+  {
+    "file": "/official/porcelain-court/Celadon Steps.json",
+    "thumbnail": "/tracks/celadon-steps.png",
+    "description": "Climb the willow vase ridge."
+  },
+  {
+    "file": "/official/porcelain-court/Teacup Terrace.json",
+    "thumbnail": "/tracks/teacup-terrace.png",
+    "description": "Clear two broken spans."
+  },
+  {
+    "file": "/official/porcelain-court/Willow Pattern.json",
+    "thumbnail": "/tracks/willow-pattern.png",
+    "description": "Stepped kiln roofs and giant willow vases frame the long bends."
+  },
+  {
+    "file": "/official/porcelain-court/Cobalt Cascade.json",
+    "thumbnail": "/tracks/cobalt-cascade.png",
+    "description": "Thread the midnight crossing."
+  },
+  {
+    "file": "/official/porcelain-court/Grand Exhibition.json",
+    "thumbnail": "/tracks/grand-exhibition.png",
+    "description": "Take the long way to the skyline."
+  },
+  {
+    "file": "/official/porcelain-court/Porcelain Court Nightmare.json",
+    "thumbnail": "/tracks/porcelain-court-nightmare.png",
+    "description": "Outrun a muscular white porcelain bull with cobalt scrollwork and two curled gold horns."
   }
 ]

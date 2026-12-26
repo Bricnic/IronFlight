@@ -1,0 +1,63 @@
+{
+  "name": "porcelain-court",
+  "sky": {
+    "top": 6843565,
+    "horizon": 16768428
+  },
+  "fog": {
+    "color": 16759705,
+    "near": 135,
+    "far": 495
+  },
+  "sun": {
+    "color": 16769194,
+    "intensity": 2.25
+  },
+  "hemi": {
+    "sky": 16380634,
+    "ground": 16759705,
+    "intensity": 2.1
+  },
+  "env": 0.8,
+  "shapes": [
+    {
+      "kind": "skyscraper",
+      "texture": "kiln_brick",
+      "count": 27,
+      "radius": 430,
+      "y": -61,
+      "size": [
+        86,
+        157
+      ],
+      "seed": 1147
+    },
+    {
+      "kind": "hill",
+      "texture": "kiln_brick",
+      "count": 16,
+      "radius": 350,
+      "y": -48,
+      "size": [
+        60,
+        165
+      ],
+      "seed": 829
+    }
+  ],
+  "clouds": {
+    "count": 12,
+    "y": [
+      48,
+      175
+    ],
+    "radius": [
+      220,
+      460
+    ],
+    "color": 16774897,
+    "opacity": 0.76,
+    "drift": 1.6,
+    "seed": 48
+  }
+}

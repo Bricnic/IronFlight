@@ -33,6 +33,7 @@ export class Hornets {
   release = Infinity;
   jump = -1;
   feast = -1;
+  private launchHeight=0;
   private launched = false;
   private readonly yaw: number;
   private cameraYaw = 0;
@@ -93,6 +94,10 @@ export class Hornets {
     this.time += DT;
     if (this.sting >= 0) {
       this.sting += DT;
+      if (this.stage?.lift) {
+        const height=this.stage.lift(Math.min(1,this.sting/STING));
+        s.body.setTranslation({x:p.x,y:this.launchHeight+height,z:p.z},true);
+      }
       if (this.sting >= STING) {
         this.release = s.time;
         s.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
@@ -176,6 +181,7 @@ export class Hornets {
       (p.z - frame.point.z) * Math.sin(frame.yaw);
     this.side += (x - this.side) * Math.min(1, DT * 6);
     if (this.gap <= 0.01 && p.y > frame.point.y - 1) {
+      this.launchHeight=p.y;
       this.sting = 0;
       return this.freeze(s);
     }

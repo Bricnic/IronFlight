@@ -2350,6 +2350,19 @@ for(let j=-4;j<=4;j++)k.panel("bed",[.94-.19*Math.abs(j),.1,.1],[side*.83,1.27+j
  for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
 });
 
+const crazing=vehicle("crazing","Crazing","Porcelain Court pursuit special. A fluted ceramic tail and gold handles.",[0x163885,0xfff2d1,0xed9952,.84,9],k=>{
+ coachwork(k,1.3960000000000001,-1.06);
+ const trim=finish(0xfff2d1,.25,.68),glass=finish(0xed9952,.2,.35),shell=finish(0x7cbee3,.34,.55);
+ for(const side of sides){
+  k.bar("hood",[side*.73,.5,1.1],[side*.85,.41,2.43],.094,trim);
+  k.oval("hood",[.24,.24,.27],[side*.89,.37,2.44],glass);
+  k.bar("bumper-front",[side*.45,-.04,2.73],[side*1.39,.18,2.53],.084,trim);
+  for(let j=0;j<5;j++)k.bar("bed",[side*(.14+j*.193),.17,-1.7],[side*(.24+j*.21),.87,-1.9],.11,j%2?glass:trim);
+k.oval("hood",[.14,.27,.41],[side*.65,.68,1.76],shell);
+ }
+ for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
+});
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2379,6 +2392,7 @@ export const DREAM_VEHICLES = [
   ridgeback,
   nightPorter,
   matinee,
+  crazing,
   tailwind,
   caravan,
   nautilus,
