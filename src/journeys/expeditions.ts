@@ -3,6 +3,7 @@ import type { Rig, Piece } from "./rig";
 import type { Sculpt } from "./models";
 import type { Group, Mesh } from "three";
 import { reef } from "./reef";
+import { souk } from "./souk";
 import { orrery } from "./orrery";
 
 export type Stage = {
@@ -18,7 +19,7 @@ export type Stage = {
   pose(actor: Group, parts: Mesh[], t: number, attack: number): void;
   finish(actor: Group, scenery: Mesh[], t: number): void;
 };
-export const stages: Stage[] = [orrery, reef];
+export const stages: Stage[] = [orrery, souk, reef];
 const byKind = new Map(
   stages.flatMap((stage) =>
     stage.kinds.map((kind, index) => [kind, { stage, index }] as const),
@@ -70,9 +71,13 @@ export function pad(s: Simulation, r: Rig) {
   const local = r.local(s.body.translation());
   const entered =
     Math.hypot(local.x, local.z) < 3.65 && local.y > 0 && local.y < 3.2;
-  if (r.p.kind==="bubble-pump" && s.journey.time-r.lastHit<1.6 && s.body.linvel().y<0){
-    const v=s.body.linvel();
-    s.body.setLinvel({...v,y:v.y*.986},true);
+  if (
+    r.p.kind === "bubble-pump" &&
+    s.journey.time - r.lastHit < 1.6 &&
+    s.body.linvel().y < 0
+  ) {
+    const v = s.body.linvel();
+    s.body.setLinvel({ ...v, y: v.y * 0.986 }, true);
   }
   if (entered && !r.occupied) {
     exhibit(r.p.kind)!.stage.touch(s, r);

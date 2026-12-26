@@ -2323,6 +2323,20 @@ k.oval("bed",[.41,.47,.4],[side*.42,.63,-1.79],glass);
  for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
 });
 
+const caravan=vehicle("caravan","Caravan","Saffron Bazaar pursuit special. Silk canopy with gold finials.",[0x902941,0xf3aa28,0x27b1b8,.84,9],k=>{
+ coachwork(k,1.248,-1);
+ const trim=finish(0xf3aa28,.25,.68),glass=finish(0x27b1b8,.2,.35),shell=finish(0xffe3a5,.34,.55);
+ for(const side of sides){
+  k.bar("hood",[side*.73,.5,1.1],[side*.85,.41,2.43],.094,trim);
+  k.oval("hood",[.24,.24,.27],[side*.89,.37,2.44],glass);
+  k.bar("bumper-front",[side*.45,-.04,2.73],[side*1.39,.18,2.53],.084,trim);
+  k.bar("bed",[side*.82,.13,-2.07],[side*.82,1.47,-2.07],.079,trim);
+k.oval("bed",[.17,.21,.17],[side*.82,1.51,-2.07],glass);
+for(let j=0;j<3;j++)k.panel("bed",[.36,.17,1.16],[side*(.185+j*.36),1.37-j*.11,-1.65],j%2?shell:trim);
+ }
+ for(let i=-3;i<=3;i++)k.panel("hood",[.07,.57,.12],[i*.14,.31,2.66],trim);
+});
+
 export const DREAM_VEHICLES = [
   cakeCruiser,
   gingerbreadGlider,
@@ -2352,6 +2366,7 @@ export const DREAM_VEHICLES = [
   ridgeback,
   nightPorter,
   matinee,
+  caravan,
   nautilus,
   perihelion,
   dewdrop,

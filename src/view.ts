@@ -1,3 +1,4 @@
+import { spiceDust } from "./journeys/souk";
 import { InkView } from "./journeys/ink-view";
 import {GiftView} from "./gift-view";
 import { PrizeTrapView } from "./prize-trap-view";
@@ -88,6 +89,7 @@ export class GameView {
   private shoulderUntil=-1;
   private shoulderYaw=0;
   private journeyView = new JourneyView();
+  private dust = spiceDust();
   private inkView = new InkView();
   private tourView = new TourView();
   private mineView = new MineView();
@@ -202,7 +204,7 @@ export class GameView {
     this.renderer.xr.enabled = true;
     this.scene.add(this.xrRig);
     this.xrRig.add(this.camera);
-    this.camera.add(this.xrHud.group);
+    this.camera.add(this.xrHud.group, this.dust);
     host.append(this.renderer.domElement);
     let dragging = false,
       lastX = 0,
@@ -884,7 +886,7 @@ export class GameView {
       s.courseTrack?.backgroundTemplate ?? s.courseTrack?.custom?.backgroundTemplate,
 );
     const mood = resolveMood(template, s.weather);
-    if (["clockwork-observatory", "pearlwater-reef", "brass-crescendo", "glowcap-hollow", "silver-screen-studios"].includes(template.name) && s.weather.night) {
+    if (["clockwork-observatory", "pearlwater-reef", "saffron-bazaar", "brass-crescendo", "glowcap-hollow", "silver-screen-studios"].includes(template.name) && s.weather.night) {
       mood.hemi = {sky:0xbacdef,ground:0xc26071,intensity:1.35};
       mood.sun = {color:0xffdaaa,intensity:1.65};
       mood.env=.44;
@@ -1054,6 +1056,10 @@ export class GameView {
     this.embers.update(s,root,q);
     this.journeyView.update(s,root);
     this.inkView.update(s.journey.ink,this.camera);
+    const remaining = s.journey.dustUntil-s.journey.time;
+    this.dust.visible = remaining>0;
+    this.dust.material.opacity = Math.min(.88,Math.max(0,remaining*.71));
+    this.dust.material.rotation = remaining*.26;
     this.fire.update(
       s,
       s.parts.get("chassis-front")?.body

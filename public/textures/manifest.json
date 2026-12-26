@@ -1600,6 +1600,56 @@
           "bytes": 356465
         }
       }
+    },
+    {
+      "id": "souk_weave",
+      "source": "Gemini original - saffron-bazaar",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/souk_weave_diffuse.jpg",
+          "url": "Gemini original - saffron-bazaar",
+          "sha256": "23e92b4b38d5200cb8c47183b458ce0b07e501ff430df5cd49223210dabbfc06",
+          "bytes": 537592
+        },
+        "normal": {
+          "file": "/textures/souk_weave_normal.jpg",
+          "url": "Gemini original - saffron-bazaar",
+          "sha256": "2e4606ca6bad8909babc710f5df48e848f20af27c05e9ebaf46b9db9f473ac17",
+          "bytes": 517980
+        },
+        "roughness": {
+          "file": "/textures/souk_weave_roughness.jpg",
+          "url": "Gemini original - saffron-bazaar",
+          "sha256": "b1076b264c72fe235b44b3d6ae4cd060d0643d895b8972f212a5d672912a23c0",
+          "bytes": 321165
+        }
+      }
+    },
+    {
+      "id": "souk_cobbles",
+      "source": "Gemini original - saffron-bazaar",
+      "license": "Generated",
+      "maps": {
+        "diffuse": {
+          "file": "/textures/souk_cobbles_diffuse.jpg",
+          "url": "Gemini original - saffron-bazaar",
+          "sha256": "160555073d038268436e3dc4d75293b73ab826be85519c05ac7e0f96f6d55052",
+          "bytes": 324754
+        },
+        "normal": {
+          "file": "/textures/souk_cobbles_normal.jpg",
+          "url": "Gemini original - saffron-bazaar",
+          "sha256": "141b4668b1c27eb6d66ecaff1cf38f106b4678fbb48e720b3a62a59197b6552a",
+          "bytes": 333981
+        },
+        "roughness": {
+          "file": "/textures/souk_cobbles_roughness.jpg",
+          "url": "Gemini original - saffron-bazaar",
+          "sha256": "ab42b12cd46b1881f373f788467bb79478454cea4bd4ee3d66a65301f6c64bc5",
+          "bytes": 190617
+        }
+      }
     }
   ]
 }

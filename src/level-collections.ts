@@ -33,7 +33,8 @@ export type CollectionId =
   | "glowcap-hollow"
   | "silver-screen-studios"
   | "clockwork-observatory"
-  | "pearlwater-reef";
+  | "pearlwater-reef"
+  | "saffron-bazaar";
 
 export interface LevelCollection {
   id: CollectionId;
@@ -584,6 +585,23 @@ export const LEVEL_COLLECTIONS: LevelCollection[] = [
       "custom:pearlwater-reef-nightmare"
     ],
     "dream": "custom:pearlwater-reef-nightmare"
+  },
+  {
+    "id": "saffron-bazaar",
+    "name": "Saffron Bazaar",
+    "theme": "A golden hillside market under striped silk canopies",
+    "art": "/collections/saffron-bazaar.jpg",
+    "trackIds": [
+      "custom:cardamom-lane",
+      "custom:tassel-turn",
+      "custom:the-copper-kilns",
+      "custom:carpet-caravan",
+      "custom:silk-exchange",
+      "custom:cinnamon-ridge",
+      "custom:the-amber-gate",
+      "custom:saffron-bazaar-nightmare"
+    ],
+    "dream": "custom:saffron-bazaar-nightmare"
   },
 ];
 

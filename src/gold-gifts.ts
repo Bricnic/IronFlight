@@ -276,4 +276,12 @@ export const goldGifts: Readonly<Record<string, readonly [number, number, number
   "custom:the-glass-shoal": [-238.547188,5.1,425.001049],
   "custom:twilight-trench": [288.909306,5.1,360.153018],
   "custom:pearlwater-reef-nightmare": [915.707519,2.1,804.881449],
+  "custom:cardamom-lane": [-228.286291,5.1,470.457879],
+  "custom:tassel-turn": [615.7708,5.1,629.887998],
+  "custom:the-copper-kilns": [-580.035446,2.1,515.868125],
+  "custom:carpet-caravan": [712.885447,5.1,295.352313],
+  "custom:silk-exchange": [333.224731,2.1,876.082953],
+  "custom:cinnamon-ridge": [446.271134,5.1,729.611994],
+  "custom:the-amber-gate": [-442.926241,5.1,721.723399],
+  "custom:saffron-bazaar-nightmare": [-177.702266,5.1,507.308627],
 };

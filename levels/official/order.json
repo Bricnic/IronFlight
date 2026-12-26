@@ -1098,5 +1098,45 @@
     "file": "/official/pearlwater-reef/Pearlwater Reef Nightmare.json",
     "thumbnail": "/tracks/pearlwater-reef-nightmare.png",
     "description": "Outrun a turquoise anglerfish with a dangling luminous lure and saw teeth."
+  },
+  {
+    "file": "/official/saffron-bazaar/Cardamom Lane.json",
+    "thumbnail": "/tracks/cardamom-lane.png",
+    "description": "Cross a smoking brass spice brazier to vent a cloud of saffron dust across the windscreen."
+  },
+  {
+    "file": "/official/saffron-bazaar/Tassel Turn.json",
+    "thumbnail": "/tracks/tassel-turn.png",
+    "description": "A spinning curved saber wheel and a giant stamping mortar pestle guard the turn."
+  },
+  {
+    "file": "/official/saffron-bazaar/The Copper Kilns.json",
+    "thumbnail": "/tracks/the-copper-kilns.png",
+    "description": "Climb the minaret ridge."
+  },
+  {
+    "file": "/official/saffron-bazaar/Carpet Caravan.json",
+    "thumbnail": "/tracks/carpet-caravan.png",
+    "description": "Clear two broken spans."
+  },
+  {
+    "file": "/official/saffron-bazaar/Silk Exchange.json",
+    "thumbnail": "/tracks/silk-exchange.png",
+    "description": "Striped stalls and tiled minarets frame the long bends."
+  },
+  {
+    "file": "/official/saffron-bazaar/Cinnamon Ridge.json",
+    "thumbnail": "/tracks/cinnamon-ridge.png",
+    "description": "Thread the midnight crossing."
+  },
+  {
+    "file": "/official/saffron-bazaar/The Amber Gate.json",
+    "thumbnail": "/tracks/the-amber-gate.png",
+    "description": "Take the long way to the skyline."
+  },
+  {
+    "file": "/official/saffron-bazaar/Saffron Bazaar Nightmare.json",
+    "thumbnail": "/tracks/saffron-bazaar-nightmare.png",
+    "description": "Outrun a huge crimson cobra with a gold flared hood and ivory fangs."
   }
 ]

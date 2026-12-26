@@ -43,6 +43,7 @@ export const DREAM_CARS: { collection: CollectionId; car: string }[] = [
   { collection: "silver-screen-studios", car: "matinee" },
   { collection: "clockwork-observatory", car: "perihelion" },
   { collection: "pearlwater-reef", car: "nautilus" },
+  { collection: "saffron-bazaar", car: "caravan" },
 ];
 
 export function dreamCarForCollection(collection: CollectionId): string {

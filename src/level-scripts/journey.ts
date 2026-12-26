@@ -46,6 +46,7 @@ export class Journey {
   fanfare = false;
   scene?: CustomSolid;
   sceneTime = 0;
+  dustUntil = 0;
   private gate = 0;
   private trains = new Set<number>();
   deck = new Vector3();
@@ -144,6 +145,11 @@ export class Journey {
         };
       }
       r.pose(0);
+      // The menu draws once before the first physics tick. Include nearby
+      // exhibits there so their buffers and shaders are ready on acceleration.
+      const spawn = s.courseTrack?.custom?.spawn;
+      if (spawn && exhibit(r.p.kind))
+        r.active = Math.hypot(r.origin.x-spawn.x,r.origin.z-spawn.z) < r.near*Math.max(1,r.scale);
       for (const v of r.pieces) {
         if (v.contact === "decal" || v.contact === "boost") continue;
         const half = r.scale / 2;
@@ -354,6 +360,7 @@ export class Journey {
     this.time = this.saved?.time ?? 0;
     this.chase?.reset(s);
     this.hornets?.reset(s.body.translation());
+    this.dustUntil = 0;
     this.boost.reset();
     this.ink?.reset();
     this.refuge = this.time + 3;
