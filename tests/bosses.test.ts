@@ -114,3 +114,41 @@ it("porcelain-court plants four feet and scoops the truck with the horn tips alo
       expect(anchors(ox, "muzzle")[0].z).toBeLessThan(bumper - 0.5);
     }
 });
+
+it("aurora-relay moves all eight feet and reaches the vehicle with only its sting", () => {
+  const stage = stages.find((s) => s.id === "aurora-relay")!;
+  const scorpion = new Model();
+  const pose = stage.direct!(scorpion, new Model());
+  function sample(stride: number, progress = 0, rear = 2.8) {
+    pose({
+      time: stride * 0.05,
+      progress,
+      attack: progress,
+      finale: -1,
+      stride,
+      rear,
+      lift: 0,
+    });
+  }
+  sample(0);
+  const before = anchors(scorpion, "talon");
+  expect(before).toHaveLength(8);
+  sample(2.4);
+  anchors(scorpion, "talon").forEach((p, i) =>
+    expect(p.distanceTo(before[i])).toBeGreaterThan(0.25),
+  );
+  for (const rear of [2, 2.8, 3.6]) {
+    const bumper = stage.range! - rear;
+    for (let i = 0; i <= 20; i++) {
+      sample(5, i / 20, rear);
+      const tip = anchors(scorpion, "sting")[0];
+      expect(tip.z - bumper).toBeLessThan(0.25);
+      if (i === 14) {
+        expect(tip.z - bumper).toBeGreaterThan(0.2);
+        expect(tip.y).toBeCloseTo(2.145, 1);
+      }
+      for (const claw of anchors(scorpion, "pincer-tip"))
+        expect(claw.z).toBeLessThan(bumper - 0.5);
+    }
+  }
+});

@@ -1,3 +1,4 @@
+import { scorpion, stingRange } from "./bosses/scorpion";
 import { TorusGeometry } from "three";
 import type { Stage } from "./expeditions";
 const [a, b, c, d] = [0x44267c, 0x38eddc, 0xe1f7ff, 0xef517f];
@@ -105,83 +106,6 @@ export const polar: Stage = {
   touch(s, r) {
     s.journey.fluxUntil = s.journey.time + 3;
   },
-  build(g, i) {
-    if (i === 0) {
-      g.oval(a, 3.2, 1.77, 3.52);
-      for (let k of [-1, 1])
-        for (let j = -1; j <= 1; j++) {
-          g.drum(c, 0.29, 4.76, k * 3.24, -1.58, j * 1.94, 0, k * 0.61);
-          g.oval(b, 0.48, 0.51, 0.48, j * 1.19, 0.38, 3.26);
-        }
-    } else if (i === 1) {
-      for (let j = 0; j < 12; j++) {
-        const t = j * 0.31;
-        g.oval(
-          j % 2 ? b : a,
-          0.88,
-          0.88,
-          0.87,
-          0,
-          2.85 - 3 * cos(t),
-          -2.72 - 3.54 * sin(t),
-          0,
-          12,
-        );
-      }
-      g.drum(d, 0.025, 2.66, 0, 4.38, 0.06, -0.55, 0, 0.67);
-    } else if (i < 4) {
-      g.oval(a, 1.81, 1.09, 2.48);
-      for (let k of [-1, 1])
-        g.oval(b, 0.53, 0.43, 2.21, k * 0.84, 0, 1.91, k * 0.24);
-    } else if (i === 4) {
-      g.drum(c, 2.67, 10, 0, 4, 0, 0, 0, 1.41);
-      g.drum(b, 1.62, 4, 0, 8, 0, PI / 2, 0, 7);
-      g.drum(a, 6.66, 0.46, 0, 8, 2, PI / 2);
-      for (let j = 1; j <= 4; j++)
-        g.add(new TorusGeometry(j * 1.51, 0.13, 6, 36), d, 0, 8, 2.32);
-    } else
-      for (let j = 0; j < 3; j++)
-        g.add(
-          new TorusGeometry(5.72, 0.18, 6, 42),
-          j === 1 ? d : b,
-          0,
-          0,
-          0,
-          j * 0.91,
-          j * 1.82,
-        );
-  },
-  pose(actor, p, t, u) {
-    const snap = Math.max(0, (u - 0.44) / 0.56);
-    actor.position.y -= 0.46 + u;
-    p[1].position.y = 0;
-    p[2].rotation.z = p[3].rotation.z = 0;
-    p[1].rotation.x = 0.27 * sin(t * 3) + snap * 1.48;
-    p[1].position.z = 2.4 * snap;
-    for (let j = 2; j < 4; j++) {
-      const k = j === 2 ? 1 : -1;
-      p[j].position.set(k * (3.8 - u * 2.19), -1.12, 2.25);
-      p[j].rotation.y = k * (0.41 * sin(t * 5) * (1 - u) - u * 0.69);
-    }
-  },
-  finish(actor, p, t) {
-    p[0].position.z = -9;
-    p[0].rotation.y = 1.57 * (1 - Math.min(t * 2, 1));
-    p[1].scale.setScalar(t > 2.05 ? 0 : Math.min(1, t * 1.67));
-    p[1].position.y = 5;
-    p[1].rotation.set(t * 2, t * 4, t * 6);
-    // Separate the stinger and claws before the polarity reverses.
-    const field = Math.min(1, Math.max(0, (t - 0.56) * 2));
-    const eject = Math.max(0, t - 1.76) ** 2 * 58;
-    actor.children[1].position.y = field * 2.5 + eject;
-    actor.children[1].rotation.x = field * 0.65;
-    for (let j = 2; j < 4; j++) {
-      const claw = actor.children[j];
-      claw.position.x += (j === 2 ? 1 : -1) * (field * 2.7 + eject);
-      claw.rotation.z = field * t * 3;
-    }
-    actor.rotation.z = t * t * 3.2;
-    actor.position.y = 5 + sin(t * 8);
-    actor.scale.setScalar(Math.max(0, Math.min(1, (2.05 - t) * 17)));
-  },
+  range: stingRange,
+  direct: scorpion,
 };
