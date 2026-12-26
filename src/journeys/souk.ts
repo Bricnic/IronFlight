@@ -1,3 +1,4 @@
+import { cobra } from "./bosses/cobra";
 import {
   DataTexture,
   LinearFilter,
@@ -101,59 +102,10 @@ export const souk: Stage = {
   touch(s, r) {
     s.journey.dustUntil = s.journey.time + 1.75;
   },
-  build(g, i) {
-    if (i === 0) {
-      g.oval(a, 1.58, 3.47, 1.53);
-      for (let j = 0; j < 7; j++) g.drum(b, 1.61, 0.24, 0, j * 0.79 - 2.67);
-    }
-    if (i === 1) {
-      g.oval(a, 2.81, 1.9, 2.58);
-      for (let k of [-1, 1]) {
-        g.oval(b, 0.87, 0.68, 0.74, k * 1.49, 0.4, 1.78);
-        g.oval(a, 0.21, 0.47, 0.28, k * 1.49, 0.4, 2.37);
-        g.drum(d, 0.025, 2.62, k * 1.25, -1.64, 1.76, 0, 0, 0.35);
-        g.oval(c, 1.92, 3.21, 0.92, k * 1.77, -0.64, -1.1, k * -0.48);
-        g.oval(b, 1.31, 2.1, 0.74, k * 2.15, -0.45, -0.56, k * -0.48);
-      }
-    } else if (i === 2 || i === 3) {
-      g.add(
-        new TorusGeometry(3.59, 0.77, 12, 40),
-        i === 2 ? a : b,
-        0,
-        0,
-        0,
-        PI / 2,
-      );
-    } else if (i === 4) {
-      g.oval(c, 3.5, 2.55, 3.5, 0, 2.5);
-      g.drum(c, 1.08, 3.42, 0, 5.69, 0, 0, 0, 0.87);
-      for (let y of [1, 3, 7]) g.drum(b, y === 7 ? 1.3 : 3.52, 0.29, 0, y);
-    } else g.drum(b, 1, 2, 0, 0, 0, 0, 0, 1.54);
-  },
-  pose(actor, p, t, u) {
-    actor.position.x += sin(t * 3) * 1.36 * (1 - u);
-    actor.position.y -= 1.1;
-    p[1].position.set(
-      sin(3 * t) * (1 - u),
-      2.87 + sin(PI * u) * 2 - 2.6 * u,
-      3.3 * u,
-    );
-    p[1].rotation.x = u * 0.93;
-    for (let j = 2; j < 4; j++) {
-      p[j].position.set(0, -2.1 + (j - 2) * 1.41, 3.5 * u - 1);
-      p[j].rotation.z = sin(t * 3 + j) * 0.19;
-      p[j].scale.setScalar(1 - 0.28 * u);
-    }
-  },
-  finish(actor, p, t) {
-    const pull = Math.min(1, Math.max(0, (t - 0.3) / 1.74));
-    actor.position.y = 8 + 4 * sin(PI * pull) - pull * 1.31;
-    actor.rotation.y = t * t * 6;
-    actor.scale.set((1 - pull) ** 2, 1 - pull ** 6, (1 - pull) ** 2);
-    p[1].position.y =
-      8.21 + 10 * (1 - Math.min(1, Math.max(0, (t - 1.95) * 3)));
-  },
+  range: 11,
+  direct: cobra,
 };
+
 
 // One soft particulate layer parented to the lens. Reuse it on every hit.
 export function spiceDust() {
