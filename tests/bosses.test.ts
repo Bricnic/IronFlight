@@ -1,6 +1,7 @@
 import { it, expect, beforeAll, describe } from "vitest";
-import { Vector3 } from "three";
+import { Vector3, Object3D } from "three";
 import { stages } from "../src/journeys/expeditions";
+import { Model } from "../src/journeys/bosses/model";
 import { PursuerView } from "../src/journeys/pursuer-view";
 import { officialFileTracks } from "../src/official-levels";
 import { registerCustomTrack } from "../src/custom-level";
@@ -68,3 +69,48 @@ for (const stage of stages.filter((s) => s.direct))
       },
     );
   });
+
+// Exercise several vehicle overhangs, including the side-on footprint.
+function anchors(root: Object3D, name: string) {
+  const positions: Vector3[] = [];
+  root.traverse((o) => {
+    if (o.name === name) positions.push(o.getWorldPosition(new Vector3()));
+  });
+  return positions;
+}
+it("porcelain-court plants four feet and scoops the truck with the horn tips alone", () => {
+  const stage = stages.find((s) => s.id === "porcelain-court")!;
+  const ox = new Model(),
+    trap = new Model();
+  const pose = stage.direct!(ox, trap);
+  function sample(stride: number, progress = 0, rear = 2.8) {
+    pose({
+      time: stride * 0.05,
+      progress,
+      attack: progress,
+      finale: -1,
+      stride,
+      rear,
+      lift: stage.lift!(progress),
+    });
+  }
+  sample(0);
+  const before = anchors(ox, "hoof");
+  expect(before).toHaveLength(4);
+  sample(5);
+  anchors(ox, "hoof").forEach((p, i) =>
+    expect(p.distanceTo(before[i])).toBeGreaterThan(0.25),
+  );
+  for (const rear of [2, 2.8, 3.6])
+    for (const u of [0.43, 0.69, 0.98]) {
+      sample(5, u, rear);
+      const bumper = stage.range! - rear;
+      const tips = anchors(ox, "horn-tip");
+      expect(tips).toHaveLength(2);
+      for (const p of tips) {
+        expect(p.z - bumper).toBeCloseTo(0.29);
+        expect(p.y - stage.lift!(u)).toBeCloseTo(1.31);
+      }
+      expect(anchors(ox, "muzzle")[0].z).toBeLessThan(bumper - 0.5);
+    }
+});

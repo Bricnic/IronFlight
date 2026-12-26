@@ -1,3 +1,4 @@
+import { bull, hornRange } from "./bosses/bull";
 import { TorusGeometry } from "three";
 import type { Stage } from "./expeditions";
 const [a, b, c, d] = [0x163885, 0xfff2d1, 0xed9952, 0x7cbee3];
@@ -107,79 +108,11 @@ export const kiln: Stage = {
     const v = s.body.angvel();
     s.body.setAngvel({ x: v.x, y: v.y + 3.8 * r.side, z: v.z }, true);
   },
-  build(g, i) {
-    if (i === 0) {
-      g.oval(b, 2.97, 2.66, 4.3);
-      for (let k of [-1, 1])
-        for (let z of [-1, 1]) {
-          g.drum(b, 0.68, 3.36, k * 1.71, -2.43, z * 2.25);
-          g.drum(a, 0.8, 0.86, k * 1.71, -3.63, z * 2.25);
-        }
-      for (let j = -3; j <= 3; j++)
-        g.drum(a, 2.72, 0.26, 0, 0, j * 0.72, PI / 2);
-    } else if (i === 1) {
-      g.oval(b, 2.63, 2.55, 2.28);
-      g.oval(a, 1.97, 1.07, 1.23, 0, -1.22, 2.04);
-      for (let k of [-1, 1]) {
-        g.oval(c, 0.59, 0.5, 0.28, k * 1.28, 0.61, 1.94);
-        g.oval(a, 0.21, 0.37, 0.12, k * 1.28, 0.61, 2.13);
-      }
-      g.add(new TorusGeometry(0.81, 0.16, 6, 24), c, 0, -2.11, 3.07);
-    } else if (i < 4) {
-      const k = i === 2 ? 1 : -1;
-      for (let j = 0; j < 9; j++) {
-        const t = j * 0.24;
-        g.oval(
-          c,
-          1 - j * 0.1,
-          1 - j * 0.1,
-          1 - j * 0.1,
-          k * (1.72 + 2.15 * sin(t)),
-          1.8 - cos(t) * 2.1,
-          j * 0.32,
-          0,
-          10,
-        );
-      }
-    } else if (i === 4) {
-      for (let k of [-1, 1]) {
-        g.box(a, 2.41, 10, 6, 7 * k, 5, 0);
-        g.drum(d, 1.56, 2.15, 6 * k, 7, 0, 0, PI / 2);
-      }
-    } else
-      for (let j = 0; j < 42; j++)
-        g.oval(
-          j % 2 ? d : b,
-          0.69,
-          0.39,
-          0.39,
-          (j % 2 ? 1 : -1) * (5 - j * 0.112),
-          6.9 - j * j * 0.002,
-          sin(j * 7),
-        );
-  },
+  range: hornRange,
+  direct: bull,
+  finaleAngle: 0.56,
   lift(progress) {
-    // The horns catch the front axle just after the head reaches its low point.
     const toss = Math.max(0, (progress - 0.43) / 0.57);
     return 16 * toss * (1 - toss);
-  },
-  pose(actor, p, t, u) {
-    const charge = sin(PI * u);
-    p[1].position.set(0, 0.76 - charge * 2.22, 3.82);
-    p[1].rotation.x = charge * 0.65 - u * 0.78;
-    actor.rotation.z = 0.12 * sin(t * 9);
-    actor.position.y += Math.abs(sin(t * 7)) * 0.6;
-    for (let j = 2; j < 4; j++) {
-      p[j].position.copy(p[1].position);
-      p[j].rotation.copy(p[1].rotation);
-    }
-  },
-  finish(actor, p, t) {
-    const chill = Math.min(1, t * 1.52);
-    p[1].scale.setScalar(t > 2.1 ? 0 : chill);
-    p[1].position.z = sin(t * 18) * 0.48;
-    p[1].position.y = sin(t * 31) * 0.25;
-    actor.rotation.z = Math.max(0, t - 1) * 0.14 * sin(t * 63);
-    actor.scale.setScalar(Math.min(1, Math.max(0, (2.05 - t) * 16)));
   },
 };
