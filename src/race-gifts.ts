@@ -8,6 +8,7 @@ export const GIFT_RADIUS = 3.6;
 // A tighter sweep makes the driver commit to the hazardous line.
 export const GOLD_GIFT_RADIUS = 2.25;
 type Gift = Position & {
+  id?: string;
   taken: boolean;
   gold?: boolean;
   yaw?: number;
@@ -59,6 +60,7 @@ export class RaceGifts {
       ) ?? [];
     if (track.custom && (track.sourceFile || placed.length)) {
       const gifts = placed.map((p) => ({
+        id: p.id,
         x: p.x,
         y: p.y ?? 1.9,
         z: p.z,

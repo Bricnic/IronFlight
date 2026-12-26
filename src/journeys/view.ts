@@ -111,6 +111,7 @@ export class JourneyView extends T.Group {
     for (const r of this.source) {
       if (r.p.invisible) continue;
       const group = new T.Group();
+      group.name = r.p.id;
       group.position.copy(r.origin);
       group.quaternion.copy(r.basis);
       group.scale.setScalar(r.scale);

@@ -42,7 +42,7 @@ const SHEET_H = 0.3;
 const SHEET_W = FRAGILE_ICE_SIZE - 0.04;
 const SENSOR_W = FRAGILE_ICE_SIZE - 0.1;
 
-export type FragileIceTile = {
+export type FragileIceTile = import("./custom-level").PrefabTextures & {
   id: string;
   kind: "fragile-ice" | "rickety-plank";
   collapseDelay?: number;
@@ -59,6 +59,7 @@ export function fragileIceHazards(track?: Track): FragileIceTile[] {
     .filter((p) => p.kind === "fragile-ice" || p.kind === "rickety-plank")
     .map((p) => ({
       id: p.id,
+      texture: p.texture, faceTextures: p.faceTextures,
       kind: p.kind as FragileIceTile["kind"],
       ...(p.kind === "rickety-plank" && p.variant?.period && { collapseDelay: p.variant.period }),
       x: p.x,

@@ -15,7 +15,7 @@ import { strokesToRoads, type PaintPoint, type PaintStroke } from "./paint-roads
 import { defaultTextureFor } from "./course-view";
 import { clipUnsupported, intersectRects, solidFootprint, solidLabel, solidRect, validRect, type ClipRect } from "./editor-clip";
 import {
-  TEXTURE_IDS,
+  TEXTURE_IDS, PREFAB_FACES, type PrefabFace, type TextureId,
   PREFAB_KINDS,
   PROP_PREFAB_KINDS,
   prefabSection,
@@ -1216,6 +1216,30 @@ export function createLevelEditor(
         el("p", { class: "prop-hint" }, `Kind: ${current.item.kind}`),
       );
       numberField(props, "Y", "y", item.y as number | undefined, commit("y"));
+      const prefab = current.item;
+      const textures = el("details");
+      textures.open = !!(prefab.texture || prefab.faceTextures);
+      textures.append(el("summary", {}, "Texture overrides"));
+      const pickTexture = (label: string, face?: PrefabFace) => {
+        const row = el("label", {class:"prop-row"}, label);
+        const field = el("select", {"data-prop": face ? "face-" + face : "texture"});
+        field.add(new Option(face ? "Inherit" : "Original", ""));
+        for (const id of TEXTURE_IDS) field.add(new Option(id.replaceAll("_"," "), id));
+        field.value = (face ? prefab.faceTextures?.[face] : prefab.texture) ?? "";
+        field.onchange = () => {
+          const value = field.value as TextureId;
+          if (!face) return store.updateSelected({ texture: value || undefined });
+          const faces = { ...prefab.faceTextures };
+          if (value) faces[face] = value;
+          else delete faces[face];
+          store.updateSelected({ faceTextures: Object.keys(faces).length ? faces : undefined });
+        };
+        row.append(field);
+        textures.append(row);
+      };
+      pickTexture("Whole prefab");
+      for (const face of PREFAB_FACES) pickTexture(face[0].toUpperCase() + face.slice(1), face);
+      props.append(textures);
       const placedProp = (PROP_PREFAB_KINDS as readonly string[]).includes(current.item.kind);
       const isProp = isMine(current.item.kind) || placedProp || current.item.kind === "silver-star";
       const sceneMode = sceneModel(current.item.kind)?.mode;

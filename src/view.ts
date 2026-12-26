@@ -20,6 +20,7 @@ import { LooseBlocksView } from "./loose-blocks-view";
 import { BurningCoalsView } from "./burning-coals-view";
 import { FragileIceView } from "./fragile-ice-view";
 import * as T from "three";
+import { applyPrefabTextures } from "./prefab-textures";
 import { JourneyView } from "./journeys/view";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { deformGeometry } from "./damage";
@@ -125,6 +126,7 @@ export class GameView {
   /** Paint counts from the last truck build (test introspection). */
   appliedPaint = { fills: 0, dabs: 0 };
   private labFloor = new T.Group();
+  private texturedJourney?: object;
   private snapCamera = true;
   private lastPortalUse = -Infinity;
   private hazards = new T.Group();
@@ -1342,6 +1344,14 @@ export class GameView {
     for (const p of s.courseTrack?.custom?.prefabs ?? []) if(p.invisible) {
       const model = this.scene.getObjectByName(p.id);
       if(model) model.visible = false;
+    }
+    if (this.texturedJourney !== s.journey) {
+      this.texturedJourney = s.journey;
+      for (const p of s.courseTrack?.custom?.prefabs ?? []) {
+        if (!(p.texture || p.faceTextures) || p.kind === "rickety-plank" || p.kind === "fragile-ice") continue;
+        const root = this.scene.getObjectByName(p.id);
+        if (root) applyPrefabTextures(root, p);
+      }
     }
     const mine = this.mineView.lighting;
     if (mine) {

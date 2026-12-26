@@ -45,6 +45,7 @@ export function placeModel(k: Kit, p: CustomPrefab, tour?: Tour) {
     side = v.side ?? 1;
   const variation = v.variation ?? (p.kind === "snow-pine-tree" ? 0.3 : 0.8);
   const size = p.resizeScale ?? 1;
+  k.skin = tour && (p.texture || p.faceTextures) ? p : undefined;
   const build = () => {
     switch (model.model) {
       case "deck": {
@@ -145,6 +146,7 @@ export function placeModel(k: Kit, p: CustomPrefab, tour?: Tour) {
     const m = tour.tomb.mummies.find((m) => m.home.id === tombSolid(p)!.id);
     if (m) k.at(pose, () => pyramid.mummy(k, m)).scale.setScalar(size);
   }
+  k.skin = undefined;
   return node;
 }
 

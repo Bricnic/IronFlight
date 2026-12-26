@@ -41,6 +41,7 @@ export class GiftView extends T.Group {
     }
     this.boxes.forEach((g, i) => {
       const box = gifts?.all[i];
+      g.name = box?.id ?? "";
       g.visible = !!box && !box.taken && !box.invisible;
       if (!g.visible || !box) return;
       g.position.copy(box);

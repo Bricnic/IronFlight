@@ -1010,7 +1010,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
         const selected = selection != null && "index" in selection && selection.kind === "checkpoint" && selection.index === i;
         (gate.material as T.MeshBasicMaterial).color.setHex(selected ? 0xffe08a : 0x6ae08a);
       });
-      const iceList = level.prefabs.filter(p => p.kind === "fragile-ice" && !p.showHurtbox && !p.invisible && !selKeys.has(`prefab:${p.id}`));
+      const iceList = level.prefabs.filter(p => p.kind === "fragile-ice" && !p.texture && !p.faceTextures && !p.showHurtbox && !p.invisible && !selKeys.has(`prefab:${p.id}`));
       const batchedIds = new Set(iceList.length > 1 ? iceList.map(p => p.id) : []);
       if (iceList.length > 1) {
         want.add("__ice");
@@ -1074,7 +1074,7 @@ export function createEditorViewport(host: HTMLElement, store: EditorStore) {
           continue;
         }
         want.add(key);
-        const sig = [p.kind,JSON.stringify(p.variant),p.kind === "race-gift" ? trackId + "/" + gift : "",p.lightColor,p.showHurtbox,p.hurtX,p.hurtY,p.hurtZ,p.hurtW,p.hurtH,p.hurtD, p.scale ?? 1, preview ? 1 : 0].join("|");
+        const sig = [p.kind,p.texture,JSON.stringify(p.faceTextures),JSON.stringify(p.variant),p.kind === "race-gift" ? trackId + "/" + gift : "",p.lightColor,p.showHurtbox,p.hurtX,p.hurtY,p.hurtZ,p.hurtW,p.hurtH,p.hurtD, p.scale ?? 1, preview ? 1 : 0].join("|");
         let model = modelCache.get(key) as T.Group | undefined;
         if (!model || modelSig.get(key) !== sig) {
           if (model) dropKey(key);

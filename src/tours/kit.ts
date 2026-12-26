@@ -1,5 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { applyPrefabTextures, textureKey } from "../prefab-textures";
+import type { PrefabTextures } from "../custom-level";
 import { diffuseMap } from "../materials";
 import type { Frame } from "./tour";
 import type { CollisionMode } from "../custom-level";
@@ -19,6 +21,7 @@ export const geometries = {
 };
 export type Shape = keyof typeof geometries;
 export type Stamp = {
+  skin?: PrefabTextures;
   shape: Shape;
   texture: string;
   local: T.Matrix4;
@@ -93,6 +96,7 @@ function finish(texture: string) {
 
 /** Only matrices change during play. All sites share geometry and materials. */
 export class Kit extends T.Group {
+  skin?: PrefabTextures;
   readonly props: SceneryProp[] = [];
   constructor(private readonly overrides: Record<string, CollisionMode> = {}) {
     super();
@@ -217,13 +221,14 @@ export class Kit extends T.Group {
     dummy.scale.set(w, h, d);
     dummy.updateMatrix();
     const item = {
+      skin: this.skin,
       shape,
       texture,
       local: dummy.matrix.clone(),
       color: new T.Color(color),
       parent: this.anchor,
     };
-    const key = shape + "/" + texture;
+    const key = shape + "/" + texture + (this.skin ? "/" + textureKey(this.skin) : "");
     let list = this.batch.get(key);
     if (!list) this.batch.set(key, (list = []));
     list.push(item);
@@ -302,6 +307,7 @@ export class Kit extends T.Group {
         finish(tex),
         items.length,
       );
+      if (items[0].skin) applyPrefabTextures(mesh, items[0].skin);
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       mesh.frustumCulled = false;
       mesh.receiveShadow = tex !== "lit";
@@ -387,7 +393,10 @@ export class Kit extends T.Group {
     }
   }
   dispose() {
-    for (const { mesh } of this.draws) mesh.dispose();
+    for (const { mesh, items } of this.draws) {
+      if (items[0].skin && !Array.isArray(mesh.material)) mesh.material.dispose();
+      mesh.dispose();
+    }
     this.clear();
   }
 }

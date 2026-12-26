@@ -76,12 +76,12 @@ export const TEXTURE_IDS = [
   "rail_tread",
   "rail_stone",
   "rail_glass",
-  "studio_asphalt",
-  "stage_boards",
-  "cap_mosaic",
-  "moss_tuft",
   "concert_parquet",
   "concert_velvet",
+  "cap_mosaic",
+  "moss_tuft",
+  "studio_asphalt",
+  "stage_boards",
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 export const PROP_PREFAB_KINDS = [
@@ -929,7 +929,13 @@ export interface CustomSolid extends ContactSettings {
   /** Piano white-key voice 0-6 (C to B); the key flashes on touch. */
   pianoKey?: number;
 }
-export interface CustomPrefab extends ContactSettings {
+export const PREFAB_FACES = ["top", "bottom", "left", "right", "front", "back"] as const;
+export type PrefabFace = (typeof PREFAB_FACES)[number];
+export interface PrefabTextures {
+  texture?: TextureId;
+  faceTextures?: Partial<Record<PrefabFace, TextureId>>;
+}
+export interface CustomPrefab extends ContactSettings, PrefabTextures {
   motion?: Motion;
   variant?: Variant;
   collisionMode?: CollisionMode;
@@ -1353,6 +1359,11 @@ export function validateCustomLevel(input: unknown): CustomLevel {
     );
     check(errors, p?.collisionMode === undefined || (COLLISION_MODES.includes(p.collisionMode) &&
       ((PROP_PREFAB_KINDS as readonly string[]).includes(p.kind) || !!sceneModel(p.kind)?.mode)), "invalid prop collision mode");
+    check(errors, p?.texture === undefined || TEXTURE_IDS.includes(p.texture), "invalid prefab texture");
+    const faces = p?.faceTextures;
+    check(errors, faces === undefined || (!!faces && typeof faces === "object" && !Array.isArray(faces) &&
+      Object.entries(faces).every(([key, id]) => PREFAB_FACES.includes(key as PrefabFace) && TEXTURE_IDS.includes(id as TextureId))),
+      "invalid prefab face texture");
     check(errors, p?.variant === undefined || validVariant(p.variant), "invalid prefab variant");
     check(errors, validLightOffset(p?.lightOffset), `prefab ${p?.id ?? i} needs a finite light offset`);
     check(errors, p?.lightLumens === undefined || finite(p.lightLumens) && p.lightLumens >= 0, `prefab ${p?.id ?? i} needs nonnegative finite light lumens`);

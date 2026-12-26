@@ -1,4 +1,5 @@
 import * as T from "three";
+import { applyPrefabTextures, textureKey } from "./prefab-textures";
 import {
   FRAGILE_ICE_SIZE,
   FRAGILE_ICE_WATER_Y,
@@ -36,6 +37,7 @@ export class FragileIceView extends T.Group {
   private debrisActive: boolean[] = [];
   private kinds: string[] = [];
   private iceSlot: number[] = [];
+  private overrides = new Map<number, { batch: T.InstancedMesh; slot: number }>();
   private plankSlot: number[] = [];
   sheets?: T.InstancedMesh;
   waters?: T.InstancedMesh;
@@ -72,6 +74,7 @@ export class FragileIceView extends T.Group {
           m.dispose();
       }
     });
+    this.overrides.clear();
     this.clear();
     this.sheets = this.waters = this.cracks = this.shards = undefined;
     this.plankSheets = this.plankShards = undefined;
@@ -170,6 +173,22 @@ export class FragileIceView extends T.Group {
         planks * SHARD_COUNT,
       );
     }
+    // Keep the original logical slots for physics, water, cracks and debris.
+    const groups = new Map<string, number[]>();
+    source.tiles.forEach(({h}, i) => {
+      if (!(h.texture || h.faceTextures)) return;
+      const key = h.kind + "/" + textureKey(h);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(i);
+    });
+    for (const indices of groups.values()) {
+      const h = source.tiles[indices[0]].h;
+      const base = h.kind === "rickety-plank" ? this.plankSheets! : this.sheets!;
+      const batch = instanced(base.geometry, base.material as T.Material, indices.length);
+      batch.castShadow = batch.receiveShadow = true;
+      applyPrefabTextures(batch, h);
+      indices.forEach((i, slot) => this.overrides.set(i, {batch, slot}));
+    }
     // Pit basins render as shared level solids, not here.
     for (let i = 0; i < n; i++) {
       this.writeSheet(i, !this.shattered[i]);
@@ -186,6 +205,12 @@ export class FragileIceView extends T.Group {
     _e.set(0, yaw, 0);
     _q.setFromEuler(_e);
     _m.compose(_p, _q, visible ? ONE : ZERO);
+    const custom = this.overrides.get(i);
+    if (custom) {
+      custom.batch.setMatrixAt(custom.slot, _m);
+      custom.batch.instanceMatrix.needsUpdate = true;
+      _m.makeScale(0,0,0);
+    }
     sheets!.setMatrixAt(slot, _m);
     sheets!.instanceMatrix.needsUpdate = true;
     if (this.kinds[i] !== "rickety-plank") {
