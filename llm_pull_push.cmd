@@ -89,12 +89,14 @@ if errorlevel 1 goto failed
 type "%RESULT_FILE%"
 
 :check_result
-set "RESULT="
-if exist "%RESULT_FILE%" set /p "RESULT="<"%RESULT_FILE%"
-setlocal EnableDelayedExpansion
-if "!RESULT!"=="OK" (endlocal & goto resolved)
-endlocal
-echo The resolver did not report OK. Review the output before retrying.
+if not exist "%RESULT_FILE%" (
+    echo The resolver did not write a result file.
+    goto failed
+)
+rem SET /P can consume the entire LF-only reply. Read exactly one UTF-8 line.
+powershell.exe -NoProfile -NonInteractive -Command "if ((Get-Content -LiteralPath $env:RESULT_FILE -Encoding UTF8 -TotalCount 1 -ErrorAction Stop) -ceq 'OK') { exit 0 } else { exit 1 }"
+if not errorlevel 1 goto resolved
+echo Expected OK on the first line of the resolver response. Review the output above.
 goto failed
 
 :resolved
